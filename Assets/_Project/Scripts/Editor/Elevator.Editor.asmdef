@@ -15,7 +15,8 @@
         "Elevator.Enemies",
         "Elevator.Hub",
         "Unity.RenderPipelines.Universal.2D.Runtime",
-        "Unity.RenderPipelines.Universal.Runtime"
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Elevator.Skills"
     ],
     "includePlatforms": [
         "Editor"

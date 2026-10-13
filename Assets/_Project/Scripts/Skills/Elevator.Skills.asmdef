@@ -1,0 +1,19 @@
+{
+    "name": "Elevator.Skills",
+    "rootNamespace": "Elevator.Skills",
+    "references": [
+        "Elevator.Core",
+        "Elevator.Combat",
+        "Elevator.Input",
+        "Elevator.Player"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

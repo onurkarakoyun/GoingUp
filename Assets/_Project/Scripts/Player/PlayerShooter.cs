@@ -7,7 +7,7 @@ namespace Elevator.Player
 {
     /// <summary>
     /// Isaac-style shooting.
-    /// Arrow keys: snapped to 4 directions. Mouse: free aim toward the cursor.
+    /// Arrow keys and mouse are both snapped to the nearest of 4 directions (Isaac style).
     /// Mouse fire is suppressed while the cursor is over an interactable (mini-game consoles),
     /// detected by layer only, so this script never references the mini-game system.
     /// </summary>
@@ -27,13 +27,18 @@ namespace Elevator.Player
         [SerializeField, Min(0f)] private float recoilDuration = 0.1f;
 
         private ProjectileLauncher _launcher;
+        private PlayerStatManager _statManager;
         private float _nextShotTime;
+
+        private float FireRate => _statManager != null ? _statManager.FireRate : stats.FireRate;
+        private float DamageMultiplier => _statManager != null ? _statManager.DamageMultiplier : stats.DamageMultiplier;
 
         public Vector2 LastShotDirection { get; private set; } = Vector2.down;
 
         private void Awake()
         {
             _launcher = GetComponent<ProjectileLauncher>();
+            _statManager = GetComponent<PlayerStatManager>();
             if (aimCamera == null) aimCamera = Camera.main;
         }
 
@@ -44,9 +49,9 @@ namespace Elevator.Player
             if (Time.time < _nextShotTime) return;
             if (!TryGetShotDirection(out Vector2 direction)) return;
 
-            _launcher.Fire(direction, stats.DamageMultiplier);
+            _launcher.Fire(direction, DamageMultiplier);
             LastShotDirection = direction;
-            _nextShotTime = Time.time + 1f / stats.FireRate;
+            _nextShotTime = Time.time + 1f / FireRate;
             PlayRecoil();
         }
 
@@ -71,7 +76,7 @@ namespace Elevator.Player
             Vector2 toPointer = pointerWorld - _launcher.MuzzlePosition;
             if (toPointer.sqrMagnitude < 0.0001f) return false;
 
-            direction = toPointer.normalized;
+            direction = SnapToCardinal(toPointer);
             return true;
         }
 

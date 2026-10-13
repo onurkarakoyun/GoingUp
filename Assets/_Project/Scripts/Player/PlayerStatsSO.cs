@@ -3,16 +3,15 @@ using UnityEngine;
 namespace Elevator.Player
 {
     /// <summary>
-    /// Base player values. The StatModifierSystem milestone will layer run-buffs on top
-    /// of these; nothing writes to this asset at runtime.
+    /// Base player values. PlayerStatManager layers item modifiers on top of these;
+    /// nothing writes to this asset at runtime.
     /// </summary>
     [CreateAssetMenu(menuName = "Elevator/Player/Player Stats", fileName = "PlayerStats")]
     public sealed class PlayerStatsSO : ScriptableObject
     {
         [Header("Health")]
         [Min(1f)] public float MaxHealth = 100f;
-        [Tooltip("Fraction of incoming damage removed. 0.1 = -10% damage taken.")]
-        [Range(0f, 0.9f)] public float Defense = 0f;
+        [Tooltip("Base i-frame length after a hit. The Defense stat scales this.")]
         [Min(0f)] public float InvulnerabilitySeconds = 1f;
 
         [Header("Movement")]

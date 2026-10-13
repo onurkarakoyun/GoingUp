@@ -4,7 +4,8 @@
     "references": [
         "Elevator.Core",
         "Elevator.Combat",
-        "Elevator.Input"
+        "Elevator.Input",
+        "Elevator.Items"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

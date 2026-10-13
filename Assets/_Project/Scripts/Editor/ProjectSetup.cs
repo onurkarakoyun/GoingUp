@@ -7,6 +7,8 @@ using Elevator.Core.GameFlow;
 using Elevator.Enemies;
 using Elevator.Hub;
 using Elevator.Input;
+using Elevator.Items;
+using Elevator.Skills;
 using Elevator.UI;
 using TMPro;
 using UnityEditor;
@@ -37,7 +39,7 @@ namespace Elevator.EditorTools
         private const string ButtonMissing = "dügme_10";
         private const string ButtonBell = "dügme_7";
 
-        [MenuItem("Elevator/Setup/Build All (Milestones 1-2)")]
+        [MenuItem("Elevator/Setup/Build All")]
         public static void BuildAll()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -56,10 +58,14 @@ namespace Elevator.EditorTools
             // Generated art + assets + prefabs first (all persisted before any scene work).
             GetWhiteSprite();
             GetCircleSprite();
+            GetRingSprite();
+            ImportIcons();
             Assets a = CreateAssets();
             CreateTearPrefab(a.TearData);
             CreateEnemyAssetsAndPrefabs();
             CreateHubAssets();
+            CreateItemAssets();
+            CreateSkillAssets();
             ConfigureFlow();
             AssetDatabase.SaveAssets();
 
@@ -67,12 +73,14 @@ namespace Elevator.EditorTools
             string sandbox = CreateSandboxScene();
             string hub = BuildHubScene();
             string floor01 = BuildFloor01Scene();
+            string practice = BuildPracticeScene();
 
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(bootstrap, true),
                 new EditorBuildSettingsScene(hub, true),
                 new EditorBuildSettingsScene(floor01, true),
+                new EditorBuildSettingsScene(practice, true),
                 new EditorBuildSettingsScene(sandbox, true)
             };
 
@@ -91,8 +99,8 @@ namespace Elevator.EditorTools
 
             var entries = new List<(int, string)>
             {
-                // Tutorial has no scene yet: it shares the practice sandbox for now.
-                (-2, "Sandbox_Player"), (-1, "Sandbox_Player"),
+                // Tutorial has no scene yet: it uses the old player sandbox for now.
+                (-2, "Sandbox_Player"), (-1, "Floor_M1_Practice"),
                 (1, "Floor_01"), (2, "Floor_02"), (3, "Floor_03"), (4, "Floor_04"), (5, "Floor_05_Boss")
             };
             SerializedProperty floors = so.FindProperty("floors");
@@ -788,6 +796,212 @@ namespace Elevator.EditorTools
             Vector3 s = rock.transform.localScale;
             col.size = new Vector2(1f / s.x, 1f / s.y);
         }
+
+        // =============================================================== items & skills
+
+        private const string IconsDir = Root + "/Art/Icons";
+
+        private static void ImportIcons()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { IconsDir }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                if (importer.textureType == TextureImporterType.Sprite && importer.spritePixelsPerUnit == 64f) continue;
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = 64f;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+        }
+
+        private static void CreateItemAssets()
+        {
+            ItemData cloak = DefineItem("Item_MagicCloak", "magic_cloak", "Magic Cloak", "Item_MagicCloak",
+                "Light as smoke. Faster and deadlier, but your recovery window after a hit is slightly shorter.",
+                new StatModifier(StatType.MoveSpeed, ModifierType.Percentage, 20f),
+                new StatModifier(StatType.AttackDamage, ModifierType.Percentage, 10f),
+                new StatModifier(StatType.DefenseInvulnerability, ModifierType.Percentage, -5f));
+            ItemData battery = DefineItem("Item_OverchargedBattery", "overcharged_battery", "Overcharged Battery", "Item_OverchargedBattery",
+                "Your tears crackle. Fires much faster, hits slightly softer. (Room lightning on mini-game clear: coming with the mini-game milestone.)",
+                new StatModifier(StatType.AttackRate, ModifierType.Percentage, 30f),
+                new StatModifier(StatType.AttackDamage, ModifierType.Percentage, -10f));
+            ItemData watch = DefineItem("Item_BrokenWatch", "broken_watch", "Broken Watch", "Item_BrokenWatch",
+                "Time hesitates around you. Longer recovery after hits, heavier steps. (Low-health time slow: coming with the enemy time-scale milestone.)",
+                new StatModifier(StatType.DefenseInvulnerability, ModifierType.Percentage, 25f),
+                new StatModifier(StatType.MoveSpeed, ModifierType.Percentage, -10f));
+
+            var db = Load<ItemDatabaseSO>(DataItems + "/ItemDatabase.asset");
+            db.Items = new List<ItemData> { cloak, battery, watch };
+            EditorUtility.SetDirty(db);
+        }
+
+        private static ItemData DefineItem(string asset, string id, string displayName, string icon, string description,
+                                           params StatModifier[] modifiers)
+        {
+            var item = GetOrCreate<ItemData>(DataItems, asset);
+            item.Id = id;
+            item.ItemName = displayName;
+            item.Icon = LoadSprite($"{IconsDir}/{icon}.png");
+            item.Description = description;
+            item.Modifiers = modifiers;
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        private static void CreateSkillAssets()
+        {
+            int enemies = LayerMask.GetMask(EnemyLayer);
+            int obstacles = LayerMask.GetMask(ObstaclesLayer);
+            var shake = Load<CameraShakeChannelSO>(DataEvents + "/CameraShake.asset");
+
+            var dash = GetOrCreate<MirrorDashSkill>(DataSkills, "Skill_MirrorDash");
+            dash.SkillName = "Mirror Dash";
+            dash.Icon = LoadSprite(IconsDir + "/Skill_MirrorDash.png");
+            dash.Description = "Dash in your move direction. A mirror decoy stays behind and draws enemy aggro for 2s.";
+            dash.Slot = SkillSlot.Mobility;
+            dash.Cooldown = 2.5f;
+            dash.TargetRegistry = Load<Core.Targeting.TargetRegistrySO>(DataRun + "/TargetRegistry.asset");
+            EditorUtility.SetDirty(dash);
+
+            var emp = GetOrCreate<EmpStunSkill>(DataSkills, "Skill_EMP");
+            emp.SkillName = "EMP Blast";
+            emp.Icon = LoadSprite(IconsDir + "/Skill_EMP.png");
+            emp.Description = "Stuns every enemy within 3m for 2.5s.";
+            emp.Slot = SkillSlot.Control;
+            emp.Cooldown = 6f;
+            emp.TargetMask = enemies;
+            emp.RingSprite = GetRingSprite();
+            emp.CameraShake = shake;
+            EditorUtility.SetDirty(emp);
+
+            var cable = GetOrCreate<SteelCableSkill>(DataSkills, "Skill_SteelCable");
+            cable.SkillName = "Steel Cable";
+            cable.Icon = LoadSprite(IconsDir + "/Skill_SteelCable.png");
+            cable.Description = "Hooks the first enemy in your facing direction and yanks it. Slamming it into a wall deals bonus damage.";
+            cable.Slot = SkillSlot.Utility;
+            cable.Cooldown = 4f;
+            cable.HitMask = enemies | obstacles;
+            cable.WallMask = obstacles;
+            cable.LineMaterial = GetUnlitMaterial("Mat_Particle", GetWhiteSprite().texture);
+            EditorUtility.SetDirty(cable);
+
+            Define("Enemy_PracticeDummy", "practice_dummy", "Assets/Sprites/enemy_chaser.png", new Color(0.6f, 0.75f, 0.9f), 1.1f, 0.38f,
+                   hp: 300f, speed: 1f, accel: 10f, resist: 0f, contact: 10f, knock: 6f,
+                   Load<ChaserBehaviourSO>(DataEnemies + "/Behaviour_Chaser.asset"), null, null);
+        }
+
+        // =============================================================== practice room (-1)
+
+        private static string BuildPracticeScene()
+        {
+            string path = ScenesDir + "/Floor_M1_Practice.unity";
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(scene);
+            Assets a = CreateAssets();
+            var tearPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsDir + "/Tear.prefab").GetComponent<Projectile>();
+            var enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsEnemies + "/Enemy.prefab");
+
+            Transform systems = new GameObject("--- Systems").transform;
+            Transform environment = new GameObject("--- Environment").transform;
+            Transform actors = new GameObject("--- Actors").transform;
+            Transform pickups = new GameObject("--- Pickups").transform;
+            Transform cameras = new GameObject("--- Cameras").transform;
+            Transform ui = new GameObject("--- UI").transform;
+
+            BuildArena(environment, 10f, 6f);
+            AddGlobalLight(environment);
+            CreateRock(environment, new Vector2(-6f, 3.5f));
+            CreateRock(environment, new Vector2(6.5f, 3f));
+            CreateRock(environment, new Vector2(5.5f, -3.5f));
+
+            var sign = new GameObject("Sign");
+            sign.transform.SetParent(environment, false);
+            sign.transform.position = new Vector2(0f, 5.2f);
+            var signText = sign.AddComponent<TextMeshPro>();
+            signText.text = "PRACTICE RANGE  -1";
+            signText.fontSize = 6f;
+            signText.alignment = TextAlignmentOptions.Center;
+            signText.color = new Color(1f, 0.8f, 0.45f, 0.8f);
+            signText.rectTransform.sizeDelta = new Vector2(10f, 1.2f);
+            signText.sortingOrder = -5;
+
+            SkillData[] skills =
+            {
+                Load<SkillData>(DataSkills + "/Skill_MirrorDash.asset"),
+                Load<SkillData>(DataSkills + "/Skill_EMP.asset"),
+                Load<SkillData>(DataSkills + "/Skill_SteelCable.asset")
+            };
+            GameObject player = BuildPlayer(actors, a, tearPrefab, skills);
+            player.transform.position = new Vector2(0f, -0.5f);
+            BuildCamera(cameras, a, player.transform);
+            BuildHud(ui, a);
+
+            var numbers = new GameObject("DamageNumberSpawner").AddComponent<DamageNumberSpawner>();
+            numbers.transform.SetParent(systems, false);
+            Set(numbers, "channel", a.DamageNumbers);
+
+            // Items on the floor
+            CreateItemPickup(pickups, Load<ItemData>(DataItems + "/Item_MagicCloak.asset"), new Vector2(-3f, -3.5f));
+            CreateItemPickup(pickups, Load<ItemData>(DataItems + "/Item_OverchargedBattery.asset"), new Vector2(0f, -3.5f));
+            CreateItemPickup(pickups, Load<ItemData>(DataItems + "/Item_BrokenWatch.asset"), new Vector2(3f, -3.5f));
+            CreatePickup<HealthPickup>(pickups, "Pickup_Heal", new Vector2(7.5f, -1.5f), new Color(0.5f, 1f, 0.5f));
+
+            // Slow practice dummies to test EMP / cable / decoy aggro.
+            var dummy = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_PracticeDummy.asset");
+            foreach (Vector2 pos in new[] { new Vector2(-7f, 1f), new Vector2(7f, 0.5f), new Vector2(0f, 4f) })
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab, scene);
+                go.transform.SetParent(actors, false);
+                go.transform.position = pos;
+                Set(go.GetComponent<EnemyBase>(), "definition", dummy);
+            }
+
+            EditorSceneManager.SaveScene(scene, path);
+            EditorSceneManager.CloseScene(scene, true);
+            return path;
+        }
+
+        private static void CreateItemPickup(Transform parent, ItemData item, Vector2 position)
+        {
+            var go = new GameObject($"ItemPickup_{item.Id}");
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+
+            var shadowGo = new GameObject("Shadow");
+            shadowGo.transform.SetParent(go.transform, false);
+            shadowGo.transform.localPosition = new Vector3(0f, -0.38f, 0f);
+            shadowGo.transform.localScale = new Vector3(0.7f, 0.22f, 1f);
+            var shadow = shadowGo.AddComponent<SpriteRenderer>();
+            shadow.sprite = GetCircleSprite();
+            shadow.color = new Color(0f, 0f, 0f, 0.35f);
+            shadow.sortingOrder = 6;
+
+            var iconGo = new GameObject("Icon");
+            iconGo.transform.SetParent(go.transform, false);
+            var icon = iconGo.AddComponent<SpriteRenderer>();
+            icon.sprite = item.Icon;
+            icon.sortingOrder = 8;
+            if (item.Icon != null) FitSprite(icon, 0.8f, 0.8f);
+
+            var col = go.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = 0.45f;
+
+            var pickup = go.AddComponent<ItemPickup2D>();
+            Set(pickup, "item", item);
+            Set(pickup, "iconRenderer", icon);
+            Set(pickup, "shadow", shadow);
+        }
+
+        private static Sprite GetRingSprite() => GetGeneratedSprite("Ring", 128, (x, y) =>
+        {
+            float dx = x - 63.5f, dy = y - 63.5f;
+            float d = Mathf.Sqrt(dx * dx + dy * dy);
+            return d <= 63f && d >= 55f;
+        });
 
         // =============================================================== helpers
 

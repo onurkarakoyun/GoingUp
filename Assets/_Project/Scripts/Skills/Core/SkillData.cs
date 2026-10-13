@@ -1,0 +1,35 @@
+using Elevator.Input;
+using UnityEngine;
+
+namespace Elevator.Skills
+{
+    /// <summary>
+    /// Active skill asset. Holds tuning + presentation; Execute performs the effect.
+    /// Skills keep no per-cast state on the asset (spawned helpers own their state).
+    /// </summary>
+    public abstract class SkillData : ScriptableObject
+    {
+        [Header("Presentation")]
+        public string SkillName = "Skill";
+        public Sprite Icon;
+        [TextArea(2, 4)] public string Description;
+
+        [Header("Rules")]
+        public SkillSlot Slot = SkillSlot.Mobility;
+        [Min(0f)] public float Cooldown = 3f;
+
+        /// <summary>Performs the skill. Returns true if the cooldown should start.</summary>
+        public abstract bool Execute(GameObject caster);
+
+        public static string KeyLabel(SkillSlot slot)
+        {
+            switch (slot)
+            {
+                case SkillSlot.Mobility: return "SPACE";
+                case SkillSlot.Control: return "Q";
+                case SkillSlot.Utility: return "E";
+                default: return slot.ToString();
+            }
+        }
+    }
+}

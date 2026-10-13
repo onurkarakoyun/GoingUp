@@ -1,0 +1,82 @@
+using DG.Tweening;
+using Elevator.Input;
+using Elevator.Skills;
+using UnityEngine;
+
+namespace Elevator.UI
+{
+    /// <summary>Bottom bar with the Space / Q / E slots. Reads the shared loadout state each frame.</summary>
+    public sealed class SkillBarHUD : MonoBehaviour
+    {
+        [SerializeField] private SkillLoadoutStateSO loadout;
+        [Tooltip("Index 0 = Space (Mobility), 1 = Q (Control), 2 = E (Utility).")]
+        [SerializeField] private SkillSlotView[] slots = new SkillSlotView[SkillLoadoutStateSO.SlotCount];
+        [SerializeField] private Color emptyIconColor = new Color(1f, 1f, 1f, 0.12f);
+        [SerializeField] private Color readyFrameColor = new Color(1f, 0.82f, 0.45f);
+        [SerializeField] private Color coolingFrameColor = new Color(0.35f, 0.32f, 0.3f);
+
+        private readonly bool[] _wasCooling = new bool[SkillLoadoutStateSO.SlotCount];
+
+        private void OnEnable()
+        {
+            if (loadout == null) return;
+            loadout.SlotChanged += RefreshSlot;
+            loadout.SkillCast += OnCast;
+            for (int i = 0; i < slots.Length; i++) RefreshSlot(i);
+        }
+
+        private void OnDisable()
+        {
+            if (loadout == null) return;
+            loadout.SlotChanged -= RefreshSlot;
+            loadout.SkillCast -= OnCast;
+        }
+
+        private void RefreshSlot(int i)
+        {
+            SkillSlotView view = slots[i];
+            if (view == null) return;
+            SkillData skill = loadout.GetSkill(i);
+
+            view.KeyLabel.text = SkillData.KeyLabel((SkillSlot)i);
+            view.Icon.sprite = skill != null ? skill.Icon : null;
+            view.Icon.color = skill != null ? Color.white : emptyIconColor;
+            view.CooldownFill.fillAmount = 0f;
+            if (view.SecondsLabel != null) view.SecondsLabel.text = string.Empty;
+        }
+
+        private void Update()
+        {
+            if (loadout == null) return;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                SkillSlotView view = slots[i];
+                if (view == null) continue;
+
+                float fill = loadout.GetCooldown01(i);
+                bool cooling = fill > 0f;
+                view.CooldownFill.fillAmount = fill;
+                if (view.SecondsLabel != null)
+                {
+                    float remaining = loadout.GetRemaining(i);
+                    view.SecondsLabel.text = cooling ? Mathf.CeilToInt(remaining).ToString() : string.Empty;
+                }
+                if (view.Frame != null) view.Frame.color = cooling || loadout.GetSkill(i) == null ? coolingFrameColor : readyFrameColor;
+
+                if (_wasCooling[i] && !cooling) Punch(view.transform, 0.15f); // ready again
+                _wasCooling[i] = cooling;
+            }
+        }
+
+        private void OnCast(int i)
+        {
+            if (slots[i] != null) Punch(slots[i].transform, -0.12f);
+        }
+
+        private static void Punch(Transform t, float amount)
+        {
+            t.DOComplete();
+            t.DOPunchScale(Vector3.one * amount, 0.25f, 6, 0.6f).SetLink(t.gameObject);
+        }
+    }
+}

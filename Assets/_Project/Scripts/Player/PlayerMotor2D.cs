@@ -16,11 +16,17 @@ namespace Elevator.Player
         [SerializeField] private PlayerStatsSO stats;
 
         private Rigidbody2D _rb;
+        private PlayerStatManager _statManager;
         private float _controlLockedUntil;
+        private float _dashUntil;
+        private Vector2 _dashVelocity;
         private bool _canMove = true;
 
         public Vector2 Velocity => _rb.linearVelocity;
         public Vector2 LastMoveDirection { get; private set; } = Vector2.down;
+        public bool IsDashing => Time.time < _dashUntil;
+
+        private float MoveSpeed => _statManager != null ? _statManager.MoveSpeed : stats.MoveSpeed;
 
         /// <summary>Disable during cutscenes, death or mini-game lockouts.</summary>
         public bool CanMove
@@ -36,6 +42,7 @@ namespace Elevator.Player
         private void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
+            _statManager = GetComponent<PlayerStatManager>();
             _rb.bodyType = RigidbodyType2D.Dynamic;
             _rb.gravityScale = 0f;
             _rb.freezeRotation = true;
@@ -46,9 +53,23 @@ namespace Elevator.Player
 
         private void OnEnable() => input.EnableGameplay();
 
+        /// <summary>Fixed-velocity burst that overrides input (Mirror Dash).</summary>
+        public void Dash(Vector2 velocity, float duration)
+        {
+            _dashVelocity = velocity;
+            _dashUntil = Time.time + duration;
+            _rb.linearVelocity = velocity;
+        }
+
         private void FixedUpdate()
         {
-            Vector2 desired = _canMove ? input.Move * stats.MoveSpeed : Vector2.zero;
+            if (IsDashing)
+            {
+                _rb.linearVelocity = _dashVelocity;
+                return;
+            }
+
+            Vector2 desired = _canMove ? input.Move * MoveSpeed : Vector2.zero;
             if (desired.sqrMagnitude > 0.0001f) LastMoveDirection = desired.normalized;
 
             bool recovering = Time.time < _controlLockedUntil;
@@ -60,6 +81,7 @@ namespace Elevator.Player
 
         public void ApplyKnockback(Vector2 impulse)
         {
+            if (IsDashing) return;
             _rb.linearVelocity = Vector2.zero;
             _rb.AddForce(impulse, ForceMode2D.Impulse);
             _controlLockedUntil = Time.time + stats.KnockbackRecovery;

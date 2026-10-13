@@ -27,11 +27,6 @@ namespace Elevator.Player
 
             if (hasStoredHealth) _health.Initialize(data.MaxHealth, data.CurrentHealth);
             else _health.Initialize(stats.MaxHealth, stats.MaxHealth);
-
-            if (TryGetComponent(out InvulnerabilityWindow iFrames))
-            {
-                iFrames.Duration = stats.InvulnerabilitySeconds;
-            }
         }
 
         private void OnEnable() => _health.Changed += OnChanged;

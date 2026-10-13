@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Floor_01.unity
     guid: c70ff1fbff786594690b74366af55a64
   - enabled: 1
+    path: Assets/_Project/Scenes/Floor_M1_Practice.unity
+    guid: 758bf64988e37f840984c7ff9554ce99
+  - enabled: 1
     path: Assets/_Project/Scenes/Sandbox_Player.unity
     guid: afdd3f7c32221d549a4ea62935baa9ae
   m_configObjects:

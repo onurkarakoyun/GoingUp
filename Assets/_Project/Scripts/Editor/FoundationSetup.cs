@@ -7,6 +7,7 @@ using Elevator.Core.Targeting;
 using UnityEngine.Rendering.Universal;
 using Elevator.Input;
 using Elevator.Items;
+using Elevator.Skills;
 using Elevator.Player;
 using Elevator.Save;
 using Elevator.UI;
@@ -33,6 +34,8 @@ namespace Elevator.EditorTools
         internal const string DataInput = Root + "/Data/Input";
         internal const string DataRun = Root + "/Data/Run";
         internal const string DataGameFlow = Root + "/Data/GameFlow";
+        internal const string DataItems = Root + "/Data/Items";
+        internal const string DataSkills = Root + "/Data/Skills";
         internal const string PrefabsDir = Root + "/Prefabs/Combat";
         internal const string ScenesDir = Root + "/Scenes";
 
@@ -93,6 +96,10 @@ namespace Elevator.EditorTools
             public GameFlowConfigSO GameFlowConfig;
             public TargetRegistrySO TargetRegistry;
             public VoidEventChannelSO EnemyDied;
+            public ItemCollectedChannelSO ItemCollected;
+            public StatsChangedChannelSO StatsChanged;
+            public ItemDatabaseSO ItemDatabase;
+            public SkillLoadoutStateSO SkillLoadout;
         }
 
         internal static Assets CreateAssets()
@@ -116,7 +123,11 @@ namespace Elevator.EditorTools
                 SaveService = GetOrCreate<JsonSaveServiceSO>(DataRun, "JsonSaveService"),
                 GameFlowConfig = GetOrCreate<GameFlowConfigSO>(DataGameFlow, "GameFlowConfig"),
                 TargetRegistry = GetOrCreate<TargetRegistrySO>(DataRun, "TargetRegistry"),
-                EnemyDied = GetOrCreate<VoidEventChannelSO>(DataEvents, "EnemyDied")
+                EnemyDied = GetOrCreate<VoidEventChannelSO>(DataEvents, "EnemyDied"),
+                ItemCollected = GetOrCreate<ItemCollectedChannelSO>(DataEvents, "ItemCollected"),
+                StatsChanged = GetOrCreate<StatsChangedChannelSO>(DataEvents, "PlayerStatsChanged"),
+                ItemDatabase = GetOrCreate<ItemDatabaseSO>(DataItems, "ItemDatabase"),
+                SkillLoadout = GetOrCreate<SkillLoadoutStateSO>(DataSkills, "SkillLoadoutState")
             };
 
             var controls = AssetDatabase.LoadAssetAtPath<InputActionAsset>(Root + "/Input/GameControls.inputactions");
@@ -273,7 +284,7 @@ namespace Elevator.EditorTools
             col.size = new Vector2(size.x / s.x, size.y / s.y);
         }
 
-        internal static GameObject BuildPlayer(Transform parent, Assets a, Projectile tearPrefab)
+        internal static GameObject BuildPlayer(Transform parent, Assets a, Projectile tearPrefab, SkillData[] startingSkills = null)
         {
             var player = new GameObject("Player") { tag = "Player" };
             player.transform.SetParent(parent, false);
@@ -312,8 +323,24 @@ namespace Elevator.EditorTools
             Set(sync, "runState", a.RunState);
             Set(sync, "stats", a.PlayerStats);
 
-            var defense = player.AddComponent<PlayerDefense>();
-            Set(defense, "stats", a.PlayerStats);
+            var statManager = player.AddComponent<PlayerStatManager>();
+            Set(statManager, "baseStats", a.PlayerStats);
+            Set(statManager, "itemDatabase", a.ItemDatabase);
+            Set(statManager, "runState", a.RunState);
+            Set(statManager, "itemCollectedChannel", a.ItemCollected);
+            Set(statManager, "statsChangedChannel", a.StatsChanged);
+
+            var skills = player.AddComponent<PlayerSkillController>();
+            Set(skills, "input", a.InputReader);
+            Set(skills, "loadoutState", a.SkillLoadout);
+            if (startingSkills != null)
+            {
+                var skillSo = new SerializedObject(skills);
+                SerializedProperty list = skillSo.FindProperty("startingSkills");
+                list.arraySize = startingSkills.Length;
+                for (int i = 0; i < startingSkills.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = startingSkills[i];
+                skillSo.ApplyModifiedPropertiesWithoutUndo();
+            }
 
             var motor = player.AddComponent<PlayerMotor2D>();
             Set(motor, "input", a.InputReader);
@@ -446,13 +473,59 @@ namespace Elevator.EditorTools
             scaler.matchWidthOrHeight = 0.5f;
 
             Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            Sprite knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            var panelColor = new Color(0.06f, 0.05f, 0.05f, 0.72f);
+            var amber = new Color(1f, 0.8f, 0.45f);
 
+            // ---------------- Left: collected items ----------------
+            RectTransform left = CreatePanel(canvasGo.transform, "Left_Items", uiSprite, panelColor,
+                new Vector2(0f, 0.5f), new Vector2(28f, 60f), new Vector2(110f, 560f));
+            CreateHeader(left, "ITEMS", amber);
+            var gridGo = new GameObject("Grid", typeof(RectTransform));
+            gridGo.transform.SetParent(left, false);
+            var gridRt = (RectTransform)gridGo.transform;
+            gridRt.anchorMin = new Vector2(0f, 0f);
+            gridRt.anchorMax = new Vector2(1f, 1f);
+            gridRt.offsetMin = new Vector2(12f, 12f);
+            gridRt.offsetMax = new Vector2(-12f, -46f);
+            var grid = gridGo.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(76f, 76f);
+            grid.spacing = new Vector2(8f, 10f);
+            grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            grid.childAlignment = TextAnchor.UpperCenter;
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 1;
+            var items = left.gameObject.AddComponent<ItemListHUD>();
+            Set(items, "statsChanged", a.StatsChanged);
+            Set(items, "itemCollected", a.ItemCollected);
+            Set(items, "container", gridRt);
+            Set(items, "frameSprite", uiSprite);
+
+            // ---------------- Right: stats & bonuses ----------------
+            RectTransform right = CreatePanel(canvasGo.transform, "Right_Stats", uiSprite, panelColor,
+                new Vector2(1f, 0.5f), new Vector2(-28f, 60f), new Vector2(300f, 420f));
+            var statsTextGo = new GameObject("StatsText", typeof(RectTransform));
+            statsTextGo.transform.SetParent(right, false);
+            var statsText = statsTextGo.AddComponent<TextMeshProUGUI>();
+            statsText.fontSize = 24f;
+            statsText.alignment = TextAlignmentOptions.TopLeft;
+            statsText.richText = true;
+            statsText.color = new Color(0.92f, 0.9f, 0.86f);
+            statsText.raycastTarget = false;
+            statsText.text = "BONUSES\nnone";
+            Stretch(statsText.rectTransform, 18f);
+            var statsHud = right.gameObject.AddComponent<StatsPanelHUD>();
+            Set(statsHud, "statsChanged", a.StatsChanged);
+            Set(statsHud, "text", statsText);
+
+            // ---------------- Bottom: health bar ----------------
             var bar = new GameObject("HealthBar", typeof(RectTransform));
             bar.transform.SetParent(canvasGo.transform, false);
             var barRt = (RectTransform)bar.transform;
-            barRt.anchorMin = barRt.anchorMax = barRt.pivot = new Vector2(0f, 1f);
-            barRt.anchoredPosition = new Vector2(40f, -40f);
-            barRt.sizeDelta = new Vector2(420f, 38f);
+            barRt.anchorMin = barRt.anchorMax = new Vector2(0.5f, 0f);
+            barRt.pivot = new Vector2(0.5f, 0f);
+            barRt.anchoredPosition = new Vector2(0f, 156f);
+            barRt.sizeDelta = new Vector2(420f, 34f);
 
             Image background = CreateImage(bar.transform, "Background", uiSprite, new Color(0.08f, 0.06f, 0.06f, 0.9f), false);
             Stretch(background.rectTransform, 0f);
@@ -465,7 +538,7 @@ namespace Elevator.EditorTools
             labelGo.transform.SetParent(bar.transform, false);
             var label = labelGo.AddComponent<TextMeshProUGUI>();
             label.text = "100 / 100";
-            label.fontSize = 24f;
+            label.fontSize = 22f;
             label.fontStyle = FontStyles.Bold;
             label.alignment = TextAlignmentOptions.Center;
             label.color = Color.white;
@@ -478,6 +551,131 @@ namespace Elevator.EditorTools
             Set(hud, "chip", chip);
             Set(hud, "label", label);
             Set(hud, "shakeTarget", barRt);
+
+            // ---------------- Bottom: skill bar ----------------
+            var skillBar = new GameObject("SkillBar", typeof(RectTransform));
+            skillBar.transform.SetParent(canvasGo.transform, false);
+            var skillRt = (RectTransform)skillBar.transform;
+            skillRt.anchorMin = skillRt.anchorMax = new Vector2(0.5f, 0f);
+            skillRt.pivot = new Vector2(0.5f, 0f);
+            skillRt.anchoredPosition = new Vector2(0f, 28f);
+            skillRt.sizeDelta = new Vector2(3 * 104f + 2 * 18f, 104f);
+            var row = skillBar.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 18f;
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = row.childControlHeight = false;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+
+            var views = new SkillSlotView[3];
+            for (int i = 0; i < 3; i++) views[i] = CreateSkillSlot(skillBar.transform, i, uiSprite, knob, amber);
+            var skillHud = skillBar.AddComponent<SkillBarHUD>();
+            Set(skillHud, "loadout", a.SkillLoadout);
+            var skillSo = new SerializedObject(skillHud);
+            SerializedProperty slots = skillSo.FindProperty("slots");
+            slots.arraySize = 3;
+            for (int i = 0; i < 3; i++) slots.GetArrayElementAtIndex(i).objectReferenceValue = views[i];
+            skillSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static RectTransform CreatePanel(Transform parent, string name, Sprite sprite, Color color,
+                                                 Vector2 anchor, Vector2 offset, Vector2 size)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
+            rt.anchoredPosition = offset;
+            rt.sizeDelta = size;
+            var bg = go.AddComponent<Image>();
+            bg.sprite = sprite;
+            bg.type = Image.Type.Sliced;
+            bg.color = color;
+            bg.raycastTarget = false;
+            return rt;
+        }
+
+        private static void CreateHeader(RectTransform panel, string text, Color color)
+        {
+            var go = new GameObject("Header", typeof(RectTransform));
+            go.transform.SetParent(panel, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -8f);
+            rt.sizeDelta = new Vector2(0f, 32f);
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.text = text;
+            tmp.fontSize = 22f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = color;
+            tmp.raycastTarget = false;
+        }
+
+        private static SkillSlotView CreateSkillSlot(Transform parent, int index, Sprite frameSprite, Sprite round, Color amber)
+        {
+            var go = new GameObject($"Slot_{index}", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            ((RectTransform)go.transform).sizeDelta = new Vector2(104f, 104f);
+
+            Image frame = CreateImage(go.transform, "Frame", frameSprite, amber, false);
+            Stretch(frame.rectTransform, 0f);
+            Image back = CreateImage(go.transform, "Back", frameSprite, new Color(0.07f, 0.06f, 0.06f, 0.95f), false);
+            Stretch(back.rectTransform, 4f);
+
+            var iconGo = new GameObject("Icon", typeof(RectTransform));
+            iconGo.transform.SetParent(go.transform, false);
+            var icon = iconGo.AddComponent<Image>();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            Stretch(icon.rectTransform, 12f);
+
+            var fillGo = new GameObject("Cooldown", typeof(RectTransform));
+            fillGo.transform.SetParent(go.transform, false);
+            var fill = fillGo.AddComponent<Image>();
+            fill.sprite = frameSprite; // square radial wipe over the whole slot
+            fill.color = new Color(0f, 0f, 0f, 0.75f);
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Radial360;
+            fill.fillOrigin = (int)Image.Origin360.Top;
+            fill.fillClockwise = false;
+            fill.fillAmount = 0f;
+            fill.raycastTarget = false;
+            Stretch(fill.rectTransform, 4f);
+
+            TextMeshProUGUI seconds = CreateLabel(go.transform, "Seconds", 36f, TextAlignmentOptions.Center, Color.white);
+            Stretch(seconds.rectTransform, 0f);
+
+            TextMeshProUGUI key = CreateLabel(go.transform, "Key", 18f, TextAlignmentOptions.Center, amber);
+            var keyRt = key.rectTransform;
+            keyRt.anchorMin = new Vector2(0f, 0f);
+            keyRt.anchorMax = new Vector2(1f, 0f);
+            keyRt.pivot = new Vector2(0.5f, 1f);
+            keyRt.anchoredPosition = new Vector2(0f, -2f);
+            keyRt.sizeDelta = new Vector2(0f, 24f);
+            key.fontStyle = FontStyles.Bold;
+
+            var view = go.AddComponent<SkillSlotView>();
+            Set(view, "icon", icon);
+            Set(view, "cooldownFill", fill);
+            Set(view, "keyLabel", key);
+            Set(view, "secondsLabel", seconds);
+            Set(view, "frame", frame);
+            return view;
+        }
+
+        private static TextMeshProUGUI CreateLabel(Transform parent, string name, float size, TextAlignmentOptions align, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.fontSize = size;
+            tmp.alignment = align;
+            tmp.color = color;
+            tmp.raycastTarget = false;
+            tmp.text = string.Empty;
+            return tmp;
         }
 
         internal static Image CreateImage(Transform parent, string name, Sprite sprite, Color color, bool filled)
@@ -524,7 +722,7 @@ namespace Elevator.EditorTools
 
         internal static void EnsureFolders()
         {
-            foreach (string folder in new[] { DataEvents, DataPlayer, DataCombat, DataInput, DataRun, DataGameFlow, PrefabsDir, ScenesDir })
+            foreach (string folder in new[] { DataEvents, DataPlayer, DataCombat, DataInput, DataRun, DataGameFlow, DataItems, DataSkills, PrefabsDir, ScenesDir })
             {
                 string[] parts = folder.Split('/');
                 string current = parts[0];

@@ -5,7 +5,10 @@
         "Elevator.Core",
         "Elevator.Combat",
         "Unity.TextMeshPro",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Elevator.Items",
+        "Elevator.Skills",
+        "Elevator.Input"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
