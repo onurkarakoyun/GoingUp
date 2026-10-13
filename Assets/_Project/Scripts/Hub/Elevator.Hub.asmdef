@@ -1,0 +1,17 @@
+{
+    "name": "Elevator.Hub",
+    "rootNamespace": "Elevator.Hub",
+    "references": [
+        "Elevator.Core",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

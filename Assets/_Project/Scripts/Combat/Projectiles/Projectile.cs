@@ -1,0 +1,88 @@
+using System;
+using UnityEngine;
+
+namespace Elevator.Combat
+{
+    /// <summary>
+    /// Pooled straight-flying projectile (tears, enemy shots). Needs a kinematic
+    /// Rigidbody2D and a trigger Collider2D.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody2D))]
+    public sealed class Projectile : MonoBehaviour
+    {
+        private Rigidbody2D _rb;
+        private ProjectileDataSO _data;
+        private Faction _faction;
+        private GameObject _owner;
+        private float _damage;
+        private float _despawnAt;
+        private Vector2 _direction;
+        private Action<Projectile> _release;
+        private bool _active;
+
+        private void Awake()
+        {
+            _rb = GetComponent<Rigidbody2D>();
+            _rb.bodyType = RigidbodyType2D.Kinematic;
+            _rb.gravityScale = 0f;
+            _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        }
+
+        public void Launch(ProjectileDataSO data, Vector2 position, Vector2 direction, Faction faction,
+                           GameObject owner, float damageMultiplier, Action<Projectile> release)
+        {
+            _data = data;
+            _faction = faction;
+            _owner = owner;
+            _damage = data.Damage * damageMultiplier;
+            _direction = direction.normalized;
+            _release = release;
+            _despawnAt = Time.time + data.Lifetime;
+            _active = true;
+
+            transform.position = position;
+            _rb.position = position;
+            _rb.linearVelocity = _direction * data.Speed;
+        }
+
+        private void Update()
+        {
+            if (_active && Time.time >= _despawnAt) Despawn();
+        }
+
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (!_active) return;
+
+            IDamageable target = FindDamageable(other);
+            if (target != null)
+            {
+                if (target.Faction == _faction) return; // pass through allies
+                target.TakeDamage(new DamageInfo(_damage, _direction, _data.KnockbackForce,
+                                                 other.ClosestPoint(transform.position), _faction, _owner));
+                Despawn();
+                return;
+            }
+
+            bool isObstacle = !other.isTrigger && (_data.ObstacleMask.value & (1 << other.gameObject.layer)) != 0;
+            if (isObstacle) Despawn();
+        }
+
+        private static IDamageable FindDamageable(Collider2D other)
+        {
+            if (other.TryGetComponent(out IDamageable direct)) return direct;
+            Rigidbody2D body = other.attachedRigidbody;
+            return body != null && body.TryGetComponent(out IDamageable viaBody) ? viaBody : null;
+        }
+
+        private void Despawn()
+        {
+            if (!_active) return;
+            _active = false;
+            _rb.linearVelocity = Vector2.zero;
+
+            if (_release != null) _release(this);
+            else Destroy(gameObject);
+        }
+    }
+}

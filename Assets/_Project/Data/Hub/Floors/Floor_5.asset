@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 392a5a38da7fe5e448aa537b41adb8cd, type: 3}
+  m_Name: Floor_5
+  m_EditorClassIdentifier: Elevator.Hub::Elevator.Hub.ElevatorFloorSO
+  FloorNumber: 5
+  Label: 5
+  DisplayName: The Elevator Chamber
+  PreRunOnly: 0
+  RequiredRepairItemId: repair_button_floor5
+  MirrorTint: {r: 1, g: 0.2, b: 0.15, a: 1}
+  MirrorFog: {r: 0.2, g: 0.02, b: 0.02, a: 1}
+  MirrorDoorFrame: {fileID: 5751086044790840679, guid: 46f6e97fcafeb0b4e96a1765e14afa9a, type: 3}

@@ -1,0 +1,16 @@
+{
+    "name": "Elevator.Combat",
+    "rootNamespace": "Elevator.Combat",
+    "references": [
+        "Elevator.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

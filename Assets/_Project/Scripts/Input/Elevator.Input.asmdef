@@ -1,0 +1,17 @@
+{
+    "name": "Elevator.Input",
+    "rootNamespace": "Elevator.Input",
+    "references": [
+        "Elevator.Core",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

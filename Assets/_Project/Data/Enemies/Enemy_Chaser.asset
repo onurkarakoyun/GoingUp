@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 166c45c6cb3c4914ba6c84510d139d4d, type: 3}
+  m_Name: Enemy_Chaser
+  m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.EnemyDefinitionSO
+  Id: chaser
+  Sprite: {fileID: 1588443674849565670, guid: 9a7d2f3de1c9acc4f9eef34488a46871, type: 3}
+  Tint: {r: 1, g: 1, b: 1, a: 1}
+  Scale: 1
+  ColliderRadius: 0.35
+  MaxHealth: 25
+  MoveSpeed: 3.2
+  Acceleration: 25
+  KnockbackResistance: 0
+  ContactDamage: 10
+  ContactKnockback: 7
+  ProjectilePrefab: {fileID: 0}
+  ProjectileData: {fileID: 0}
+  Behaviour: {fileID: 11400000, guid: 4953dcbe9df58a24fa106e3a052aa281, type: 2}

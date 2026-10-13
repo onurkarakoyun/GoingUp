@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 392a5a38da7fe5e448aa537b41adb8cd, type: 3}
+  m_Name: Floor_M2
+  m_EditorClassIdentifier: Elevator.Hub::Elevator.Hub.ElevatorFloorSO
+  FloorNumber: -2
+  Label: -2
+  DisplayName: Tutorial
+  PreRunOnly: 1
+  RequiredRepairItemId: 
+  MirrorTint: {r: 0.6, g: 0.9, b: 0.9, a: 1}
+  MirrorFog: {r: 0.05, g: 0.12, b: 0.12, a: 1}
+  MirrorDoorFrame: {fileID: 3295849965854480376, guid: fd5a39c12c36dc74db6442d9099485c2, type: 3}

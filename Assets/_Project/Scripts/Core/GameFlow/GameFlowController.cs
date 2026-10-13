@@ -1,0 +1,186 @@
+using Elevator.Core.Events;
+using Elevator.Core.GameFlow.States;
+using Elevator.Core.Save;
+using Elevator.Core.Scenes;
+using UnityEngine;
+
+namespace Elevator.Core.GameFlow
+{
+    /// <summary>
+    /// Lives in the persistent Bootstrap scene. Listens to request channels and drives
+    /// the game state machine. Gameplay systems never call this directly.
+    /// </summary>
+    public sealed class GameFlowController : MonoBehaviour
+    {
+        [Header("Config & Services")]
+        [SerializeField] private GameFlowConfigSO config;
+        [SerializeField] private SaveServiceSO saveService;
+        [SerializeField] private RunStateSO runState;
+        [SerializeField] private ScreenFaderBase fader;
+
+        [Header("Request Channels (listened)")]
+        [SerializeField] private VoidEventChannelSO startRunRequested;
+        [SerializeField] private IntEventChannelSO enterFloorRequested;
+        [SerializeField] private VoidEventChannelSO miniBossDefeated;
+        [SerializeField] private VoidEventChannelSO reachedElevator;
+        [SerializeField] private VoidEventChannelSO finalBossDefeated;
+        [SerializeField] private VoidEventChannelSO playerDied;
+
+        [Header("Broadcast Channels (raised)")]
+        [SerializeField] private GameStateChannelSO gameStateChanged;
+
+        private GameFlowStateMachine _machine;
+        private GameFlowContext _context;
+        private bool _busy;
+
+        public GameState CurrentState => _machine?.Current?.Id ?? GameState.Boot;
+
+        private void Awake()
+        {
+            _context = new GameFlowContext(config, new SceneLoader(), saveService, runState);
+            _machine = new GameFlowStateMachine();
+            _machine.StateChanged += OnStateChanged;
+        }
+
+        private void OnEnable()
+        {
+            Subscribe(startRunRequested, OnStartRunRequested);
+            if (enterFloorRequested != null) enterFloorRequested.Raised += OnEnterFloorRequested;
+            Subscribe(miniBossDefeated, OnMiniBossDefeated);
+            Subscribe(reachedElevator, OnReachedElevator);
+            Subscribe(finalBossDefeated, OnFinalBossDefeated);
+            Subscribe(playerDied, OnPlayerDied);
+        }
+
+        private void OnDisable()
+        {
+            Unsubscribe(startRunRequested, OnStartRunRequested);
+            if (enterFloorRequested != null) enterFloorRequested.Raised -= OnEnterFloorRequested;
+            Unsubscribe(miniBossDefeated, OnMiniBossDefeated);
+            Unsubscribe(reachedElevator, OnReachedElevator);
+            Unsubscribe(finalBossDefeated, OnFinalBossDefeated);
+            Unsubscribe(playerDied, OnPlayerDied);
+        }
+
+        private void Start()
+        {
+            runState.Clear();
+            if (fader != null) fader.SetOpaque(config.DefaultFadeColor);
+            _ = GoHomeAsync();
+        }
+
+        // ---------- Request handlers ----------
+
+        private void OnStartRunRequested()
+        {
+            if (_busy) return;
+
+            // A saved run restarts from the start of its saved floor.
+            if (saveService.TryLoad(out RunSaveData data))
+            {
+                runState.LoadRun(data);
+                _ = TransitionAsync(new FloorState(_context, data.CurrentFloor), config.FloorEnterFadeColor);
+                return;
+            }
+            _ = TransitionAsync(new HubState(_context), config.DefaultFadeColor);
+        }
+
+        private void OnEnterFloorRequested(int floor)
+        {
+            if (_busy) return;
+            if (!config.IsRunFloor(floor) && runState.HasActiveRun)
+            {
+                Debug.LogWarning($"[GameFlow] Floor {floor} is only available before a run starts.");
+                return;
+            }
+            _ = TransitionAsync(new FloorState(_context, floor), config.FloorEnterFadeColor);
+        }
+
+        private void OnMiniBossDefeated()
+        {
+            if (_busy || CurrentState != GameState.Floor) return;
+            _ = _machine.ChangeStateAsync(new EscapeState()); // same scene, no fade
+        }
+
+        private void OnReachedElevator()
+        {
+            if (_busy) return;
+            if (CurrentState != GameState.Escape && CurrentState != GameState.Floor) return;
+
+            if (runState.HasActiveRun)
+            {
+                runState.Data.HighestClearedFloor = Mathf.Max(runState.Data.HighestClearedFloor, runState.Data.CurrentFloor);
+            }
+            _ = TransitionAsync(new HubState(_context), config.DefaultFadeColor);
+        }
+
+        private void OnFinalBossDefeated()
+        {
+            _ = EndRunAsync(GameState.Victory, config.VictoryDelaySeconds);
+        }
+
+        private void OnPlayerDied()
+        {
+            if (CurrentState == GameState.GameOver) return;
+            _ = EndRunAsync(GameState.GameOver, config.GameOverDelaySeconds);
+        }
+
+        // ---------- Transitions ----------
+
+        private async Awaitable TransitionAsync(IGameState next, Color fadeColor)
+        {
+            if (_busy) return;
+            _busy = true;
+            try
+            {
+                if (fader != null) await fader.FadeOutAsync(fadeColor, config.FadeDuration);
+                await _machine.ChangeStateAsync(next);
+                if (fader != null) await fader.FadeInAsync(config.FadeDuration);
+            }
+            finally
+            {
+                _busy = false;
+            }
+        }
+
+        private Awaitable GoHomeAsync()
+        {
+            IGameState home = config.Home == HomeState.MainMenu
+                ? new MainMenuState(_context)
+                : new HubState(_context);
+            return TransitionAsync(home, config.DefaultFadeColor);
+        }
+
+        private async Awaitable EndRunAsync(GameState endState, float delay)
+        {
+            if (_busy) return;
+            _busy = true;
+            try
+            {
+                await _machine.ChangeStateAsync(new RunEndState(_context, endState, delay));
+            }
+            finally
+            {
+                _busy = false;
+            }
+            await GoHomeAsync();
+        }
+
+        private void OnStateChanged(GameState state)
+        {
+            if (gameStateChanged != null) gameStateChanged.Raise(state);
+        }
+
+        // ---------- Helpers ----------
+
+        private static void Subscribe(VoidEventChannelSO channel, System.Action handler)
+        {
+            if (channel != null) channel.Raised += handler;
+        }
+
+        private static void Unsubscribe(VoidEventChannelSO channel, System.Action handler)
+        {
+            if (channel != null) channel.Raised -= handler;
+        }
+    }
+}

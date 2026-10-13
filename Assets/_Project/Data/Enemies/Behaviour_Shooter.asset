@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdc355cb6b236a3439f9bf865c10674d, type: 3}
+  m_Name: Behaviour_Shooter
+  m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.ShooterBehaviourSO
+  MinRange: 3.5
+  MaxRange: 6.5
+  StrafeSpeedScale: 0.6
+  StrafeSwitchSeconds: 1.6
+  FireInterval: 1.6
+  WindUp: 0.25
+  ShotsPerBurst: 1
+  SpreadDegrees: 0

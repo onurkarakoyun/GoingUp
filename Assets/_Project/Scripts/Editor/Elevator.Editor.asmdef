@@ -1,0 +1,31 @@
+{
+    "name": "Elevator.Editor",
+    "rootNamespace": "Elevator.EditorTools",
+    "references": [
+        "Elevator.Core",
+        "Elevator.Combat",
+        "Elevator.Input",
+        "Elevator.Player",
+        "Elevator.Items",
+        "Elevator.UI",
+        "Elevator.Save",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Elevator.Enemies",
+        "Elevator.Hub",
+        "Unity.RenderPipelines.Universal.2D.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

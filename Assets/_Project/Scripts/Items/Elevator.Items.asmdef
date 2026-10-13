@@ -1,0 +1,17 @@
+{
+    "name": "Elevator.Items",
+    "rootNamespace": "Elevator.Items",
+    "references": [
+        "Elevator.Core",
+        "Elevator.Combat"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

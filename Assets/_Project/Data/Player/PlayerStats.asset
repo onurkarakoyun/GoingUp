@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bb1efbc22455c142a54df9b620045cd, type: 3}
+  m_Name: PlayerStats
+  m_EditorClassIdentifier: Elevator.Player::Elevator.Player.PlayerStatsSO
+  MaxHealth: 100
+  Defense: 0
+  InvulnerabilitySeconds: 1
+  MoveSpeed: 6
+  Acceleration: 60
+  Deceleration: 45
+  KnockbackRecovery: 0.15
+  FireRate: 3
+  DamageMultiplier: 1

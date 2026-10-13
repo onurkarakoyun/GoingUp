@@ -1,0 +1,94 @@
+using System;
+using DG.Tweening;
+using Elevator.Core.Interaction;
+using TMPro;
+using UnityEngine;
+
+namespace Elevator.Hub
+{
+    /// <summary>Physical in-world floor button. Missing buttons render as an empty socket.</summary>
+    [RequireComponent(typeof(Collider2D))]
+    public sealed class ElevatorButton : MonoBehaviour, IWorldClickable
+    {
+        [SerializeField] private ElevatorFloorSO floor;
+
+        [Header("Visuals")]
+        [SerializeField] private SpriteRenderer socket;
+        [SerializeField] private Sprite installedSprite;
+        [SerializeField] private Sprite missingSprite;
+        [SerializeField] private TMP_Text label;
+        [SerializeField] private SpriteRenderer glow;
+
+        [Header("Colors")]
+        [SerializeField] private Color availableLabel = new Color(1f, 0.85f, 0.55f);
+        [SerializeField] private Color lockedLabel = new Color(0.45f, 0.4f, 0.35f);
+        [SerializeField] private Color lockedTint = new Color(0.6f, 0.6f, 0.6f);
+
+        private Collider2D _collider;
+        private FloorButtonState _state = FloorButtonState.Missing;
+        private Vector3 _baseScale;
+
+        public ElevatorFloorSO Floor => floor;
+        public FloorButtonState State => _state;
+        public bool IsInteractable => _state != FloorButtonState.Missing;
+
+        public event Action<ElevatorButton> Pressed;
+
+        private void Awake()
+        {
+            _collider = GetComponent<Collider2D>();
+            _baseScale = transform.localScale;
+            if (glow != null) glow.enabled = false;
+        }
+
+        public void SetState(FloorButtonState state)
+        {
+            _state = state;
+            bool installed = state != FloorButtonState.Missing;
+
+            socket.sprite = installed ? installedSprite : missingSprite;
+            socket.color = state == FloorButtonState.Locked ? lockedTint : Color.white;
+            _collider.enabled = installed;
+
+            if (label != null)
+            {
+                label.gameObject.SetActive(installed);
+                label.text = floor != null ? floor.Label : "?";
+                label.color = state == FloorButtonState.Available ? availableLabel : lockedLabel;
+            }
+            if (glow != null) glow.enabled = false;
+        }
+
+        public void OnPointerEnter()
+        {
+            if (_state != FloorButtonState.Available) return;
+            transform.DOKill();
+            transform.DOScale(_baseScale * 1.08f, 0.1f).SetLink(gameObject);
+            if (glow != null) glow.enabled = true;
+        }
+
+        public void OnPointerExit()
+        {
+            transform.DOKill();
+            transform.DOScale(_baseScale, 0.1f).SetLink(gameObject);
+            if (glow != null) glow.enabled = false;
+        }
+
+        public void OnPointerClick()
+        {
+            transform.DOKill(complete: true);
+            transform.localScale = _baseScale;
+
+            if (_state != FloorButtonState.Available)
+            {
+                // Denied: short rattle.
+                transform.DOShakePosition(0.25f, new Vector3(0.05f, 0f, 0f), 30, 0f, false, true).SetLink(gameObject);
+                return;
+            }
+
+            // Pressed in: sink and come back.
+            transform.DOScale(_baseScale * 0.85f, 0.06f).SetLoops(2, LoopType.Yoyo).SetLink(gameObject);
+            Pressed?.Invoke(this);
+        }
+    }
+}

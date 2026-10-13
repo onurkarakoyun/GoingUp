@@ -1,0 +1,79 @@
+using Elevator.Core.Events;
+using UnityEngine;
+
+namespace Elevator.Hub
+{
+    /// <summary>
+    /// Hub flow: button press, cabin shake, mirror sequence, then a floor request.
+    /// GameFlow (Bootstrap) answers the request; the hub never loads scenes itself.
+    /// </summary>
+    public sealed class ElevatorHubController : MonoBehaviour
+    {
+        [SerializeField] private ElevatorPanel panel;
+        [SerializeField] private MirrorPortal mirror;
+        [SerializeField] private CabinShaker shaker;
+        [SerializeField] private Camera hubCamera;
+
+        [Header("Channels")]
+        [SerializeField] private IntEventChannelSO enterFloorRequested;
+
+        [Header("Audio (optional)")]
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioClip dingClip;
+
+        private bool _busy;
+        private Vector3 _cameraRest;
+        private float _orthoRest;
+
+        private void Awake()
+        {
+            if (hubCamera == null) hubCamera = Camera.main;
+            _cameraRest = hubCamera.transform.position;
+            _orthoRest = hubCamera.orthographicSize;
+        }
+
+        private void OnEnable() => panel.FloorSelected += OnFloorSelected;
+        private void OnDisable() => panel.FloorSelected -= OnFloorSelected;
+
+        private async void OnFloorSelected(ElevatorFloorSO floor)
+        {
+            if (_busy) return;
+            _busy = true;
+
+            try
+            {
+                if (audioSource != null && dingClip != null) audioSource.PlayOneShot(dingClip);
+                panel.SetDisplay(floor.Label);
+                if (shaker != null) shaker.Shake();
+
+                await mirror.PlayAsync(floor, hubCamera);
+                if (this == null) return;
+
+                if (enterFloorRequested != null && enterFloorRequested.HasListeners)
+                {
+                    enterFloorRequested.Raise(floor.FloorNumber);
+                    return; // the hub scene is about to unload
+                }
+
+                Debug.LogWarning("[Hub] No GameFlow listening (hub opened without Bootstrap). Resetting.");
+                await Awaitable.WaitForSecondsAsync(0.6f);
+                if (this == null) return;
+                ResetView();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception);
+                ResetView();
+            }
+        }
+
+        private void ResetView()
+        {
+            hubCamera.transform.position = _cameraRest;
+            hubCamera.orthographicSize = _orthoRest;
+            mirror.ResetReflection();
+            panel.Refresh();
+            _busy = false;
+        }
+    }
+}

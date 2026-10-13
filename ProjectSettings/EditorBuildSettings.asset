@@ -6,8 +6,18 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
+    path: Assets/_Project/Scenes/Bootstrap.unity
+    guid: c13bb1f14c484b34fb7370f268176d18
+  - enabled: 1
+    path: Assets/_Project/Scenes/ElevatorHub.unity
+    guid: e988da3d50a7a67468c857ea40bde2d9
+  - enabled: 1
+    path: Assets/_Project/Scenes/Floor_01.unity
+    guid: c70ff1fbff786594690b74366af55a64
+  - enabled: 1
+    path: Assets/_Project/Scenes/Sandbox_Player.unity
+    guid: afdd3f7c32221d549a4ea62935baa9ae
   m_configObjects:
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

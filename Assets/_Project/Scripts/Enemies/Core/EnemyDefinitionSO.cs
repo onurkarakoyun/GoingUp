@@ -1,0 +1,37 @@
+using Elevator.Combat;
+using UnityEngine;
+
+namespace Elevator.Enemies
+{
+    /// <summary>
+    /// Everything that makes an enemy type. One generic enemy prefab + a definition = one enemy.
+    /// Behaviour is a swappable ScriptableObject strategy.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Elevator/Enemies/Enemy Definition", fileName = "Enemy_")]
+    public sealed class EnemyDefinitionSO : ScriptableObject
+    {
+        [Header("Identity")]
+        public string Id = "enemy";
+        public Sprite Sprite;
+        public Color Tint = Color.white;
+        [Min(0.1f)] public float Scale = 1f;
+        [Min(0.05f)] public float ColliderRadius = 0.4f;
+
+        [Header("Stats")]
+        [Min(1f)] public float MaxHealth = 30f;
+        [Min(0f)] public float MoveSpeed = 2.5f;
+        [Min(0f)] public float Acceleration = 20f;
+        [Range(0f, 1f)] public float KnockbackResistance = 0f;
+
+        [Header("Contact")]
+        [Min(0f)] public float ContactDamage = 10f;
+        [Min(0f)] public float ContactKnockback = 8f;
+
+        [Header("Ranged (optional)")]
+        public Projectile ProjectilePrefab;
+        public ProjectileDataSO ProjectileData;
+
+        [Header("Behaviour")]
+        public EnemyBehaviourSO Behaviour;
+    }
+}

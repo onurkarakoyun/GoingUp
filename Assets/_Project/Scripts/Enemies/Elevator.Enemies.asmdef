@@ -1,0 +1,17 @@
+{
+    "name": "Elevator.Enemies",
+    "rootNamespace": "Elevator.Enemies",
+    "references": [
+        "Elevator.Core",
+        "Elevator.Combat"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

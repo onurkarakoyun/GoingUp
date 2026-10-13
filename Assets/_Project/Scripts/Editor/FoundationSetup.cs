@@ -1,0 +1,619 @@
+using System.Collections.Generic;
+using Elevator.Combat;
+using Elevator.Core.Events;
+using Elevator.Core.GameFlow;
+using Elevator.Core.Save;
+using Elevator.Core.Targeting;
+using UnityEngine.Rendering.Universal;
+using Elevator.Input;
+using Elevator.Items;
+using Elevator.Player;
+using Elevator.Save;
+using Elevator.UI;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Elevator.EditorTools
+{
+    /// <summary>
+    /// Idempotent setup for Milestone 1: creates data assets, the tear prefab,
+    /// the Bootstrap scene and a player sandbox scene. Safe to run repeatedly.
+    /// </summary>
+    internal static class FoundationSetup
+    {
+        internal const string Root = "Assets/_Project";
+        internal const string DataEvents = Root + "/Data/Events";
+        internal const string DataPlayer = Root + "/Data/Player";
+        internal const string DataCombat = Root + "/Data/Combat";
+        internal const string DataInput = Root + "/Data/Input";
+        internal const string DataRun = Root + "/Data/Run";
+        internal const string DataGameFlow = Root + "/Data/GameFlow";
+        internal const string PrefabsDir = Root + "/Prefabs/Combat";
+        internal const string ScenesDir = Root + "/Scenes";
+
+        internal const string ObstaclesLayer = "Obstacles";
+        internal const string InteractableLayer = "Interactable";
+
+        /// <summary>Milestone 1 only. Superseded by ProjectSetup.BuildAll (menu: Elevator/Setup).</summary>
+        internal static void Run()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            // Start from an empty scene so the scenes we overwrite are not open.
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            EnsureLayer(ObstaclesLayer);
+            EnsureLayer(InteractableLayer);
+            EnsureFolders();
+
+            var a = CreateAssets();
+            CreateTearPrefab(a.TearData);
+            AssetDatabase.SaveAssets();
+
+            // The sandbox is built additively: NewScene(Single) unloads "unused" assets,
+            // which would destroy the asset references the builders assign.
+            string bootstrapPath = CreateBootstrapScene();
+            string sandboxPath = CreateSandboxScene();
+
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(bootstrapPath, true),
+                new EditorBuildSettingsScene(sandboxPath, true)
+            };
+
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.OpenScene(sandboxPath, OpenSceneMode.Single);
+            Debug.Log("[Elevator] Milestone 1 setup complete. Open Sandbox_Player and press Play.");
+        }
+
+        // ------------------------------------------------------------------ assets
+
+        internal sealed class Assets
+        {
+            public HealthChangedChannelSO PlayerHealthChanged;
+            public DamageNumberChannelSO DamageNumbers;
+            public CameraShakeChannelSO CameraShake;
+            public VoidEventChannelSO PlayerDied;
+            public VoidEventChannelSO StartRunRequested;
+            public IntEventChannelSO EnterFloorRequested;
+            public VoidEventChannelSO MiniBossDefeated;
+            public VoidEventChannelSO ReachedElevator;
+            public VoidEventChannelSO FinalBossDefeated;
+            public GameStateChannelSO GameStateChanged;
+            public PlayerStatsSO PlayerStats;
+            public InputReaderSO InputReader;
+            public ProjectileDataSO TearData;
+            public RunStateSO RunState;
+            public JsonSaveServiceSO SaveService;
+            public GameFlowConfigSO GameFlowConfig;
+            public TargetRegistrySO TargetRegistry;
+            public VoidEventChannelSO EnemyDied;
+        }
+
+        internal static Assets CreateAssets()
+        {
+            var a = new Assets
+            {
+                PlayerHealthChanged = GetOrCreate<HealthChangedChannelSO>(DataEvents, "PlayerHealthChanged"),
+                DamageNumbers = GetOrCreate<DamageNumberChannelSO>(DataEvents, "DamageNumbers"),
+                CameraShake = GetOrCreate<CameraShakeChannelSO>(DataEvents, "CameraShake"),
+                PlayerDied = GetOrCreate<VoidEventChannelSO>(DataEvents, "PlayerDied"),
+                StartRunRequested = GetOrCreate<VoidEventChannelSO>(DataEvents, "StartRunRequested"),
+                EnterFloorRequested = GetOrCreate<IntEventChannelSO>(DataEvents, "EnterFloorRequested"),
+                MiniBossDefeated = GetOrCreate<VoidEventChannelSO>(DataEvents, "MiniBossDefeated"),
+                ReachedElevator = GetOrCreate<VoidEventChannelSO>(DataEvents, "ReachedElevator"),
+                FinalBossDefeated = GetOrCreate<VoidEventChannelSO>(DataEvents, "FinalBossDefeated"),
+                GameStateChanged = GetOrCreate<GameStateChannelSO>(DataEvents, "GameStateChanged"),
+                PlayerStats = GetOrCreate<PlayerStatsSO>(DataPlayer, "PlayerStats"),
+                InputReader = GetOrCreate<InputReaderSO>(DataInput, "InputReader"),
+                TearData = GetOrCreate<ProjectileDataSO>(DataCombat, "TearData"),
+                RunState = GetOrCreate<RunStateSO>(DataRun, "RunState"),
+                SaveService = GetOrCreate<JsonSaveServiceSO>(DataRun, "JsonSaveService"),
+                GameFlowConfig = GetOrCreate<GameFlowConfigSO>(DataGameFlow, "GameFlowConfig"),
+                TargetRegistry = GetOrCreate<TargetRegistrySO>(DataRun, "TargetRegistry"),
+                EnemyDied = GetOrCreate<VoidEventChannelSO>(DataEvents, "EnemyDied")
+            };
+
+            var controls = AssetDatabase.LoadAssetAtPath<InputActionAsset>(Root + "/Input/GameControls.inputactions");
+            if (controls == null) Debug.LogError("[Elevator] GameControls.inputactions not found.");
+            Set(a.InputReader, "actions", controls);
+
+            a.TearData.ObstacleMask = LayerMask.GetMask("Default", ObstaclesLayer);
+            EditorUtility.SetDirty(a.TearData);
+
+            return a;
+        }
+
+        internal static void ConfigureGameFlow(GameFlowConfigSO config)
+        {
+            var so = new SerializedObject(config);
+            SerializedProperty floors = so.FindProperty("floors");
+            if (floors.arraySize == 0)
+            {
+                var entries = new List<(int, string)>
+                {
+                    (-2, "Floor_M2_Tutorial"), (-1, "Floor_M1_Practice"),
+                    (1, "Floor_01"), (2, "Floor_02"), (3, "Floor_03"), (4, "Floor_04"), (5, "Floor_05_Boss")
+                };
+                floors.arraySize = entries.Count;
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    SerializedProperty e = floors.GetArrayElementAtIndex(i);
+                    e.FindPropertyRelative("FloorNumber").intValue = entries[i].Item1;
+                    e.FindPropertyRelative("SceneName").stringValue = entries[i].Item2;
+                }
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        internal static void CreateTearPrefab(ProjectileDataSO data)
+        {
+            string path = PrefabsDir + "/Tear.prefab";
+            var go = new GameObject("Tear");
+            try
+            {
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = LoadSprite("Assets/Sprites/tear_projectile.png");
+                sr.sortingOrder = 20;
+                go.transform.localScale = Vector3.one * 0.6f;
+
+                var rb = go.AddComponent<Rigidbody2D>();
+                rb.bodyType = RigidbodyType2D.Kinematic;
+                rb.gravityScale = 0f;
+
+                var col = go.AddComponent<CircleCollider2D>();
+                col.isTrigger = true;
+                col.radius = 0.15f;
+
+                go.AddComponent<Projectile>();
+                PrefabUtility.SaveAsPrefabAsset(go, path);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        // ------------------------------------------------------------------ scenes
+
+        internal static string CreateBootstrapScene()
+        {
+            // Builds into the empty scene opened by Run(). Saving it first makes the
+            // following additive scene creation legal.
+            string path = ScenesDir + "/Bootstrap.unity";
+            Scene scene = SceneManager.GetActiveScene();
+            EditorSceneManager.SaveScene(scene, path);
+            Assets a = CreateAssets();
+
+            var flow = new GameObject("GameFlowController").AddComponent<GameFlowController>();
+            Set(flow, "config", a.GameFlowConfig);
+            Set(flow, "saveService", a.SaveService);
+            Set(flow, "runState", a.RunState);
+            Set(flow, "startRunRequested", a.StartRunRequested);
+            Set(flow, "enterFloorRequested", a.EnterFloorRequested);
+            Set(flow, "miniBossDefeated", a.MiniBossDefeated);
+            Set(flow, "reachedElevator", a.ReachedElevator);
+            Set(flow, "finalBossDefeated", a.FinalBossDefeated);
+            Set(flow, "playerDied", a.PlayerDied);
+            Set(flow, "gameStateChanged", a.GameStateChanged);
+
+            EditorSceneManager.SaveScene(scene, path);
+            return path;
+        }
+
+        internal static string CreateSandboxScene()
+        {
+            string path = ScenesDir + "/Sandbox_Player.unity";
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(scene);
+            Assets a = CreateAssets();
+            var tearPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsDir + "/Tear.prefab").GetComponent<Projectile>();
+
+            Transform systems = new GameObject("--- Systems").transform;
+            Transform environment = new GameObject("--- Environment").transform;
+            Transform actors = new GameObject("--- Actors").transform;
+            Transform cameras = new GameObject("--- Cameras").transform;
+            Transform ui = new GameObject("--- UI").transform;
+
+            BuildArena(environment);
+            AddGlobalLight(environment);
+            GameObject player = BuildPlayer(actors, a, tearPrefab);
+            BuildCamera(cameras, a, player.transform);
+            BuildTestProps(actors, a);
+            BuildHud(ui, a);
+
+            var spawner = new GameObject("DamageNumberSpawner").AddComponent<DamageNumberSpawner>();
+            spawner.transform.SetParent(systems, false);
+            Set(spawner, "channel", a.DamageNumbers);
+
+            EditorSceneManager.SaveScene(scene, path);
+            EditorSceneManager.CloseScene(scene, true);
+            return path;
+        }
+
+        internal static void BuildArena(Transform parent, float halfW = 9f, float halfH = 5f)
+        {
+            const float thickness = 1f;
+
+            var floor = new GameObject("Floor");
+            floor.transform.SetParent(parent, false);
+            var floorSr = floor.AddComponent<SpriteRenderer>();
+            floorSr.sprite = LoadSprite("Assets/Sprites/isaac_dungeon_floor.png");
+            floorSr.sortingOrder = -100;
+            FitSprite(floorSr, halfW * 2f, halfH * 2f);
+
+            int obstacles = LayerMask.NameToLayer(ObstaclesLayer);
+            Sprite wallSprite = LoadSprite("Assets/Sprites/dungeon_wall.png");
+            CreateWall(parent, "Wall_Top", new Vector2(0f, halfH + thickness / 2f), new Vector2(halfW * 2f + thickness * 2f, thickness), obstacles, wallSprite);
+            CreateWall(parent, "Wall_Bottom", new Vector2(0f, -halfH - thickness / 2f), new Vector2(halfW * 2f + thickness * 2f, thickness), obstacles, wallSprite);
+            CreateWall(parent, "Wall_Left", new Vector2(-halfW - thickness / 2f, 0f), new Vector2(thickness, halfH * 2f), obstacles, wallSprite);
+            CreateWall(parent, "Wall_Right", new Vector2(halfW + thickness / 2f, 0f), new Vector2(thickness, halfH * 2f), obstacles, wallSprite);
+        }
+
+        internal static void CreateWall(Transform parent, string name, Vector2 position, Vector2 size, int layer, Sprite sprite)
+        {
+            var wall = new GameObject(name) { layer = layer };
+            wall.transform.SetParent(parent, false);
+            wall.transform.position = position;
+
+            var sr = wall.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = new Color(0.55f, 0.5f, 0.45f);
+            sr.sortingOrder = -50;
+            FitSprite(sr, size.x, size.y);
+
+            var col = wall.AddComponent<BoxCollider2D>();
+            // Collider is in local space; compensate for the visual scale.
+            Vector3 s = wall.transform.localScale;
+            col.size = new Vector2(size.x / s.x, size.y / s.y);
+        }
+
+        internal static GameObject BuildPlayer(Transform parent, Assets a, Projectile tearPrefab)
+        {
+            var player = new GameObject("Player") { tag = "Player" };
+            player.transform.SetParent(parent, false);
+
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(player.transform, false);
+            var sr = visual.AddComponent<SpriteRenderer>();
+            sr.sprite = LoadSprite("Assets/Sprites/player.png");
+            sr.sortingOrder = 10;
+
+            var muzzle = new GameObject("Muzzle");
+            muzzle.transform.SetParent(player.transform, false);
+            muzzle.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+
+            player.AddComponent<Rigidbody2D>();
+            var col = player.AddComponent<CircleCollider2D>();
+            col.radius = 0.35f;
+
+            var health = player.AddComponent<Health>();
+            Set(health, "faction", Faction.Player);
+            Set(health, "maxHealth", a.PlayerStats.MaxHealth);
+            Set(health, "healthChangedChannel", a.PlayerHealthChanged);
+            Set(health, "damageNumberChannel", a.DamageNumbers);
+            Set(health, "diedChannel", a.PlayerDied);
+
+            var iFrames = player.AddComponent<InvulnerabilityWindow>();
+            Set(iFrames, "blinkRenderer", sr);
+
+            var hit = player.AddComponent<HitFeedback>();
+            Set(hit, "flashRenderer", sr);
+            Set(hit, "flashColor", new Color(1f, 0.2f, 0.2f));
+            Set(hit, "punchTarget", visual.transform);
+            Set(hit, "cameraShakeChannel", a.CameraShake);
+
+            var sync = player.AddComponent<PlayerHealthRunSync>();
+            Set(sync, "runState", a.RunState);
+            Set(sync, "stats", a.PlayerStats);
+
+            var defense = player.AddComponent<PlayerDefense>();
+            Set(defense, "stats", a.PlayerStats);
+
+            var motor = player.AddComponent<PlayerMotor2D>();
+            Set(motor, "input", a.InputReader);
+            Set(motor, "stats", a.PlayerStats);
+
+            var launcher = player.AddComponent<ProjectileLauncher>();
+            Set(launcher, "prefab", tearPrefab);
+            Set(launcher, "data", a.TearData);
+            Set(launcher, "faction", Faction.Player);
+            Set(launcher, "muzzle", muzzle.transform);
+
+            var shooter = player.AddComponent<PlayerShooter>();
+            Set(shooter, "input", a.InputReader);
+            Set(shooter, "stats", a.PlayerStats);
+            Set(shooter, "recoilTarget", visual.transform);
+            SetLayerMask(shooter, "pointerBlockMask", LayerMask.GetMask(InteractableLayer));
+
+            var registrant = player.AddComponent<TargetRegistrant>();
+            Set(registrant, "registry", a.TargetRegistry);
+
+            var death = player.AddComponent<PlayerDeathHandler>();
+            Set(death, "motor", motor);
+            Set(death, "shooter", shooter);
+            Set(death, "visual", visual);
+
+            return player;
+        }
+
+        internal static void BuildCamera(Transform parent, Assets a, Transform target)
+        {
+            var rig = new GameObject("CameraRig");
+            rig.transform.SetParent(parent, false);
+            rig.transform.position = new Vector3(0f, 0f, -10f);
+            var follow = rig.AddComponent<CameraFollow2D>();
+            Set(follow, "target", target);
+
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            camGo.transform.SetParent(rig.transform, false);
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 6f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.05f, 0.04f, 0.05f);
+            camGo.AddComponent<AudioListener>();
+
+            var shaker = camGo.AddComponent<CameraShaker>();
+            Set(shaker, "channel", a.CameraShake);
+        }
+
+        internal static void BuildTestProps(Transform parent, Assets a)
+        {
+            CreateDummy(parent, "Dummy_Hits20", new Vector2(-4f, 2f), "Assets/Sprites/enemy_chaser.png", 20f, 60f, a);
+            CreateDummy(parent, "Dummy_Hits10", new Vector2(4f, 2f), "Assets/Sprites/enemy_floating_heart.png", 10f, 40f, a);
+
+            CreatePickup<MaxHealthPickup>(parent, "Pickup_MaxHealth", new Vector2(-4f, -3f), Color.white);
+            CreatePickup<HealthPickup>(parent, "Pickup_Heal", new Vector2(4f, -3f), new Color(0.5f, 1f, 0.5f));
+
+            // Stand-in for a mini-game console: mouse fire is blocked while hovering it.
+            var console = new GameObject("Console_Placeholder") { layer = LayerMask.NameToLayer(InteractableLayer) };
+            console.transform.SetParent(parent, false);
+            console.transform.position = new Vector2(0f, 3.5f);
+            var sr = console.AddComponent<SpriteRenderer>();
+            sr.sprite = LoadSprite("Assets/Sprites/door_frame.png");
+            sr.color = new Color(0.3f, 0.8f, 1f);
+            sr.sortingOrder = 5;
+            var box = console.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+        }
+
+        internal static void CreateDummy(Transform parent, string name, Vector2 position, string spritePath,
+                                        float contactDamage, float hp, Assets a)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = LoadSprite(spritePath);
+            sr.sortingOrder = 9;
+
+            go.AddComponent<CircleCollider2D>().radius = 0.4f;
+
+            var health = go.AddComponent<Health>();
+            Set(health, "faction", Faction.Enemy);
+            Set(health, "maxHealth", hp);
+            Set(health, "damageNumberChannel", a.DamageNumbers);
+
+            var hit = go.AddComponent<HitFeedback>();
+            Set(hit, "flashRenderer", sr);
+            Set(hit, "flashColor", Color.white);
+
+            var contact = go.AddComponent<ContactDamageDealer>();
+            Set(contact, "faction", Faction.Enemy);
+            Set(contact, "damage", contactDamage);
+
+            go.AddComponent<DestroyOnDeath>();
+        }
+
+        internal static void CreatePickup<T>(Transform parent, string name, Vector2 position, Color tint)
+            where T : HealthPickupBase
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(go.transform, false);
+            var sr = visual.AddComponent<SpriteRenderer>();
+            sr.sprite = LoadSprite("Assets/Sprites/heart_full.png");
+            sr.color = tint;
+            sr.sortingOrder = 8;
+
+            var col = go.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = 0.4f;
+
+            var pickup = go.AddComponent<T>();
+            Set(pickup, "visual", visual.transform);
+        }
+
+        internal static void BuildHud(Transform parent, Assets a)
+        {
+            var canvasGo = new GameObject("HUD_Canvas");
+            canvasGo.transform.SetParent(parent, false);
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+            var bar = new GameObject("HealthBar", typeof(RectTransform));
+            bar.transform.SetParent(canvasGo.transform, false);
+            var barRt = (RectTransform)bar.transform;
+            barRt.anchorMin = barRt.anchorMax = barRt.pivot = new Vector2(0f, 1f);
+            barRt.anchoredPosition = new Vector2(40f, -40f);
+            barRt.sizeDelta = new Vector2(420f, 38f);
+
+            Image background = CreateImage(bar.transform, "Background", uiSprite, new Color(0.08f, 0.06f, 0.06f, 0.9f), false);
+            Stretch(background.rectTransform, 0f);
+            Image chip = CreateImage(bar.transform, "Chip", uiSprite, new Color(1f, 0.9f, 0.75f), true);
+            Stretch(chip.rectTransform, 4f);
+            Image fill = CreateImage(bar.transform, "Fill", uiSprite, new Color(0.85f, 0.15f, 0.15f), true);
+            Stretch(fill.rectTransform, 4f);
+
+            var labelGo = new GameObject("Label", typeof(RectTransform));
+            labelGo.transform.SetParent(bar.transform, false);
+            var label = labelGo.AddComponent<TextMeshProUGUI>();
+            label.text = "100 / 100";
+            label.fontSize = 24f;
+            label.fontStyle = FontStyles.Bold;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            Stretch(label.rectTransform, 0f);
+
+            var hud = bar.AddComponent<HealthBarHUD>();
+            Set(hud, "channel", a.PlayerHealthChanged);
+            Set(hud, "fill", fill);
+            Set(hud, "chip", chip);
+            Set(hud, "label", label);
+            Set(hud, "shakeTarget", barRt);
+        }
+
+        internal static Image CreateImage(Transform parent, string name, Sprite sprite, Color color, bool filled)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var image = go.AddComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            if (filled)
+            {
+                image.type = Image.Type.Filled;
+                image.fillMethod = Image.FillMethod.Horizontal;
+                image.fillOrigin = (int)Image.OriginHorizontal.Left;
+                image.fillAmount = 1f;
+            }
+            else
+            {
+                image.type = Image.Type.Sliced;
+            }
+            return image;
+        }
+
+        internal static void Stretch(RectTransform rt, float inset)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(inset, inset);
+            rt.offsetMax = new Vector2(-inset, -inset);
+        }
+
+        // ------------------------------------------------------------------ helpers
+
+        internal static void AddGlobalLight(Transform parent)
+        {
+            var go = new GameObject("Global Light 2D");
+            go.transform.SetParent(parent, false);
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Global;
+            light.intensity = 1f;
+            light.color = Color.white;
+        }
+
+        internal static void EnsureFolders()
+        {
+            foreach (string folder in new[] { DataEvents, DataPlayer, DataCombat, DataInput, DataRun, DataGameFlow, PrefabsDir, ScenesDir })
+            {
+                string[] parts = folder.Split('/');
+                string current = parts[0];
+                for (int i = 1; i < parts.Length; i++)
+                {
+                    string next = current + "/" + parts[i];
+                    if (!AssetDatabase.IsValidFolder(next)) AssetDatabase.CreateFolder(current, parts[i]);
+                    current = next;
+                }
+            }
+        }
+
+        internal static T GetOrCreate<T>(string folder, string name) where T : ScriptableObject
+        {
+            string path = $"{folder}/{name}.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (existing != null) return existing;
+
+            var asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        internal static void EnsureLayer(string layerName)
+        {
+            if (LayerMask.NameToLayer(layerName) >= 0) return;
+
+            var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            SerializedProperty layers = tagManager.FindProperty("layers");
+            for (int i = 8; i < layers.arraySize; i++)
+            {
+                SerializedProperty layer = layers.GetArrayElementAtIndex(i);
+                if (string.IsNullOrEmpty(layer.stringValue))
+                {
+                    layer.stringValue = layerName;
+                    tagManager.ApplyModifiedPropertiesWithoutUndo();
+                    return;
+                }
+            }
+            Debug.LogError($"[Elevator] No free layer slot for '{layerName}'.");
+        }
+
+        internal static Sprite LoadSprite(string path)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null) Debug.LogWarning($"[Elevator] Sprite not found: {path}");
+            return sprite;
+        }
+
+        internal static void FitSprite(SpriteRenderer sr, float width, float height)
+        {
+            if (sr.sprite == null)
+            {
+                sr.transform.localScale = new Vector3(width, height, 1f);
+                return;
+            }
+            Vector2 size = sr.sprite.bounds.size;
+            sr.transform.localScale = new Vector3(width / size.x, height / size.y, 1f);
+        }
+
+        internal static void Set(Object target, string field, object value)
+        {
+            var so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(field);
+            if (p == null)
+            {
+                Debug.LogError($"[Elevator] Field '{field}' not found on {target.GetType().Name}.");
+                return;
+            }
+
+            switch (value)
+            {
+                case Object obj: p.objectReferenceValue = obj; break;
+                case float f: p.floatValue = f; break;
+                case int i: p.intValue = i; break;
+                case bool b: p.boolValue = b; break;
+                case Color c: p.colorValue = c; break;
+                case System.Enum e: p.enumValueIndex = System.Array.IndexOf(System.Enum.GetValues(e.GetType()), e); break;
+                case null: p.objectReferenceValue = null; break;
+                default: Debug.LogError($"[Elevator] Unsupported type for '{field}'."); break;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        internal static void SetLayerMask(Object target, string field, int mask)
+        {
+            var so = new SerializedObject(target);
+            so.FindProperty(field).intValue = mask;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}
