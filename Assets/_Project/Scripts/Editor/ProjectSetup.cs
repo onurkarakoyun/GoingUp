@@ -10,6 +10,7 @@ using Elevator.Input;
 using Elevator.MiniGames;
 using Elevator.Rooms;
 using Elevator.Items;
+using Elevator.Menu;
 using Elevator.Skills;
 using Elevator.UI;
 using TMPro;
@@ -77,10 +78,12 @@ namespace Elevator.EditorTools
             string hub = BuildHubScene();
             string floor01 = BuildFloor01Scene();
             string practice = BuildPracticeScene();
+            string mainMenu = BuildMainMenuScene();
 
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(bootstrap, true),
+                new EditorBuildSettingsScene(mainMenu, true),
                 new EditorBuildSettingsScene(hub, true),
                 new EditorBuildSettingsScene(floor01, true),
                 new EditorBuildSettingsScene(practice, true),
@@ -98,7 +101,8 @@ namespace Elevator.EditorTools
         {
             var config = AssetDatabase.LoadAssetAtPath<GameFlowConfigSO>(DataGameFlow + "/GameFlowConfig.asset");
             var so = new SerializedObject(config);
-            so.FindProperty("homeState").enumValueIndex = (int)HomeState.Hub;
+            so.FindProperty("homeState").enumValueIndex = (int)HomeState.MainMenu;
+            so.FindProperty("mainMenuScene").stringValue = "MainMenu";
 
             var entries = new List<(int, string)>
             {
@@ -378,6 +382,7 @@ namespace Elevator.EditorTools
             Set(flow, "saveService", a.SaveService);
             Set(flow, "runState", a.RunState);
             Set(flow, "fader", fader);
+            Set(flow, "hubRequested", GetOrCreate<VoidEventChannelSO>(DataEvents, "HubRequested"));
             Set(flow, "startRunRequested", a.StartRunRequested);
             Set(flow, "enterFloorRequested", a.EnterFloorRequested);
             Set(flow, "miniBossDefeated", a.MiniBossDefeated);
@@ -1758,6 +1763,442 @@ namespace Elevator.EditorTools
             float d = Mathf.Sqrt(dx * dx + dy * dy);
             return d <= 63f && d >= 55f;
         });
+
+        // =============================================================== main menu
+
+        private static readonly Color Rust = HexColor("#1A1412");
+        private static readonly Color Amber = HexColor("#D97724");
+        private static readonly Color Turquoise = HexColor("#40E0D0");
+        private static readonly Color WarningRed = HexColor("#E63946");
+
+        private static Color HexColor(string hex)
+        {
+            ColorUtility.TryParseHtmlString(hex, out Color c);
+            return c;
+        }
+
+        private static string BuildMainMenuScene()
+        {
+            string path = ScenesDir + "/MainMenu.unity";
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(scene);
+            Assets a = CreateAssets();
+            Sprite white = GetWhiteSprite();
+            Sprite circle = GetCircleSprite();
+
+            Transform systems = new GameObject("--- Systems").transform;
+            Transform world = new GameObject("--- World").transform;
+            Transform ui = new GameObject("--- UI").transform;
+
+            // Camera + dim global light (so the cage lamp and mirror read as light sources)
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            camGo.transform.position = new Vector3(0f, 0f, -10f);
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 5f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.black;
+            camGo.AddComponent<AudioListener>();
+
+            var globalGo = new GameObject("Global Light 2D");
+            globalGo.transform.SetParent(systems, false);
+            var global = globalGo.AddComponent<UnityEngine.Rendering.Universal.Light2D>();
+            global.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Global;
+            global.intensity = 0.55f;
+            global.color = new Color(0.9f, 0.85f, 0.8f);
+
+            SpriteRenderer Quad(string name, Transform parent, Vector2 pos, Vector2 size, Color color, int order, Sprite sprite = null)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = pos;
+                go.transform.localScale = new Vector3(size.x, size.y, 1f);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite != null ? sprite : white;
+                sr.color = color;
+                sr.sortingOrder = order;
+                return sr;
+            }
+
+            // ---------------- background wall (static)
+            var shaft = new Vector2(3.7f, -0.35f);
+            var opening = new Vector2(4.4f, 7.4f);
+
+            Transform wall = new GameObject("Background_Wall").transform;
+            wall.SetParent(world, false);
+            Quad("Wall", wall, Vector2.zero, new Vector2(20f, 12f), Rust, -100);
+            var rng = new System.Random(7);
+            for (int i = 0; i < 26; i++)
+            {
+                float x = (float)(rng.NextDouble() * 9.5 - 0.5);
+                float y = (float)(rng.NextDouble() * 10 - 5);
+                if (Mathf.Abs(x - shaft.x) < 2.7f && Mathf.Abs(y - shaft.y) < 4.3f) continue;
+                float shade = 0.06f + (float)rng.NextDouble() * 0.05f;
+                Quad($"Brick_{i}", wall, new Vector2(x, y), new Vector2(0.9f, 0.4f), new Color(shade * 1.5f, shade, shade * 0.8f), -99);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                var cable = Quad($"Cable_{i}", wall, new Vector2(2f + i * 0.9f, 4.6f - i * 0.12f), new Vector2(6f, 0.05f), new Color(0.05f, 0.04f, 0.04f), -98);
+                cable.transform.localRotation = Quaternion.Euler(0f, 0f, -4f + i * 3f);
+            }
+
+            // ---------------- shaft back (static, behind the cabin)
+            Quad("Shaft_Back", world, shaft, opening, new Color(0.03f, 0.025f, 0.02f), -95);
+            for (int i = 0; i < 2; i++) Quad($"Shaft_Cable_{i}", world, shaft + new Vector2(-0.6f + i * 1.2f, 0f), new Vector2(0.05f, opening.y), new Color(0.12f, 0.1f, 0.08f), -94);
+
+            // Mask: cabin and doors are only visible inside the opening.
+            var maskGo = new GameObject("Shaft_Mask");
+            maskGo.transform.SetParent(world, false);
+            maskGo.transform.localPosition = shaft;
+            maskGo.transform.localScale = new Vector3(opening.x, opening.y, 1f);
+            maskGo.AddComponent<SpriteMask>().sprite = white;
+
+            // ---------------- cabin group (moves on CONTINUE)
+            var cabin = new GameObject("Elevator_Cabin_Root").transform;
+            cabin.SetParent(world, false);
+            cabin.localPosition = shaft;
+            var cabinParts = new List<SpriteRenderer>();
+            SpriteRenderer CabinQuad(string name, Transform parent, Vector2 pos, Vector2 size, Color c, int order, Sprite sprite = null)
+            {
+                SpriteRenderer sr = Quad(name, parent, pos, size, c, order, sprite);
+                sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+                cabinParts.Add(sr);
+                return sr;
+            }
+            CabinQuad("Back_Wall", cabin, Vector2.zero, new Vector2(4.3f, 7.3f), new Color(0.17f, 0.12f, 0.09f), -90);
+            CabinQuad("Side_Shade_L", cabin, new Vector2(-1.9f, 0f), new Vector2(0.5f, 7.3f), new Color(0.1f, 0.07f, 0.05f), -89);
+            CabinQuad("Side_Shade_R", cabin, new Vector2(1.9f, 0f), new Vector2(0.5f, 7.3f), new Color(0.1f, 0.07f, 0.05f), -89);
+            CabinQuad("Floor", cabin, new Vector2(0f, -3.35f), new Vector2(4.3f, 0.6f), new Color(0.23f, 0.16f, 0.11f), -88);
+            CabinQuad("Handrail", cabin, new Vector2(0f, -0.4f), new Vector2(3.6f, 0.08f), new Color(0.35f, 0.3f, 0.26f), -87);
+
+            // Mirror (turquoise, cracked) + its light
+            var mirror = new GameObject("Mirror_Glow");
+            mirror.transform.SetParent(cabin, false);
+            mirror.transform.localPosition = new Vector2(-0.95f, 1.0f);
+            CabinQuad("Mirror_Frame", mirror.transform, Vector2.zero, new Vector2(1.3f, 1.7f), new Color(0.42f, 0.34f, 0.22f), -86);
+            SpriteRenderer mirrorGlass = CabinQuad("Mirror_Glass", mirror.transform, Vector2.zero, new Vector2(1.1f, 1.5f), Turquoise, -85);
+            for (int i = 0; i < 3; i++)
+            {
+                SpriteRenderer crack = CabinQuad($"Crack_{i}", mirror.transform, new Vector2(-0.1f + i * 0.12f, 0.1f - i * 0.15f), new Vector2(0.03f, 0.7f - i * 0.15f), new Color(0.05f, 0.2f, 0.2f), -84);
+                crack.transform.localRotation = Quaternion.Euler(0f, 0f, 25f - i * 30f);
+            }
+            var mirrorLightGo = new GameObject("Mirror_Light");
+            mirrorLightGo.transform.SetParent(mirror.transform, false);
+            var mirrorLight = mirrorLightGo.AddComponent<UnityEngine.Rendering.Universal.Light2D>();
+            mirrorLight.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Point;
+            mirrorLight.color = Turquoise;
+            mirrorLight.intensity = 1.6f;
+            mirrorLight.pointLightOuterRadius = 2.4f;
+            mirrorLight.pointLightInnerRadius = 0.2f;
+            var mirrorMl = mirror.AddComponent<MenuLight>();
+            Set(mirrorMl, "glowSprite", mirrorGlass);
+            Set(mirrorMl, "light2D", mirrorLight);
+            Set(mirrorMl, "idleFlickerAmount", 0.12f);
+
+            // Cage light (amber) + its light
+            var cage = new GameObject("Cage_Light");
+            cage.transform.SetParent(cabin, false);
+            cage.transform.localPosition = new Vector2(0.2f, 2.9f);
+            CabinQuad("Cord", cage.transform, new Vector2(0f, 0.45f), new Vector2(0.04f, 0.6f), new Color(0.1f, 0.08f, 0.06f), -84);
+            SpriteRenderer bulb = CabinQuad("Bulb", cage.transform, Vector2.zero, new Vector2(0.38f, 0.48f), Amber * 1.3f, -83, circle);
+            for (int i = 0; i < 3; i++) CabinQuad($"Cage_Bar_{i}", cage.transform, new Vector2(-0.14f + i * 0.14f, 0f), new Vector2(0.03f, 0.5f), new Color(0.2f, 0.15f, 0.1f), -82);
+            var cageLightGo = new GameObject("Cage_Light_2D");
+            cageLightGo.transform.SetParent(cage.transform, false);
+            var cageLight = cageLightGo.AddComponent<UnityEngine.Rendering.Universal.Light2D>();
+            cageLight.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Point;
+            cageLight.color = Amber;
+            cageLight.intensity = 1.8f;
+            cageLight.pointLightOuterRadius = 5f;
+            cageLight.pointLightInnerRadius = 0.3f;
+            var cageMl = cage.AddComponent<MenuLight>();
+            Set(cageMl, "glowSprite", bulb);
+            Set(cageMl, "light2D", cageLight);
+
+            // Small floor panel next to the operator (camera zoom target with the mirror)
+            CabinQuad("Floor_Panel", cabin, new Vector2(-1.75f, 0.35f), new Vector2(0.3f, 0.7f), new Color(0.3f, 0.25f, 0.2f), -86);
+            var zoom = new GameObject("Zoom_Target");
+            zoom.transform.SetParent(cabin, false);
+            zoom.transform.localPosition = new Vector2(-1.2f, 0.75f);
+
+            // Operator silhouette + lever
+            var op = new GameObject("Operator_Root");
+            op.transform.SetParent(cabin, false);
+            op.transform.localPosition = new Vector2(0.95f, -0.6f);
+            var opColor = new Color(0.07f, 0.055f, 0.05f);
+            CabinQuad("Legs", op.transform, new Vector2(0f, -1.8f), new Vector2(0.75f, 1.6f), opColor, -80);
+            CabinQuad("Torso", op.transform, new Vector2(0f, -0.2f), new Vector2(1.05f, 1.9f), opColor * 1.3f, -80);
+            CabinQuad("Head", op.transform, new Vector2(0f, 1.05f), new Vector2(0.55f, 0.65f), opColor * 1.6f, -79, circle);
+            CabinQuad("Cap", op.transform, new Vector2(0f, 1.35f), new Vector2(0.75f, 0.22f), opColor, -78);
+            CabinQuad("Cap_Brim", op.transform, new Vector2(-0.12f, 1.24f), new Vector2(0.55f, 0.07f), opColor * 0.7f, -78);
+            SpriteRenderer arm = CabinQuad("Arm", op.transform, new Vector2(-0.55f, -0.35f), new Vector2(0.22f, 1.1f), opColor * 1.2f, -79);
+            arm.transform.localRotation = Quaternion.Euler(0f, 0f, -35f);
+
+            var leverPivot = new GameObject("Operator_Arm_Lever");
+            leverPivot.transform.SetParent(op.transform, false);
+            leverPivot.transform.localPosition = new Vector2(-0.95f, -2.45f);
+            CabinQuad("Lever_Base", op.transform, new Vector2(-0.95f, -2.55f), new Vector2(0.35f, 0.2f), new Color(0.3f, 0.25f, 0.2f), -79);
+            CabinQuad("Lever_Stick", leverPivot.transform, new Vector2(0f, 0.75f), new Vector2(0.08f, 1.5f), new Color(0.45f, 0.42f, 0.4f), -78);
+            CabinQuad("Lever_Knob", leverPivot.transform, new Vector2(0f, 1.5f), new Vector2(0.2f, 0.2f), new Color(0.6f, 0.15f, 0.12f), -77, circle);
+
+            // ---------------- grate doors (in front of the cabin, masked to the opening)
+            Transform Door(string name, float x)
+            {
+                var root = new GameObject(name).transform;
+                root.SetParent(world, false);
+                root.localPosition = new Vector2(x, shaft.y);
+                var metal = new Color(0.27f, 0.2f, 0.15f);
+                for (int i = 0; i < 6; i++)
+                {
+                    SpriteRenderer bar = Quad($"Bar_{i}", root, new Vector2(-0.95f + i * 0.38f, 0f), new Vector2(0.07f, opening.y), metal, -60);
+                    bar.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+                }
+                foreach (float y in new[] { -3.5f, 0f, 3.5f })
+                {
+                    SpriteRenderer rail = Quad($"Rail_{y}", root, new Vector2(0f, y), new Vector2(2.2f, 0.12f), metal * 1.2f, -59);
+                    rail.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+                }
+                for (int i = 0; i < 5; i++)
+                {
+                    SpriteRenderer diag = Quad($"Diag_{i}", root, new Vector2(-0.76f + i * 0.38f, 1.75f), new Vector2(0.04f, 3.5f), metal * 0.8f, -61);
+                    diag.transform.localRotation = Quaternion.Euler(0f, 0f, i % 2 == 0 ? 12f : -12f);
+                    diag.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+                }
+                return root;
+            }
+            Transform leftDoor = Door("Left_Grate_Door", shaft.x - opening.x / 4f);
+            Transform rightDoor = Door("Right_Grate_Door", shaft.x + opening.x / 4f);
+
+            // ---------------- outer frame (static, in front of everything in the shaft)
+            Transform frame = new GameObject("Outer_Wall_Frame").transform;
+            frame.SetParent(world, false);
+            var frameColor = new Color(0.36f, 0.24f, 0.15f);
+            const float ft = 0.4f;
+            Quad("Frame_Top", frame, shaft + new Vector2(0f, opening.y / 2f + ft / 2f), new Vector2(opening.x + ft * 2f, ft), frameColor, -50);
+            Quad("Frame_Bottom", frame, shaft + new Vector2(0f, -opening.y / 2f - ft / 2f), new Vector2(opening.x + ft * 2f, ft), frameColor, -50);
+            Quad("Frame_Left", frame, shaft + new Vector2(-opening.x / 2f - ft / 2f, 0f), new Vector2(ft, opening.y), frameColor, -50);
+            Quad("Frame_Right", frame, shaft + new Vector2(opening.x / 2f + ft / 2f, 0f), new Vector2(ft, opening.y), frameColor, -50);
+            // floor indicator (half dial + needle)
+            var dialCenter = shaft + new Vector2(0f, opening.y / 2f + 0.85f);
+            Quad("Indicator_Dial", frame, dialCenter, new Vector2(1.3f, 1.3f), new Color(0.3f, 0.22f, 0.14f), -51, circle);
+            Quad("Indicator_Face", frame, dialCenter, new Vector2(1.05f, 1.05f), new Color(0.75f, 0.66f, 0.48f), -50, circle);
+            SpriteRenderer needle = Quad("Indicator_Needle", frame, dialCenter + new Vector2(0.12f, 0.18f), new Vector2(0.05f, 0.45f), new Color(0.15f, 0.08f, 0.05f), -49);
+            needle.transform.localRotation = Quaternion.Euler(0f, 0f, -35f);
+            // call button box on the left wall
+            var callBox = shaft + new Vector2(-opening.x / 2f - 1.1f, 0.1f);
+            Quad("Call_Box", frame, callBox, new Vector2(0.5f, 0.85f), new Color(0.32f, 0.25f, 0.17f), -50);
+            Quad("Call_Up", frame, callBox + new Vector2(0f, 0.17f), new Vector2(0.2f, 0.2f), new Color(0.8f, 0.6f, 0.3f), -49, circle);
+            Quad("Call_Down", frame, callBox + new Vector2(0f, -0.17f), new Vector2(0.2f, 0.2f), new Color(0.8f, 0.6f, 0.3f), -49, circle);
+
+            // ---------------- UI
+            var canvasGo = new GameObject("Menu_Canvas");
+            canvasGo.transform.SetParent(ui, false);
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            canvasGo.AddComponent<GraphicRaycaster>();
+            Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            Sprite knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            Sprite bgSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd");
+
+            // Control panel
+            var panelGo = new GameObject("Menu_Control_Panel", typeof(RectTransform));
+            panelGo.transform.SetParent(canvasGo.transform, false);
+            var panel = (RectTransform)panelGo.transform;
+            Anchor(panel, new Vector2(0f, 0.5f), new Vector2(180f, 0f), new Vector2(560f, 900f));
+            var panelGroup = panelGo.AddComponent<CanvasGroup>();
+            var panelOuter = panelGo.AddComponent<Image>();
+            panelOuter.sprite = uiSprite; panelOuter.type = Image.Type.Sliced; panelOuter.color = new Color(0.42f, 0.29f, 0.18f);
+            Image panelInner = CreateImage(panel, "Inner", uiSprite, new Color(0.16f, 0.13f, 0.11f), false);
+            Stretch(panelInner.rectTransform, 14f);
+            panelInner.raycastTarget = false;
+            AddRivets(panel, knob, 22f, new Color(0.55f, 0.42f, 0.3f));
+            // decorative wires out of the panel edges
+            Color[] wireColors = { new Color(0.6f, 0.2f, 0.15f), new Color(0.2f, 0.4f, 0.6f), new Color(0.6f, 0.55f, 0.2f), new Color(0.3f, 0.5f, 0.3f) };
+            for (int i = 0; i < 6; i++)
+            {
+                Image w = CreateImage(panel, $"Wire_{i}", uiSprite, wireColors[i % wireColors.Length] * 0.8f, false);
+                w.raycastTarget = false;
+                bool leftSide = i % 2 == 0;
+                Anchor(w.rectTransform, new Vector2(leftSide ? 0f : 1f, 0.5f), new Vector2(leftSide ? -40f : 40f, 260f - i * 95f), new Vector2(110f, 6f));
+                w.rectTransform.localRotation = Quaternion.Euler(0f, 0f, (leftSide ? 1 : -1) * (10f + i * 4f));
+                w.transform.SetAsFirstSibling();
+            }
+
+            // Title plate
+            Image titlePlate = CreateImage(panel, "Title_Plate", uiSprite, new Color(0.3f, 0.2f, 0.13f), false);
+            Anchor(titlePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(480f, 130f));
+            titlePlate.rectTransform.pivot = new Vector2(0.5f, 1f);
+            titlePlate.rectTransform.anchoredPosition = new Vector2(0f, -40f);
+            TextMeshProUGUI title = CreateUiText(titlePlate.transform, "Title", "THE ELEVATOR", 56f, Amber * 1.15f);
+            Stretch(title.rectTransform, 6f);
+            title.fontStyle = FontStyles.Bold;
+            title.outlineWidth = 0.18f;
+            title.outlineColor = new Color32(60, 20, 5, 255);
+
+            MenuButtonView MakeButton(string name, string text, float y)
+            {
+                var go = new GameObject(name, typeof(RectTransform));
+                go.transform.SetParent(panel, false);
+                Anchor((RectTransform)go.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(420f, 100f));
+                var plate = go.AddComponent<Image>();
+                plate.sprite = uiSprite; plate.type = Image.Type.Sliced; plate.color = new Color(0.4f, 0.28f, 0.18f);
+                var button = go.AddComponent<Button>();
+                button.targetGraphic = plate;
+                var colors = button.colors;
+                colors.normalColor = Color.white; colors.highlightedColor = new Color(1.1f, 1.05f, 1f);
+                colors.pressedColor = new Color(0.8f, 0.75f, 0.7f); colors.disabledColor = new Color(0.55f, 0.55f, 0.55f);
+                button.colors = colors;
+                Image inner = CreateImage(go.transform, "Inner", uiSprite, new Color(0.2f, 0.16f, 0.13f), false);
+                Stretch(inner.rectTransform, 8f);
+                inner.raycastTarget = false;
+                AddRivets((RectTransform)go.transform, knob, 12f, new Color(0.55f, 0.42f, 0.3f));
+
+                Image glow = CreateImage(go.transform, "Lamp_Glow", knob, new Color(WarningRed.r, WarningRed.g, WarningRed.b, 0.25f), false);
+                Anchor(glow.rectTransform, new Vector2(0f, 0.5f), new Vector2(56f, 0f), new Vector2(64f, 64f));
+                glow.raycastTarget = false;
+                Image lamp = CreateImage(go.transform, "Lamp", knob, WarningRed, false);
+                Anchor(lamp.rectTransform, new Vector2(0f, 0.5f), new Vector2(56f, 0f), new Vector2(30f, 30f));
+                lamp.raycastTarget = false;
+
+                TextMeshProUGUI label = CreateUiText(go.transform, "Label", text, 44f, new Color(0.86f, 0.78f, 0.66f));
+                Stretch(label.rectTransform, 0f);
+                label.rectTransform.offsetMin = new Vector2(70f, 0f);
+                label.fontStyle = FontStyles.Bold;
+
+                var view = go.AddComponent<MenuButtonView>();
+                Set(view, "lamp", lamp);
+                Set(view, "lampGlow", glow);
+                Set(view, "label", label);
+                return view;
+            }
+            MenuButtonView play = MakeButton("Button_Play", "PLAY", -250f);
+            MenuButtonView cont = MakeButton("Button_Continue", "CONTINUE", -400f);
+            MenuButtonView settings = MakeButton("Button_Settings", "SETTINGS", -550f);
+            MenuButtonView quit = MakeButton("Button_Quit", "QUIT", -700f);
+
+            // Settings plate (drops in on chains)
+            var plateGo = new GameObject("Settings_Plate", typeof(RectTransform));
+            plateGo.transform.SetParent(canvasGo.transform, false);
+            var plate = (RectTransform)plateGo.transform;
+            plate.anchorMin = plate.anchorMax = new Vector2(0f, 1f);
+            plate.pivot = new Vector2(0.5f, 1f);
+            plate.sizeDelta = new Vector2(640f, 640f);
+            var plateImg = plateGo.AddComponent<Image>();
+            plateImg.sprite = uiSprite; plateImg.type = Image.Type.Sliced; plateImg.color = new Color(0.42f, 0.29f, 0.18f);
+            Image plateInner = CreateImage(plate, "Inner", uiSprite, new Color(0.15f, 0.12f, 0.1f), false);
+            Stretch(plateInner.rectTransform, 14f);
+            AddRivets(plate, knob, 22f, new Color(0.55f, 0.42f, 0.3f));
+            for (int i = 0; i < 2; i++)
+            {
+                Image chain = CreateImage(plate, $"Chain_{i}", uiSprite, new Color(0.35f, 0.33f, 0.3f), false);
+                Anchor(chain.rectTransform, new Vector2(i == 0 ? 0.15f : 0.85f, 1f), Vector2.zero, new Vector2(12f, 900f));
+                chain.rectTransform.pivot = new Vector2(0.5f, 0f);
+                chain.rectTransform.anchoredPosition = Vector2.zero;
+                chain.transform.SetAsFirstSibling();
+            }
+            TextMeshProUGUI settingsTitle = CreateUiText(plate, "Title", "MAINTENANCE PANEL", 40f, Amber);
+            Anchor(settingsTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(560f, 60f));
+            settingsTitle.fontStyle = FontStyles.Bold;
+
+            var res = new DefaultControls.Resources { standard = uiSprite, background = bgSprite, knob = knob };
+            Slider MakeSlider(string label, float y)
+            {
+                TextMeshProUGUI l = CreateUiText(plate, label + "_Label", label, 28f, new Color(0.86f, 0.78f, 0.66f));
+                Anchor(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(-170f, y), new Vector2(220f, 40f));
+                l.alignment = TextAlignmentOptions.MidlineLeft;
+                GameObject sliderGo = DefaultControls.CreateSlider(res);
+                sliderGo.name = label + "_Slider";
+                sliderGo.transform.SetParent(plate, false);
+                Anchor((RectTransform)sliderGo.transform, new Vector2(0.5f, 1f), new Vector2(100f, y), new Vector2(320f, 26f));
+                var slider = sliderGo.GetComponent<Slider>();
+                sliderGo.transform.Find("Background").GetComponent<Image>().color = new Color(0.08f, 0.06f, 0.05f);
+                sliderGo.transform.Find("Fill Area/Fill").GetComponent<Image>().color = Amber;
+                sliderGo.transform.Find("Handle Slide Area/Handle").GetComponent<Image>().color = new Color(0.7f, 0.68f, 0.65f);
+                return slider;
+            }
+            Slider master = MakeSlider("MASTER", -140f);
+            Slider music = MakeSlider("MUSIC", -210f);
+            Slider sfx = MakeSlider("SFX", -280f);
+
+            TextMeshProUGUI langLabel = CreateUiText(plate, "Language_Label", "LANGUAGE", 28f, new Color(0.86f, 0.78f, 0.66f));
+            Anchor(langLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(-170f, -370f), new Vector2(220f, 40f));
+            langLabel.alignment = TextAlignmentOptions.MidlineLeft;
+            Button tr = CreateUiButton(plate, "Language_TR", "TR", uiSprite, new Color(0.25f, 0.2f, 0.17f));
+            Anchor((RectTransform)tr.transform, new Vector2(0.5f, 1f), new Vector2(30f, -370f), new Vector2(120f, 56f));
+            Button en = CreateUiButton(plate, "Language_EN", "EN", uiSprite, new Color(0.25f, 0.2f, 0.17f));
+            Anchor((RectTransform)en.transform, new Vector2(0.5f, 1f), new Vector2(170f, -370f), new Vector2(120f, 56f));
+            Button back = CreateUiButton(plate, "Back_Button", "BACK", uiSprite, new Color(0.45f, 0.14f, 0.12f));
+            Anchor((RectTransform)back.transform, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(260f, 70f));
+
+            // Blackout overlay (quit / continue)
+            var blackGo = new GameObject("Blackout", typeof(RectTransform));
+            blackGo.transform.SetParent(canvasGo.transform, false);
+            Stretch((RectTransform)blackGo.transform, 0f);
+            var black = blackGo.AddComponent<Image>();
+            black.color = new Color(0f, 0f, 0f, 0f);
+            black.raycastTarget = false;
+
+            BuildEventSystem(systems);
+
+            // ---------------- controller
+            var controller = new GameObject("MainMenuController").AddComponent<MainMenuController>();
+            controller.transform.SetParent(systems, false);
+            Set(controller, "playButton", play);
+            Set(controller, "continueButton", cont);
+            Set(controller, "settingsButton", settings);
+            Set(controller, "quitButton", quit);
+            Set(controller, "controlPanel", panel);
+            Set(controller, "controlPanelGroup", panelGroup);
+            Set(controller, "blackout", black);
+            Set(controller, "settingsPlate", plate);
+            var ctrlSo = new SerializedObject(controller);
+            ctrlSo.FindProperty("settingsHiddenPos").vector2Value = new Vector2(500f, 760f);
+            ctrlSo.FindProperty("settingsShownPos").vector2Value = new Vector2(500f, -150f);
+            ctrlSo.ApplyModifiedPropertiesWithoutUndo();
+            Set(controller, "masterSlider", master);
+            Set(controller, "musicSlider", music);
+            Set(controller, "sfxSlider", sfx);
+            Set(controller, "languageTr", tr);
+            Set(controller, "languageEn", en);
+            Set(controller, "backButton", back);
+            Set(controller, "menuCamera", cam);
+            Set(controller, "leftGrateDoor", leftDoor);
+            Set(controller, "rightGrateDoor", rightDoor);
+            Set(controller, "elevatorCabinRoot", cabin);
+            Set(controller, "operatorLever", leverPivot.transform);
+            Set(controller, "cageLight", cageMl);
+            Set(controller, "mirrorGlow", mirrorMl);
+            Set(controller, "zoomTarget", zoom.transform);
+            Set(controller, "saveService", a.SaveService);
+            Set(controller, "playRequested", Load<VoidEventChannelSO>(DataEvents + "/HubRequested.asset"));
+            Set(controller, "continueRequested", a.StartRunRequested);
+
+            EditorSceneManager.SaveScene(scene, path);
+            EditorSceneManager.CloseScene(scene, true);
+            return path;
+        }
+
+        private static void AddRivets(RectTransform parent, Sprite knob, float size, Color color)
+        {
+            float inset = size * 0.9f;
+            Vector2[] anchors = { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
+            for (int i = 0; i < anchors.Length; i++)
+            {
+                var go = new GameObject($"Rivet_{i}", typeof(RectTransform));
+                go.transform.SetParent(parent, false);
+                var rt = (RectTransform)go.transform;
+                rt.anchorMin = rt.anchorMax = rt.pivot = anchors[i];
+                rt.anchoredPosition = new Vector2(anchors[i].x == 0f ? inset : -inset, anchors[i].y == 0f ? inset : -inset);
+                rt.sizeDelta = new Vector2(size, size);
+                var img = go.AddComponent<Image>();
+                img.sprite = knob;
+                img.color = color;
+                img.raycastTarget = false;
+            }
+        }
 
         // =============================================================== helpers
 

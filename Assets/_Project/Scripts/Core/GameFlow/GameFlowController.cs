@@ -19,6 +19,9 @@ namespace Elevator.Core.GameFlow
         [SerializeField] private ScreenFaderBase fader;
 
         [Header("Request Channels (listened)")]
+        [Tooltip("Main menu PLAY: go to the elevator hub without loading a save.")]
+        [SerializeField] private VoidEventChannelSO hubRequested;
+        [Tooltip("Main menu CONTINUE: load the saved floor (or the hub if there is no save).")]
         [SerializeField] private VoidEventChannelSO startRunRequested;
         [SerializeField] private IntEventChannelSO enterFloorRequested;
         [SerializeField] private VoidEventChannelSO miniBossDefeated;
@@ -44,6 +47,7 @@ namespace Elevator.Core.GameFlow
 
         private void OnEnable()
         {
+            Subscribe(hubRequested, OnHubRequested);
             Subscribe(startRunRequested, OnStartRunRequested);
             if (enterFloorRequested != null) enterFloorRequested.Raised += OnEnterFloorRequested;
             Subscribe(miniBossDefeated, OnMiniBossDefeated);
@@ -54,6 +58,7 @@ namespace Elevator.Core.GameFlow
 
         private void OnDisable()
         {
+            Unsubscribe(hubRequested, OnHubRequested);
             Unsubscribe(startRunRequested, OnStartRunRequested);
             if (enterFloorRequested != null) enterFloorRequested.Raised -= OnEnterFloorRequested;
             Unsubscribe(miniBossDefeated, OnMiniBossDefeated);
@@ -70,6 +75,12 @@ namespace Elevator.Core.GameFlow
         }
 
         // ---------- Request handlers ----------
+
+        private void OnHubRequested()
+        {
+            if (_busy) return;
+            _ = TransitionAsync(new HubState(_context), config.DefaultFadeColor);
+        }
 
         private void OnStartRunRequested()
         {

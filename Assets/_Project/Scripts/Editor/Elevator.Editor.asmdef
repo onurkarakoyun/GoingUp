@@ -18,7 +18,8 @@
         "Unity.RenderPipelines.Universal.Runtime",
         "Elevator.Skills",
         "Elevator.Rooms",
-        "Elevator.MiniGames"
+        "Elevator.MiniGames",
+        "Elevator.Menu"
     ],
     "includePlatforms": [
         "Editor"
