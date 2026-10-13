@@ -7,7 +7,7 @@ namespace Elevator.Player
 {
     /// <summary>
     /// Isaac-style shooting.
-    /// Arrow keys and mouse are both snapped to the nearest of 4 directions (Isaac style).
+    /// Arrow keys: snapped to 4 directions. Mouse: free aim toward the cursor.
     /// Mouse fire is suppressed while the cursor is over an interactable (mini-game consoles),
     /// detected by layer only, so this script never references the mini-game system.
     /// </summary>
@@ -76,7 +76,7 @@ namespace Elevator.Player
             Vector2 toPointer = pointerWorld - _launcher.MuzzlePosition;
             if (toPointer.sqrMagnitude < 0.0001f) return false;
 
-            direction = SnapToCardinal(toPointer);
+            direction = toPointer.normalized; // mouse: free aim toward the cursor
             return true;
         }
 
