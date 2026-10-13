@@ -71,7 +71,13 @@ namespace Elevator.Core.GameFlow
         {
             runState.Clear();
             if (fader != null) fader.SetOpaque(config.DefaultFadeColor);
-            _ = GoHomeAsync();
+
+            switch (GameFlowBoot.Consume())
+            {
+                case BootEntry.Hub: OnHubRequested(); break;
+                case BootEntry.ContinueRun: OnStartRunRequested(); break;
+                default: _ = GoHomeAsync(); break;
+            }
         }
 
         // ---------- Request handlers ----------

@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using Elevator.Core.Events;
+using Elevator.Core.GameFlow;
 using Elevator.Core.Save;
 using Elevator.Core.Settings;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Elevator.Menu
@@ -59,6 +61,8 @@ namespace Elevator.Menu
         [SerializeField] private SaveServiceSO saveService;
         [SerializeField] private VoidEventChannelSO playRequested;
         [SerializeField] private VoidEventChannelSO continueRequested;
+        [Tooltip("Loaded when the menu was played without GameFlow (scene opened directly in the editor).")]
+        [SerializeField] private string bootstrapScene = "Bootstrap";
 
         private readonly List<MenuButtonView> _buttons = new List<MenuButtonView>();
         private Vector3 _leftClosed, _rightClosed, _cabinRest, _cameraRest;
@@ -132,7 +136,7 @@ namespace Elevator.Menu
             s.Append(FadeGroup(controlPanelGroup, 0f, 0.3f));
             s.Join(menuCamera.transform.DOMove(new Vector3(focus.x, focus.y, _cameraRest.z), 1.2f).SetEase(Ease.InCubic));
             s.Join(menuCamera.DOOrthoSize(1.2f, 1.2f).SetEase(Ease.InCubic));
-            s.OnComplete(() => HandOff(playRequested));
+            s.OnComplete(() => HandOff(playRequested, BootEntry.Hub));
         }
 
         // ================================================================ CONTINUE
@@ -152,7 +156,7 @@ namespace Elevator.Menu
             // (No shake joined here: a position shake would override the vertical move.)
             s.Append(elevatorCabinRoot.DOMoveY(_cabinRest.y + 12f, 1.4f).SetEase(Ease.InBack));
             s.Append(FadeImage(blackout, 1f, 0.35f));
-            s.OnComplete(() => HandOff(continueRequested));
+            s.OnComplete(() => HandOff(continueRequested, BootEntry.ContinueRun));
         }
 
         // ================================================================ SETTINGS
@@ -243,7 +247,7 @@ namespace Elevator.Menu
 
         // ================================================================ helpers
 
-        private void HandOff(VoidEventChannelSO channel)
+        private void HandOff(VoidEventChannelSO channel, BootEntry fallbackEntry)
         {
             if (channel != null && channel.HasListeners)
             {
@@ -251,7 +255,17 @@ namespace Elevator.Menu
                 return;
             }
 
-            Debug.LogWarning("[MainMenu] No GameFlow listening (menu opened without Bootstrap). Resetting the menu.");
+            // Menu was played directly (no Bootstrap/GameFlow loaded): boot the game
+            // and let GameFlow continue with the same request.
+            if (!string.IsNullOrEmpty(bootstrapScene) && Application.CanStreamedLevelBeLoaded(bootstrapScene))
+            {
+                GameFlowBoot.Request(fallbackEntry);
+                if (blackout != null) blackout.color = Color.black;
+                SceneManager.LoadScene(bootstrapScene, LoadSceneMode.Single);
+                return;
+            }
+
+            Debug.LogWarning($"[MainMenu] No GameFlow listening and '{bootstrapScene}' is not in Build Settings. Resetting the menu.");
             DOVirtual.DelayedCall(0.8f, ResetWorld).SetLink(gameObject);
         }
 
