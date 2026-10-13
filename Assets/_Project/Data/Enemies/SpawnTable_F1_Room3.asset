@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 215c2d038194c704b9ed773c49c31dd5, type: 3}
+  m_Name: SpawnTable_F1_Room3
+  m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.SpawnTableSO
+  Entries:
+  - Enemy: {fileID: 11400000, guid: efdd5198459888b4fa54b979a34702ab, type: 2}
+    Weight: 2
+  - Enemy: {fileID: 11400000, guid: eca6267df29f7d24c97808aba0a0f895, type: 2}
+    Weight: 1
+  MaxAlive: 4
+  InitialDelay: 0.8
+  IntervalRange: {x: 1.8, y: 2.8}
+  TelegraphSeconds: 0.7

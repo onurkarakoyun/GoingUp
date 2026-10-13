@@ -37,9 +37,14 @@ namespace Elevator.Skills
         {
             input.EnableGameplay();
             input.SkillPressed += OnSkillPressed;
+            if (loadoutState != null) loadoutState.EquipRequested += Equip;
         }
 
-        private void OnDisable() => input.SkillPressed -= OnSkillPressed;
+        private void OnDisable()
+        {
+            input.SkillPressed -= OnSkillPressed;
+            if (loadoutState != null) loadoutState.EquipRequested -= Equip;
+        }
 
         public SkillData GetSkill(SkillSlot slot) => _slots[(int)slot];
 

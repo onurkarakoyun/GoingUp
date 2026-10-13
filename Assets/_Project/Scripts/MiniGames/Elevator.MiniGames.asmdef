@@ -1,0 +1,18 @@
+{
+    "name": "Elevator.MiniGames",
+    "rootNamespace": "Elevator.MiniGames",
+    "references": [
+        "Elevator.Core",
+        "Elevator.Input",
+        "Elevator.Items"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -17,6 +17,8 @@ namespace Elevator.Skills
 
         public event Action<int> SlotChanged;
         public event Action<int> SkillCast;
+        /// <summary>UI (e.g. reward cards) asks the player's controller to equip a skill.</summary>
+        public event Action<SkillData> EquipRequested;
 
         private void OnEnable()
         {
@@ -45,5 +47,10 @@ namespace Elevator.Skills
         public void SetRemaining(int slot, float seconds) => _remaining[slot] = Mathf.Max(0f, seconds);
 
         public void NotifyCast(int slot) => SkillCast?.Invoke(slot);
+
+        public void RequestEquip(SkillData skill)
+        {
+            if (skill != null) EquipRequested?.Invoke(skill);
+        }
     }
 }

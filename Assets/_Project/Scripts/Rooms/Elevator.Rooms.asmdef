@@ -1,0 +1,19 @@
+{
+    "name": "Elevator.Rooms",
+    "rootNamespace": "Elevator.Rooms",
+    "references": [
+        "Elevator.Core",
+        "Elevator.Combat",
+        "Elevator.Enemies",
+        "Elevator.MiniGames"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

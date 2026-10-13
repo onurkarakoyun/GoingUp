@@ -7,6 +7,8 @@ using Elevator.Core.GameFlow;
 using Elevator.Enemies;
 using Elevator.Hub;
 using Elevator.Input;
+using Elevator.MiniGames;
+using Elevator.Rooms;
 using Elevator.Items;
 using Elevator.Skills;
 using Elevator.UI;
@@ -66,6 +68,7 @@ namespace Elevator.EditorTools
             CreateHubAssets();
             CreateItemAssets();
             CreateSkillAssets();
+            CreateFloor01Assets();
             ConfigureFlow();
             AssetDatabase.SaveAssets();
 
@@ -709,78 +712,831 @@ namespace Elevator.EditorTools
             return button;
         }
 
-        // =============================================================== floor 01
+        // =============================================================== floor 01 (L layout)
+
+        private const float RoomW = 18f;
+        private const float RoomH = 10f;
+        private const float WallT = 0.6f;
+        private const float DoorGap = 2.4f;
+        private const string PrefabsItems = Root + "/Prefabs/Items";
+
+        private enum Side { North, South, East, West }
+
+        private sealed class FloorAssets
+        {
+            public Assets A;
+            public Projectile Tear;
+            public EnemyBase EnemyPrefab;
+            public ItemPickup2D PickupPrefab;
+            public RoomEnteredChannelSO RoomEntered;
+            public HealthChangedChannelSO BossHealth;
+            public Material WireMaterial;
+        }
+
+        private static void CreateFloor01Assets()
+        {
+            EnsureFolder(PrefabsItems);
+            GetOrCreate<RoomEnteredChannelSO>(DataEvents, "RoomEntered");
+            GetOrCreate<HealthChangedChannelSO>(DataEvents, "BossHealthChanged");
+
+            // Generic item pickup prefab (item assigned at runtime by loot droppers).
+            string pickupPath = PrefabsItems + "/ItemPickup.prefab";
+            var go = new GameObject("ItemPickup");
+            try
+            {
+                var shadowGo = new GameObject("Shadow");
+                shadowGo.transform.SetParent(go.transform, false);
+                shadowGo.transform.localPosition = new Vector3(0f, -0.38f, 0f);
+                shadowGo.transform.localScale = new Vector3(0.7f, 0.22f, 1f);
+                var shadow = shadowGo.AddComponent<SpriteRenderer>();
+                shadow.sprite = GetCircleSprite();
+                shadow.color = new Color(0f, 0f, 0f, 0.35f);
+                shadow.sortingOrder = 6;
+
+                var iconGo = new GameObject("Icon");
+                iconGo.transform.SetParent(go.transform, false);
+                var icon = iconGo.AddComponent<SpriteRenderer>();
+                icon.sortingOrder = 8;
+
+                var col = go.AddComponent<CircleCollider2D>();
+                col.isTrigger = true;
+                col.radius = 0.45f;
+
+                var pickup = go.AddComponent<ItemPickup2D>();
+                Set(pickup, "iconRenderer", icon);
+                Set(pickup, "shadow", shadow);
+                PrefabUtility.SaveAsPrefabAsset(go, pickupPath);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+
+            // Skill reward pool
+            var pool = GetOrCreate<SkillPoolSO>(DataSkills, "SkillPool");
+            pool.Skills = new List<SkillData>
+            {
+                Load<SkillData>(DataSkills + "/Skill_MirrorDash.asset"),
+                Load<SkillData>(DataSkills + "/Skill_EMP.asset"),
+                Load<SkillData>(DataSkills + "/Skill_SteelCable.asset")
+            };
+            EditorUtility.SetDirty(pool);
+
+            // Per-room spawn tables
+            var chaser = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Chaser.asset");
+            var shooter = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Shooter.asset");
+            var charger = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Charger.asset");
+            DefineTable("SpawnTable_F1_Room1", 4, new Vector2(1.6f, 2.6f), (chaser, 1f));
+            DefineTable("SpawnTable_F1_Room2", 4, new Vector2(1.8f, 2.8f), (shooter, 2f), (chaser, 1f));
+            DefineTable("SpawnTable_F1_Room3", 4, new Vector2(1.8f, 2.8f), (chaser, 2f), (charger, 1f));
+
+            // Mini-boss
+            var bossBehaviour = GetOrCreate<MiniBossBehaviourSO>(DataEnemies, "Behaviour_MiniBoss");
+            bossBehaviour.CameraShake = Load<CameraShakeChannelSO>(DataEvents + "/CameraShake.asset");
+            EditorUtility.SetDirty(bossBehaviour);
+            Define("Enemy_MiniBoss_F1", "miniboss_f1", "Assets/Sprites/enemy_crying_mask.png", new Color(1f, 0.55f, 0.55f), 2.6f, 0.42f,
+                   hp: 600f, speed: 2.2f, accel: 20f, resist: 0.9f, contact: 20f, knock: 12f, bossBehaviour,
+                   Load<GameObject>(PrefabsDir + "/EnemyShot.prefab").GetComponent<Projectile>(),
+                   Load<ProjectileDataSO>(DataCombat + "/EnemyShotData.asset"));
+        }
+
+        private static void DefineTable(string name, int maxAlive, Vector2 interval, params (EnemyDefinitionSO def, float weight)[] entries)
+        {
+            var table = GetOrCreate<SpawnTableSO>(DataEnemies, name);
+            table.Entries = new List<SpawnEntry>();
+            foreach (var e in entries) table.Entries.Add(new SpawnEntry { Enemy = e.def, Weight = e.weight });
+            table.MaxAlive = maxAlive;
+            table.IntervalRange = interval;
+            table.InitialDelay = 0.8f;
+            EditorUtility.SetDirty(table);
+        }
 
         private static string BuildFloor01Scene()
         {
             string path = ScenesDir + "/Floor_01.unity";
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
-            Assets a = CreateAssets();
-            var tearPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsDir + "/Tear.prefab").GetComponent<Projectile>();
-            var enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsEnemies + "/Enemy.prefab").GetComponent<EnemyBase>();
+
+            var f = new FloorAssets
+            {
+                A = CreateAssets(),
+                Tear = Load<GameObject>(PrefabsDir + "/Tear.prefab").GetComponent<Projectile>(),
+                EnemyPrefab = Load<GameObject>(PrefabsEnemies + "/Enemy.prefab").GetComponent<EnemyBase>(),
+                PickupPrefab = Load<GameObject>(PrefabsItems + "/ItemPickup.prefab").GetComponent<ItemPickup2D>(),
+                RoomEntered = Load<RoomEnteredChannelSO>(DataEvents + "/RoomEntered.asset"),
+                BossHealth = Load<HealthChangedChannelSO>(DataEvents + "/BossHealthChanged.asset"),
+                WireMaterial = GetUnlitMaterial("Mat_Particle", GetWhiteSprite().texture)
+            };
 
             Transform systems = new GameObject("--- Systems").transform;
-            Transform environment = new GameObject("--- Environment").transform;
+            Transform rooms = new GameObject("--- Rooms").transform;
             Transform actors = new GameObject("--- Actors").transform;
             Transform cameras = new GameObject("--- Cameras").transform;
             Transform ui = new GameObject("--- UI").transform;
+            AddGlobalLight(systems);
 
-            const float halfW = 11f, halfH = 6.5f;
-            BuildArena(environment, halfW, halfH);
-            AddGlobalLight(environment);
-            CreateRock(environment, new Vector2(-4.5f, 0.5f));
-            CreateRock(environment, new Vector2(4f, 2f));
-            CreateRock(environment, new Vector2(1f, -3f));
-            CreateRock(environment, new Vector2(-1.5f, 3.5f));
+            // Room centers (L layout): Hub → R1 (N) → R2 (N, corner) → R3 (E) → R4 (E, boss)
+            var hubC = new Vector2(0f, 0f);
+            var r1C = new Vector2(0f, RoomH);
+            var r2C = new Vector2(0f, RoomH * 2f);
+            var r3C = new Vector2(RoomW, RoomH * 2f);
+            var r4C = new Vector2(RoomW * 2f, RoomH * 2f);
 
-            GameObject player = BuildPlayer(actors, a, tearPrefab);
-            BuildCamera(cameras, a, player.transform);
-            BuildHud(ui, a);
+            Transform doorsRoot = new GameObject("Doors").transform;
+            doorsRoot.SetParent(rooms, false);
+            RoomDoor dHub1 = CreateDoor(doorsRoot, "Door_Hub_R1", hubC + new Vector2(0f, RoomH / 2f), horizontal: true);
+            RoomDoor d12 = CreateDoor(doorsRoot, "Door_R1_R2", r1C + new Vector2(0f, RoomH / 2f), horizontal: true);
+            RoomDoor d23 = CreateDoor(doorsRoot, "Door_R2_R3", r2C + new Vector2(RoomW / 2f, 0f), horizontal: false);
+            RoomDoor d34 = CreateDoor(doorsRoot, "Door_R3_R4", r3C + new Vector2(RoomW / 2f, 0f), horizontal: false);
+
+            // --- Elevator hub (lobby)
+            RoomController hub = CreateRoom(rooms, "ElevatorHub", hubC, RoomType.Hub, f, new[] { Side.North });
+            BuildElevatorCabin(hub.transform, hubC + new Vector2(0f, -1.8f));
+            AddRoomLabel(hub.transform, "ELEVATOR HUB", hubC + new Vector2(0f, 3.6f));
+
+            // --- Room 1: wires
+            RoomController r1 = CreateRoom(rooms, "Room1", r1C, RoomType.Combat, f, new[] { Side.South, Side.North });
+            WorldMiniGameBase wires = BuildWireConsole(r1.transform, r1C + new Vector2(0f, 1.2f), f);
+            ContinuousSpawner s1 = CreateRoomSpawner(r1.transform, r1C, "SpawnTable_F1_Room1", f);
+            WireRoom(r1, RoomType.Combat, new[] { dHub1, d12 }, s1, wires, null, f);
+
+            // --- Room 2: valve (corner)
+            RoomController r2 = CreateRoom(rooms, "Room2_Corner", r2C, RoomType.Combat, f, new[] { Side.South, Side.East });
+            WorldMiniGameBase valve = BuildValveConsole(r2.transform, r2C + new Vector2(-3f, 1.5f), f);
+            ContinuousSpawner s2 = CreateRoomSpawner(r2.transform, r2C, "SpawnTable_F1_Room2", f);
+            WireRoom(r2, RoomType.Combat, new[] { d12, d23 }, s2, valve, null, f);
+
+            // --- Room 3: memory + sparking wires
+            RoomController r3 = CreateRoom(rooms, "Room3_Industrial", r3C, RoomType.Combat, f, new[] { Side.West, Side.East });
+            WorldMiniGameBase memory = BuildMemoryConsole(r3.transform, r3C + new Vector2(0f, 2.2f), f);
+            ContinuousSpawner s3 = CreateRoomSpawner(r3.transform, r3C, "SpawnTable_F1_Room3", f);
+            CreateHazardStrip(r3.transform, r3C + new Vector2(-4.5f, -1.5f), new Vector2(1.2f, 5f));
+            CreateHazardStrip(r3.transform, r3C + new Vector2(4.5f, -1.5f), new Vector2(1.2f, 5f));
+            CreateHazardStrip(r3.transform, r3C + new Vector2(0f, -3.2f), new Vector2(5f, 1.2f));
+            WireRoom(r3, RoomType.Combat, new[] { d23, d34 }, s3, memory, null, f);
+
+            // --- Room 4: mini-boss
+            RoomController r4 = CreateRoom(rooms, "Room4_MiniBoss", r4C, RoomType.MiniBoss, f, new[] { Side.West });
+            AddRoomLabel(r4.transform, "MINI-BOSS", r4C + new Vector2(0f, 4f));
+            var bossGo = (GameObject)PrefabUtility.InstantiatePrefab(f.EnemyPrefab.gameObject, scene);
+            bossGo.name = "MiniBoss_F1";
+            bossGo.transform.SetParent(r4.transform, false);
+            bossGo.transform.position = r4C + new Vector2(3f, 0f);
+            var bossEnemy = bossGo.GetComponent<EnemyBase>();
+            Set(bossEnemy, "definition", Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_MiniBoss_F1.asset"));
+            Set(bossGo.GetComponent<Health>(), "healthChangedChannel", f.BossHealth);
+            bossGo.SetActive(false);
+            WireRoom(r4, RoomType.MiniBoss, new[] { d34 }, null, null, bossEnemy, f);
+
+            // --- Player, camera, HUD
+            GameObject player = BuildPlayer(actors, f.A, f.Tear);
+            player.transform.position = hubC + new Vector2(0f, -2.4f);
+
+            BuildCamera(cameras, f.A, player.transform);
+            Transform rig = cameras.GetChild(0);
+            Object.DestroyImmediate(rig.GetComponent<CameraFollow2D>());
+            rig.position = new Vector3(hubC.x, hubC.y, -10f);
+            rig.GetComponentInChildren<Camera>().orthographicSize = 5.6f;
+            var roomCam = rig.gameObject.AddComponent<CameraRoomController>();
+            Set(roomCam, "roomEntered", f.RoomEntered);
+
+            BuildHud(ui, f.A);
+            BuildBossBar(ui, f.BossHealth);
+            BuildSkillRewardModal(ui, f.A);
+            BuildEventSystem(systems);
 
             var numbers = new GameObject("DamageNumberSpawner").AddComponent<DamageNumberSpawner>();
             numbers.transform.SetParent(systems, false);
-            Set(numbers, "channel", a.DamageNumbers);
+            Set(numbers, "channel", f.A.DamageNumbers);
 
-            // Pre-placed turret (definition applied in Awake).
-            var turretGo = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab.gameObject, scene);
-            turretGo.transform.SetParent(actors, false);
-            turretGo.transform.position = new Vector2(7f, -4f);
-            Set(turretGo.GetComponent<EnemyBase>(), "definition", Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Turret.asset"));
-
-            // Continuous spawner with edge spawn points.
-            var spawnerGo = new GameObject("ContinuousSpawner");
-            spawnerGo.transform.SetParent(systems, false);
-            var points = new List<Transform>();
-            Vector2[] spots =
-            {
-                new Vector2(-halfW + 1f, halfH - 1f), new Vector2(halfW - 1f, halfH - 1f),
-                new Vector2(-halfW + 1f, -halfH + 1f), new Vector2(halfW - 1f, -halfH + 1f),
-                new Vector2(0f, halfH - 1f), new Vector2(0f, -halfH + 1f),
-                new Vector2(-halfW + 1f, 0f), new Vector2(halfW - 1f, 0f)
-            };
-            for (int i = 0; i < spots.Length; i++)
-            {
-                var p = new GameObject($"SpawnPoint_{i}").transform;
-                p.SetParent(spawnerGo.transform, false);
-                p.position = spots[i];
-                points.Add(p);
-            }
-            var spawner = spawnerGo.AddComponent<ContinuousSpawner>();
-            Set(spawner, "table", Load<SpawnTableSO>(DataEnemies + "/SpawnTable_Floor01.asset"));
-            Set(spawner, "enemyPrefab", enemyPrefab);
-            Set(spawner, "targets", a.TargetRegistry);
-            Set(spawner, "telegraphSprite", GetCircleSprite());
-            Set(spawner, "autoStart", true);
-            var sso = new SerializedObject(spawner);
-            SerializedProperty arr = sso.FindProperty("spawnPoints");
-            arr.arraySize = points.Count;
-            for (int i = 0; i < points.Count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = points[i];
-            sso.ApplyModifiedPropertiesWithoutUndo();
+            var raycaster = new GameObject("WorldPointerRaycaster").AddComponent<WorldPointerRaycaster>();
+            raycaster.transform.SetParent(systems, false);
+            Set(raycaster, "input", f.A.InputReader);
 
             EditorSceneManager.SaveScene(scene, path);
             EditorSceneManager.CloseScene(scene, true);
             return path;
+        }
+
+        // ---------------- rooms
+
+        private static RoomController CreateRoom(Transform parent, string id, Vector2 center, RoomType type, FloorAssets f, Side[] doorSides)
+        {
+            var root = new GameObject(id);
+            root.transform.SetParent(parent, false);
+            root.transform.position = center;
+
+            var floor = new GameObject("Floor");
+            floor.transform.SetParent(root.transform, false);
+            var floorSr = floor.AddComponent<SpriteRenderer>();
+            floorSr.sprite = LoadSprite("Assets/Sprites/isaac_dungeon_floor.png");
+            floorSr.sortingOrder = -100;
+            if (type == RoomType.MiniBoss) floorSr.color = new Color(1f, 0.8f, 0.8f);
+            FitSprite(floorSr, RoomW, RoomH);
+
+            int obstacles = LayerMask.NameToLayer(ObstaclesLayer);
+            Sprite wallSprite = LoadSprite("Assets/Sprites/dungeon_wall.png");
+            var sides = new HashSet<Side>(doorSides);
+            BuildWallSide(root.transform, center, Side.North, sides.Contains(Side.North), obstacles, wallSprite);
+            BuildWallSide(root.transform, center, Side.South, sides.Contains(Side.South), obstacles, wallSprite);
+            BuildWallSide(root.transform, center, Side.East, sides.Contains(Side.East), obstacles, wallSprite);
+            BuildWallSide(root.transform, center, Side.West, sides.Contains(Side.West), obstacles, wallSprite);
+
+            var area = root.AddComponent<BoxCollider2D>();
+            area.isTrigger = true;
+            area.size = new Vector2(RoomW, RoomH);
+
+            var room = root.AddComponent<RoomController>();
+            Set(room, "roomId", id);
+            Set(room, "type", type);
+            Set(room, "roomEnteredChannel", f.RoomEntered);
+            return room;
+        }
+
+        private static void WireRoom(RoomController room, RoomType type, RoomDoor[] doors, ContinuousSpawner spawner,
+                                     WorldMiniGameBase miniGame, EnemyBase boss, FloorAssets f)
+        {
+            var so = new SerializedObject(room);
+            SerializedProperty list = so.FindProperty("doors");
+            list.arraySize = doors.Length;
+            for (int i = 0; i < doors.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = doors[i];
+            so.FindProperty("spawner").objectReferenceValue = spawner;
+            so.FindProperty("miniGame").objectReferenceValue = miniGame;
+            so.FindProperty("boss").objectReferenceValue = boss;
+            if (type == RoomType.MiniBoss) so.FindProperty("miniBossDefeatedChannel").objectReferenceValue = f.A.MiniBossDefeated;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildWallSide(Transform parent, Vector2 center, Side side, bool hasDoor, int layer, Sprite sprite)
+        {
+            bool horizontal = side == Side.North || side == Side.South;
+            float length = horizontal ? RoomW : RoomH;
+            Vector2 mid = center + side switch
+            {
+                Side.North => new Vector2(0f, RoomH / 2f - WallT / 2f),
+                Side.South => new Vector2(0f, -RoomH / 2f + WallT / 2f),
+                Side.East => new Vector2(RoomW / 2f - WallT / 2f, 0f),
+                _ => new Vector2(-RoomW / 2f + WallT / 2f, 0f)
+            };
+            Vector2 axis = horizontal ? Vector2.right : Vector2.up;
+
+            if (!hasDoor)
+            {
+                CreateWall(parent, $"Wall_{side}", mid, horizontal ? new Vector2(length, WallT) : new Vector2(WallT, length), layer, sprite);
+                return;
+            }
+
+            float segment = (length - DoorGap) / 2f;
+            Vector2 offset = axis * (DoorGap / 2f + segment / 2f);
+            Vector2 size = horizontal ? new Vector2(segment, WallT) : new Vector2(WallT, segment);
+            CreateWall(parent, $"Wall_{side}_A", mid - offset, size, layer, sprite);
+            CreateWall(parent, $"Wall_{side}_B", mid + offset, size, layer, sprite);
+        }
+
+        private static RoomDoor CreateDoor(Transform parent, string name, Vector2 position, bool horizontal)
+        {
+            var go = new GameObject(name) { layer = LayerMask.NameToLayer(ObstaclesLayer) };
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+
+            Vector2 size = horizontal ? new Vector2(DoorGap, WallT * 2f) : new Vector2(WallT * 2f, DoorGap);
+            var blocker = go.AddComponent<BoxCollider2D>();
+            blocker.size = size;
+
+            var bars = new GameObject("Bars");
+            bars.transform.SetParent(go.transform, false);
+            bars.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var sr = bars.AddComponent<SpriteRenderer>();
+            sr.sprite = GetWhiteSprite();
+            sr.color = new Color(0.55f, 0.12f, 0.1f, 0.95f);
+            sr.sortingOrder = -40;
+
+            var door = go.AddComponent<RoomDoor>();
+            Set(door, "blocker", blocker);
+            Set(door, "bars", bars.transform);
+            Set(door, "barsRenderer", sr);
+            return door;
+        }
+
+        private static void AddRoomLabel(Transform parent, string text, Vector2 position)
+        {
+            var go = new GameObject("Label");
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+            var tmp = go.AddComponent<TextMeshPro>();
+            tmp.text = text;
+            tmp.fontSize = 5f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = new Color(1f, 0.8f, 0.45f, 0.6f);
+            tmp.rectTransform.sizeDelta = new Vector2(10f, 1.2f);
+            tmp.sortingOrder = -60;
+        }
+
+        private static void BuildElevatorCabin(Transform parent, Vector2 center)
+        {
+            const float w = 4f, h = 3f, t = 0.35f;
+            var root = new GameObject("ElevatorCabin");
+            root.transform.SetParent(parent, false);
+            root.transform.position = center;
+            int obstacles = LayerMask.NameToLayer(ObstaclesLayer);
+            Sprite white = GetWhiteSprite();
+
+            var floorGo = new GameObject("CabinFloor");
+            floorGo.transform.SetParent(root.transform, false);
+            floorGo.transform.localScale = new Vector3(w, h, 1f);
+            var floorSr = floorGo.AddComponent<SpriteRenderer>();
+            floorSr.sprite = white;
+            floorSr.color = new Color(0.25f, 0.2f, 0.16f);
+            floorSr.sortingOrder = -90;
+
+            void Wall(string name, Vector2 local, Vector2 size)
+            {
+                var wall = new GameObject(name) { layer = obstacles };
+                wall.transform.SetParent(root.transform, false);
+                wall.transform.localPosition = local;
+                wall.transform.localScale = new Vector3(size.x, size.y, 1f);
+                var sr = wall.AddComponent<SpriteRenderer>();
+                sr.sprite = white;
+                sr.color = new Color(0.45f, 0.38f, 0.3f);
+                sr.sortingOrder = -50;
+                wall.AddComponent<BoxCollider2D>();
+            }
+            Wall("CabinWall_L", new Vector2(-w / 2f, 0f), new Vector2(t, h));
+            Wall("CabinWall_R", new Vector2(w / 2f, 0f), new Vector2(t, h));
+            Wall("CabinWall_B", new Vector2(0f, -h / 2f), new Vector2(w + t, t));
+            Wall("CabinWall_TL", new Vector2(-w / 2f + 0.3f, h / 2f), new Vector2(0.6f + t, t));
+            Wall("CabinWall_TR", new Vector2(w / 2f - 0.3f, h / 2f), new Vector2(0.6f + t, t));
+
+            Transform Leaf(string name, float x)
+            {
+                var leaf = new GameObject(name);
+                leaf.transform.SetParent(root.transform, false);
+                leaf.transform.localPosition = new Vector2(x, h / 2f);
+                leaf.transform.localScale = new Vector3(1.4f, t * 0.8f, 1f);
+                var sr = leaf.AddComponent<SpriteRenderer>();
+                sr.sprite = white;
+                sr.color = new Color(0.7f, 0.72f, 0.75f);
+                sr.sortingOrder = -45;
+                return leaf.transform;
+            }
+            Transform left = Leaf("DoorLeft", -0.7f);
+            Transform right = Leaf("DoorRight", 0.7f);
+
+            var blockerGo = new GameObject("DoorBlocker") { layer = obstacles };
+            blockerGo.transform.SetParent(root.transform, false);
+            blockerGo.transform.localPosition = new Vector2(0f, h / 2f);
+            var blocker = blockerGo.AddComponent<BoxCollider2D>();
+            blocker.size = new Vector2(2.8f, t);
+
+            var doors = root.AddComponent<ElevatorCabinDoors>();
+            Set(doors, "leftDoor", left);
+            Set(doors, "rightDoor", right);
+            Set(doors, "doorBlocker", blocker);
+            Set(doors, "openDistance", 1.1f);
+        }
+
+        private static ContinuousSpawner CreateRoomSpawner(Transform room, Vector2 center, string table, FloorAssets f)
+        {
+            var go = new GameObject("Spawner");
+            go.transform.SetParent(room, false);
+            Vector2[] spots =
+            {
+                new Vector2(-6.5f, 3f), new Vector2(6.5f, 3f), new Vector2(-6.5f, -3f), new Vector2(6.5f, -3f),
+                new Vector2(-3.5f, -3.4f), new Vector2(3.5f, 3.4f)
+            };
+            var points = new List<Transform>();
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var p = new GameObject($"SpawnPoint_{i}").transform;
+                p.SetParent(go.transform, false);
+                p.position = center + spots[i];
+                points.Add(p);
+            }
+            var spawner = go.AddComponent<ContinuousSpawner>();
+            Set(spawner, "table", Load<SpawnTableSO>($"{DataEnemies}/{table}.asset"));
+            Set(spawner, "enemyPrefab", f.EnemyPrefab);
+            Set(spawner, "targets", f.A.TargetRegistry);
+            Set(spawner, "telegraphSprite", GetCircleSprite());
+            Set(spawner, "autoStart", false);
+            Set(spawner, "minDistanceFromTarget", 3.5f);
+            var so = new SerializedObject(spawner);
+            SerializedProperty arr = so.FindProperty("spawnPoints");
+            arr.arraySize = points.Count;
+            for (int i = 0; i < points.Count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = points[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return spawner;
+        }
+
+        private static void CreateHazardStrip(Transform room, Vector2 position, Vector2 size)
+        {
+            var go = new GameObject("SparkingWires");
+            go.transform.SetParent(room, false);
+            go.transform.position = position;
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = GetWhiteSprite();
+            sr.sortingOrder = -80;
+            var col = go.AddComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            var hazard = go.AddComponent<PeriodicHazard>();
+            Set(hazard, "visual", sr);
+        }
+
+        // ---------------- consoles
+
+        private static GameObject BuildConsoleShell(Transform room, string name, Vector2 position, Vector2 size, string title,
+                                                    out SpriteRenderer statusLight)
+        {
+            int interactable = LayerMask.NameToLayer(InteractableLayer);
+            Sprite white = GetWhiteSprite();
+
+            var root = new GameObject(name) { layer = interactable };
+            root.transform.SetParent(room, false);
+            root.transform.position = position;
+
+            var border = new GameObject("Border");
+            border.transform.SetParent(root.transform, false);
+            border.transform.localScale = new Vector3(size.x + 0.2f, size.y + 0.2f, 1f);
+            var borderSr = border.AddComponent<SpriteRenderer>();
+            borderSr.sprite = white;
+            borderSr.color = new Color(0.55f, 0.45f, 0.3f);
+            borderSr.sortingOrder = 1;
+
+            var body = new GameObject("Body");
+            body.transform.SetParent(root.transform, false);
+            body.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var bodySr = body.AddComponent<SpriteRenderer>();
+            bodySr.sprite = white;
+            bodySr.color = new Color(0.12f, 0.12f, 0.14f);
+            bodySr.sortingOrder = 2;
+
+            // Solid (blocks walking) and on the Interactable layer (blocks mouse fire).
+            var col = root.AddComponent<BoxCollider2D>();
+            col.size = size + new Vector2(0.2f, 0.2f);
+
+            var lightGo = new GameObject("StatusLight");
+            lightGo.transform.SetParent(root.transform, false);
+            lightGo.transform.localPosition = new Vector2(size.x / 2f - 0.2f, size.y / 2f - 0.2f);
+            lightGo.transform.localScale = Vector3.one * 0.22f;
+            statusLight = lightGo.AddComponent<SpriteRenderer>();
+            statusLight.sprite = GetCircleSprite();
+            statusLight.sortingOrder = 4;
+
+            var label = new GameObject("Title");
+            label.transform.SetParent(root.transform, false);
+            label.transform.localPosition = new Vector2(0f, size.y / 2f + 0.35f);
+            var tmp = label.AddComponent<TextMeshPro>();
+            tmp.text = title;
+            tmp.fontSize = 3f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = new Color(1f, 0.8f, 0.45f);
+            tmp.rectTransform.sizeDelta = new Vector2(4f, 0.6f);
+            tmp.sortingOrder = 5;
+            return root;
+        }
+
+        private static MiniGamePart CreatePart(Transform parent, int index, Vector2 local, Vector2 size, Sprite sprite, Color color, string name)
+        {
+            var go = new GameObject(name) { layer = LayerMask.NameToLayer(InteractableLayer) };
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = local;
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = color;
+            sr.sortingOrder = 6;
+            var col = go.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = 0.55f;
+            var part = go.AddComponent<MiniGamePart>();
+            Set(part, "index", index);
+            Set(part, "visual", sr);
+            return part;
+        }
+
+        private static void FinishConsole(GameObject root, WorldMiniGameBase game, string id, SpriteRenderer statusLight,
+                                          MiniGamePart[] parts, FloorAssets f)
+        {
+            Set(game, "id", id);
+            Set(game, "consoleRoot", root.transform);
+            Set(game, "statusLight", statusLight);
+            var so = new SerializedObject(game);
+            SerializedProperty arr = so.FindProperty("parts");
+            arr.arraySize = parts.Length;
+            for (int i = 0; i < parts.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = parts[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var loot = root.AddComponent<ConsoleLootDropper>();
+            Set(loot, "itemPool", f.A.ItemDatabase);
+            Set(loot, "pickupPrefab", f.PickupPrefab);
+        }
+
+        private static WorldMiniGameBase BuildWireConsole(Transform room, Vector2 position, FloorAssets f)
+        {
+            GameObject root = BuildConsoleShell(room, "Console_Wires", position, new Vector2(3.2f, 2.2f), "WIRES", out SpriteRenderer light);
+            var game = root.AddComponent<WireMatchMiniGame>();
+            Sprite circle = GetCircleSprite();
+            var parts = new MiniGamePart[6];
+            float[] ys = { 0.6f, 0f, -0.6f };
+            for (int i = 0; i < 3; i++)
+            {
+                parts[i] = CreatePart(root.transform, i, new Vector2(-1.1f, ys[i]), Vector2.one * 0.42f, circle, Color.white, $"Terminal_{i}");
+                parts[3 + i] = CreatePart(root.transform, 3 + i, new Vector2(1.1f, ys[i]), Vector2.one * 0.42f, circle, Color.gray, $"Socket_{i}");
+            }
+            Set(game, "input", f.A.InputReader);
+            Set(game, "wireMaterial", f.WireMaterial);
+            FinishConsole(root, game, "wire_match", light, parts, f);
+            return game;
+        }
+
+        private static WorldMiniGameBase BuildValveConsole(Transform room, Vector2 position, FloorAssets f)
+        {
+            GameObject root = BuildConsoleShell(room, "Console_Valve", position, new Vector2(3.2f, 2.4f), "PRESSURE VALVE", out SpriteRenderer light);
+            var game = root.AddComponent<PressureValveMiniGame>();
+            Sprite white = GetWhiteSprite();
+            Sprite circle = GetCircleSprite();
+
+            var gauge = new GameObject("Gauge");
+            gauge.transform.SetParent(root.transform, false);
+            gauge.transform.localPosition = new Vector2(0f, 0.45f);
+
+            SpriteRenderer Quad(string name, Transform parent, Vector2 local, Vector2 size, Color c, int order)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = local;
+                go.transform.localScale = new Vector3(size.x, size.y, 1f);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = white;
+                sr.color = c;
+                sr.sortingOrder = order;
+                return sr;
+            }
+            Quad("Track", gauge.transform, Vector2.zero, new Vector2(2.5f, 0.3f), new Color(0.05f, 0.05f, 0.05f), 4);
+            SpriteRenderer zone = Quad("Zone", gauge.transform, Vector2.zero, new Vector2(0.6f, 0.3f), new Color(0.3f, 1f, 0.4f, 0.85f), 5);
+            SpriteRenderer needle = Quad("Needle", gauge.transform, Vector2.zero, new Vector2(0.07f, 0.5f), Color.white, 7);
+
+            var pips = new SpriteRenderer[3];
+            for (int i = 0; i < 3; i++)
+            {
+                pips[i] = Quad($"Pip_{i}", root.transform, new Vector2(-0.4f + i * 0.4f, 0.95f), Vector2.one * 0.18f, Color.gray, 6);
+                pips[i].sprite = circle;
+            }
+
+            MiniGamePart valve = CreatePart(root.transform, 0, new Vector2(0f, -0.5f), Vector2.one * 0.8f, circle, new Color(0.85f, 0.25f, 0.2f), "ValveWheel");
+
+            Set(game, "needle", needle.transform);
+            Set(game, "zone", zone);
+            Set(game, "barHalfWidth", 1.2f);
+            var so = new SerializedObject(game);
+            SerializedProperty arr = so.FindProperty("progressPips");
+            arr.arraySize = 3;
+            for (int i = 0; i < 3; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = pips[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            FinishConsole(root, game, "pressure_valve", light, new[] { valve }, f);
+            return game;
+        }
+
+        private static WorldMiniGameBase BuildMemoryConsole(Transform room, Vector2 position, FloorAssets f)
+        {
+            GameObject root = BuildConsoleShell(room, "Console_Memory", position, new Vector2(2.6f, 2.4f), "MEMORY RELAY", out SpriteRenderer light);
+            var game = root.AddComponent<MemorySequenceMiniGame>();
+            Sprite white = GetWhiteSprite();
+            Vector2[] pos = { new Vector2(-0.55f, 0.5f), new Vector2(0.55f, 0.5f), new Vector2(-0.55f, -0.6f), new Vector2(0.55f, -0.6f) };
+            var parts = new MiniGamePart[4];
+            for (int i = 0; i < 4; i++) parts[i] = CreatePart(root.transform, i, pos[i], Vector2.one * 0.85f, white, Color.gray, $"Relay_{i}");
+            FinishConsole(root, game, "memory_relay", light, parts, f);
+            return game;
+        }
+
+        // ---------------- UI
+
+        private static void BuildBossBar(Transform ui, HealthChangedChannelSO bossHealth)
+        {
+            Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            var canvasGo = new GameObject("BossBar_Canvas");
+            canvasGo.transform.SetParent(ui, false);
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var bar = new GameObject("BossBar", typeof(RectTransform));
+            bar.transform.SetParent(canvasGo.transform, false);
+            var rt = (RectTransform)bar.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -56f);
+            rt.sizeDelta = new Vector2(820f, 30f);
+            bar.AddComponent<CanvasGroup>();
+
+            Image bg = CreateImage(bar.transform, "Background", uiSprite, new Color(0.05f, 0.03f, 0.03f, 0.92f), false);
+            Stretch(bg.rectTransform, 0f);
+            Image chip = CreateImage(bar.transform, "Chip", uiSprite, new Color(1f, 0.9f, 0.75f), true);
+            Stretch(chip.rectTransform, 4f);
+            Image fill = CreateImage(bar.transform, "Fill", uiSprite, new Color(0.6f, 0.05f, 0.1f), true);
+            Stretch(fill.rectTransform, 4f);
+
+            var nameGo = new GameObject("Name", typeof(RectTransform));
+            nameGo.transform.SetParent(bar.transform, false);
+            var nameRt = (RectTransform)nameGo.transform;
+            nameRt.anchorMin = new Vector2(0f, 1f);
+            nameRt.anchorMax = new Vector2(1f, 1f);
+            nameRt.pivot = new Vector2(0.5f, 0f);
+            nameRt.anchoredPosition = new Vector2(0f, 4f);
+            nameRt.sizeDelta = new Vector2(0f, 34f);
+            var name = nameGo.AddComponent<TextMeshProUGUI>();
+            name.fontSize = 26f;
+            name.fontStyle = FontStyles.Bold;
+            name.alignment = TextAlignmentOptions.Center;
+            name.color = new Color(1f, 0.8f, 0.45f);
+            name.raycastTarget = false;
+
+            var hud = bar.AddComponent<BossHealthBarHUD>();
+            Set(hud, "channel", bossHealth);
+            Set(hud, "fill", fill);
+            Set(hud, "chip", chip);
+            Set(hud, "nameLabel", name);
+        }
+
+        private static void BuildSkillRewardModal(Transform ui, Assets a)
+        {
+            Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            var amber = new Color(1f, 0.8f, 0.45f);
+
+            var canvasGo = new GameObject("SkillReward_Canvas");
+            canvasGo.transform.SetParent(ui, false);
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 50;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            canvasGo.AddComponent<GraphicRaycaster>();
+
+            var modalGo = new GameObject("SkillRewardModal", typeof(RectTransform));
+            modalGo.transform.SetParent(canvasGo.transform, false);
+            Stretch((RectTransform)modalGo.transform, 0f);
+            modalGo.AddComponent<CanvasGroup>();
+            Image dim = modalGo.AddComponent<Image>();
+            dim.color = new Color(0f, 0f, 0f, 0.78f);
+
+            TextMeshProUGUI title = CreateUiText(modalGo.transform, "Title", "THE ELEVATOR OFFERS A NEW SKILL", 44f, amber);
+            Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(1400f, 70f));
+            TextMeshProUGUI subtitle = CreateUiText(modalGo.transform, "Subtitle", "Choose one. Each skill uses its own key slot.", 26f, new Color(0.85f, 0.82f, 0.78f));
+            Anchor(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(1400f, 40f));
+
+            var cardsRoot = new GameObject("Cards", typeof(RectTransform));
+            cardsRoot.transform.SetParent(modalGo.transform, false);
+            Anchor((RectTransform)cardsRoot.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(3 * 360f + 2 * 40f, 470f));
+            var row = cardsRoot.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 40f;
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = row.childControlHeight = false;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+
+            var cards = new SkillCardView[3];
+            for (int i = 0; i < 3; i++) cards[i] = CreateSkillCard(cardsRoot.transform, i, uiSprite, amber);
+
+            Button skip = CreateUiButton(modalGo.transform, "SkipButton", "Keep current skills", uiSprite, new Color(0.25f, 0.22f, 0.2f));
+            Anchor((RectTransform)skip.transform, new Vector2(0.5f, 0f), new Vector2(0f, 228f), new Vector2(380f, 64f));
+
+            // Replace confirmation
+            var confirm = new GameObject("ConfirmPanel", typeof(RectTransform));
+            confirm.transform.SetParent(modalGo.transform, false);
+            Stretch((RectTransform)confirm.transform, 0f);
+            var confirmDim = confirm.AddComponent<Image>();
+            confirmDim.color = new Color(0f, 0f, 0f, 0.6f);
+            var box = new GameObject("Box", typeof(RectTransform));
+            box.transform.SetParent(confirm.transform, false);
+            Anchor((RectTransform)box.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 300f));
+            var boxImg = box.AddComponent<Image>();
+            boxImg.sprite = uiSprite;
+            boxImg.type = Image.Type.Sliced;
+            boxImg.color = new Color(0.1f, 0.08f, 0.07f, 0.98f);
+            TextMeshProUGUI confirmText = CreateUiText(box.transform, "Text", "Replace X with Y?", 34f, Color.white);
+            Anchor(confirmText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(820f, 140f));
+            Button yes = CreateUiButton(box.transform, "ConfirmButton", "Replace", uiSprite, new Color(0.55f, 0.15f, 0.1f));
+            Anchor((RectTransform)yes.transform, new Vector2(0.5f, 0f), new Vector2(-150f, 50f), new Vector2(260f, 64f));
+            Button back = CreateUiButton(box.transform, "BackButton", "Back", uiSprite, new Color(0.25f, 0.22f, 0.2f));
+            Anchor((RectTransform)back.transform, new Vector2(0.5f, 0f), new Vector2(150f, 50f), new Vector2(260f, 64f));
+            confirm.SetActive(false);
+
+            var modal = modalGo.AddComponent<SkillRewardModal>();
+            Set(modal, "openTrigger", a.MiniBossDefeated);
+            Set(modal, "pool", Load<SkillPoolSO>(DataSkills + "/SkillPool.asset"));
+            Set(modal, "loadout", a.SkillLoadout);
+            Set(modal, "input", a.InputReader);
+            Set(modal, "skipButton", skip);
+            Set(modal, "confirmPanel", confirm);
+            Set(modal, "confirmText", confirmText);
+            Set(modal, "confirmButton", yes);
+            Set(modal, "backButton", back);
+            var so = new SerializedObject(modal);
+            SerializedProperty arr = so.FindProperty("cards");
+            arr.arraySize = 3;
+            for (int i = 0; i < 3; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = cards[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static SkillCardView CreateSkillCard(Transform parent, int index, Sprite uiSprite, Color amber)
+        {
+            var go = new GameObject($"Card_{index}", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            ((RectTransform)go.transform).sizeDelta = new Vector2(360f, 470f);
+
+            var frame = go.AddComponent<Image>();
+            frame.sprite = uiSprite;
+            frame.type = Image.Type.Sliced;
+            frame.color = amber;
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = frame;
+
+            var inner = new GameObject("Inner", typeof(RectTransform));
+            inner.transform.SetParent(go.transform, false);
+            Stretch((RectTransform)inner.transform, 5f);
+            var innerImg = inner.AddComponent<Image>();
+            innerImg.sprite = uiSprite;
+            innerImg.type = Image.Type.Sliced;
+            innerImg.color = new Color(0.1f, 0.08f, 0.07f, 0.98f);
+            innerImg.raycastTarget = false;
+
+            var iconGo = new GameObject("Icon", typeof(RectTransform));
+            iconGo.transform.SetParent(go.transform, false);
+            var icon = iconGo.AddComponent<Image>();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            Anchor(icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(150f, 150f));
+
+            TextMeshProUGUI nameLabel = CreateUiText(go.transform, "Name", "Skill", 32f, Color.white);
+            Anchor(nameLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(330f, 44f));
+            TextMeshProUGUI slot = CreateUiText(go.transform, "Slot", "[Q]", 26f, amber);
+            Anchor(slot.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -232f), new Vector2(330f, 36f));
+            TextMeshProUGUI desc = CreateUiText(go.transform, "Description", "", 21f, new Color(0.85f, 0.82f, 0.78f));
+            Anchor(desc.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(310f, 120f));
+            desc.alignment = TextAlignmentOptions.Top;
+            TextMeshProUGUI replace = CreateUiText(go.transform, "Replace", "", 22f, Color.white);
+            Anchor(replace.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(330f, 36f));
+
+            var view = go.AddComponent<SkillCardView>();
+            Set(view, "button", button);
+            Set(view, "frame", frame);
+            Set(view, "icon", icon);
+            Set(view, "nameLabel", nameLabel);
+            Set(view, "slotLabel", slot);
+            Set(view, "description", desc);
+            Set(view, "replaceLabel", replace);
+            return view;
+        }
+
+        private static TextMeshProUGUI CreateUiText(Transform parent, string name, string text, float size, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.text = text;
+            tmp.fontSize = size;
+            tmp.color = color;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.richText = true;
+            tmp.raycastTarget = false;
+            return tmp;
+        }
+
+        private static Button CreateUiButton(Transform parent, string name, string label, Sprite sprite, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.sprite = sprite;
+            img.type = Image.Type.Sliced;
+            img.color = color;
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = img;
+            TextMeshProUGUI text = CreateUiText(go.transform, "Label", label, 26f, Color.white);
+            Stretch(text.rectTransform, 0f);
+            return button;
+        }
+
+        private static void Anchor(RectTransform rt, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
+            rt.anchoredPosition = position;
+            rt.sizeDelta = size;
+        }
+
+        private static void BuildEventSystem(Transform parent)
+        {
+            var go = new GameObject("EventSystem");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            go.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
         }
 
         private static void CreateRock(Transform parent, Vector2 position)

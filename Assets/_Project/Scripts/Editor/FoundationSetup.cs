@@ -796,6 +796,7 @@ namespace Elevator.EditorTools
             switch (value)
             {
                 case Object obj: p.objectReferenceValue = obj; break;
+                case string str: p.stringValue = str; break;
                 case float f: p.floatValue = f; break;
                 case int i: p.intValue = i; break;
                 case bool b: p.boolValue = b; break;
