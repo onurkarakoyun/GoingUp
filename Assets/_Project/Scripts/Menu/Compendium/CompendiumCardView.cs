@@ -1,0 +1,75 @@
+using System;
+using DG.Tweening;
+using Elevator.Core.Audio;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Elevator.Menu.Compendium
+{
+    /// <summary>Square archive card: icon, thin outline, short name. Template is cloned per entry.</summary>
+    [RequireComponent(typeof(Button))]
+    public sealed class CompendiumCardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        [SerializeField] private Image icon;
+        [SerializeField] private Image outline;
+        [SerializeField] private TMP_Text label;
+        [SerializeField] private Color outlineIdle = new Color(0.36f, 0.27f, 0.19f);
+        [SerializeField] private Color outlineHover = new Color(0.62f, 0.45f, 0.28f);
+        [SerializeField] private Color outlineSelected = new Color(0.85f, 0.47f, 0.14f);
+        [SerializeField] private SoundCue hoverSound;
+
+        private Button _button;
+        private bool _selected;
+        private Action<CompendiumCardView> _clicked;
+
+        public CompendiumEntry Entry { get; private set; }
+        public int Index { get; private set; }
+
+        private void Awake()
+        {
+            _button = GetComponent<Button>();
+            _button.onClick.AddListener(() => _clicked?.Invoke(this));
+        }
+
+        public void Bind(CompendiumEntry entry, int index, Action<CompendiumCardView> clicked)
+        {
+            Entry = entry;
+            Index = index;
+            _clicked = clicked;
+            icon.sprite = entry.Icon;
+            icon.color = entry.Icon != null ? entry.IconTint : new Color(0f, 0f, 0f, 0f);
+            icon.preserveAspect = true;
+            RefreshText();
+            SetSelected(false);
+        }
+
+        public void RefreshText()
+        {
+            if (label != null && Entry != null) label.text = Entry.Title();
+        }
+
+        public void SetSelected(bool selected)
+        {
+            _selected = selected;
+            outline.color = selected ? outlineSelected : outlineIdle;
+            transform.DOKill();
+            transform.localScale = Vector3.one;
+            if (selected) transform.DOPunchScale(Vector3.one * 0.08f, 0.2f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (_selected) return;
+            outline.color = outlineHover;
+            hoverSound.Play();
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (_selected) return;
+            outline.color = outlineIdle;
+        }
+    }
+}

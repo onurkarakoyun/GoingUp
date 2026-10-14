@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a612209c8b4e7748a9e57117018c9d3, type: 3}
+  m_Name: Threat_final_operator
+  m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.ThreatInfoSO
+  Id: final_operator
+  Icon: {fileID: 21300000, guid: 39ab8a0f194dd624fb864526580f7288, type: 3}
+  IconTint: {r: 1, g: 1, b: 1, a: 1}
+  Tier: 2
+  Definition: {fileID: 0}
+  Redacted: 1

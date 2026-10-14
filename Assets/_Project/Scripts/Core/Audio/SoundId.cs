@@ -1,0 +1,32 @@
+namespace Elevator.Core.Audio
+{
+    /// <summary>Every sound the game can request. The clip behind each id lives in SoundLibrarySO.</summary>
+    public enum SoundId
+    {
+        None = 0,
+
+        // UI / menu
+        UiHover = 10,
+        UiClick = 11,
+        ElevatorDing = 12,
+        GrateDoor = 13,
+        ElevatorRumble = 14,
+        PowerDown = 15,
+
+        // Combat
+        Shoot = 30,
+        HitEnemy = 31,
+        PlayerHurt = 32,
+
+        // Mini-games
+        MiniGameClick = 50,
+        MiniGameSpark = 51,
+        MiniGameComplete = 52,
+
+        // Floor events
+        EscapeSiren = 70,
+
+        // Ambience
+        AmbIndustrialDrone = 100
+    }
+}

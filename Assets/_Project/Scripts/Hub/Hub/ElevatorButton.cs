@@ -19,6 +19,11 @@ namespace Elevator.Hub
         [SerializeField] private TMP_Text label;
         [SerializeField] private SpriteRenderer glow;
 
+        [Header("Audio")]
+        [SerializeField] private Elevator.Core.Audio.SoundCue hoverSound;
+        [SerializeField] private Elevator.Core.Audio.SoundCue pressSound;
+        [SerializeField] private Elevator.Core.Audio.SoundCue deniedSound;
+
         [Header("Colors")]
         [SerializeField] private Color availableLabel = new Color(1f, 0.85f, 0.55f);
         [SerializeField] private Color lockedLabel = new Color(0.45f, 0.4f, 0.35f);
@@ -62,6 +67,7 @@ namespace Elevator.Hub
         public void OnPointerEnter()
         {
             if (_state != FloorButtonState.Available) return;
+            hoverSound.Play();
             transform.DOKill();
             transform.DOScale(_baseScale * 1.08f, 0.1f).SetLink(gameObject);
             if (glow != null) glow.enabled = true;
@@ -82,11 +88,13 @@ namespace Elevator.Hub
             if (_state != FloorButtonState.Available)
             {
                 // Denied: short rattle.
+                deniedSound.Play();
                 transform.DOShakePosition(0.25f, new Vector3(0.05f, 0f, 0f), 30, 0f, false, true).SetLink(gameObject);
                 return;
             }
 
             // Pressed in: sink and come back.
+            pressSound.Play();
             transform.DOScale(_baseScale * 0.85f, 0.06f).SetLoops(2, LoopType.Yoyo).SetLink(gameObject);
             Pressed?.Invoke(this);
         }

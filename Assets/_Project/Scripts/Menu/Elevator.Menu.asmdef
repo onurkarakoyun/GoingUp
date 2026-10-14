@@ -6,7 +6,13 @@
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "Unity.RenderPipelines.Universal.2D.Runtime",
-        "Unity.RenderPipelines.Universal.Runtime"
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Elevator.UI",
+        "Elevator.Skills",
+        "Elevator.Items",
+        "Elevator.Enemies",
+        "Elevator.Input",
+        "Elevator.Combat"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

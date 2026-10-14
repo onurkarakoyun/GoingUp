@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Elevator.Core.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,6 +20,10 @@ namespace Elevator.Menu
         [SerializeField] private Color labelIdle = new Color(0.86f, 0.78f, 0.66f);
         [SerializeField] private Color labelHot = new Color(1f, 0.93f, 0.8f);
         [SerializeField] private Color labelDisabled = new Color(0.4f, 0.37f, 0.33f);
+
+        [Header("Audio")]
+        [SerializeField] private SoundCue hoverSound;
+        [SerializeField] private SoundCue pressSound;
 
         private Button _button;
         private bool _lampOn = true;
@@ -42,6 +47,7 @@ namespace Elevator.Menu
         {
             if (!Button.interactable || !_lampOn) return;
             Refresh(true);
+            hoverSound.Play();
             lamp.transform.DOKill();
             lamp.transform.DOScale(1.18f, 0.12f).SetUpdate(true).SetLink(gameObject);
         }
@@ -58,6 +64,7 @@ namespace Elevator.Menu
         public Tween PlayPress()
         {
             SetLamp(lampHot * 1.3f, 1f);
+            pressSound.Play();
             return DOTween.Sequence()
                 .Append(transform.DOPunchScale(new Vector3(-0.08f, -0.12f, 0f), 0.25f, 8, 0.6f))
                 .Join(lamp.transform.DOPunchScale(Vector3.one * 0.5f, 0.25f, 6, 0.5f))

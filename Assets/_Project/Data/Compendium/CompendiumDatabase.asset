@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e0c8f469271c994998d6fca4efdf67f, type: 3}
+  m_Name: CompendiumDatabase
+  m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.CompendiumDatabaseSO
+  Skills:
+  - {fileID: 11400000, guid: d1bdcc7f7be900c45b039c6ebe08a30d, type: 2}
+  - {fileID: 11400000, guid: bf72dddfd29b3f4449188b27db9f5385, type: 2}
+  - {fileID: 11400000, guid: 028114768d96fcb409c3fa0e633115e0, type: 2}
+  Items:
+  - {fileID: 11400000, guid: 3d0b9080f15b6af44911439baf4faf59, type: 2}
+  - {fileID: 11400000, guid: 32eb7c66ca4a3d340bf27d7943dd4a92, type: 2}
+  - {fileID: 11400000, guid: 0b796dcfc6249194daebef39c0d82c22, type: 2}
+  RepairParts:
+  - {fileID: 11400000, guid: 19bbb55e2826f6c4f820f907cea95058, type: 2}
+  - {fileID: 11400000, guid: 69b7aecf98498eb429727a66cb523dbe, type: 2}
+  - {fileID: 11400000, guid: 00ff5a90e8c2e0e468dedc9bd9ff9205, type: 2}
+  - {fileID: 11400000, guid: 23cb4e6ff744eef47a64230a9fdd59df, type: 2}
+  MiniGames:
+  - {fileID: 11400000, guid: a7b6d9649ac044f4e89180f7016c2135, type: 2}
+  - {fileID: 11400000, guid: 53214be4a7c3fe249b88ba4f3a4553cc, type: 2}
+  - {fileID: 11400000, guid: 84cb474990156ea43af3d25f5b9b6398, type: 2}
+  Threats:
+  - {fileID: 11400000, guid: 0b5f38dd2fdbf854b92c204ca6974a5f, type: 2}
+  - {fileID: 11400000, guid: 23526e6b6b25d4b4682bedab77022f46, type: 2}
+  - {fileID: 11400000, guid: d28e486318745bd43b704455a638a7eb, type: 2}
+  - {fileID: 11400000, guid: 8e88cc468f266334b9ae620e62df3fc4, type: 2}
+  - {fileID: 11400000, guid: 9a777de5efd4ff545a4ddbc6907db72c, type: 2}
+  - {fileID: 11400000, guid: 59a174e78e10da84fa0640db03f28a77, type: 2}

@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using Elevator.Core.Audio;
 using Elevator.Core.Events;
 using Elevator.Core.GameFlow;
 using Elevator.Core.Save;
 using Elevator.Core.Settings;
+using Elevator.Menu.Compendium;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -21,6 +23,7 @@ namespace Elevator.Menu
         [Header("Buttons (top to bottom)")]
         [SerializeField] private MenuButtonView playButton;
         [SerializeField] private MenuButtonView continueButton;
+        [SerializeField] private MenuButtonView archiveButton;
         [SerializeField] private MenuButtonView settingsButton;
         [SerializeField] private MenuButtonView quitButton;
 
@@ -43,6 +46,9 @@ namespace Elevator.Menu
         [SerializeField] private Color languageSelected = new Color(0.85f, 0.47f, 0.14f);
         [SerializeField] private Color languageIdle = new Color(0.25f, 0.2f, 0.17f);
 
+        [Header("Archive")]
+        [SerializeField] private CompendiumPanel compendium;
+
         [Header("World Layers")]
         [SerializeField] private Camera menuCamera;
         [SerializeField] private Transform leftGrateDoor;
@@ -61,6 +67,13 @@ namespace Elevator.Menu
         [SerializeField] private SaveServiceSO saveService;
         [SerializeField] private VoidEventChannelSO playRequested;
         [SerializeField] private VoidEventChannelSO continueRequested;
+        [Header("Audio")]
+        [SerializeField] private SoundCue uiClickSound;
+        [SerializeField] private SoundCue dingSound;
+        [SerializeField] private SoundCue grateDoorSound;
+        [SerializeField] private SoundCue rumbleSound;
+        [SerializeField] private SoundCue powerDownSound;
+
         [Tooltip("Loaded when the menu was played without GameFlow (scene opened directly in the editor).")]
         [SerializeField] private string bootstrapScene = "Bootstrap";
 
@@ -73,7 +86,7 @@ namespace Elevator.Menu
         private void Awake()
         {
             if (menuCamera == null) menuCamera = Camera.main;
-            _buttons.AddRange(new[] { playButton, continueButton, settingsButton, quitButton });
+            _buttons.AddRange(new[] { playButton, continueButton, archiveButton, settingsButton, quitButton });
 
             _leftClosed = leftGrateDoor.position;
             _rightClosed = rightGrateDoor.position;
@@ -91,9 +104,11 @@ namespace Elevator.Menu
 
             playButton.Button.onClick.AddListener(OnPlay);
             continueButton.Button.onClick.AddListener(OnContinue);
+            archiveButton.Button.onClick.AddListener(OnArchive);
             settingsButton.Button.onClick.AddListener(OnSettings);
             quitButton.Button.onClick.AddListener(OnQuit);
             backButton.onClick.AddListener(OnSettingsBack);
+            if (compendium != null) compendium.BackRequested += OnArchiveBack;
 
             InitSettingsControls();
         }
@@ -107,6 +122,9 @@ namespace Elevator.Menu
         private void RefreshAvailability()
         {
             playButton.SetAvailable(true);
+            archiveButton.SetAvailable(compendium != null);
+            settingsButton.SetAvailable(true);
+            quitButton.SetAvailable(true);
             continueButton.SetAvailable(saveService != null && saveService.HasSave);
             settingsButton.SetAvailable(true);
             quitButton.SetAvailable(true);
@@ -129,6 +147,8 @@ namespace Elevator.Menu
             Sequence s = DOTween.Sequence().SetLink(gameObject);
             s.Append(playButton.PlayPress());
             s.Append(RotateLever(-25f, 0.3f));
+            s.AppendCallback(dingSound.Play);
+            s.AppendCallback(grateDoorSound.Play);
             s.Append(leftGrateDoor.DOMoveX(_leftClosed.x - doorOpenOffset, 0.55f).SetEase(Ease.OutQuad));
             s.Join(rightGrateDoor.DOMoveX(_rightClosed.x + doorOpenOffset, 0.55f).SetEase(Ease.OutQuad));
             s.Append(leftGrateDoor.DOShakePosition(0.2f, new Vector3(0.06f, 0.02f, 0f), 25, 90f, false, true));
@@ -149,8 +169,10 @@ namespace Elevator.Menu
             Sequence s = DOTween.Sequence().SetLink(gameObject);
             s.Append(continueButton.PlayPress());
             s.Append(RotateLever(25f, 0.3f));
+            s.AppendCallback(grateDoorSound.Play);
             s.Append(leftGrateDoor.DOMoveX(_leftClosed.x, 0.35f).SetEase(Ease.InQuad));
             s.Join(rightGrateDoor.DOMoveX(_rightClosed.x, 0.35f).SetEase(Ease.InQuad));
+            s.AppendCallback(rumbleSound.Play);
             s.Append(elevatorCabinRoot.DOShakePosition(0.6f, new Vector3(0.08f, 0.05f, 0f), 30, 90f, false, false));
             // Rise: the outer wall stays put; only the cabin group leaves through the top.
             // (No shake joined here: a position shake would override the vertical move.)
@@ -176,10 +198,12 @@ namespace Elevator.Menu
             s.Join(SparkLamps(0.25f));
             s.Append(TweenAnchor(controlPanel, _panelRest + new Vector2(panelHiddenOffsetX, 0f), 0.4f, Ease.InBack));
             s.Append(TweenAnchor(settingsPlate, settingsShownPos, 0.7f, Ease.OutBounce));
+            s.InsertCallback(s.Duration() - 0.45f, grateDoorSound.Play);
         }
 
         private void OnSettingsBack()
         {
+            uiClickSound.Play();
             Sequence s = DOTween.Sequence().SetLink(gameObject);
             s.Append(TweenAnchor(settingsPlate, settingsHiddenPos, 0.45f, Ease.InBack));
             s.Append(TweenAnchor(controlPanel, _panelRest, 0.4f, Ease.OutBack));
@@ -196,8 +220,8 @@ namespace Elevator.Menu
             masterSlider.onValueChanged.AddListener(v => GameSettings.MasterVolume = v);
             musicSlider.onValueChanged.AddListener(v => GameSettings.MusicVolume = v);
             sfxSlider.onValueChanged.AddListener(v => GameSettings.SfxVolume = v);
-            languageTr.onClick.AddListener(() => { GameSettings.Language = GameLanguage.Turkish; SyncSettingsControls(); });
-            languageEn.onClick.AddListener(() => { GameSettings.Language = GameLanguage.English; SyncSettingsControls(); });
+            languageTr.onClick.AddListener(() => { uiClickSound.Play(); GameSettings.Language = GameLanguage.Turkish; SyncSettingsControls(); });
+            languageEn.onClick.AddListener(() => { uiClickSound.Play(); GameSettings.Language = GameLanguage.English; SyncSettingsControls(); });
             SyncSettingsControls();
         }
 
@@ -211,6 +235,32 @@ namespace Elevator.Menu
             languageEn.image.color = tr ? languageIdle : languageSelected;
         }
 
+        // ================================================================ ARCHIVE
+
+        private void OnArchive()
+        {
+            if (_busy || compendium == null) return;
+            LockButtons();
+
+            Sequence s = DOTween.Sequence().SetLink(gameObject);
+            s.Append(archiveButton.PlayPress());
+            s.Append(ShakeAnchor(controlPanel, 0.2f, 8f));
+            s.Append(TweenAnchor(controlPanel, _panelRest + new Vector2(panelHiddenOffsetX, 0f), 0.35f, Ease.InBack));
+            s.AppendCallback(() => compendium.Open());
+        }
+
+        private void OnArchiveBack()
+        {
+            Sequence s = DOTween.Sequence().SetLink(gameObject);
+            s.Append(compendium.Close());
+            s.Append(TweenAnchor(controlPanel, _panelRest, 0.4f, Ease.OutBack));
+            s.OnComplete(() =>
+            {
+                _busy = false;
+                RefreshAvailability();
+            });
+        }
+
         // ================================================================ QUIT
 
         private void OnQuit()
@@ -221,9 +271,11 @@ namespace Elevator.Menu
             Sequence s = DOTween.Sequence().SetLink(gameObject);
             s.Append(quitButton.PlayPress());
             s.Append(RotateLever(-60f, 0.35f));
+            s.AppendCallback(grateDoorSound.Play);
             s.Append(leftGrateDoor.DOMoveX(_leftClosed.x, 0.18f).SetEase(Ease.InQuart));
             s.Join(rightGrateDoor.DOMoveX(_rightClosed.x, 0.18f).SetEase(Ease.InQuart));
             s.Append(menuCamera.transform.DOShakePosition(0.35f, 0.25f, 30, 90f, false, true));
+            s.AppendCallback(powerDownSound.Play);
             for (int i = 0; i < _buttons.Count; i++)
             {
                 MenuButtonView b = _buttons[i];

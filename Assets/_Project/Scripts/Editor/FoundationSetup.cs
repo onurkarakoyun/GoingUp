@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Elevator.Combat;
+using Elevator.Core.Audio;
 using Elevator.Core.Events;
 using Elevator.Core.GameFlow;
 using Elevator.Core.Save;
@@ -241,6 +242,7 @@ namespace Elevator.EditorTools
             var spawner = new GameObject("DamageNumberSpawner").AddComponent<DamageNumberSpawner>();
             spawner.transform.SetParent(systems, false);
             Set(spawner, "channel", a.DamageNumbers);
+            AudioSetup.AddSceneAmbience(systems, SoundId.None);
 
             EditorSceneManager.SaveScene(scene, path);
             EditorSceneManager.CloseScene(scene, true);
@@ -318,6 +320,7 @@ namespace Elevator.EditorTools
             Set(hit, "flashColor", new Color(1f, 0.2f, 0.2f));
             Set(hit, "punchTarget", visual.transform);
             Set(hit, "cameraShakeChannel", a.CameraShake);
+            AudioSetup.SetCue(hit, "hitSound", SoundId.PlayerHurt);
 
             var sync = player.AddComponent<PlayerHealthRunSync>();
             Set(sync, "runState", a.RunState);
@@ -357,6 +360,7 @@ namespace Elevator.EditorTools
             Set(shooter, "stats", a.PlayerStats);
             Set(shooter, "recoilTarget", visual.transform);
             SetLayerMask(shooter, "pointerBlockMask", LayerMask.GetMask(InteractableLayer));
+            AudioSetup.SetCue(shooter, "shootSound", SoundId.Shoot);
 
             var registrant = player.AddComponent<TargetRegistrant>();
             Set(registrant, "registry", a.TargetRegistry);
@@ -431,6 +435,7 @@ namespace Elevator.EditorTools
             var hit = go.AddComponent<HitFeedback>();
             Set(hit, "flashRenderer", sr);
             Set(hit, "flashColor", Color.white);
+            AudioSetup.SetCue(hit, "hitSound", SoundId.HitEnemy);
 
             var contact = go.AddComponent<ContactDamageDealer>();
             Set(contact, "faction", Faction.Enemy);

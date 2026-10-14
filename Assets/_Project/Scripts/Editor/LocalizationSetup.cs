@@ -1,0 +1,195 @@
+using System.Collections.Generic;
+using Elevator.Core.Localization;
+using UnityEditor;
+using UnityEngine;
+using static Elevator.EditorTools.FoundationSetup;
+
+namespace Elevator.EditorTools
+{
+    /// <summary>
+    /// Seeds Resources/LocalizationTable. Build All only ADDS missing keys, so translations
+    /// edited in the Inspector survive. "Reset To Defaults" rewrites every seeded key.
+    /// </summary>
+    internal static class LocalizationSetup
+    {
+        [MenuItem("Elevator/Localization/Reset Table To Defaults")]
+        private static void ResetMenu()
+        {
+            Ensure(resetSeeded: true);
+            Debug.Log("[Elevator] Localization table reset to defaults.");
+        }
+
+        internal static LocalizationTableSO Ensure(bool resetSeeded = false)
+        {
+            AudioSetup.EnsureFolderPath(AudioSetup.ResourcesDir);
+            var table = GetOrCreate<LocalizationTableSO>(AudioSetup.ResourcesDir, LocalizationTableSO.ResourcePath);
+            var index = new Dictionary<string, LocalizedEntry>();
+            foreach (LocalizedEntry e in table.Entries) if (e != null && !string.IsNullOrEmpty(e.Key)) index[e.Key] = e;
+
+            foreach ((string key, string tr, string en) in Defaults)
+            {
+                if (index.TryGetValue(key, out LocalizedEntry existing))
+                {
+                    if (!resetSeeded) continue;
+                    existing.Tr = tr;
+                    existing.En = en;
+                    continue;
+                }
+                var entry = new LocalizedEntry { Key = key, Tr = tr, En = en };
+                table.Entries.Add(entry);
+                index[key] = entry;
+            }
+            table.InvalidateCache();
+            EditorUtility.SetDirty(table);
+            AssetDatabase.SaveAssets();
+            return table;
+        }
+
+        private static readonly (string key, string tr, string en)[] Defaults =
+        {
+            // ---------------------------------------------------------- main menu
+            ("ui.menu.play", "OYNA", "PLAY"),
+            ("ui.menu.continue", "DEVAM", "CONTINUE"),
+            ("ui.menu.archive", "REHBER", "ARCHIVE"),
+            ("ui.menu.settings", "AYARLAR", "SETTINGS"),
+            ("ui.menu.quit", "ÇIKIŞ", "QUIT"),
+            ("ui.settings.title", "BAKIM PANOSU", "MAINTENANCE PANEL"),
+            ("ui.settings.master", "ANA SES", "MASTER"),
+            ("ui.settings.music", "MÜZİK", "MUSIC"),
+            ("ui.settings.sfx", "EFEKT", "SFX"),
+            ("ui.settings.language", "DİL", "LANGUAGE"),
+            ("ui.common.back", "GERİ", "BACK"),
+
+            // ---------------------------------------------------------- archive chrome
+            ("ui.archive.title", "ASANSÖR SAHA KILAVUZU", "ELEVATOR FIELD MANUAL"),
+            ("ui.archive.tab.skills", "YETENEKLER", "SKILLS"),
+            ("ui.archive.tab.items", "EŞYALAR", "ITEMS"),
+            ("ui.archive.tab.minigames", "MİNİ OYUNLAR", "MINI-GAMES"),
+            ("ui.archive.tab.threats", "BOSSLAR VE DÜŞMANLAR", "THREATS & BOSSES"),
+            ("ui.archive.empty", "Soldan bir kayıt seç.", "Select an entry on the left."),
+            ("ui.archive.key", "TUŞ", "KEY"),
+            ("ui.archive.slot", "YUVA", "SLOT"),
+            ("ui.archive.cooldown", "BEKLEME", "COOLDOWN"),
+            ("ui.archive.seconds", "sn", "s"),
+            ("ui.archive.effects", "ETKİLER", "MODIFIERS"),
+            ("ui.archive.trigger", "TETİKLENEN ETKİ", "TRIGGER EFFECT"),
+            ("ui.archive.installs", "TAKILDIĞI YER", "INSTALLS INTO"),
+            ("ui.archive.floor_button", "Asansör paneli, Kat {0} düğmesi", "Elevator panel, Floor {0} button"),
+            ("ui.archive.howto", "NASIL ÇÖZÜLÜR", "HOW TO SOLVE"),
+            ("ui.archive.reward", "ÖDÜL", "REWARD"),
+            ("ui.archive.hp", "CAN", "HP"),
+            ("ui.archive.speed", "HIZ", "SPEED"),
+            ("ui.archive.contact", "TEMAS HASARI", "CONTACT DAMAGE"),
+            ("ui.archive.attacks", "SALDIRI DÜZENİ", "ATTACK PATTERN"),
+            ("ui.archive.tips", "TAKTİK", "TACTICS"),
+            ("ui.archive.rating.low", "DÜŞÜK", "LOW"),
+            ("ui.archive.rating.medium", "ORTA", "MEDIUM"),
+            ("ui.archive.rating.high", "YÜKSEK", "HIGH"),
+            ("ui.archive.rating.extreme", "AŞIRI", "EXTREME"),
+            ("ui.archive.redacted", "[VERİ SİLİNDİ]", "[DATA EXPUNGED]"),
+            ("ui.archive.badge.skill", "AKTİF YETENEK", "ACTIVE SKILL"),
+            ("ui.archive.badge.passive", "PASİF EŞYA", "PASSIVE ITEM"),
+            ("ui.archive.badge.repair", "TAMİR PARÇASI", "REPAIR PART"),
+            ("ui.archive.badge.console", "SAHA KONSOLU", "FIELD CONSOLE"),
+            ("ui.archive.badge.enemy", "DÜŞMAN", "ENEMY"),
+            ("ui.archive.badge.miniboss", "MİNİ BOSS", "MINI-BOSS"),
+            ("ui.archive.badge.finalboss", "SON BOSS", "FINAL BOSS"),
+            ("ui.archive.slot.Mobility", "HAREKET", "MOBILITY"),
+            ("ui.archive.slot.Control", "KONTROL", "CONTROL"),
+            ("ui.archive.slot.Utility", "YARDIMCI", "UTILITY"),
+
+            // ---------------------------------------------------------- stats
+            ("stat.MoveSpeed", "Hareket Hızı", "Move Speed"),
+            ("stat.AttackDamage", "Hasar", "Damage"),
+            ("stat.AttackRate", "Atış Hızı", "Fire Rate"),
+            ("stat.DefenseInvulnerability", "Savunma", "Defense"),
+
+            // ---------------------------------------------------------- skills
+            ("skill.Skill_MirrorDash.name", "Ayna Atılışı", "Mirror Dash"),
+            ("skill.Skill_MirrorDash.desc",
+             "Hareket yönüne doğru hızla atılırsın. Geride kalan ayna sureti 2 saniye boyunca düşmanların dikkatini üstüne çeker. Kuşatıldığında çıkış yolu açmak için kullan.",
+             "Dash in your move direction. A mirror decoy stays behind and draws enemy aggro for 2s. Use it to break out when you get surrounded."),
+            ("skill.Skill_EMP.name", "EMP Patlaması", "EMP Blast"),
+            ("skill.Skill_EMP.desc",
+             "Etrafına elektromanyetik bir dalga yayar. 3 metre içindeki tüm düşmanlar 2,5 saniye sersemler. Konsol çözerken etrafını temizlemek için ideal.",
+             "Releases an electromagnetic pulse. Every enemy within 3m is stunned for 2.5s. Ideal for buying time while you work a console."),
+            ("skill.Skill_SteelCable.name", "Çelik Halat", "Steel Cable"),
+            ("skill.Skill_SteelCable.desc",
+             "Baktığın yöndeki ilk düşmana kanca fırlatır ve onu sana doğru çeker. Yol üstünde duvara çarparsa ek hasar alır.",
+             "Hooks the first enemy in your facing direction and yanks it toward you. Slamming it into a wall on the way deals bonus damage."),
+
+            // ---------------------------------------------------------- passive items
+            ("item.magic_cloak.name", "Sihirli Pelerin", "Magic Cloak"),
+            ("item.magic_cloak.desc",
+             "Duman kadar hafif. Daha hızlı ve daha ölümcül olursun, ama darbe sonrası toparlanma süren biraz kısalır.",
+             "Light as smoke. Faster and deadlier, but your recovery window after a hit is slightly shorter."),
+            ("item.overcharged_battery.name", "Aşırı Yüklü Pil", "Overcharged Battery"),
+            ("item.overcharged_battery.desc",
+             "Gözyaşların cızırdar. Çok daha hızlı ateş edersin, ama her atış biraz daha hafif vurur.",
+             "Your tears crackle. You fire much faster, but each shot hits slightly softer."),
+            ("item.overcharged_battery.trigger",
+             "Bir konsol çözüldüğünde odadaki düşmanlara yıldırım düşer. (Yakında)",
+             "Solving a console strikes every enemy in the room with lightning. (Coming soon)"),
+            ("item.broken_watch.name", "Kırık Saat", "Broken Watch"),
+            ("item.broken_watch.desc",
+             "Zaman etrafında duraksar. Darbe sonrası koruman uzar, ama adımların ağırlaşır.",
+             "Time hesitates around you. Longer protection after a hit, but heavier steps."),
+            ("item.broken_watch.trigger",
+             "Canın azaldığında düşmanlar ve mermileri yavaşlar. (Yakında)",
+             "At low health, enemies and their projectiles slow down. (Coming soon)"),
+
+            // ---------------------------------------------------------- repair parts
+            ("repair.repair_button_floor2.name", "Kat 2 Düğme Plakası", "Floor 2 Button Plate"),
+            ("repair.repair_button_floor3.name", "Kat 3 Düğme Plakası", "Floor 3 Button Plate"),
+            ("repair.repair_button_floor4.name", "Kat 4 Düğme Plakası", "Floor 4 Button Plate"),
+            ("repair.repair_button_floor5.name", "Kırmızı Düğme", "The Red Button"),
+            ("repair.desc",
+             "Bir kat bossunu yendiğinde düşer. Asansöre geri dönüp paneldeki boş yuvaya takınca bir sonraki kat açılır.",
+             "Dropped by a floor boss. Carry it back to the elevator and install it in the empty socket to unlock the next floor."),
+            ("repair.repair_button_floor5.desc",
+             "Panelin en tepesindeki mühürlü yuva. Şoför bu düğmeden bahsedilmesini sevmiyor.",
+             "The sealed socket at the very top of the panel. The operator does not like it being mentioned."),
+
+            // ---------------------------------------------------------- mini-games
+            ("minigame.wire_match.name", "Kablo Eşleştirme", "Wire Matching"),
+            ("minigame.wire_match.steps",
+             "1. Soldaki renkli bir terminale tıkla; kablo imlecini takip eder.\n2. Aynı renkteki sokete tıkla.\n3. Üç kabloyu da bağla. Soketler her açılışta karışır.\nİpucu: Önce yakındaki düşmanları temizle, yanlış soket konsolu sarsar ve zaman kaybettirir.",
+             "1. Click a colored terminal on the left; a live wire follows the cursor.\n2. Click the socket of the same color.\n3. Connect all three wires. Sockets are shuffled every activation.\nTip: clear nearby enemies first; a wrong socket rattles the console and costs time."),
+            ("minigame.wire_match.reward", "Rastgele bir pasif eşya düşer. Oda kapıları açılır.", "Drops a random passive item. Unlocks the room doors."),
+            ("minigame.pressure_valve.name", "Basınç Vanası", "Pressure Valve"),
+            ("minigame.pressure_valve.steps",
+             "1. İbre göstergede gidip gelir.\n2. İbre yeşil bölgedeyken vanaya tıkla.\n3. Üç temiz vuruş gerekir; her vuruşta bölge küçülür ve yer değiştirir.\nİpucu: Her ıska bir vuruşluk ilerlemeyi geri alır. Kaçarken değil, sakin bir anda tıkla.",
+             "1. A needle sweeps the gauge.\n2. Click the valve while the needle is inside the green zone.\n3. Three clean hits solve it; each hit shrinks and moves the zone.\nTip: every miss costs one hit of progress. Click in a calm moment, not mid-dodge."),
+            ("minigame.pressure_valve.reward", "Rastgele bir pasif eşya düşer. Oda kapıları açılır.", "Drops a random passive item. Unlocks the room doors."),
+            ("minigame.memory_relay.name", "Hafıza Rölesi", "Memory Sequence"),
+            ("minigame.memory_relay.steps",
+             "1. Konsol 4 düğmesinde bir ışık dizisi yakar.\n2. Dizi bitince aynı sırayla düğmelere tıkla.\n3. Hata yaparsan yeni bir dizi oynatılır.\nİpucu: Dizi oynarken konsol kilitlidir; bu sürede kaçmaya ve ateş etmeye devam et.",
+             "1. The console flashes a sequence on its 4 buttons.\n2. When it ends, click the buttons in the same order.\n3. A mistake replays a fresh sequence.\nTip: the console is locked while the sequence plays; keep moving and shooting meanwhile."),
+            ("minigame.memory_relay.reward", "Rastgele bir pasif eşya düşer. Oda kapıları açılır.", "Drops a random passive item. Unlocks the room doors."),
+
+            // ---------------------------------------------------------- threats
+            ("threat.chaser.name", "Kovalayıcı", "Melee Chaser"),
+            ("threat.chaser.attacks", "Doğrudan üstüne koşar ve temasla hasar verir. Gruplar halinde gelir.", "Runs straight at you and deals contact damage. Arrives in groups."),
+            ("threat.chaser.tips", "Geri geri yürüyerek ateş et. Köşeye sıkışma; Ayna Atılışı ile sürüden sıyrıl.", "Kite backwards while shooting. Don't get cornered; Mirror Dash out of the pack."),
+            ("threat.shooter.name", "Ağlayan Maske", "Ranged Spitter"),
+            ("threat.shooter.attacks", "Mesafesini korur ve sana doğru gözyaşı mermileri tükürür.", "Keeps its distance and spits tear projectiles at you."),
+            ("threat.shooter.tips", "Mermilerin arasından yanlamasına geç. Çelik Halat ile yakına çek ve hızlıca bitir.", "Strafe sideways between shots. Yank it close with Steel Cable and finish it fast."),
+            ("threat.charger.name", "Hücumcu Kalp", "Heart Charger"),
+            ("threat.charger.attacks", "Kısa bir hazırlıktan sonra düz bir çizgide hızla saldırır. Duvara çarparsa sersemler.", "Winds up briefly, then charges in a straight line. Stuns itself if it hits a wall."),
+            ("threat.charger.tips", "Hazırlık titremesini gördüğünde yana çekil. Duvara çarptıktan sonraki sersemlemeyi cezalandır.", "Step aside when you see the wind-up shake. Punish the stun after it hits a wall."),
+            ("threat.turret.name", "Kafatası Tareti", "Skull Turret"),
+            ("threat.turret.attacks", "Yerinden kıpırdamaz. Belirli aralıklarla 4 ya da 8 yöne sabit bir mermi deseni atar. Geri itilemez.", "Never moves. Fires a fixed 4- or 8-way pattern on a timer. Cannot be knocked back."),
+            ("threat.turret.tips", "Mermi hatlarının arasında dur ve atışlar arasında vur.", "Stand between its bullet lanes and hit it between volleys."),
+            ("threat.miniboss_f1.name", "Ağlayan Gardiyan", "The Weeping Warden"),
+            ("threat.miniboss_f1.attacks",
+             "Kırmızı parlayarak hücum hazırlar, sonra odayı boydan boya geçer. Ardından yoğun mermi halkaları yayar. Canı yarıya inince öfkelenir: daha hızlı hücum eder, daha sık halka atar.",
+             "Glows red to telegraph a charge, then crosses the room. Follows up with dense projectile rings. Enrages at half health: faster charges, denser rings."),
+            ("threat.miniboss_f1.tips",
+             "Hücumu duvara çarptır; sersemleme anı en güvenli hasar penceresi. Halkalarda boşluk arayıp ona doğru yürü. EMP onu kısa süreliğine sersemletir.",
+             "Bait the charge into a wall; the stun is your safest damage window. Walk into the gaps of the rings. EMP stuns it briefly."),
+            ("threat.final_operator.name", "Asansör ve Şoför", "The Elevator & Operator"),
+            ("threat.final_operator.attacks", "Kat 5. Bilinen tek kayıt: \"Kol çekildiğinde herkes iner.\"", "Floor 5. The only surviving record: \"When the lever is pulled, everyone gets off.\""),
+            ("threat.final_operator.tips", "Bu kayıt eksik. Kırmızı düğmeyi bulmadan yukarı çıkma.", "This record is incomplete. Do not go up without the red button."),
+        };
+    }
+}

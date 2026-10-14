@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f29a4ce5d25b57b4ca44c3505838e707, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: Elevator.Audio::Elevator.Audio.SoundLibrarySO
+  Entries:
+  - Id: 10
+    Clip: {fileID: 8300000, guid: 32b75edef46b2894f8c7b2dd9a273695, type: 3}
+    Volume: 0.35
+    PitchMin: 0.95
+    PitchMax: 1.08
+    MinInterval: 0.04
+  - Id: 11
+    Clip: {fileID: 8300000, guid: 165692a2196cfd647becefb30850edf4, type: 3}
+    Volume: 0.8
+    PitchMin: 0.96
+    PitchMax: 1.03
+    MinInterval: 0.05
+  - Id: 12
+    Clip: {fileID: 8300000, guid: 7e7cefd0693dd144ab702239a75a4a48, type: 3}
+    Volume: 0.65
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.05
+  - Id: 13
+    Clip: {fileID: 8300000, guid: 19659f2506aaeb441be20e88be4bebaa, type: 3}
+    Volume: 0.75
+    PitchMin: 0.95
+    PitchMax: 1.05
+    MinInterval: 0.1
+  - Id: 14
+    Clip: {fileID: 8300000, guid: 7c61b44f35411e445b7537b343daac4e, type: 3}
+    Volume: 0.8
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.3
+  - Id: 15
+    Clip: {fileID: 8300000, guid: 62ba783fdc3c72b47b41b82a894c30f7, type: 3}
+    Volume: 0.85
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.05
+  - Id: 30
+    Clip: {fileID: 8300000, guid: fc459a6ec9c8da4438742b60624b8495, type: 3}
+    Volume: 0.45
+    PitchMin: 0.92
+    PitchMax: 1.1
+    MinInterval: 0.04
+  - Id: 31
+    Clip: {fileID: 8300000, guid: 38d5ff87680d6d944b2667bac51d1ec7, type: 3}
+    Volume: 0.6
+    PitchMin: 0.9
+    PitchMax: 1.1
+    MinInterval: 0.03
+  - Id: 32
+    Clip: {fileID: 8300000, guid: 2cf846261dec91145bb1311013256933, type: 3}
+    Volume: 0.8
+    PitchMin: 0.96
+    PitchMax: 1.04
+    MinInterval: 0.1
+  - Id: 50
+    Clip: {fileID: 8300000, guid: 2a8572f2998c10f469d28f8e839eb318, type: 3}
+    Volume: 0.6
+    PitchMin: 0.95
+    PitchMax: 1.1
+    MinInterval: 0.03
+  - Id: 51
+    Clip: {fileID: 8300000, guid: f1e7342be7dd89f459b56d3db4b672a1, type: 3}
+    Volume: 0.7
+    PitchMin: 0.9
+    PitchMax: 1.1
+    MinInterval: 0.08
+  - Id: 52
+    Clip: {fileID: 8300000, guid: be2328abbdc452040b56fbd70eb5d7ac, type: 3}
+    Volume: 0.75
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.05
+  - Id: 70
+    Clip: {fileID: 8300000, guid: e2d64a04701c5024f818b37c556d0b5f, type: 3}
+    Volume: 0.6
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.05
+  - Id: 100
+    Clip: {fileID: 8300000, guid: 5181cd6889f6a2045a771fc3f3eed8ae, type: 3}
+    Volume: 0.55
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0

@@ -14,6 +14,7 @@ namespace Elevator.Rooms
         [SerializeField] private SpriteRenderer barsRenderer;
         [SerializeField] private bool startLocked;
         [SerializeField] private float tweenDuration = 0.25f;
+        [SerializeField] private Elevator.Core.Audio.SoundCue moveSound;
 
         private Vector3 _barsClosedScale;
         private bool _locked;
@@ -45,6 +46,7 @@ namespace Elevator.Rooms
             }
 
             if (barsRenderer != null) barsRenderer.enabled = true;
+            moveSound.Play();
             bars.DOScale(target, tweenDuration)
                 .SetEase(locked ? Ease.OutBounce : Ease.InQuad)
                 .SetLink(gameObject)

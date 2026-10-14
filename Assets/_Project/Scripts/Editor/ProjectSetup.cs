@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Elevator.Combat;
+using Elevator.Core.Audio;
 using Elevator.Core.Events;
 using Elevator.Core.GameFlow;
 using Elevator.Enemies;
@@ -28,7 +29,7 @@ namespace Elevator.EditorTools
     /// One-click, idempotent project build for Milestones 1-2:
     /// data assets, prefabs, and the Bootstrap / ElevatorHub / Floor_01 / Sandbox scenes.
     /// </summary>
-    public static class ProjectSetup
+    public static partial class ProjectSetup
     {
         private const string DataEnemies = Root + "/Data/Enemies";
         private const string DataHub = Root + "/Data/Hub";
@@ -64,12 +65,15 @@ namespace Elevator.EditorTools
             GetRingSprite();
             ImportIcons();
             Assets a = CreateAssets();
+            AudioSetup.Ensure(); // sound channels must exist before prefabs/scenes wire their cues
             CreateTearPrefab(a.TearData);
             CreateEnemyAssetsAndPrefabs();
             CreateHubAssets();
             CreateItemAssets();
             CreateSkillAssets();
             CreateFloor01Assets();
+            LocalizationSetup.Ensure();
+            CreateCompendiumAssets();
             ConfigureFlow();
             AssetDatabase.SaveAssets();
 
@@ -181,6 +185,7 @@ namespace Elevator.EditorTools
                 Set(hit, "flashRenderer", sr);
                 Set(hit, "flashColor", Color.white);
                 Set(hit, "punchTarget", visual.transform);
+                AudioSetup.SetCue(hit, "hitSound", SoundId.HitEnemy);
 
                 var death = go.AddComponent<DestroyOnDeath>();
                 Set(death, "visual", go.transform);
@@ -447,7 +452,9 @@ namespace Elevator.EditorTools
             Set(controller, "shaker", shaker);
             Set(controller, "hubCamera", cam);
             Set(controller, "enterFloorRequested", a.EnterFloorRequested);
-            Set(controller, "audioSource", controller.gameObject.AddComponent<AudioSource>());
+            AudioSetup.SetCue(controller, "dingSound", SoundId.ElevatorDing);
+            AudioSetup.SetCue(controller, "rumbleSound", SoundId.ElevatorRumble);
+            AudioSetup.AddSceneAmbience(systems, SoundId.AmbIndustrialDrone);
 
             EditorSceneManager.SaveScene(scene, path);
             EditorSceneManager.CloseScene(scene, true);
@@ -714,6 +721,9 @@ namespace Elevator.EditorTools
             Set(button, "installedSprite", installed);
             Set(button, "missingSprite", missing);
             Set(button, "label", label);
+            AudioSetup.SetCue(button, "hoverSound", SoundId.UiHover);
+            AudioSetup.SetCue(button, "pressSound", SoundId.UiClick);
+            AudioSetup.SetCue(button, "deniedSound", SoundId.MiniGameSpark);
             return button;
         }
 
@@ -839,6 +849,7 @@ namespace Elevator.EditorTools
             Transform cameras = new GameObject("--- Cameras").transform;
             Transform ui = new GameObject("--- UI").transform;
             AddGlobalLight(systems);
+            AudioSetup.AddSceneAmbience(systems, SoundId.None);
 
             // Room centers (L layout): Hub → R1 (N) → R2 (N, corner) → R3 (E) → R4 (E, boss)
             var hubC = new Vector2(0f, 0f);
@@ -1020,6 +1031,7 @@ namespace Elevator.EditorTools
             Set(door, "blocker", blocker);
             Set(door, "bars", bars.transform);
             Set(door, "barsRenderer", sr);
+            AudioSetup.SetCue(door, "moveSound", SoundId.GrateDoor);
             return door;
         }
 
@@ -1098,6 +1110,8 @@ namespace Elevator.EditorTools
             Set(doors, "rightDoor", right);
             Set(doors, "doorBlocker", blocker);
             Set(doors, "openDistance", 1.1f);
+            AudioSetup.SetCue(doors, "dingSound", SoundId.ElevatorDing);
+            AudioSetup.SetCue(doors, "doorSound", SoundId.GrateDoor);
         }
 
         private static ContinuousSpawner CreateRoomSpawner(Transform room, Vector2 center, string table, FloorAssets f)
@@ -1226,6 +1240,9 @@ namespace Elevator.EditorTools
             Set(game, "id", id);
             Set(game, "consoleRoot", root.transform);
             Set(game, "statusLight", statusLight);
+            AudioSetup.SetCue(game, "clickSound", SoundId.MiniGameClick);
+            AudioSetup.SetCue(game, "mistakeSound", SoundId.MiniGameSpark);
+            AudioSetup.SetCue(game, "completeSound", SoundId.MiniGameComplete);
             var so = new SerializedObject(game);
             SerializedProperty arr = so.FindProperty("parts");
             arr.arraySize = parts.Length;
@@ -1671,6 +1688,7 @@ namespace Elevator.EditorTools
             Transform pickups = new GameObject("--- Pickups").transform;
             Transform cameras = new GameObject("--- Cameras").transform;
             Transform ui = new GameObject("--- UI").transform;
+            AudioSetup.AddSceneAmbience(systems, SoundId.None);
 
             BuildArena(environment, 10f, 6f);
             AddGlobalLight(environment);
@@ -2038,7 +2056,7 @@ namespace Elevator.EditorTools
             title.outlineWidth = 0.18f;
             title.outlineColor = new Color32(60, 20, 5, 255);
 
-            MenuButtonView MakeButton(string name, string text, float y)
+            MenuButtonView MakeButton(string name, string text, string key, float y)
             {
                 var go = new GameObject(name, typeof(RectTransform));
                 go.transform.SetParent(panel, false);
@@ -2067,17 +2085,21 @@ namespace Elevator.EditorTools
                 Stretch(label.rectTransform, 0f);
                 label.rectTransform.offsetMin = new Vector2(70f, 0f);
                 label.fontStyle = FontStyles.Bold;
+                Localize(label, key);
 
                 var view = go.AddComponent<MenuButtonView>();
                 Set(view, "lamp", lamp);
                 Set(view, "lampGlow", glow);
                 Set(view, "label", label);
+                AudioSetup.SetCue(view, "hoverSound", SoundId.UiHover);
+                AudioSetup.SetCue(view, "pressSound", SoundId.UiClick);
                 return view;
             }
-            MenuButtonView play = MakeButton("Button_Play", "PLAY", -250f);
-            MenuButtonView cont = MakeButton("Button_Continue", "CONTINUE", -400f);
-            MenuButtonView settings = MakeButton("Button_Settings", "SETTINGS", -550f);
-            MenuButtonView quit = MakeButton("Button_Quit", "QUIT", -700f);
+            MenuButtonView play = MakeButton("Button_Play", "PLAY", "ui.menu.play", -228f);
+            MenuButtonView cont = MakeButton("Button_Continue", "CONTINUE", "ui.menu.continue", -358f);
+            MenuButtonView archive = MakeButton("Button_Archive", "ARCHIVE", "ui.menu.archive", -488f);
+            MenuButtonView settings = MakeButton("Button_Settings", "SETTINGS", "ui.menu.settings", -618f);
+            MenuButtonView quit = MakeButton("Button_Quit", "QUIT", "ui.menu.quit", -748f);
 
             // Settings plate (drops in on chains)
             var plateGo = new GameObject("Settings_Plate", typeof(RectTransform));
@@ -2102,11 +2124,13 @@ namespace Elevator.EditorTools
             TextMeshProUGUI settingsTitle = CreateUiText(plate, "Title", "MAINTENANCE PANEL", 40f, Amber);
             Anchor(settingsTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(560f, 60f));
             settingsTitle.fontStyle = FontStyles.Bold;
+            Localize(settingsTitle, "ui.settings.title");
 
             var res = new DefaultControls.Resources { standard = uiSprite, background = bgSprite, knob = knob };
-            Slider MakeSlider(string label, float y)
+            Slider MakeSlider(string label, string key, float y)
             {
                 TextMeshProUGUI l = CreateUiText(plate, label + "_Label", label, 28f, new Color(0.86f, 0.78f, 0.66f));
+                Localize(l, key);
                 Anchor(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(-170f, y), new Vector2(220f, 40f));
                 l.alignment = TextAlignmentOptions.MidlineLeft;
                 GameObject sliderGo = DefaultControls.CreateSlider(res);
@@ -2119,19 +2143,25 @@ namespace Elevator.EditorTools
                 sliderGo.transform.Find("Handle Slide Area/Handle").GetComponent<Image>().color = new Color(0.7f, 0.68f, 0.65f);
                 return slider;
             }
-            Slider master = MakeSlider("MASTER", -140f);
-            Slider music = MakeSlider("MUSIC", -210f);
-            Slider sfx = MakeSlider("SFX", -280f);
+            Slider master = MakeSlider("MASTER", "ui.settings.master", -140f);
+            Slider music = MakeSlider("MUSIC", "ui.settings.music", -210f);
+            Slider sfx = MakeSlider("SFX", "ui.settings.sfx", -280f);
 
             TextMeshProUGUI langLabel = CreateUiText(plate, "Language_Label", "LANGUAGE", 28f, new Color(0.86f, 0.78f, 0.66f));
             Anchor(langLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(-170f, -370f), new Vector2(220f, 40f));
             langLabel.alignment = TextAlignmentOptions.MidlineLeft;
+            Localize(langLabel, "ui.settings.language");
             Button tr = CreateUiButton(plate, "Language_TR", "TR", uiSprite, new Color(0.25f, 0.2f, 0.17f));
             Anchor((RectTransform)tr.transform, new Vector2(0.5f, 1f), new Vector2(30f, -370f), new Vector2(120f, 56f));
             Button en = CreateUiButton(plate, "Language_EN", "EN", uiSprite, new Color(0.25f, 0.2f, 0.17f));
             Anchor((RectTransform)en.transform, new Vector2(0.5f, 1f), new Vector2(170f, -370f), new Vector2(120f, 56f));
             Button back = CreateUiButton(plate, "Back_Button", "BACK", uiSprite, new Color(0.45f, 0.14f, 0.12f));
             Anchor((RectTransform)back.transform, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(260f, 70f));
+            Localize(back.GetComponentInChildren<TMP_Text>(), "ui.common.back");
+
+            // Archive / Compendium (field manual)
+            var archivePanel = BuildArchivePanel(canvasGo.transform,
+                Load<Elevator.Menu.Compendium.CompendiumDatabaseSO>(DataCompendium + "/CompendiumDatabase.asset"), uiSprite, knob);
 
             // Blackout overlay (quit / continue)
             var blackGo = new GameObject("Blackout", typeof(RectTransform));
@@ -2142,12 +2172,15 @@ namespace Elevator.EditorTools
             black.raycastTarget = false;
 
             BuildEventSystem(systems);
+            AudioSetup.AddSceneAmbience(systems, SoundId.AmbIndustrialDrone);
 
             // ---------------- controller
             var controller = new GameObject("MainMenuController").AddComponent<MainMenuController>();
             controller.transform.SetParent(systems, false);
             Set(controller, "playButton", play);
             Set(controller, "continueButton", cont);
+            Set(controller, "archiveButton", archive);
+            Set(controller, "compendium", archivePanel);
             Set(controller, "settingsButton", settings);
             Set(controller, "quitButton", quit);
             Set(controller, "controlPanel", panel);
@@ -2175,6 +2208,11 @@ namespace Elevator.EditorTools
             Set(controller, "saveService", a.SaveService);
             Set(controller, "playRequested", Load<VoidEventChannelSO>(DataEvents + "/HubRequested.asset"));
             Set(controller, "continueRequested", a.StartRunRequested);
+            AudioSetup.SetCue(controller, "uiClickSound", SoundId.UiClick);
+            AudioSetup.SetCue(controller, "dingSound", SoundId.ElevatorDing);
+            AudioSetup.SetCue(controller, "grateDoorSound", SoundId.GrateDoor);
+            AudioSetup.SetCue(controller, "rumbleSound", SoundId.ElevatorRumble);
+            AudioSetup.SetCue(controller, "powerDownSound", SoundId.PowerDown);
 
             EditorSceneManager.SaveScene(scene, path);
             EditorSceneManager.CloseScene(scene, true);

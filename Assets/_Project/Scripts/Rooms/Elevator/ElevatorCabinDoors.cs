@@ -14,6 +14,10 @@ namespace Elevator.Rooms
         [SerializeField] private float openDuration = 0.8f;
         [SerializeField] private bool openOnStart = true;
 
+        [Header("Audio")]
+        [SerializeField] private Elevator.Core.Audio.SoundCue dingSound;
+        [SerializeField] private Elevator.Core.Audio.SoundCue doorSound;
+
         private Vector3 _leftClosed;
         private Vector3 _rightClosed;
 
@@ -35,6 +39,7 @@ namespace Elevator.Rooms
             IsOpen = true;
             DOTween.Sequence()
                 .AppendInterval(delay)
+                .AppendCallback(() => { dingSound.Play(); doorSound.Play(); })
                 .Append(leftDoor.DOLocalMoveX(_leftClosed.x - openDistance, openDuration).SetEase(Ease.InOutQuad))
                 .Join(rightDoor.DOLocalMoveX(_rightClosed.x + openDistance, openDuration).SetEase(Ease.InOutQuad))
                 .AppendCallback(() => { if (doorBlocker != null) doorBlocker.enabled = false; })
@@ -45,6 +50,7 @@ namespace Elevator.Rooms
         {
             IsOpen = false;
             if (doorBlocker != null) doorBlocker.enabled = true;
+            doorSound.Play();
             DOTween.Sequence()
                 .Append(leftDoor.DOLocalMoveX(_leftClosed.x, openDuration).SetEase(Ease.InOutQuad))
                 .Join(rightDoor.DOLocalMoveX(_rightClosed.x, openDuration).SetEase(Ease.InOutQuad))

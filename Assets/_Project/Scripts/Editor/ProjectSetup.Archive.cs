@@ -1,0 +1,524 @@
+using System.Collections.Generic;
+using System.IO;
+using Elevator.Core.Audio;
+using Elevator.Enemies;
+using Elevator.Items;
+using Elevator.Menu.Compendium;
+using Elevator.Skills;
+using Elevator.UI;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+using static Elevator.EditorTools.FoundationSetup;
+
+namespace Elevator.EditorTools
+{
+    /// <summary>Archive / Compendium: data assets, generated console icons and the menu panel.</summary>
+    public static partial class ProjectSetup
+    {
+        private const string DataCompendium = Root + "/Data/Compendium";
+
+        // =============================================================== data
+
+        private static CompendiumDatabaseSO CreateCompendiumAssets()
+        {
+            EnsureFolder(DataCompendium);
+            var db = GetOrCreate<CompendiumDatabaseSO>(DataCompendium, "CompendiumDatabase");
+
+            // Skills: every SkillData asset in the project.
+            db.Skills = new List<SkillData>();
+            foreach (string guid in AssetDatabase.FindAssets("t:SkillData", new[] { DataSkills }))
+            {
+                var skill = AssetDatabase.LoadAssetAtPath<SkillData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (skill != null) db.Skills.Add(skill);
+            }
+            db.Skills.Sort((x, y) => x.Slot.CompareTo(y.Slot));
+
+            // Passive items: the run item database.
+            db.Items = new List<ItemData>(Load<ItemDatabaseSO>(DataItems + "/ItemDatabase.asset").Items);
+
+            // Repair parts: one per floor button that needs one.
+            db.RepairParts = new List<RepairPartInfoSO>();
+            foreach (var f in FloorTable)
+            {
+                if (string.IsNullOrEmpty(f.repair)) continue;
+                var part = GetOrCreate<RepairPartInfoSO>(DataCompendium, "Repair_" + f.repair);
+                part.Id = f.repair;
+                part.FloorNumber = f.floor;
+                part.Icon = PaintIcon(f.floor == 5 ? "Icon_Repair_Red" : "Icon_Repair_Plate", c => PaintRepairPlate(c, f.floor == 5));
+                EditorUtility.SetDirty(part);
+                db.RepairParts.Add(part);
+            }
+            db.RepairParts.Sort((x, y) => x.FloorNumber.CompareTo(y.FloorNumber));
+
+            // Mini-games (ids match the consoles' WorldMiniGameBase ids).
+            db.MiniGames = new List<MiniGameInfoSO>
+            {
+                MiniGameInfo("wire_match", PaintIcon("Icon_Console_Wires", PaintWireConsole)),
+                MiniGameInfo("pressure_valve", PaintIcon("Icon_Console_Valve", PaintValveConsole)),
+                MiniGameInfo("memory_relay", PaintIcon("Icon_Console_Memory", PaintMemoryConsole))
+            };
+
+            // Threats
+            db.Threats = new List<ThreatInfoSO>
+            {
+                Threat("chaser", ThreatTier.Enemy, "Enemy_Chaser"),
+                Threat("shooter", ThreatTier.Enemy, "Enemy_Shooter"),
+                Threat("charger", ThreatTier.Enemy, "Enemy_Charger"),
+                Threat("turret", ThreatTier.Enemy, "Enemy_Turret"),
+                Threat("miniboss_f1", ThreatTier.MiniBoss, "Enemy_MiniBoss_F1"),
+                Threat("final_operator", ThreatTier.FinalBoss, null, PaintIcon("Icon_Threat_Operator", PaintOperatorSilhouette))
+            };
+
+            EditorUtility.SetDirty(db);
+            return db;
+        }
+
+        private static MiniGameInfoSO MiniGameInfo(string id, Sprite icon)
+        {
+            var info = GetOrCreate<MiniGameInfoSO>(DataCompendium, "MiniGame_" + id);
+            info.Id = id;
+            info.Icon = icon;
+            EditorUtility.SetDirty(info);
+            return info;
+        }
+
+        private static ThreatInfoSO Threat(string id, ThreatTier tier, string definitionAsset, Sprite iconOverride = null)
+        {
+            var info = GetOrCreate<ThreatInfoSO>(DataCompendium, "Threat_" + id);
+            info.Id = id;
+            info.Tier = tier;
+            info.Definition = definitionAsset != null ? Load<EnemyDefinitionSO>($"{DataEnemies}/{definitionAsset}.asset") : null;
+            info.Redacted = info.Definition == null;
+            info.Icon = iconOverride != null ? iconOverride : info.Definition != null ? info.Definition.Sprite : null;
+            info.IconTint = info.Definition != null ? info.Definition.Tint : Color.white;
+            EditorUtility.SetDirty(info);
+            return info;
+        }
+
+        // =============================================================== generated icons
+
+        private sealed class IconCanvas
+        {
+            public const int Size = 128;
+            public readonly Color[] Px = new Color[Size * Size];
+
+            private void Blend(int x, int y, Color c, float coverage)
+            {
+                if (x < 0 || y < 0 || x >= Size || y >= Size || coverage <= 0f) return;
+                int i = y * Size + x;
+                float a = c.a * Mathf.Clamp01(coverage);
+                Color d = Px[i];
+                float outA = a + d.a * (1f - a);
+                if (outA <= 0f) return;
+                Color o = (c * a + d * d.a * (1f - a)) / outA;
+                o.a = outA;
+                Px[i] = o;
+            }
+
+            /// <summary>Signed-distance fill with 1px anti-aliasing.</summary>
+            public void Fill(System.Func<float, float, float> sdf, Color c)
+            {
+                for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                    Blend(x, y, c, 0.5f - sdf(x + 0.5f, y + 0.5f));
+            }
+
+            public void Circle(float cx, float cy, float r, Color c) =>
+                Fill((x, y) => Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - r, c);
+
+            public void Ring(float cx, float cy, float r, float w, Color c) =>
+                Fill((x, y) => Mathf.Abs(Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - r) - w * 0.5f, c);
+
+            public void Box(float x0, float y0, float x1, float y1, float radius, Color c)
+            {
+                float cx = (x0 + x1) * 0.5f, cy = (y0 + y1) * 0.5f;
+                float hx = (x1 - x0) * 0.5f - radius, hy = (y1 - y0) * 0.5f - radius;
+                Fill((x, y) =>
+                {
+                    float dx = Mathf.Max(Mathf.Abs(x - cx) - hx, 0f), dy = Mathf.Max(Mathf.Abs(y - cy) - hy, 0f);
+                    return Mathf.Sqrt(dx * dx + dy * dy) - radius;
+                }, c);
+            }
+
+            public void Line(float x0, float y0, float x1, float y1, float w, Color c)
+            {
+                Fill((x, y) =>
+                {
+                    float px = x - x0, py = y - y0, vx = x1 - x0, vy = y1 - y0;
+                    float t = Mathf.Clamp01((px * vx + py * vy) / (vx * vx + vy * vy));
+                    float dx = px - vx * t, dy = py - vy * t;
+                    return Mathf.Sqrt(dx * dx + dy * dy) - w * 0.5f;
+                }, c);
+            }
+        }
+
+        private static readonly Color IconPlate = new Color(0.24f, 0.19f, 0.15f);
+        private static readonly Color IconPlateEdge = new Color(0.45f, 0.33f, 0.22f);
+        private static readonly Color IconDark = new Color(0.08f, 0.065f, 0.055f);
+        private static readonly Color IconWireBlue = new Color(0.3f, 0.6f, 1f);
+
+        private static Sprite PaintIcon(string name, System.Action<IconCanvas> paint)
+        {
+            string path = $"{Generated}/{name}.png";
+            var canvas = new IconCanvas();
+            paint(canvas);
+            var tex = new Texture2D(IconCanvas.Size, IconCanvas.Size, TextureFormat.RGBA32, false);
+            tex.SetPixels(canvas.Px);
+            tex.Apply();
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.textureType != TextureImporterType.Sprite || importer.spritePixelsPerUnit != IconCanvas.Size)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = IconCanvas.Size;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        private static void ConsolePlate(IconCanvas c)
+        {
+            c.Box(6, 6, 122, 122, 14, IconPlateEdge);
+            c.Box(12, 12, 116, 116, 10, IconPlate);
+            foreach (var (x, y) in new[] { (20f, 20f), (108f, 20f), (20f, 108f), (108f, 108f) }) c.Circle(x, y, 4f, IconPlateEdge);
+        }
+
+        private static void PaintWireConsole(IconCanvas c)
+        {
+            ConsolePlate(c);
+            Color[] colors = { WarningRed, new Color(0.95f, 0.8f, 0.2f), IconWireBlue };
+            float[] left = { 92f, 64f, 36f };
+            float[] right = { 36f, 92f, 64f };
+            for (int i = 0; i < 3; i++)
+            {
+                c.Line(34f, left[i], 94f, right[i], 6f, colors[i] * 0.9f);
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                c.Circle(30f, left[i], 9f, colors[i]);
+                c.Ring(98f, right[i], 8f, 4f, colors[i]);
+                c.Circle(98f, right[i], 4f, IconDark);
+            }
+        }
+
+        private static void PaintValveConsole(IconCanvas c)
+        {
+            ConsolePlate(c);
+            // gauge bar with green zone and needle (bottom), valve wheel (top)
+            c.Box(22, 26, 106, 44, 5, IconDark);
+            c.Box(62, 28, 80, 42, 3, new Color(0.35f, 0.85f, 0.4f));
+            c.Line(70, 22, 70, 50, 4, new Color(0.95f, 0.92f, 0.85f));
+            c.Ring(64, 84, 26, 7, new Color(0.75f, 0.3f, 0.2f));
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i * Mathf.PI / 4f;
+                c.Line(64 - Mathf.Cos(a) * 24, 84 - Mathf.Sin(a) * 24, 64 + Mathf.Cos(a) * 24, 84 + Mathf.Sin(a) * 24, 5, new Color(0.6f, 0.25f, 0.17f));
+            }
+            c.Circle(64, 84, 8, new Color(0.85f, 0.75f, 0.55f));
+        }
+
+        private static void PaintMemoryConsole(IconCanvas c)
+        {
+            ConsolePlate(c);
+            Color[] colors = { WarningRed, new Color(0.95f, 0.8f, 0.2f), new Color(0.35f, 0.85f, 0.4f), IconWireBlue };
+            for (int i = 0; i < 4; i++)
+            {
+                float x = i % 2 == 0 ? 26f : 68f;
+                float y = i < 2 ? 68f : 26f;
+                c.Box(x, y, x + 34f, y + 34f, 6f, colors[i] * (i == 1 ? 1.15f : 0.6f));
+            }
+            c.Ring(85f, 85f, 22f, 3f, new Color(1f, 1f, 0.85f, 0.8f));
+        }
+
+        private static void PaintRepairPlate(IconCanvas c, bool red)
+        {
+            c.Box(18, 30, 110, 98, 10, new Color(0.62f, 0.48f, 0.26f));
+            c.Box(22, 34, 106, 94, 8, new Color(0.48f, 0.36f, 0.2f));
+            foreach (var (x, y) in new[] { (30f, 42f), (98f, 42f), (30f, 86f), (98f, 86f) })
+            {
+                c.Circle(x, y, 4.5f, new Color(0.75f, 0.65f, 0.45f));
+                c.Line(x - 3, y, x + 3, y, 1.5f, new Color(0.3f, 0.22f, 0.12f));
+            }
+            c.Circle(64, 64, 20, new Color(0.2f, 0.15f, 0.1f));
+            c.Circle(64, 64, 16, red ? WarningRed : new Color(0.85f, 0.72f, 0.45f));
+            c.Circle(59, 69, 5, new Color(1f, 1f, 1f, 0.35f));
+        }
+
+        private static void PaintOperatorSilhouette(IconCanvas c)
+        {
+            Color s = Color.white;
+            c.Box(40, 8, 88, 70, 12, s);             // torso
+            c.Circle(64, 84, 16, s);                 // head
+            c.Box(42, 96, 86, 106, 3, s);            // cap
+            c.Box(36, 94, 72, 98, 2, s);             // brim
+            c.Line(44, 60, 22, 30, 9, s);            // arm to lever
+            c.Line(20, 8, 26, 46, 4, s);             // lever
+            c.Circle(26, 48, 6, s);
+        }
+
+        // =============================================================== UI
+
+        private static void Localize(TMP_Text text, string key)
+        {
+            var loc = text.gameObject.AddComponent<LocalizedText>();
+            Set(loc, "key", key);
+            Set(loc, "fallback", text.text);
+        }
+
+        private static CompendiumPanel BuildArchivePanel(Transform canvas, CompendiumDatabaseSO db, Sprite uiSprite, Sprite knob)
+        {
+            var rootGo = new GameObject("Compendium_Panel", typeof(RectTransform));
+            rootGo.transform.SetParent(canvas, false);
+            var root = (RectTransform)rootGo.transform;
+            Anchor(root, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(1560f, 900f));
+            var outer = rootGo.AddComponent<Image>();
+            outer.sprite = uiSprite; outer.type = Image.Type.Sliced; outer.color = new Color(0.42f, 0.29f, 0.18f);
+            Image inner = CreateImage(root, "Inner", uiSprite, new Color(0.12f, 0.1f, 0.085f), false);
+            Stretch(inner.rectTransform, 14f);
+            inner.raycastTarget = false;
+            AddRivets(root, knob, 24f, new Color(0.55f, 0.42f, 0.3f));
+            for (int i = 0; i < 2; i++)
+            {
+                Image chain = CreateImage(root, $"Chain_{i}", uiSprite, new Color(0.35f, 0.33f, 0.3f), false);
+                Anchor(chain.rectTransform, new Vector2(i == 0 ? 0.08f : 0.92f, 1f), Vector2.zero, new Vector2(12f, 600f));
+                chain.rectTransform.pivot = new Vector2(0.5f, 0f);
+                chain.rectTransform.anchoredPosition = Vector2.zero;
+                chain.transform.SetAsFirstSibling();
+            }
+
+            TextMeshProUGUI title = CreateUiText(root, "Title", "ELEVATOR FIELD MANUAL", 44f, Amber * 1.1f);
+            TopLeft(title.rectTransform, new Vector2(0f, -28f), new Vector2(1560f, 60f));
+            title.fontStyle = FontStyles.Bold;
+            title.characterSpacing = 6f;
+            Localize(title, "ui.archive.title");
+            Image rule = CreateImage(root, "Title_Rule", uiSprite, new Color(0.42f, 0.29f, 0.18f), false);
+            TopLeft(rule.rectTransform, new Vector2(40f, -96f), new Vector2(1480f, 4f));
+
+            // ---- tabs
+            string[] tabKeys = { "ui.archive.tab.skills", "ui.archive.tab.items", "ui.archive.tab.minigames", "ui.archive.tab.threats" };
+            string[] tabFallback = { "SKILLS", "ITEMS", "MINI-GAMES", "THREATS & BOSSES" };
+            var tabs = new Button[4];
+            for (int i = 0; i < 4; i++)
+            {
+                Button tab = CreateUiButton(root, $"Tab_{i}", tabFallback[i], uiSprite, new Color(0.25f, 0.2f, 0.17f));
+                TopLeft((RectTransform)tab.transform, new Vector2(40f + i * 374f, -114f), new Vector2(358f, 62f));
+                TMP_Text label = tab.GetComponentInChildren<TMP_Text>();
+                label.fontStyle = FontStyles.Bold;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 16f;
+                label.fontSizeMax = 25f;
+                label.margin = new Vector4(10f, 0f, 10f, 0f);
+                label.color = new Color(0.95f, 0.88f, 0.75f);
+                Localize(label, tabKeys[i]);
+                tabs[i] = tab;
+            }
+
+            // ---- left: scrollable card grid
+            Image listBg = CreateImage(root, "List_Panel", uiSprite, new Color(0.075f, 0.062f, 0.055f), false);
+            TopLeft(listBg.rectTransform, new Vector2(40f, -200f), new Vector2(660f, 590f));
+            var scrollGo = new GameObject("Scroll", typeof(RectTransform));
+            scrollGo.transform.SetParent(listBg.transform, false);
+            Stretch((RectTransform)scrollGo.transform, 10f);
+            var scroll = scrollGo.AddComponent<ScrollRect>();
+            var viewportGo = new GameObject("Viewport", typeof(RectTransform));
+            viewportGo.transform.SetParent(scrollGo.transform, false);
+            Stretch((RectTransform)viewportGo.transform, 0f);
+            viewportGo.AddComponent<RectMask2D>();
+            var viewportImg = viewportGo.AddComponent<Image>();
+            viewportImg.color = new Color(0f, 0f, 0f, 0f);
+            var contentGo = new GameObject("Content", typeof(RectTransform));
+            contentGo.transform.SetParent(viewportGo.transform, false);
+            var content = (RectTransform)contentGo.transform;
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.sizeDelta = Vector2.zero;
+            var grid = contentGo.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(140f, 168f);
+            grid.spacing = new Vector2(14f, 14f);
+            grid.padding = new RectOffset(8, 8, 8, 8);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 4;
+            grid.childAlignment = TextAnchor.UpperLeft;
+            contentGo.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll.viewport = (RectTransform)viewportGo.transform;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+
+            CompendiumCardView card = BuildCardTemplate(content, uiSprite);
+
+            // ---- right: inspector
+            Image detailBg = CreateImage(root, "Inspector_Panel", uiSprite, new Color(0.095f, 0.08f, 0.068f), false);
+            TopLeft(detailBg.rectTransform, new Vector2(720f, -200f), new Vector2(800f, 590f));
+
+            TextMeshProUGUI empty = CreateUiText(detailBg.transform, "Empty_Label", "Select an entry.", 28f, new Color(0.55f, 0.5f, 0.44f));
+            Stretch(empty.rectTransform, 40f);
+
+            var detailGo = new GameObject("Detail", typeof(RectTransform));
+            detailGo.transform.SetParent(detailBg.transform, false);
+            Stretch((RectTransform)detailGo.transform, 0f);
+            detailGo.AddComponent<CanvasGroup>();
+
+            Image iconFrame = CreateImage(detailGo.transform, "Icon_Frame", uiSprite, new Color(0.42f, 0.29f, 0.18f), false);
+            TopLeft(iconFrame.rectTransform, new Vector2(24f, -24f), new Vector2(180f, 180f));
+            Image iconBg = CreateImage(iconFrame.transform, "Icon_Bg", uiSprite, new Color(0.05f, 0.04f, 0.035f), false);
+            Stretch(iconBg.rectTransform, 6f);
+            Image icon = CreateImage(iconFrame.transform, "Icon", null, Color.white, false);
+            Stretch(icon.rectTransform, 22f);
+            icon.type = Image.Type.Simple;
+            icon.preserveAspect = true;
+
+            TextMeshProUGUI detailTitle = CreateUiText(detailGo.transform, "Title", "Title", 40f, new Color(1f, 0.9f, 0.75f));
+            TopLeft(detailTitle.rectTransform, new Vector2(224f, -24f), new Vector2(552f, 60f));
+            detailTitle.alignment = TextAlignmentOptions.MidlineLeft;
+            detailTitle.fontStyle = FontStyles.Bold;
+            detailTitle.enableAutoSizing = true;
+            detailTitle.fontSizeMin = 24f;
+            detailTitle.fontSizeMax = 40f;
+
+            Image badgePlate = CreateImage(detailGo.transform, "Badge", uiSprite, new Color(0.55f, 0.16f, 0.14f), false);
+            TopLeft(badgePlate.rectTransform, new Vector2(224f, -90f), new Vector2(300f, 38f));
+            TextMeshProUGUI badge = CreateUiText(badgePlate.transform, "Label", "BADGE", 20f, new Color(1f, 0.88f, 0.8f));
+            Stretch(badge.rectTransform, 2f);
+            badge.fontStyle = FontStyles.Bold;
+            badge.characterSpacing = 3f;
+
+            TextMeshProUGUI stats = CreateUiText(detailGo.transform, "Stats", "", 22f, new Color(0.88f, 0.82f, 0.72f));
+            TopLeft(stats.rectTransform, new Vector2(224f, -138f), new Vector2(552f, 118f));
+            stats.alignment = TextAlignmentOptions.TopLeft;
+            stats.enableAutoSizing = true;
+            stats.fontSizeMin = 15f;
+            stats.fontSizeMax = 22f;
+            stats.lineSpacing = 4f;
+
+            Image bodyRule = CreateImage(detailGo.transform, "Body_Rule", uiSprite, new Color(0.3f, 0.22f, 0.15f), false);
+            TopLeft(bodyRule.rectTransform, new Vector2(24f, -262f), new Vector2(752f, 3f));
+
+            // body: scrollable text
+            var bodyScrollGo = new GameObject("Body_Scroll", typeof(RectTransform));
+            bodyScrollGo.transform.SetParent(detailGo.transform, false);
+            TopLeft((RectTransform)bodyScrollGo.transform, new Vector2(24f, -276f), new Vector2(752f, 296f));
+            var bodyScroll = bodyScrollGo.AddComponent<ScrollRect>();
+            var bodyViewport = new GameObject("Viewport", typeof(RectTransform));
+            bodyViewport.transform.SetParent(bodyScrollGo.transform, false);
+            Stretch((RectTransform)bodyViewport.transform, 0f);
+            bodyViewport.AddComponent<RectMask2D>();
+            var bvImg = bodyViewport.AddComponent<Image>();
+            bvImg.color = new Color(0f, 0f, 0f, 0f);
+            TextMeshProUGUI body = CreateUiText(bodyViewport.transform, "Body", "", 23f, new Color(0.84f, 0.79f, 0.7f));
+            var bodyRt = body.rectTransform;
+            bodyRt.anchorMin = new Vector2(0f, 1f);
+            bodyRt.anchorMax = new Vector2(1f, 1f);
+            bodyRt.pivot = new Vector2(0.5f, 1f);
+            bodyRt.sizeDelta = new Vector2(-12f, 0f);
+            bodyRt.anchoredPosition = Vector2.zero;
+            body.alignment = TextAlignmentOptions.TopLeft;
+            body.lineSpacing = 6f;
+            body.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            bodyScroll.viewport = (RectTransform)bodyViewport.transform;
+            bodyScroll.content = bodyRt;
+            bodyScroll.horizontal = false;
+            bodyScroll.movementType = ScrollRect.MovementType.Clamped;
+            bodyScroll.scrollSensitivity = 30f;
+
+            // ---- back
+            Button back = CreateUiButton(root, "Back_Button", "BACK", uiSprite, new Color(0.45f, 0.14f, 0.12f));
+            Anchor((RectTransform)back.transform, new Vector2(1f, 0f), new Vector2(-64f, 26f), new Vector2(260f, 64f));
+            TMP_Text backLabel = back.GetComponentInChildren<TMP_Text>();
+            backLabel.fontStyle = FontStyles.Bold;
+            backLabel.fontSize = 28f;
+            Localize(backLabel, "ui.common.back");
+
+            // ---- controller
+            var panel = rootGo.AddComponent<CompendiumPanel>();
+            Set(panel, "database", db);
+            Set(panel, "panel", root);
+            var so = new SerializedObject(panel);
+            so.FindProperty("shownPos").vector2Value = new Vector2(0f, -10f);
+            so.FindProperty("hiddenPos").vector2Value = new Vector2(0f, -1150f);
+            SerializedProperty tabArr = so.FindProperty("tabButtons");
+            tabArr.arraySize = tabs.Length;
+            for (int i = 0; i < tabs.Length; i++) tabArr.GetArrayElementAtIndex(i).objectReferenceValue = tabs[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Set(panel, "scroll", scroll);
+            Set(panel, "gridContent", content);
+            Set(panel, "cardTemplate", card);
+            Set(panel, "detailRoot", detailGo);
+            Set(panel, "emptyLabel", empty);
+            Set(panel, "detailIcon", icon);
+            Set(panel, "detailTitle", detailTitle);
+            Set(panel, "detailBadge", badge);
+            Set(panel, "detailStats", stats);
+            Set(panel, "detailBody", body);
+            Set(panel, "detailScroll", bodyScroll);
+            Set(panel, "backButton", back);
+            AudioSetup.SetCue(panel, "openSound", SoundId.GrateDoor);
+            AudioSetup.SetCue(panel, "closeSound", SoundId.UiClick);
+            AudioSetup.SetCue(panel, "tabSound", SoundId.UiClick);
+            AudioSetup.SetCue(panel, "cardSound", SoundId.MiniGameClick);
+            return panel;
+        }
+
+        private static CompendiumCardView BuildCardTemplate(Transform parent, Sprite uiSprite)
+        {
+            var go = new GameObject("Card_Template", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var outline = go.AddComponent<Image>();
+            outline.sprite = uiSprite; outline.type = Image.Type.Sliced; outline.color = new Color(0.36f, 0.27f, 0.19f);
+            Image inner = CreateImage(go.transform, "Inner", uiSprite, new Color(0.16f, 0.13f, 0.11f), false);
+            Stretch(inner.rectTransform, 4f);
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = inner;
+            ColorBlock colors = button.colors;
+            colors.highlightedColor = new Color(1.25f, 1.15f, 1.05f);
+            colors.pressedColor = new Color(0.8f, 0.75f, 0.7f);
+            colors.selectedColor = Color.white;
+            button.colors = colors;
+            var nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+
+            Image iconBg = CreateImage(go.transform, "Icon_Bg", uiSprite, new Color(0.07f, 0.06f, 0.05f), false);
+            TopLeft(iconBg.rectTransform, new Vector2(14f, -12f), new Vector2(112f, 104f));
+            iconBg.raycastTarget = false;
+            Image icon = CreateImage(go.transform, "Icon", null, Color.white, false);
+            TopLeft(icon.rectTransform, new Vector2(22f, -16f), new Vector2(96f, 96f));
+            icon.type = Image.Type.Simple;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+
+            TextMeshProUGUI label = CreateUiText(go.transform, "Label", "Entry", 17f, new Color(0.9f, 0.84f, 0.74f));
+            TopLeft(label.rectTransform, new Vector2(6f, -118f), new Vector2(128f, 46f));
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 12f;
+            label.fontSizeMax = 17f;
+            label.fontStyle = FontStyles.Bold;
+
+            var view = go.AddComponent<CompendiumCardView>();
+            Set(view, "icon", icon);
+            Set(view, "outline", outline);
+            Set(view, "label", label);
+            AudioSetup.SetCue(view, "hoverSound", SoundId.UiHover);
+            return view;
+        }
+
+        private static void TopLeft(RectTransform rt, Vector2 position, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = position;
+            rt.sizeDelta = size;
+        }
+    }
+}

@@ -1,0 +1,171 @@
+using System.Collections.Generic;
+using DG.Tweening;
+using Elevator.Core.Audio;
+using Elevator.Core.Settings;
+using UnityEngine;
+
+namespace Elevator.Audio
+{
+    /// <summary>
+    /// Persistent audio router. Listens to the SFX and ambience channels and plays the
+    /// library clips. Volumes: Master = AudioListener (GameSettings), Music/Ambience and
+    /// SFX = per-source volume, updated live when settings change.
+    /// </summary>
+    public sealed class AudioManager : MonoBehaviour
+    {
+        private sealed class Voice
+        {
+            public AudioSource Source;
+            public float BaseVolume;
+        }
+
+        private AudioConfigSO _config;
+        private readonly List<Voice> _sfx = new List<Voice>();
+        private readonly Dictionary<SoundId, float> _lastPlayed = new Dictionary<SoundId, float>();
+        private Voice _ambienceA, _ambienceB;
+        private Voice _ambienceCurrent;
+        private SoundId _ambienceId = SoundId.None;
+        private int _nextVoice;
+
+        public static AudioManager Instance { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Install()
+        {
+            if (Instance != null) return;
+            var config = Resources.Load<AudioConfigSO>(AudioConfigSO.ResourcePath);
+            if (config == null)
+            {
+                Debug.LogWarning("[Audio] Resources/AudioConfig not found. Run Elevator/Setup/Build All.");
+                return;
+            }
+            var go = new GameObject("[AudioManager]");
+            DontDestroyOnLoad(go);
+            go.AddComponent<AudioManager>().Init(config);
+        }
+
+        private void Init(AudioConfigSO config)
+        {
+            Instance = this;
+            _config = config;
+            for (int i = 0; i < Mathf.Max(1, config.SfxVoices); i++) _sfx.Add(CreateVoice($"SFX_{i}", false));
+            _ambienceA = CreateVoice("Ambience_A", true);
+            _ambienceB = CreateVoice("Ambience_B", true);
+
+            if (config.SfxChannel != null) config.SfxChannel.Raised += PlaySfx;
+            if (config.AmbienceChannel != null) config.AmbienceChannel.Raised += PlayAmbience;
+            GameSettings.Changed += ApplyVolumes;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            if (_config == null) return;
+            if (_config.SfxChannel != null) _config.SfxChannel.Raised -= PlaySfx;
+            if (_config.AmbienceChannel != null) _config.AmbienceChannel.Raised -= PlayAmbience;
+            GameSettings.Changed -= ApplyVolumes;
+        }
+
+        private Voice CreateVoice(string name, bool loop)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = loop;
+            source.spatialBlend = 0f;
+            source.ignoreListenerPause = false;
+            return new Voice { Source = source };
+        }
+
+        // ------------------------------------------------------------------ SFX
+
+        public void PlaySfx(SoundId id)
+        {
+            if (id == SoundId.None || _config.Library == null) return;
+            if (!_config.Library.TryGet(id, out SoundEntry entry)) return;
+
+            float now = Time.unscaledTime;
+            if (_lastPlayed.TryGetValue(id, out float last) && now - last < entry.MinInterval) return;
+            _lastPlayed[id] = now;
+
+            Voice voice = NextFreeVoice();
+            voice.BaseVolume = entry.Volume;
+            voice.Source.clip = entry.Clip;
+            voice.Source.pitch = Random.Range(entry.PitchMin, Mathf.Max(entry.PitchMin, entry.PitchMax));
+            voice.Source.volume = entry.Volume * GameSettings.SfxVolume;
+            voice.Source.Play();
+        }
+
+        private Voice NextFreeVoice()
+        {
+            for (int i = 0; i < _sfx.Count; i++)
+            {
+                Voice v = _sfx[(_nextVoice + i) % _sfx.Count];
+                if (!v.Source.isPlaying)
+                {
+                    _nextVoice = (_nextVoice + i + 1) % _sfx.Count;
+                    return v;
+                }
+            }
+            // All busy: steal the next one in the ring (roughly the oldest).
+            Voice stolen = _sfx[_nextVoice];
+            _nextVoice = (_nextVoice + 1) % _sfx.Count;
+            return stolen;
+        }
+
+        // ------------------------------------------------------------------ ambience
+
+        public void PlayAmbience(SoundId id)
+        {
+            if (id == _ambienceId) return;
+            _ambienceId = id;
+            float fade = _config.AmbienceFadeSeconds;
+
+            Voice old = _ambienceCurrent;
+            if (old != null) FadeVoice(old, 0f, fade, stopAtEnd: true);
+
+            if (id == SoundId.None || _config.Library == null || !_config.Library.TryGet(id, out SoundEntry entry))
+            {
+                _ambienceCurrent = null;
+                return;
+            }
+
+            Voice next = old == _ambienceA ? _ambienceB : _ambienceA;
+            next.Source.DOKill();
+            next.BaseVolume = entry.Volume;
+            next.Source.clip = entry.Clip;
+            next.Source.pitch = 1f;
+            next.Source.volume = 0f;
+            next.Source.Play();
+            FadeVoice(next, entry.Volume * GameSettings.MusicVolume, fade, stopAtEnd: false);
+            _ambienceCurrent = next;
+        }
+
+        private static void FadeVoice(Voice voice, float target, float duration, bool stopAtEnd)
+        {
+            AudioSource s = voice.Source;
+            s.DOKill();
+            DOTween.To(() => s.volume, v => s.volume = v, target, duration)
+                .SetUpdate(true)
+                .SetTarget(s)
+                .OnComplete(() => { if (stopAtEnd) s.Stop(); });
+        }
+
+        // ------------------------------------------------------------------ volumes
+
+        private void ApplyVolumes()
+        {
+            float sfx = GameSettings.SfxVolume;
+            foreach (Voice v in _sfx)
+            {
+                if (v.Source.isPlaying) v.Source.volume = v.BaseVolume * sfx;
+            }
+            if (_ambienceCurrent != null)
+            {
+                _ambienceCurrent.Source.DOKill();
+                _ambienceCurrent.Source.volume = _ambienceCurrent.BaseVolume * GameSettings.MusicVolume;
+            }
+        }
+    }
+}

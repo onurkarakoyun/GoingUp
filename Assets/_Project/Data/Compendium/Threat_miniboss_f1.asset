@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a612209c8b4e7748a9e57117018c9d3, type: 3}
+  m_Name: Threat_miniboss_f1
+  m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.ThreatInfoSO
+  Id: miniboss_f1
+  Icon: {fileID: 5673528175082870354, guid: 58efabad9cc7a434ca0d2a1135deacb0, type: 3}
+  IconTint: {r: 1, g: 0.55, b: 0.55, a: 1}
+  Tier: 1
+  Definition: {fileID: 11400000, guid: 9633ffd1c0a163d4787e29bbb3e37d5a, type: 2}
+  Redacted: 0

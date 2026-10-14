@@ -145,6 +145,9 @@ MonoBehaviour:
     Duration: 0.2
     Strength: 0.25
     Vibrato: 20
+  hitSound:
+    Channel: {fileID: 11400000, guid: 16a96b425476cc645a85aa5dd9c6622a, type: 2}
+    Id: 31
 --- !u!114 &4147013183049536664
 MonoBehaviour:
   m_ObjectHideFlags: 0

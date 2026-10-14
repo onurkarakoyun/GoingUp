@@ -1,3 +1,4 @@
+using Elevator.Core.Audio;
 using Elevator.Core.Events;
 using UnityEngine;
 
@@ -17,9 +18,9 @@ namespace Elevator.Hub
         [Header("Channels")]
         [SerializeField] private IntEventChannelSO enterFloorRequested;
 
-        [Header("Audio (optional)")]
-        [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip dingClip;
+        [Header("Audio")]
+        [SerializeField] private SoundCue dingSound;
+        [SerializeField] private SoundCue rumbleSound;
 
         private bool _busy;
         private Vector3 _cameraRest;
@@ -42,7 +43,8 @@ namespace Elevator.Hub
 
             try
             {
-                if (audioSource != null && dingClip != null) audioSource.PlayOneShot(dingClip);
+                dingSound.Play();
+                rumbleSound.Play();
                 panel.SetDisplay(floor.Label);
                 if (shaker != null) shaker.Shake();
 

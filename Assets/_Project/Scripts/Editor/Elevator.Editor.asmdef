@@ -19,7 +19,8 @@
         "Elevator.Skills",
         "Elevator.Rooms",
         "Elevator.MiniGames",
-        "Elevator.Menu"
+        "Elevator.Menu",
+        "Elevator.Audio"
     ],
     "includePlatforms": [
         "Editor"

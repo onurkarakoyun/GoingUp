@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using Elevator.Core.Audio;
 using UnityEngine;
 
 namespace Elevator.MiniGames
@@ -18,6 +19,11 @@ namespace Elevator.MiniGames
         [SerializeField] private Color lockedColor = new Color(0.35f, 0.35f, 0.35f);
         [SerializeField] private Color activeColor = new Color(1f, 0.25f, 0.2f);
         [SerializeField] private Color solvedColor = new Color(0.3f, 1f, 0.4f);
+
+        [Header("Audio")]
+        [SerializeField] private SoundCue clickSound;
+        [SerializeField] private SoundCue mistakeSound;
+        [SerializeField] private SoundCue completeSound;
 
         [Header("Parts")]
         [SerializeField] protected MiniGamePart[] parts = new MiniGamePart[0];
@@ -39,7 +45,7 @@ namespace Elevator.MiniGames
         {
             foreach (MiniGamePart part in parts)
             {
-                if (part != null) part.Bind(() => CanInteract, OnPartClicked);
+                if (part != null) part.Bind(() => CanInteract, HandlePartClicked);
             }
             SetLight(lockedColor, pulse: false);
         }
@@ -60,6 +66,12 @@ namespace Elevator.MiniGames
             Complete();
         }
 
+        private void HandlePartClicked(MiniGamePart part)
+        {
+            clickSound.Play();
+            OnPartClicked(part);
+        }
+
         protected abstract void OnActivated();
         protected abstract void OnPartClicked(MiniGamePart part);
 
@@ -69,6 +81,7 @@ namespace Elevator.MiniGames
             IsSolved = true;
             IsActive = false;
             SetLight(solvedColor, pulse: false);
+            completeSound.Play();
 
             ConsoleRoot.DOKill(complete: true);
             ConsoleRoot.DOPunchScale(new Vector3(0.25f, 0.25f, 0f), 0.45f, 8, 0.6f).SetLink(gameObject);
@@ -81,6 +94,7 @@ namespace Elevator.MiniGames
         /// <summary>Wrong input: rattle the console.</summary>
         protected void Mistake()
         {
+            mistakeSound.Play();
             ConsoleRoot.DOKill(complete: true);
             ConsoleRoot.DOShakePosition(0.3f, new Vector3(0.12f, 0.04f, 0f), 30, 90f, false, true).SetLink(gameObject);
             if (statusLight != null)

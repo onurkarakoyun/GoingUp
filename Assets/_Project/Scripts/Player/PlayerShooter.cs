@@ -26,6 +26,9 @@ namespace Elevator.Player
         [SerializeField] private Vector3 recoilPunch = new Vector3(-0.12f, 0.12f, 0f);
         [SerializeField, Min(0f)] private float recoilDuration = 0.1f;
 
+        [Header("Audio")]
+        [SerializeField] private Elevator.Core.Audio.SoundCue shootSound;
+
         private ProjectileLauncher _launcher;
         private PlayerStatManager _statManager;
         private float _nextShotTime;
@@ -50,6 +53,7 @@ namespace Elevator.Player
             if (!TryGetShotDirection(out Vector2 direction)) return;
 
             _launcher.Fire(direction, DamageMultiplier);
+            shootSound.Play();
             LastShotDirection = direction;
             _nextShotTime = Time.time + 1f / FireRate;
             PlayRecoil();

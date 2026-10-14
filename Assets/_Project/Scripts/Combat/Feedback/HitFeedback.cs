@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Elevator.Core.Audio;
 using Elevator.Core.Events;
 using UnityEngine;
 
@@ -24,6 +25,9 @@ namespace Elevator.Combat
         [Header("Camera Shake")]
         [SerializeField] private CameraShakeChannelSO cameraShakeChannel;
         [SerializeField] private CameraShakeRequest shake = new CameraShakeRequest(0.2f, 0.25f);
+
+        [Header("Audio")]
+        [SerializeField] private SoundCue hitSound;
 
         private Health _health;
         private Color _baseColor;
@@ -51,6 +55,7 @@ namespace Elevator.Combat
         {
             Flash();
             Punch();
+            hitSound.Play();
             if (cameraShakeChannel != null) cameraShakeChannel.Raise(shake);
         }
 
