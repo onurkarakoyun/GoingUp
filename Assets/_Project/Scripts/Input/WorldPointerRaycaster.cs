@@ -52,12 +52,22 @@ namespace Elevator.Input
 
             Vector2 world = pointerCamera.ScreenToWorldPoint(input.PointerScreenPosition);
             int count = Physics2D.OverlapPoint(world, _filter, _hits);
+            IWorldClickable best = null;
+            float bestArea = float.MaxValue;
             for (int i = 0; i < count; i++)
             {
                 var clickable = _hits[i].GetComponentInParent<IWorldClickable>();
-                if (clickable != null) return clickable;
+                if (clickable == null) continue;
+                // Overlapping targets (a button on a panel): the smallest collider wins.
+                Vector3 size = _hits[i].bounds.size;
+                float area = size.x * size.y;
+                if (area < bestArea)
+                {
+                    bestArea = area;
+                    best = clickable;
+                }
             }
-            return null;
+            return best;
         }
 
         private void SetHovered(IWorldClickable next)

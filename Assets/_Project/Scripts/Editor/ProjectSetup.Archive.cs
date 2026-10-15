@@ -102,13 +102,20 @@ namespace Elevator.EditorTools
 
         private sealed class IconCanvas
         {
-            public const int Size = 128;
-            public readonly Color[] Px = new Color[Size * Size];
+            public readonly int W, H;
+            public readonly Color[] Px;
+
+            public IconCanvas(int w = 128, int h = 128)
+            {
+                W = w;
+                H = h;
+                Px = new Color[w * h];
+            }
 
             private void Blend(int x, int y, Color c, float coverage)
             {
-                if (x < 0 || y < 0 || x >= Size || y >= Size || coverage <= 0f) return;
-                int i = y * Size + x;
+                if (x < 0 || y < 0 || x >= W || y >= H || coverage <= 0f) return;
+                int i = y * W + x;
                 float a = c.a * Mathf.Clamp01(coverage);
                 Color d = Px[i];
                 float outA = a + d.a * (1f - a);
@@ -121,10 +128,40 @@ namespace Elevator.EditorTools
             /// <summary>Signed-distance fill with 1px anti-aliasing.</summary>
             public void Fill(System.Func<float, float, float> sdf, Color c)
             {
-                for (int y = 0; y < Size; y++)
-                for (int x = 0; x < Size; x++)
+                for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
                     Blend(x, y, c, 0.5f - sdf(x + 0.5f, y + 0.5f));
             }
+
+            /// <summary>Fill with a dark ink outline of the given width (comic style).</summary>
+            public void Inked(System.Func<float, float, float> sdf, Color c, float ink, Color inkColor)
+            {
+                if (ink > 0f) Fill((x, y) => sdf(x, y) - ink, inkColor);
+                Fill(sdf, c);
+            }
+
+            public static System.Func<float, float, float> BoxSdf(float x0, float y0, float x1, float y1, float radius)
+            {
+                float cx = (x0 + x1) * 0.5f, cy = (y0 + y1) * 0.5f;
+                float hx = (x1 - x0) * 0.5f - radius, hy = (y1 - y0) * 0.5f - radius;
+                return (x, y) =>
+                {
+                    float dx = Mathf.Max(Mathf.Abs(x - cx) - hx, 0f), dy = Mathf.Max(Mathf.Abs(y - cy) - hy, 0f);
+                    return Mathf.Sqrt(dx * dx + dy * dy) - radius;
+                };
+            }
+
+            public static System.Func<float, float, float> CircleSdf(float cx, float cy, float r) =>
+                (x, y) => Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - r;
+
+            public static System.Func<float, float, float> LineSdf(float x0, float y0, float x1, float y1, float w) =>
+                (x, y) =>
+                {
+                    float px = x - x0, py = y - y0, vx = x1 - x0, vy = y1 - y0;
+                    float t = Mathf.Clamp01((px * vx + py * vy) / (vx * vx + vy * vy));
+                    float dx = px - vx * t, dy = py - vy * t;
+                    return Mathf.Sqrt(dx * dx + dy * dy) - w * 0.5f;
+                };
 
             public void Circle(float cx, float cy, float r, Color c) =>
                 Fill((x, y) => Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - r, c);
@@ -160,12 +197,17 @@ namespace Elevator.EditorTools
         private static readonly Color IconDark = new Color(0.08f, 0.065f, 0.055f);
         private static readonly Color IconWireBlue = new Color(0.3f, 0.6f, 1f);
 
-        private static Sprite PaintIcon(string name, System.Action<IconCanvas> paint)
+        private static Sprite PaintIcon(string name, System.Action<IconCanvas> paint) =>
+            PaintSprite(name, new IconCanvas(), paint, IconCanvas128Pivot);
+
+        private static readonly Vector2 IconCanvas128Pivot = new Vector2(0.5f, 0.5f);
+
+        /// <summary>Paints a canvas to Art/Generated/name.png and imports it as a sprite (PPU = canvas height).</summary>
+        private static Sprite PaintSprite(string name, IconCanvas canvas, System.Action<IconCanvas> paint, Vector2 pivot)
         {
             string path = $"{Generated}/{name}.png";
-            var canvas = new IconCanvas();
             paint(canvas);
-            var tex = new Texture2D(IconCanvas.Size, IconCanvas.Size, TextureFormat.RGBA32, false);
+            var tex = new Texture2D(canvas.W, canvas.H, TextureFormat.RGBA32, false);
             tex.SetPixels(canvas.Px);
             tex.Apply();
             File.WriteAllBytes(path, tex.EncodeToPNG());
@@ -173,13 +215,18 @@ namespace Elevator.EditorTools
             AssetDatabase.ImportAsset(path);
 
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            if (importer.textureType != TextureImporterType.Sprite || importer.spritePixelsPerUnit != IconCanvas.Size)
+            if (importer.textureType != TextureImporterType.Sprite || importer.spritePixelsPerUnit != canvas.H || importer.spritePivot != pivot)
             {
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
-                importer.spritePixelsPerUnit = IconCanvas.Size;
+                importer.spritePixelsPerUnit = canvas.H;
                 importer.alphaIsTransparency = true;
                 importer.mipmapEnabled = false;
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                settings.spriteAlignment = (int)SpriteAlignment.Custom;
+                settings.spritePivot = pivot;
+                importer.SetTextureSettings(settings);
                 importer.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);

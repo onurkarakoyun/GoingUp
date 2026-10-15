@@ -18,6 +18,7 @@ namespace Elevator.Hub
         [SerializeField] private Sprite missingSprite;
         [SerializeField] private TMP_Text label;
         [SerializeField] private SpriteRenderer glow;
+        [SerializeField] private WorldHoverOutline outline;
 
         [Header("Audio")]
         [SerializeField] private Elevator.Core.Audio.SoundCue hoverSound;
@@ -38,6 +39,8 @@ namespace Elevator.Hub
         public bool IsInteractable => _state != FloorButtonState.Missing;
 
         public event Action<ElevatorButton> Pressed;
+        /// <summary>Pointer entered (true) / left (false), whatever the button state.</summary>
+        public event Action<ElevatorButton, bool> HoverChanged;
 
         private void Awake()
         {
@@ -62,11 +65,14 @@ namespace Elevator.Hub
                 label.color = state == FloorButtonState.Available ? availableLabel : lockedLabel;
             }
             if (glow != null) glow.enabled = false;
+            if (outline != null && state != FloorButtonState.Available) outline.Show(false);
         }
 
         public void OnPointerEnter()
         {
+            HoverChanged?.Invoke(this, true);
             if (_state != FloorButtonState.Available) return;
+            if (outline != null) outline.Show(true);
             hoverSound.Play();
             transform.DOKill();
             transform.DOScale(_baseScale * 1.08f, 0.1f).SetLink(gameObject);
@@ -75,6 +81,8 @@ namespace Elevator.Hub
 
         public void OnPointerExit()
         {
+            HoverChanged?.Invoke(this, false);
+            if (outline != null) outline.Show(false);
             transform.DOKill();
             transform.DOScale(_baseScale, 0.1f).SetLink(gameObject);
             if (glow != null) glow.enabled = false;

@@ -409,6 +409,31 @@ namespace Elevator.EditorTools
         private const float BoxHalfHeight = 0.6917f;
         private const float ScreenOffsetY = 0.4f;
 
+        // Side walls hinge outward from the front wall's edges. Interior angle between front
+        // and side wall: 90 = a plain box, 180 = flat with the front wall.
+        private const float SideWallAngle = 140f;
+        // Floor and ceiling run toward the viewer until this depth (off-screen at the bottom/top).
+        private const float FloorNearZ = 0.75f;
+
+        private static float SideWallPhi => (SideWallAngle - 90f) * Mathf.Deg2Rad;
+        // Physical wall length chosen so the side-wall art keeps its own aspect ratio.
+        private static float SideWallLength => 488f / 336f * 2f * BoxHalfHeight;
+        private static float FloorExtent => (FarZ - FloorNearZ) / Mathf.Cos(SideWallPhi);
+
+        /// <summary>Point on a side wall, d = distance from the front-wall corner toward the viewer.</summary>
+        private static Vector3 SideWallPoint(bool left, float d, float y)
+        {
+            float x = 1f + Mathf.Sin(SideWallPhi) * d;
+            return new Vector3(left ? -x : x, y, FarZ - Mathf.Cos(SideWallPhi) * d);
+        }
+
+        /// <summary>Left wall point from the art's normalized coords (u: 0 = near edge, v: 0 = top).</summary>
+        private static Vector3 LeftWallArtPoint(float u, float v) =>
+            SideWallPoint(true, (1f - u) * SideWallLength, Mathf.Lerp(BoxHalfHeight, -BoxHalfHeight, v));
+
+        private static Vector2 ProjectToScreen(Vector3 p) =>
+            new Vector2(Focal * p.x / p.z, Focal * p.y / p.z + ScreenOffsetY);
+
         private static string BuildHubScene()
         {
             string path = ScenesDir + "/ElevatorHub.unity";
@@ -436,6 +461,7 @@ namespace Elevator.EditorTools
             BuildCabinWalls(cabin);
             MirrorPortal mirror = BuildMirror(cabin);
             ElevatorPanel panel = BuildPanel(cabin, a);
+            BuildHubCharacters(cabin);
 
             var shaker = cabin.gameObject.AddComponent<CabinShaker>();
             Set(shaker, "cabin", cabin);
@@ -472,22 +498,34 @@ namespace Elevator.EditorTools
             var ceiling = new RectInt(686, 372, 548, 336);
 
             float h = BoxHalfHeight;
+            float wallLen = SideWallLength;
+            float ext = FloorExtent;
             CreateFace(cabin, "Wall_Front", "Assets/Assets/ön.png", front, -95,
                 (s, t) => new Vector3(Mathf.Lerp(-1f, 1f, s), Mathf.Lerp(-h, h, t), FarZ));
+            // Art: left wall image runs near -> far, right wall image runs far -> near.
             CreateFace(cabin, "Wall_Left", "Assets/Assets/sol.png", left, -100,
-                (s, t) => new Vector3(-1f, Mathf.Lerp(-h, h, t), Mathf.Lerp(NearZ, FarZ, s)));
+                (s, t) => SideWallPoint(true, (1f - s) * wallLen, Mathf.Lerp(-h, h, t)));
             CreateFace(cabin, "Wall_Right", "Assets/Assets/sag.png", right, -100,
-                (s, t) => new Vector3(1f, Mathf.Lerp(-h, h, t), Mathf.Lerp(FarZ, NearZ, s)));
-            CreateFace(cabin, "Floor", "Assets/Assets/taban.png", floor, -100,
-                (s, t) => new Vector3(Mathf.Lerp(-1f, 1f, s), -h, Mathf.Lerp(NearZ, FarZ, t)));
-            CreateFace(cabin, "Ceiling", "Assets/Assets/tavan.png", ceiling, -100,
-                (s, t) => new Vector3(Mathf.Lerp(-1f, 1f, s), h, Mathf.Lerp(FarZ, NearZ, t)));
+                (s, t) => SideWallPoint(false, s * wallLen, Mathf.Lerp(-h, h, t)));
+            // Floor / ceiling: trapezoids between the opened walls, extended toward the viewer.
+            CreateFace(cabin, "Floor", "Assets/Assets/taban.png", floor, -101,
+                (s, t) =>
+                {
+                    float d = (1f - t) * ext;
+                    return Vector3.Lerp(SideWallPoint(true, d, -h), SideWallPoint(false, d, -h), s);
+                });
+            CreateFace(cabin, "Ceiling", "Assets/Assets/tavan.png", ceiling, -101,
+                (s, t) =>
+                {
+                    float d = t * ext;
+                    return Vector3.Lerp(SideWallPoint(true, d, h), SideWallPoint(false, d, h), s);
+                });
         }
 
         private static void CreateFace(Transform parent, string name, string texturePath, RectInt px, int order,
                                        Func<float, float, Vector3> surface)
         {
-            const int n = 14;
+            const int n = 24;
             const float inset = 2f;
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
             if (tex == null) Debug.LogWarning($"[Elevator] Missing face texture {texturePath}");
@@ -501,8 +539,7 @@ namespace Elevator.EditorTools
                 for (int i = 0; i <= n; i++)
                 {
                     float s = i / (float)n, t = j / (float)n;
-                    Vector3 p = surface(s, t);
-                    verts.Add(new Vector3(Focal * p.x / p.z, Focal * p.y / p.z + ScreenOffsetY, 0f));
+                    verts.Add(ProjectToScreen(surface(s, t)));
 
                     float x = Mathf.Lerp(px.xMin + inset, px.xMax - inset, s);
                     float y = Mathf.Lerp(px.yMax - inset, px.yMin + inset, t); // texture rows are top-down
@@ -617,22 +654,43 @@ namespace Elevator.EditorTools
 
         private static ElevatorPanel BuildPanel(Transform cabin, Assets a)
         {
-            // panel.png: plate bbox 390x1414 px, centered in its canvas.
-            var panelCenter = new Vector2(-6.6f, -0.3f);
+            // Layout space: panel.png plate (bbox 390x1414 px, centered) at 8.6 units tall.
+            // That space is then mapped onto the panel drawn on the left wall (sol.png px
+            // 1003..1063 x 404..666) with an affine fit of the wall's perspective, so the
+            // interactive panel sits exactly on the art at the same angle.
             const float panelHeight = 8.6f;
             float scale = panelHeight / 14.14f;
             float panelWidth = 3.9f * scale;
 
             var panelGo = new GameObject("ElevatorPanel");
             panelGo.transform.SetParent(cabin, false);
-            panelGo.transform.position = panelCenter;
+            Transform face = MapOntoLeftWall(panelGo.transform, panelWidth, panelHeight,
+                (1003f - 716f) / 488f, (1063f - 716f) / 488f, (404f - 372f) / 336f, (666f - 372f) / 336f);
 
+            Sprite plateSprite = LoadSprite("Assets/Assets/panel.png");
             var plate = new GameObject("Plate");
-            plate.transform.SetParent(panelGo.transform, false);
+            plate.transform.SetParent(face, false);
             plate.transform.localScale = Vector3.one * scale;
             var plateSr = plate.AddComponent<SpriteRenderer>();
-            plateSr.sprite = LoadSprite("Assets/Assets/panel.png");
+            plateSr.sprite = plateSprite;
             plateSr.sortingOrder = 0;
+
+            // Hover: plate surface collider + silhouette outline behind the plate.
+            var surfaceGo = new GameObject("Surface") { layer = LayerMask.NameToLayer(InteractableLayer) };
+            surfaceGo.transform.SetParent(face, false);
+            var surfaceCol = surfaceGo.AddComponent<PolygonCollider2D>();
+            surfaceCol.points = new[]
+            {
+                new Vector2(-panelWidth * 0.5f, -panelHeight * 0.5f), new Vector2(panelWidth * 0.5f, -panelHeight * 0.5f),
+                new Vector2(panelWidth * 0.5f, panelHeight * 0.5f), new Vector2(-panelWidth * 0.5f, panelHeight * 0.5f)
+            };
+            var surface = surfaceGo.AddComponent<ElevatorPanelSurface>();
+            const float outlineWidth = 0.16f;
+            SpriteRenderer plateOutline = CreateOutlineRenderer(face, "Plate_Outline", plateSprite, -1);
+            plateOutline.transform.localScale = new Vector3(scale * (1f + 2f * outlineWidth / panelWidth),
+                                                            scale * (1f + 2f * outlineWidth / panelHeight), 1f);
+            var panelOutline = surfaceGo.AddComponent<WorldHoverOutline>();
+            SetOutlines(panelOutline, plateOutline);
 
             Vector2 PanelPoint(float u, float vTop) =>
                 new Vector2((u - 0.5f) * panelWidth, (0.5f - vTop) * panelHeight);
@@ -653,7 +711,7 @@ namespace Elevator.EditorTools
                 {
                     // Decorative alarm bell in the last hole.
                     var bellGo = new GameObject("Bell");
-                    bellGo.transform.SetParent(panelGo.transform, false);
+                    bellGo.transform.SetParent(face, false);
                     bellGo.transform.localPosition = local;
                     bellGo.transform.localScale = Vector3.one * 0.097f;
                     var bsr = bellGo.AddComponent<SpriteRenderer>();
@@ -663,12 +721,12 @@ namespace Elevator.EditorTools
                 }
 
                 var floorSo = Load<ElevatorFloorSO>($"{DataHub}/Floors/{slotFloors[i]}.asset");
-                buttons.Add(CreateFloorButton(panelGo.transform, floorSo, local, installed, missing));
+                buttons.Add(CreateFloorButton(face, floorSo, local, installed, missing));
             }
 
             // Floor display in the panel's top screen.
             var displayGo = new GameObject("FloorDisplay");
-            displayGo.transform.SetParent(panelGo.transform, false);
+            displayGo.transform.SetParent(face, false);
             displayGo.transform.localPosition = PanelPoint(0.5f, 0.14f);
             var display = displayGo.AddComponent<TextMeshPro>();
             display.text = "--";
@@ -682,6 +740,8 @@ namespace Elevator.EditorTools
             var panel = panelGo.AddComponent<ElevatorPanel>();
             Set(panel, "runState", a.RunState);
             Set(panel, "display", display);
+            Set(panel, "surface", surface);
+            Set(panel, "outline", panelOutline);
             var so = new SerializedObject(panel);
             SerializedProperty list = so.FindProperty("buttons");
             list.arraySize = buttons.Count;
@@ -696,7 +756,15 @@ namespace Elevator.EditorTools
             var go = new GameObject($"Button_{floor.Label}") { layer = LayerMask.NameToLayer(InteractableLayer) };
             go.transform.SetParent(parent, false);
             go.transform.localPosition = local;
-            go.AddComponent<CircleCollider2D>().radius = 0.22f;
+            // Polygon (not circle) so the collider follows the wall's skew.
+            var poly = go.AddComponent<PolygonCollider2D>();
+            var ring = new Vector2[12];
+            for (int i = 0; i < ring.Length; i++)
+            {
+                float a = i * Mathf.PI * 2f / ring.Length;
+                ring[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.22f;
+            }
+            poly.points = ring;
 
             var socketGo = new GameObject("Socket");
             socketGo.transform.SetParent(go.transform, false);
@@ -704,6 +772,11 @@ namespace Elevator.EditorTools
             var socket = socketGo.AddComponent<SpriteRenderer>();
             socket.sprite = installed;
             socket.sortingOrder = 5;
+
+            SpriteRenderer socketOutline = CreateOutlineRenderer(socketGo.transform, "Outline", installed, 4);
+            socketOutline.transform.localScale = Vector3.one * 1.22f;
+            var outline = go.AddComponent<WorldHoverOutline>();
+            SetOutlines(outline, socketOutline);
 
             var labelGo = new GameObject("Label");
             labelGo.transform.SetParent(go.transform, false);
@@ -721,6 +794,7 @@ namespace Elevator.EditorTools
             Set(button, "installedSprite", installed);
             Set(button, "missingSprite", missing);
             Set(button, "label", label);
+            Set(button, "outline", outline);
             AudioSetup.SetCue(button, "hoverSound", SoundId.UiHover);
             AudioSetup.SetCue(button, "pressSound", SoundId.UiClick);
             AudioSetup.SetCue(button, "deniedSound", SoundId.MiniGameSpark);
