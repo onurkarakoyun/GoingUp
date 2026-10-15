@@ -15,8 +15,8 @@ MonoBehaviour:
   Id: overcharged_battery
   ItemName: Overcharged Battery
   Icon: {fileID: 21300000, guid: 33dfb01c45de5fe47a6cfdc66d0a0edb, type: 3}
-  Description: 'Your tears crackle. Fires much faster, hits slightly softer. (Room
-    lightning on mini-game clear: coming with the mini-game milestone.)'
+  Description: 'Your blade hums with current. Swings much faster, hits slightly softer.
+    (Room lightning on mini-game clear: coming soon.)'
   Modifiers:
   - Stat: 2
     Type: 1

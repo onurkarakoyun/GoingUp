@@ -814,7 +814,6 @@ namespace Elevator.EditorTools
         private sealed class FloorAssets
         {
             public Assets A;
-            public Projectile Tear;
             public EnemyBase EnemyPrefab;
             public ItemPickup2D PickupPrefab;
             public RoomEnteredChannelSO RoomEntered;
@@ -909,7 +908,6 @@ namespace Elevator.EditorTools
             var f = new FloorAssets
             {
                 A = CreateAssets(),
-                Tear = Load<GameObject>(PrefabsDir + "/Tear.prefab").GetComponent<Projectile>(),
                 EnemyPrefab = Load<GameObject>(PrefabsEnemies + "/Enemy.prefab").GetComponent<EnemyBase>(),
                 PickupPrefab = Load<GameObject>(PrefabsItems + "/ItemPickup.prefab").GetComponent<ItemPickup2D>(),
                 RoomEntered = Load<RoomEnteredChannelSO>(DataEvents + "/RoomEntered.asset"),
@@ -979,7 +977,7 @@ namespace Elevator.EditorTools
             WireRoom(r4, RoomType.MiniBoss, new[] { d34 }, null, null, bossEnemy, f);
 
             // --- Player, camera, HUD
-            GameObject player = BuildPlayer(actors, f.A, f.Tear);
+            GameObject player = BuildPlayer(actors, f.A);
             player.transform.position = hubC + new Vector2(0f, -2.4f);
 
             BuildCamera(cameras, f.A, player.transform);
@@ -1677,7 +1675,7 @@ namespace Elevator.EditorTools
                 new StatModifier(StatType.AttackDamage, ModifierType.Percentage, 10f),
                 new StatModifier(StatType.DefenseInvulnerability, ModifierType.Percentage, -5f));
             ItemData battery = DefineItem("Item_OverchargedBattery", "overcharged_battery", "Overcharged Battery", "Item_OverchargedBattery",
-                "Your tears crackle. Fires much faster, hits slightly softer. (Room lightning on mini-game clear: coming with the mini-game milestone.)",
+                "Your blade hums with current. Swings much faster, hits slightly softer. (Room lightning on mini-game clear: coming soon.)",
                 new StatModifier(StatType.AttackRate, ModifierType.Percentage, 30f),
                 new StatModifier(StatType.AttackDamage, ModifierType.Percentage, -10f));
             ItemData watch = DefineItem("Item_BrokenWatch", "broken_watch", "Broken Watch", "Item_BrokenWatch",
@@ -1753,7 +1751,6 @@ namespace Elevator.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             Assets a = CreateAssets();
-            var tearPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsDir + "/Tear.prefab").GetComponent<Projectile>();
             var enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsEnemies + "/Enemy.prefab");
 
             Transform systems = new GameObject("--- Systems").transform;
@@ -1787,7 +1784,7 @@ namespace Elevator.EditorTools
                 Load<SkillData>(DataSkills + "/Skill_EMP.asset"),
                 Load<SkillData>(DataSkills + "/Skill_SteelCable.asset")
             };
-            GameObject player = BuildPlayer(actors, a, tearPrefab, skills);
+            GameObject player = BuildPlayer(actors, a, skills);
             player.transform.position = new Vector2(0f, -0.5f);
             BuildCamera(cameras, a, player.transform);
             BuildHud(ui, a);

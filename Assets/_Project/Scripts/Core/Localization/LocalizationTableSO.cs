@@ -10,6 +10,11 @@ namespace Elevator.Core.Localization
         public string Key;
         [TextArea(1, 6)] public string Tr;
         [TextArea(1, 6)] public string En;
+
+        // Last seeded defaults. If Tr/En still equal these, nobody edited them and a newer
+        // default may replace them; edited text is never overwritten.
+        [HideInInspector] public string DefaultTr;
+        [HideInInspector] public string DefaultEn;
     }
 
     /// <summary>

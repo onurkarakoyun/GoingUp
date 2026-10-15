@@ -27,7 +27,7 @@ namespace Elevator.Items
             {
                 case StatType.MoveSpeed: return "Speed";
                 case StatType.AttackDamage: return "Damage";
-                case StatType.AttackRate: return "Fire Rate";
+                case StatType.AttackRate: return "Attack Speed";
                 case StatType.DefenseInvulnerability: return "Defense";
                 default: return stat.ToString();
             }

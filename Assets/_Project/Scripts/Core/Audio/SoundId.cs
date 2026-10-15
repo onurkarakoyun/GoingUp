@@ -17,6 +17,8 @@ namespace Elevator.Core.Audio
         Shoot = 30,
         HitEnemy = 31,
         PlayerHurt = 32,
+        SwordSwing = 33,
+        SwordParry = 34,
 
         // Mini-games
         MiniGameClick = 50,

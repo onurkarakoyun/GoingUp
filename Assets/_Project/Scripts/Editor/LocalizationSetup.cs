@@ -7,8 +7,8 @@ using static Elevator.EditorTools.FoundationSetup;
 namespace Elevator.EditorTools
 {
     /// <summary>
-    /// Seeds Resources/LocalizationTable. Build All only ADDS missing keys, so translations
-    /// edited in the Inspector survive. "Reset To Defaults" rewrites every seeded key.
+    /// Seeds Resources/LocalizationTable. Build All adds missing keys and refreshes texts nobody
+    /// edited; translations edited in the Inspector survive. "Reset To Defaults" rewrites all.
     /// </summary>
     internal static class LocalizationSetup
     {
@@ -30,12 +30,16 @@ namespace Elevator.EditorTools
             {
                 if (index.TryGetValue(key, out LocalizedEntry existing))
                 {
-                    if (!resetSeeded) continue;
-                    existing.Tr = tr;
-                    existing.En = en;
+                    // Untouched text follows new defaults; edited text is kept (unless reset).
+                    bool trUnedited = string.IsNullOrEmpty(existing.DefaultTr) || existing.Tr == existing.DefaultTr;
+                    bool enUnedited = string.IsNullOrEmpty(existing.DefaultEn) || existing.En == existing.DefaultEn;
+                    if (resetSeeded || trUnedited) existing.Tr = tr;
+                    if (resetSeeded || enUnedited) existing.En = en;
+                    existing.DefaultTr = tr;
+                    existing.DefaultEn = en;
                     continue;
                 }
-                var entry = new LocalizedEntry { Key = key, Tr = tr, En = en };
+                var entry = new LocalizedEntry { Key = key, Tr = tr, En = en, DefaultTr = tr, DefaultEn = en };
                 table.Entries.Add(entry);
                 index[key] = entry;
             }
@@ -101,7 +105,7 @@ namespace Elevator.EditorTools
             // ---------------------------------------------------------- stats
             ("stat.MoveSpeed", "Hareket Hızı", "Move Speed"),
             ("stat.AttackDamage", "Hasar", "Damage"),
-            ("stat.AttackRate", "Atış Hızı", "Fire Rate"),
+            ("stat.AttackRate", "Saldırı Hızı", "Attack Speed"),
             ("stat.DefenseInvulnerability", "Savunma", "Defense"),
 
             // ---------------------------------------------------------- skills
@@ -125,8 +129,8 @@ namespace Elevator.EditorTools
              "Light as smoke. Faster and deadlier, but your recovery window after a hit is slightly shorter."),
             ("item.overcharged_battery.name", "Aşırı Yüklü Pil", "Overcharged Battery"),
             ("item.overcharged_battery.desc",
-             "Gözyaşların cızırdar. Çok daha hızlı ateş edersin, ama her atış biraz daha hafif vurur.",
-             "Your tears crackle. You fire much faster, but each shot hits slightly softer."),
+             "Kılıcın akımla vızıldar. Çok daha hızlı savurursun, ama her darbe biraz daha hafif vurur.",
+             "Your blade hums with current. You swing much faster, but each strike hits slightly softer."),
             ("item.overcharged_battery.trigger",
              "Bir konsol çözüldüğünde odadaki düşmanlara yıldırım düşer. (Yakında)",
              "Solving a console strikes every enemy in the room with lightning. (Coming soon)"),
@@ -170,23 +174,23 @@ namespace Elevator.EditorTools
             // ---------------------------------------------------------- threats
             ("threat.chaser.name", "Kovalayıcı", "Melee Chaser"),
             ("threat.chaser.attacks", "Doğrudan üstüne koşar ve temasla hasar verir. Gruplar halinde gelir.", "Runs straight at you and deals contact damage. Arrives in groups."),
-            ("threat.chaser.tips", "Geri geri yürüyerek ateş et. Köşeye sıkışma; Ayna Atılışı ile sürüden sıyrıl.", "Kite backwards while shooting. Don't get cornered; Mirror Dash out of the pack."),
+            ("threat.chaser.tips", "Kombonun son vuruşu olan saplama, öndekini geri iter. Köşeye sıkışma; Ayna Atılışı ile sürüden sıyrıl.", "The combo's final thrust knocks the front one back. Don't get cornered; Mirror Dash out of the pack."),
             ("threat.shooter.name", "Ağlayan Maske", "Ranged Spitter"),
             ("threat.shooter.attacks", "Mesafesini korur ve sana doğru gözyaşı mermileri tükürür.", "Keeps its distance and spits tear projectiles at you."),
-            ("threat.shooter.tips", "Mermilerin arasından yanlamasına geç. Çelik Halat ile yakına çek ve hızlıca bitir.", "Strafe sideways between shots. Yank it close with Steel Cable and finish it fast."),
+            ("threat.shooter.tips", "Kılıç savuruşu gözyaşlarını havada keser. Çelik Halat ile yakına çek ve hızlıca bitir.", "A sword swing cuts its tears out of the air. Yank it close with Steel Cable and finish it fast."),
             ("threat.charger.name", "Hücumcu Kalp", "Heart Charger"),
             ("threat.charger.attacks", "Kısa bir hazırlıktan sonra düz bir çizgide hızla saldırır. Duvara çarparsa sersemler.", "Winds up briefly, then charges in a straight line. Stuns itself if it hits a wall."),
             ("threat.charger.tips", "Hazırlık titremesini gördüğünde yana çekil. Duvara çarptıktan sonraki sersemlemeyi cezalandır.", "Step aside when you see the wind-up shake. Punish the stun after it hits a wall."),
             ("threat.turret.name", "Kafatası Tareti", "Skull Turret"),
             ("threat.turret.attacks", "Yerinden kıpırdamaz. Belirli aralıklarla 4 ya da 8 yöne sabit bir mermi deseni atar. Geri itilemez.", "Never moves. Fires a fixed 4- or 8-way pattern on a timer. Cannot be knocked back."),
-            ("threat.turret.tips", "Mermi hatlarının arasında dur ve atışlar arasında vur.", "Stand between its bullet lanes and hit it between volleys."),
+            ("threat.turret.tips", "Mermi hatlarının arasından yaklaş; gelen mermiyi kılıçla kes, atışlar arasında kombonu bitir.", "Approach between its bullet lanes; cut incoming shots and finish your combo between volleys."),
             ("threat.miniboss_f1.name", "Ağlayan Gardiyan", "The Weeping Warden"),
             ("threat.miniboss_f1.attacks",
              "Kırmızı parlayarak hücum hazırlar, sonra odayı boydan boya geçer. Ardından yoğun mermi halkaları yayar. Canı yarıya inince öfkelenir: daha hızlı hücum eder, daha sık halka atar.",
              "Glows red to telegraph a charge, then crosses the room. Follows up with dense projectile rings. Enrages at half health: faster charges, denser rings."),
             ("threat.miniboss_f1.tips",
-             "Hücumu duvara çarptır; sersemleme anı en güvenli hasar penceresi. Halkalarda boşluk arayıp ona doğru yürü. EMP onu kısa süreliğine sersemletir.",
-             "Bait the charge into a wall; the stun is your safest damage window. Walk into the gaps of the rings. EMP stuns it briefly."),
+             "Hücumu duvara çarptır; sersemleme anı tam bir kombo için en güvenli pencere. Halkalardaki mermileri kılıçla keserek kendine yol aç. EMP onu kısa süreliğine sersemletir.",
+             "Bait the charge into a wall; the stun is the safest window for a full combo. Cut a path through the rings with your sword. EMP stuns it briefly."),
             ("threat.final_operator.name", "Asansör ve Şoför", "The Elevator & Operator"),
             ("threat.final_operator.attacks", "Kat 5. Bilinen tek kayıt: \"Kol çekildiğinde herkes iner.\"", "Floor 5. The only surviving record: \"When the lever is pulled, everyone gets off.\""),
             ("threat.final_operator.tips", "Bu kayıt eksik. Kırmızı düğmeyi bulmadan yukarı çıkma.", "This record is incomplete. Do not go up without the red button."),

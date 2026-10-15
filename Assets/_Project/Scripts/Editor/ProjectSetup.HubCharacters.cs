@@ -44,7 +44,14 @@ namespace Elevator.EditorTools
             colX /= sxx;
             colY /= syy;
 
-            // M = [[a, b], [c, d]] = R(phi) * diag(sx, sy) * R(theta)
+            // The panel lies in the left wall's plane, so its root carries the wall's real yaw
+            // (Y rotation). With the orthographic camera a Y rotation only narrows X by cos(yaw),
+            // so that factor is taken out before fitting the remaining perspective skew:
+            // M = diag(cos yaw, 1) * R(phi) * diag(sx, sy) * R(theta)
+            float yaw = LeftWallYawDegrees;
+            float cosYaw = Mathf.Cos(yaw * Mathf.Deg2Rad);
+            colX.x /= cosYaw;
+            colY.x /= cosYaw;
             float a = colX.x, b = colY.x, c = colX.y, dd = colY.y;
             float e = (a + dd) * 0.5f, f = (a - dd) * 0.5f, g = (c + b) * 0.5f, h = (c - b) * 0.5f;
             float q = Mathf.Sqrt(e * e + h * h), r = Mathf.Sqrt(f * f + g * g);
@@ -52,7 +59,8 @@ namespace Elevator.EditorTools
             float theta = (a2 - a1) * 0.5f, phi = (a2 + a1) * 0.5f;
 
             root.localPosition = t;
-            root.localRotation = Quaternion.Euler(0f, 0f, phi * Mathf.Rad2Deg);
+            // Unity applies Euler Z first, then Y: rotation = Ry(yaw) * Rz(phi).
+            root.localRotation = Quaternion.Euler(0f, yaw, phi * Mathf.Rad2Deg);
             var skew = new GameObject("Skew").transform;
             skew.SetParent(root, false);
             skew.localScale = new Vector3(q + r, q - r, 1f);
@@ -61,6 +69,12 @@ namespace Elevator.EditorTools
             face.localRotation = Quaternion.Euler(0f, 0f, theta * Mathf.Rad2Deg);
             return face;
         }
+
+        /// <summary>
+        /// The left wall as a Unity Y rotation: a camera-facing plane turned by this angle has the
+        /// wall's orientation (front wall = 0, interior angle 140 -> -40).
+        /// </summary>
+        private static float LeftWallYawDegrees => -(180f - SideWallAngle);
 
         // =============================================================== hover outlines
 

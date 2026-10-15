@@ -56,7 +56,7 @@ namespace Elevator.UI
             _sb.Append("\n<color=#").Append(head).Append("><b>STATS</b></color>\n");
             AppendStat("Speed", s.Final(StatType.MoveSpeed).ToString("0.0"), s.Base(StatType.MoveSpeed), s.Final(StatType.MoveSpeed), pos, neg);
             AppendStat("Damage", "x" + s.Final(StatType.AttackDamage).ToString("0.00"), s.Base(StatType.AttackDamage), s.Final(StatType.AttackDamage), pos, neg);
-            AppendStat("Fire Rate", s.Final(StatType.AttackRate).ToString("0.0") + "/s", s.Base(StatType.AttackRate), s.Final(StatType.AttackRate), pos, neg);
+            AppendStat("Atk Speed", s.Final(StatType.AttackRate).ToString("0.0") + "/s", s.Base(StatType.AttackRate), s.Final(StatType.AttackRate), pos, neg);
             // Defense = i-frame length: longer is better.
             AppendStat("Defense", s.Final(StatType.DefenseInvulnerability).ToString("0.00") + "s", s.Base(StatType.DefenseInvulnerability), s.Final(StatType.DefenseInvulnerability), pos, neg);
 

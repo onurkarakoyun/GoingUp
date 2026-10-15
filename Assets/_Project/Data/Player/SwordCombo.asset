@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a40a7fe0b3c68ed48a7def5512d54eaf, type: 3}
+  m_Name: SwordCombo
+  m_EditorClassIdentifier: Elevator.Player::Elevator.Player.SwordComboSO
+  Strikes:
+  - Name: Slash
+    Damage: 10
+    Range: 1.35
+    ArcDegrees: 110
+    Knockback: 1.5
+    Windup: 0.05
+    Active: 0.1
+    Recovery: 0.12
+    SwingFrom: 75
+    SwingTo: -75
+    Thrust: 0
+    ThrustReach: 0.45
+    LungeSpeed: 0
+    LungeSeconds: 0
+    MoveSpeedScale: 0.55
+  - Name: Back Slash
+    Damage: 10
+    Range: 1.35
+    ArcDegrees: 110
+    Knockback: 1.5
+    Windup: 0.05
+    Active: 0.1
+    Recovery: 0.12
+    SwingFrom: -75
+    SwingTo: 75
+    Thrust: 0
+    ThrustReach: 0.45
+    LungeSpeed: 0
+    LungeSeconds: 0
+    MoveSpeedScale: 0.55
+  - Name: Thrust
+    Damage: 18
+    Range: 1.75
+    ArcDegrees: 40
+    Knockback: 7
+    Windup: 0.09
+    Active: 0.12
+    Recovery: 0.22
+    SwingFrom: 0
+    SwingTo: 0
+    Thrust: 1
+    ThrustReach: 0.55
+    LungeSpeed: 9
+    LungeSeconds: 0.08
+    MoveSpeedScale: 0.3
+  ComboWindow: 0.35
+  PointBlankRadius: 0.45

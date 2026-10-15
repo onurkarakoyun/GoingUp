@@ -36,7 +36,7 @@ namespace Elevator.Player
 
         public float MoveSpeed => Get(StatType.MoveSpeed);
         public float DamageMultiplier => Get(StatType.AttackDamage);
-        public float FireRate => Mathf.Max(0.1f, Get(StatType.AttackRate));
+        public float AttackRate => Mathf.Max(0.1f, Get(StatType.AttackRate));
         public float InvulnerabilitySeconds => Get(StatType.DefenseInvulnerability);
 
         private void Awake()
@@ -78,7 +78,7 @@ namespace Elevator.Player
         {
             _baseValues[(int)StatType.MoveSpeed] = baseStats.MoveSpeed;
             _baseValues[(int)StatType.AttackDamage] = baseStats.DamageMultiplier;
-            _baseValues[(int)StatType.AttackRate] = baseStats.FireRate;
+            _baseValues[(int)StatType.AttackRate] = baseStats.AttackRate;
             _baseValues[(int)StatType.DefenseInvulnerability] = baseStats.InvulnerabilitySeconds;
 
             _snapshot = new StatSnapshot(_baseValues, _items);

@@ -100,7 +100,7 @@ namespace Elevator.EditorTools
 
         // =============================================================== generated icons
 
-        private sealed class IconCanvas
+        internal sealed class IconCanvas
         {
             public readonly int W, H;
             public readonly Color[] Px;
@@ -200,10 +200,13 @@ namespace Elevator.EditorTools
         private static Sprite PaintIcon(string name, System.Action<IconCanvas> paint) =>
             PaintSprite(name, new IconCanvas(), paint, IconCanvas128Pivot);
 
+        internal static Sprite PaintSprite(string name, IconCanvas canvas, System.Action<IconCanvas> paint, Vector2 pivot) =>
+            PaintSprite(name, canvas, paint, pivot, canvas.H);
+
         private static readonly Vector2 IconCanvas128Pivot = new Vector2(0.5f, 0.5f);
 
         /// <summary>Paints a canvas to Art/Generated/name.png and imports it as a sprite (PPU = canvas height).</summary>
-        private static Sprite PaintSprite(string name, IconCanvas canvas, System.Action<IconCanvas> paint, Vector2 pivot)
+        internal static Sprite PaintSprite(string name, IconCanvas canvas, System.Action<IconCanvas> paint, Vector2 pivot, float ppu)
         {
             string path = $"{Generated}/{name}.png";
             paint(canvas);
@@ -215,11 +218,11 @@ namespace Elevator.EditorTools
             AssetDatabase.ImportAsset(path);
 
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            if (importer.textureType != TextureImporterType.Sprite || importer.spritePixelsPerUnit != canvas.H || importer.spritePivot != pivot)
+            if (importer.textureType != TextureImporterType.Sprite || !Mathf.Approximately(importer.spritePixelsPerUnit, ppu) || importer.spritePivot != pivot)
             {
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
-                importer.spritePixelsPerUnit = canvas.H;
+                importer.spritePixelsPerUnit = ppu;
                 importer.alphaIsTransparency = true;
                 importer.mipmapEnabled = false;
                 var settings = new TextureImporterSettings();

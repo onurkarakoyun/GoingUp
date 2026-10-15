@@ -28,6 +28,12 @@ namespace Elevator.Combat
             _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         }
 
+        public Faction Faction => _faction;
+        public bool IsActive => _active;
+
+        /// <summary>Removes the projectile now (e.g. cut by a sword).</summary>
+        public void Cancel() => Despawn();
+
         public void Launch(ProjectileDataSO data, Vector2 position, Vector2 direction, Faction faction,
                            GameObject owner, float damageMultiplier, Action<Projectile> release)
         {

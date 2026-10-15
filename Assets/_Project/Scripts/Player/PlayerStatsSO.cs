@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Elevator.Player
 {
@@ -21,9 +22,10 @@ namespace Elevator.Player
         [Tooltip("Seconds of reduced control after being knocked back.")]
         [Min(0f)] public float KnockbackRecovery = 0.15f;
 
-        [Header("Shooting")]
-        [Tooltip("Shots per second.")]
-        [Min(0.1f)] public float FireRate = 3f;
+        [Header("Sword")]
+        [Tooltip("Sword strikes per second at base speed. The Attack Speed stat scales this.")]
+        [FormerlySerializedAs("FireRate")]
+        [Min(0.1f)] public float AttackRate = 3f;
         [Min(0f)] public float DamageMultiplier = 1f;
     }
 }

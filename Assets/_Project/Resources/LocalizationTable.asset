@@ -16,159 +16,263 @@ MonoBehaviour:
   - Key: ui.menu.play
     Tr: OYNA
     En: PLAY
+    DefaultTr: OYNA
+    DefaultEn: PLAY
   - Key: ui.menu.continue
     Tr: DEVAM
     En: CONTINUE
+    DefaultTr: DEVAM
+    DefaultEn: CONTINUE
   - Key: ui.menu.archive
     Tr: REHBER
     En: ARCHIVE
+    DefaultTr: REHBER
+    DefaultEn: ARCHIVE
   - Key: ui.menu.settings
     Tr: AYARLAR
     En: SETTINGS
+    DefaultTr: AYARLAR
+    DefaultEn: SETTINGS
   - Key: ui.menu.quit
     Tr: "\xC7IKI\u015E"
     En: QUIT
+    DefaultTr: "\xC7IKI\u015E"
+    DefaultEn: QUIT
   - Key: ui.settings.title
     Tr: BAKIM PANOSU
     En: MAINTENANCE PANEL
+    DefaultTr: BAKIM PANOSU
+    DefaultEn: MAINTENANCE PANEL
   - Key: ui.settings.master
     Tr: ANA SES
     En: MASTER
+    DefaultTr: ANA SES
+    DefaultEn: MASTER
   - Key: ui.settings.music
     Tr: "M\xDCZ\u0130K"
     En: MUSIC
+    DefaultTr: "M\xDCZ\u0130K"
+    DefaultEn: MUSIC
   - Key: ui.settings.sfx
     Tr: EFEKT
     En: SFX
+    DefaultTr: EFEKT
+    DefaultEn: SFX
   - Key: ui.settings.language
     Tr: "D\u0130L"
     En: LANGUAGE
+    DefaultTr: "D\u0130L"
+    DefaultEn: LANGUAGE
   - Key: ui.common.back
     Tr: "GER\u0130"
     En: BACK
+    DefaultTr: "GER\u0130"
+    DefaultEn: BACK
   - Key: ui.archive.title
     Tr: "ASANS\xD6R SAHA KILAVUZU"
     En: ELEVATOR FIELD MANUAL
+    DefaultTr: "ASANS\xD6R SAHA KILAVUZU"
+    DefaultEn: ELEVATOR FIELD MANUAL
   - Key: ui.archive.tab.skills
     Tr: YETENEKLER
     En: SKILLS
+    DefaultTr: YETENEKLER
+    DefaultEn: SKILLS
   - Key: ui.archive.tab.items
     Tr: "E\u015EYALAR"
     En: ITEMS
+    DefaultTr: "E\u015EYALAR"
+    DefaultEn: ITEMS
   - Key: ui.archive.tab.minigames
     Tr: "M\u0130N\u0130 OYUNLAR"
     En: MINI-GAMES
+    DefaultTr: "M\u0130N\u0130 OYUNLAR"
+    DefaultEn: MINI-GAMES
   - Key: ui.archive.tab.threats
     Tr: "BOSSLAR VE D\xDC\u015EMANLAR"
     En: THREATS & BOSSES
+    DefaultTr: "BOSSLAR VE D\xDC\u015EMANLAR"
+    DefaultEn: THREATS & BOSSES
   - Key: ui.archive.empty
     Tr: "Soldan bir kay\u0131t se\xE7."
     En: Select an entry on the left.
+    DefaultTr: "Soldan bir kay\u0131t se\xE7."
+    DefaultEn: Select an entry on the left.
   - Key: ui.archive.key
     Tr: "TU\u015E"
     En: KEY
+    DefaultTr: "TU\u015E"
+    DefaultEn: KEY
   - Key: ui.archive.slot
     Tr: YUVA
     En: SLOT
+    DefaultTr: YUVA
+    DefaultEn: SLOT
   - Key: ui.archive.cooldown
     Tr: BEKLEME
     En: COOLDOWN
+    DefaultTr: BEKLEME
+    DefaultEn: COOLDOWN
   - Key: ui.archive.seconds
     Tr: sn
     En: s
+    DefaultTr: sn
+    DefaultEn: s
   - Key: ui.archive.effects
     Tr: "ETK\u0130LER"
     En: MODIFIERS
+    DefaultTr: "ETK\u0130LER"
+    DefaultEn: MODIFIERS
   - Key: ui.archive.trigger
     Tr: "TET\u0130KLENEN ETK\u0130"
     En: TRIGGER EFFECT
+    DefaultTr: "TET\u0130KLENEN ETK\u0130"
+    DefaultEn: TRIGGER EFFECT
   - Key: ui.archive.installs
     Tr: "TAKILDI\u011EI YER"
     En: INSTALLS INTO
+    DefaultTr: "TAKILDI\u011EI YER"
+    DefaultEn: INSTALLS INTO
   - Key: ui.archive.floor_button
     Tr: "Asans\xF6r paneli, Kat {0} d\xFC\u011Fmesi"
     En: Elevator panel, Floor {0} button
+    DefaultTr: "Asans\xF6r paneli, Kat {0} d\xFC\u011Fmesi"
+    DefaultEn: Elevator panel, Floor {0} button
   - Key: ui.archive.howto
     Tr: "NASIL \xC7\xD6Z\xDCL\xDCR"
     En: HOW TO SOLVE
+    DefaultTr: "NASIL \xC7\xD6Z\xDCL\xDCR"
+    DefaultEn: HOW TO SOLVE
   - Key: ui.archive.reward
     Tr: "\xD6D\xDCL"
     En: REWARD
+    DefaultTr: "\xD6D\xDCL"
+    DefaultEn: REWARD
   - Key: ui.archive.hp
     Tr: CAN
     En: HP
+    DefaultTr: CAN
+    DefaultEn: HP
   - Key: ui.archive.speed
     Tr: HIZ
     En: SPEED
+    DefaultTr: HIZ
+    DefaultEn: SPEED
   - Key: ui.archive.contact
     Tr: TEMAS HASARI
     En: CONTACT DAMAGE
+    DefaultTr: TEMAS HASARI
+    DefaultEn: CONTACT DAMAGE
   - Key: ui.archive.attacks
     Tr: "SALDIRI D\xDCZEN\u0130"
     En: ATTACK PATTERN
+    DefaultTr: "SALDIRI D\xDCZEN\u0130"
+    DefaultEn: ATTACK PATTERN
   - Key: ui.archive.tips
     Tr: "TAKT\u0130K"
     En: TACTICS
+    DefaultTr: "TAKT\u0130K"
+    DefaultEn: TACTICS
   - Key: ui.archive.rating.low
     Tr: "D\xDC\u015E\xDCK"
     En: LOW
+    DefaultTr: "D\xDC\u015E\xDCK"
+    DefaultEn: LOW
   - Key: ui.archive.rating.medium
     Tr: ORTA
     En: MEDIUM
+    DefaultTr: ORTA
+    DefaultEn: MEDIUM
   - Key: ui.archive.rating.high
     Tr: "Y\xDCKSEK"
     En: HIGH
+    DefaultTr: "Y\xDCKSEK"
+    DefaultEn: HIGH
   - Key: ui.archive.rating.extreme
     Tr: "A\u015EIRI"
     En: EXTREME
+    DefaultTr: "A\u015EIRI"
+    DefaultEn: EXTREME
   - Key: ui.archive.redacted
     Tr: "[VER\u0130 S\u0130L\u0130ND\u0130]"
     En: '[DATA EXPUNGED]'
+    DefaultTr: "[VER\u0130 S\u0130L\u0130ND\u0130]"
+    DefaultEn: '[DATA EXPUNGED]'
   - Key: ui.archive.badge.skill
     Tr: "AKT\u0130F YETENEK"
     En: ACTIVE SKILL
+    DefaultTr: "AKT\u0130F YETENEK"
+    DefaultEn: ACTIVE SKILL
   - Key: ui.archive.badge.passive
     Tr: "PAS\u0130F E\u015EYA"
     En: PASSIVE ITEM
+    DefaultTr: "PAS\u0130F E\u015EYA"
+    DefaultEn: PASSIVE ITEM
   - Key: ui.archive.badge.repair
     Tr: "TAM\u0130R PAR\xC7ASI"
     En: REPAIR PART
+    DefaultTr: "TAM\u0130R PAR\xC7ASI"
+    DefaultEn: REPAIR PART
   - Key: ui.archive.badge.console
     Tr: SAHA KONSOLU
     En: FIELD CONSOLE
+    DefaultTr: SAHA KONSOLU
+    DefaultEn: FIELD CONSOLE
   - Key: ui.archive.badge.enemy
     Tr: "D\xDC\u015EMAN"
     En: ENEMY
+    DefaultTr: "D\xDC\u015EMAN"
+    DefaultEn: ENEMY
   - Key: ui.archive.badge.miniboss
     Tr: "M\u0130N\u0130 BOSS"
     En: MINI-BOSS
+    DefaultTr: "M\u0130N\u0130 BOSS"
+    DefaultEn: MINI-BOSS
   - Key: ui.archive.badge.finalboss
     Tr: SON BOSS
     En: FINAL BOSS
+    DefaultTr: SON BOSS
+    DefaultEn: FINAL BOSS
   - Key: ui.archive.slot.Mobility
     Tr: HAREKET
     En: MOBILITY
+    DefaultTr: HAREKET
+    DefaultEn: MOBILITY
   - Key: ui.archive.slot.Control
     Tr: KONTROL
     En: CONTROL
+    DefaultTr: KONTROL
+    DefaultEn: CONTROL
   - Key: ui.archive.slot.Utility
     Tr: YARDIMCI
     En: UTILITY
+    DefaultTr: YARDIMCI
+    DefaultEn: UTILITY
   - Key: stat.MoveSpeed
     Tr: "Hareket H\u0131z\u0131"
     En: Move Speed
+    DefaultTr: "Hareket H\u0131z\u0131"
+    DefaultEn: Move Speed
   - Key: stat.AttackDamage
     Tr: Hasar
     En: Damage
+    DefaultTr: Hasar
+    DefaultEn: Damage
   - Key: stat.AttackRate
-    Tr: "At\u0131\u015F H\u0131z\u0131"
-    En: Fire Rate
+    Tr: "Sald\u0131r\u0131 H\u0131z\u0131"
+    En: Attack Speed
+    DefaultTr: "Sald\u0131r\u0131 H\u0131z\u0131"
+    DefaultEn: Attack Speed
   - Key: stat.DefenseInvulnerability
     Tr: Savunma
     En: Defense
+    DefaultTr: Savunma
+    DefaultEn: Defense
   - Key: skill.Skill_MirrorDash.name
     Tr: "Ayna At\u0131l\u0131\u015F\u0131"
     En: Mirror Dash
+    DefaultTr: "Ayna At\u0131l\u0131\u015F\u0131"
+    DefaultEn: Mirror Dash
   - Key: skill.Skill_MirrorDash.desc
     Tr: "Hareket y\xF6n\xFCne do\u011Fru h\u0131zla at\u0131l\u0131rs\u0131n. Geride
       kalan ayna sureti 2 saniye boyunca d\xFC\u015Fmanlar\u0131n dikkatini \xFCst\xFCne
@@ -176,80 +280,144 @@ MonoBehaviour:
       a\xE7mak i\xE7in kullan."
     En: Dash in your move direction. A mirror decoy stays behind and draws enemy
       aggro for 2s. Use it to break out when you get surrounded.
+    DefaultTr: "Hareket y\xF6n\xFCne do\u011Fru h\u0131zla at\u0131l\u0131rs\u0131n.
+      Geride kalan ayna sureti 2 saniye boyunca d\xFC\u015Fmanlar\u0131n dikkatini
+      \xFCst\xFCne \xE7eker. Ku\u015Fat\u0131ld\u0131\u011F\u0131nda \xE7\u0131k\u0131\u015F
+      yolu a\xE7mak i\xE7in kullan."
+    DefaultEn: Dash in your move direction. A mirror decoy stays behind and draws
+      enemy aggro for 2s. Use it to break out when you get surrounded.
   - Key: skill.Skill_EMP.name
     Tr: "EMP Patlamas\u0131"
     En: EMP Blast
+    DefaultTr: "EMP Patlamas\u0131"
+    DefaultEn: EMP Blast
   - Key: skill.Skill_EMP.desc
     Tr: "Etraf\u0131na elektromanyetik bir dalga yayar. 3 metre i\xE7indeki t\xFCm
       d\xFC\u015Fmanlar 2,5 saniye sersemler. Konsol \xE7\xF6zerken etraf\u0131n\u0131
       temizlemek i\xE7in ideal."
     En: Releases an electromagnetic pulse. Every enemy within 3m is stunned for 2.5s.
       Ideal for buying time while you work a console.
+    DefaultTr: "Etraf\u0131na elektromanyetik bir dalga yayar. 3 metre i\xE7indeki
+      t\xFCm d\xFC\u015Fmanlar 2,5 saniye sersemler. Konsol \xE7\xF6zerken etraf\u0131n\u0131
+      temizlemek i\xE7in ideal."
+    DefaultEn: Releases an electromagnetic pulse. Every enemy within 3m is stunned
+      for 2.5s. Ideal for buying time while you work a console.
   - Key: skill.Skill_SteelCable.name
     Tr: "\xC7elik Halat"
     En: Steel Cable
+    DefaultTr: "\xC7elik Halat"
+    DefaultEn: Steel Cable
   - Key: skill.Skill_SteelCable.desc
     Tr: "Bakt\u0131\u011F\u0131n y\xF6ndeki ilk d\xFC\u015Fmana kanca f\u0131rlat\u0131r
       ve onu sana do\u011Fru \xE7eker. Yol \xFCst\xFCnde duvara \xE7arparsa ek hasar
       al\u0131r."
     En: Hooks the first enemy in your facing direction and yanks it toward you. Slamming
       it into a wall on the way deals bonus damage.
+    DefaultTr: "Bakt\u0131\u011F\u0131n y\xF6ndeki ilk d\xFC\u015Fmana kanca f\u0131rlat\u0131r
+      ve onu sana do\u011Fru \xE7eker. Yol \xFCst\xFCnde duvara \xE7arparsa ek hasar
+      al\u0131r."
+    DefaultEn: Hooks the first enemy in your facing direction and yanks it toward
+      you. Slamming it into a wall on the way deals bonus damage.
   - Key: item.magic_cloak.name
     Tr: Sihirli Pelerin
     En: Magic Cloak
+    DefaultTr: Sihirli Pelerin
+    DefaultEn: Magic Cloak
   - Key: item.magic_cloak.desc
     Tr: "Duman kadar hafif. Daha h\u0131zl\u0131 ve daha \xF6l\xFCmc\xFCl olursun,
       ama darbe sonras\u0131 toparlanma s\xFCren biraz k\u0131sal\u0131r."
     En: Light as smoke. Faster and deadlier, but your recovery window after a hit
       is slightly shorter.
+    DefaultTr: "Duman kadar hafif. Daha h\u0131zl\u0131 ve daha \xF6l\xFCmc\xFCl
+      olursun, ama darbe sonras\u0131 toparlanma s\xFCren biraz k\u0131sal\u0131r."
+    DefaultEn: Light as smoke. Faster and deadlier, but your recovery window after
+      a hit is slightly shorter.
   - Key: item.overcharged_battery.name
     Tr: "A\u015F\u0131r\u0131 Y\xFCkl\xFC Pil"
     En: Overcharged Battery
+    DefaultTr: "A\u015F\u0131r\u0131 Y\xFCkl\xFC Pil"
+    DefaultEn: Overcharged Battery
   - Key: item.overcharged_battery.desc
-    Tr: "G\xF6zya\u015Flar\u0131n c\u0131z\u0131rdar. \xC7ok daha h\u0131zl\u0131
-      ate\u015F edersin, ama her at\u0131\u015F biraz daha hafif vurur."
-    En: Your tears crackle. You fire much faster, but each shot hits slightly softer.
+    Tr: "K\u0131l\u0131c\u0131n ak\u0131mla v\u0131z\u0131ldar. \xC7ok daha h\u0131zl\u0131
+      savurursun, ama her darbe biraz daha hafif vurur."
+    En: Your blade hums with current. You swing much faster, but each strike hits
+      slightly softer.
+    DefaultTr: "K\u0131l\u0131c\u0131n ak\u0131mla v\u0131z\u0131ldar. \xC7ok daha
+      h\u0131zl\u0131 savurursun, ama her darbe biraz daha hafif vurur."
+    DefaultEn: Your blade hums with current. You swing much faster, but each strike
+      hits slightly softer.
   - Key: item.overcharged_battery.trigger
     Tr: "Bir konsol \xE7\xF6z\xFCld\xFC\u011F\xFCnde odadaki d\xFC\u015Fmanlara y\u0131ld\u0131r\u0131m
       d\xFC\u015Fer. (Yak\u0131nda)"
     En: Solving a console strikes every enemy in the room with lightning. (Coming
       soon)
+    DefaultTr: "Bir konsol \xE7\xF6z\xFCld\xFC\u011F\xFCnde odadaki d\xFC\u015Fmanlara
+      y\u0131ld\u0131r\u0131m d\xFC\u015Fer. (Yak\u0131nda)"
+    DefaultEn: Solving a console strikes every enemy in the room with lightning.
+      (Coming soon)
   - Key: item.broken_watch.name
     Tr: "K\u0131r\u0131k Saat"
     En: Broken Watch
+    DefaultTr: "K\u0131r\u0131k Saat"
+    DefaultEn: Broken Watch
   - Key: item.broken_watch.desc
     Tr: "Zaman etraf\u0131nda duraksar. Darbe sonras\u0131 koruman uzar, ama ad\u0131mlar\u0131n
       a\u011F\u0131rla\u015F\u0131r."
     En: Time hesitates around you. Longer protection after a hit, but heavier steps.
+    DefaultTr: "Zaman etraf\u0131nda duraksar. Darbe sonras\u0131 koruman uzar, ama
+      ad\u0131mlar\u0131n a\u011F\u0131rla\u015F\u0131r."
+    DefaultEn: Time hesitates around you. Longer protection after a hit, but heavier
+      steps.
   - Key: item.broken_watch.trigger
     Tr: "Can\u0131n azald\u0131\u011F\u0131nda d\xFC\u015Fmanlar ve mermileri yava\u015Flar.
       (Yak\u0131nda)"
     En: At low health, enemies and their projectiles slow down. (Coming soon)
+    DefaultTr: "Can\u0131n azald\u0131\u011F\u0131nda d\xFC\u015Fmanlar ve mermileri
+      yava\u015Flar. (Yak\u0131nda)"
+    DefaultEn: At low health, enemies and their projectiles slow down. (Coming soon)
   - Key: repair.repair_button_floor2.name
     Tr: "Kat 2 D\xFC\u011Fme Plakas\u0131"
     En: Floor 2 Button Plate
+    DefaultTr: "Kat 2 D\xFC\u011Fme Plakas\u0131"
+    DefaultEn: Floor 2 Button Plate
   - Key: repair.repair_button_floor3.name
     Tr: "Kat 3 D\xFC\u011Fme Plakas\u0131"
     En: Floor 3 Button Plate
+    DefaultTr: "Kat 3 D\xFC\u011Fme Plakas\u0131"
+    DefaultEn: Floor 3 Button Plate
   - Key: repair.repair_button_floor4.name
     Tr: "Kat 4 D\xFC\u011Fme Plakas\u0131"
     En: Floor 4 Button Plate
+    DefaultTr: "Kat 4 D\xFC\u011Fme Plakas\u0131"
+    DefaultEn: Floor 4 Button Plate
   - Key: repair.repair_button_floor5.name
     Tr: "K\u0131rm\u0131z\u0131 D\xFC\u011Fme"
     En: The Red Button
+    DefaultTr: "K\u0131rm\u0131z\u0131 D\xFC\u011Fme"
+    DefaultEn: The Red Button
   - Key: repair.desc
     Tr: "Bir kat bossunu yendi\u011Finde d\xFC\u015Fer. Asans\xF6re geri d\xF6n\xFCp
       paneldeki bo\u015F yuvaya tak\u0131nca bir sonraki kat a\xE7\u0131l\u0131r."
     En: Dropped by a floor boss. Carry it back to the elevator and install it in
       the empty socket to unlock the next floor.
+    DefaultTr: "Bir kat bossunu yendi\u011Finde d\xFC\u015Fer. Asans\xF6re geri d\xF6n\xFCp
+      paneldeki bo\u015F yuvaya tak\u0131nca bir sonraki kat a\xE7\u0131l\u0131r."
+    DefaultEn: Dropped by a floor boss. Carry it back to the elevator and install
+      it in the empty socket to unlock the next floor.
   - Key: repair.repair_button_floor5.desc
     Tr: "Panelin en tepesindeki m\xFCh\xFCrl\xFC yuva. \u015Eof\xF6r bu d\xFC\u011Fmeden
       bahsedilmesini sevmiyor."
     En: The sealed socket at the very top of the panel. The operator does not like
       it being mentioned.
+    DefaultTr: "Panelin en tepesindeki m\xFCh\xFCrl\xFC yuva. \u015Eof\xF6r bu d\xFC\u011Fmeden
+      bahsedilmesini sevmiyor."
+    DefaultEn: The sealed socket at the very top of the panel. The operator does
+      not like it being mentioned.
   - Key: minigame.wire_match.name
     Tr: "Kablo E\u015Fle\u015Ftirme"
     En: Wire Matching
+    DefaultTr: "Kablo E\u015Fle\u015Ftirme"
+    DefaultEn: Wire Matching
   - Key: minigame.wire_match.steps
     Tr: "1. Soldaki renkli bir terminale t\u0131kla; kablo imlecini takip eder.\n2.
       Ayn\u0131 renkteki sokete t\u0131kla.\n3. \xDC\xE7 kabloyu da ba\u011Fla. Soketler
@@ -266,12 +434,32 @@ MonoBehaviour:
 
       Tip: clear nearby enemies first; a wrong
       socket rattles the console and costs time.'
+    DefaultTr: "1. Soldaki renkli bir terminale t\u0131kla; kablo imlecini takip
+      eder.\n2. Ayn\u0131 renkteki sokete t\u0131kla.\n3. \xDC\xE7 kabloyu da ba\u011Fla.
+      Soketler her a\xE7\u0131l\u0131\u015Fta kar\u0131\u015F\u0131r.\n\u0130pucu:
+      \xD6nce yak\u0131ndaki d\xFC\u015Fmanlar\u0131 temizle, yanl\u0131\u015F soket
+      konsolu sarsar ve zaman kaybettirir."
+    DefaultEn: '1. Click a colored terminal on the left; a live wire follows the
+      cursor.
+
+      2. Click the socket of the same color.
+
+      3. Connect all
+      three wires. Sockets are shuffled every activation.
+
+      Tip: clear nearby
+      enemies first; a wrong socket rattles the console and costs time.'
   - Key: minigame.wire_match.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.
+    DefaultTr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131
+      a\xE7\u0131l\u0131r."
+    DefaultEn: Drops a random passive item. Unlocks the room doors.
   - Key: minigame.pressure_valve.name
     Tr: "Bas\u0131n\xE7 Vanas\u0131"
     En: Pressure Valve
+    DefaultTr: "Bas\u0131n\xE7 Vanas\u0131"
+    DefaultEn: Pressure Valve
   - Key: minigame.pressure_valve.steps
     Tr: "1. \u0130bre g\xF6stergede gidip gelir.\n2. \u0130bre ye\u015Fil b\xF6lgedeyken
       vanaya t\u0131kla.\n3. \xDC\xE7 temiz vuru\u015F gerekir; her vuru\u015Fta
@@ -288,12 +476,32 @@ MonoBehaviour:
 
       Tip: every miss costs one hit of progress. Click
       in a calm moment, not mid-dodge.'
+    DefaultTr: "1. \u0130bre g\xF6stergede gidip gelir.\n2. \u0130bre ye\u015Fil
+      b\xF6lgedeyken vanaya t\u0131kla.\n3. \xDC\xE7 temiz vuru\u015F gerekir; her
+      vuru\u015Fta b\xF6lge k\xFC\xE7\xFCl\xFCr ve yer de\u011Fi\u015Ftirir.\n\u0130pucu:
+      Her \u0131ska bir vuru\u015Fluk ilerlemeyi geri al\u0131r. Ka\xE7arken de\u011Fil,
+      sakin bir anda t\u0131kla."
+    DefaultEn: '1. A needle sweeps the gauge.
+
+      2. Click the valve while the
+      needle is inside the green zone.
+
+      3. Three clean hits solve it; each
+      hit shrinks and moves the zone.
+
+      Tip: every miss costs one hit of progress.
+      Click in a calm moment, not mid-dodge.'
   - Key: minigame.pressure_valve.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.
+    DefaultTr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131
+      a\xE7\u0131l\u0131r."
+    DefaultEn: Drops a random passive item. Unlocks the room doors.
   - Key: minigame.memory_relay.name
     Tr: "Haf\u0131za R\xF6lesi"
     En: Memory Sequence
+    DefaultTr: "Haf\u0131za R\xF6lesi"
+    DefaultEn: Memory Sequence
   - Key: minigame.memory_relay.steps
     Tr: "1. Konsol 4 d\xFC\u011Fmesinde bir \u0131\u015F\u0131k dizisi yakar.\n2.
       Dizi bitince ayn\u0131 s\u0131rayla d\xFC\u011Fmelere t\u0131kla.\n3. Hata
@@ -308,60 +516,120 @@ MonoBehaviour:
 
       Tip:
       the console is locked while the sequence plays; keep moving and shooting meanwhile.'
+    DefaultTr: "1. Konsol 4 d\xFC\u011Fmesinde bir \u0131\u015F\u0131k dizisi yakar.\n2.
+      Dizi bitince ayn\u0131 s\u0131rayla d\xFC\u011Fmelere t\u0131kla.\n3. Hata
+      yaparsan yeni bir dizi oynat\u0131l\u0131r.\n\u0130pucu: Dizi oynarken konsol
+      kilitlidir; bu s\xFCrede ka\xE7maya ve ate\u015F etmeye devam et."
+    DefaultEn: '1. The console flashes a sequence on its 4 buttons.
+
+      2. When
+      it ends, click the buttons in the same order.
+
+      3. A mistake replays a
+      fresh sequence.
+
+      Tip: the console is locked while the sequence plays;
+      keep moving and shooting meanwhile.'
   - Key: minigame.memory_relay.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.
+    DefaultTr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131
+      a\xE7\u0131l\u0131r."
+    DefaultEn: Drops a random passive item. Unlocks the room doors.
   - Key: threat.chaser.name
     Tr: "Kovalay\u0131c\u0131"
     En: Melee Chaser
+    DefaultTr: "Kovalay\u0131c\u0131"
+    DefaultEn: Melee Chaser
   - Key: threat.chaser.attacks
     Tr: "Do\u011Frudan \xFCst\xFCne ko\u015Far ve temasla hasar verir. Gruplar halinde
       gelir."
     En: Runs straight at you and deals contact damage. Arrives in groups.
+    DefaultTr: "Do\u011Frudan \xFCst\xFCne ko\u015Far ve temasla hasar verir. Gruplar
+      halinde gelir."
+    DefaultEn: Runs straight at you and deals contact damage. Arrives in groups.
   - Key: threat.chaser.tips
-    Tr: "Geri geri y\xFCr\xFCyerek ate\u015F et. K\xF6\u015Feye s\u0131k\u0131\u015Fma;
-      Ayna At\u0131l\u0131\u015F\u0131 ile s\xFCr\xFCden s\u0131yr\u0131l."
-    En: Kite backwards while shooting. Don't get cornered; Mirror Dash out of the
-      pack.
+    Tr: "Kombonun son vuru\u015Fu olan saplama, \xF6ndekini geri iter. K\xF6\u015Feye
+      s\u0131k\u0131\u015Fma; Ayna At\u0131l\u0131\u015F\u0131 ile s\xFCr\xFCden
+      s\u0131yr\u0131l."
+    En: The combo's final thrust knocks the front one back. Don't get cornered; Mirror
+      Dash out of the pack.
+    DefaultTr: "Kombonun son vuru\u015Fu olan saplama, \xF6ndekini geri iter. K\xF6\u015Feye
+      s\u0131k\u0131\u015Fma; Ayna At\u0131l\u0131\u015F\u0131 ile s\xFCr\xFCden
+      s\u0131yr\u0131l."
+    DefaultEn: The combo's final thrust knocks the front one back. Don't get cornered;
+      Mirror Dash out of the pack.
   - Key: threat.shooter.name
     Tr: "A\u011Flayan Maske"
     En: Ranged Spitter
+    DefaultTr: "A\u011Flayan Maske"
+    DefaultEn: Ranged Spitter
   - Key: threat.shooter.attacks
     Tr: "Mesafesini korur ve sana do\u011Fru g\xF6zya\u015F\u0131 mermileri t\xFCk\xFCr\xFCr."
     En: Keeps its distance and spits tear projectiles at you.
+    DefaultTr: "Mesafesini korur ve sana do\u011Fru g\xF6zya\u015F\u0131 mermileri
+      t\xFCk\xFCr\xFCr."
+    DefaultEn: Keeps its distance and spits tear projectiles at you.
   - Key: threat.shooter.tips
-    Tr: "Mermilerin aras\u0131ndan yanlamas\u0131na ge\xE7. \xC7elik Halat ile yak\u0131na
-      \xE7ek ve h\u0131zl\u0131ca bitir."
-    En: Strafe sideways between shots. Yank it close with Steel Cable and finish
-      it fast.
+    Tr: "K\u0131l\u0131\xE7 savuru\u015Fu g\xF6zya\u015Flar\u0131n\u0131 havada keser.
+      \xC7elik Halat ile yak\u0131na \xE7ek ve h\u0131zl\u0131ca bitir."
+    En: A sword swing cuts its tears out of the air. Yank it close with Steel Cable
+      and finish it fast.
+    DefaultTr: "K\u0131l\u0131\xE7 savuru\u015Fu g\xF6zya\u015Flar\u0131n\u0131 havada
+      keser. \xC7elik Halat ile yak\u0131na \xE7ek ve h\u0131zl\u0131ca bitir."
+    DefaultEn: A sword swing cuts its tears out of the air. Yank it close with Steel
+      Cable and finish it fast.
   - Key: threat.charger.name
     Tr: "H\xFCcumcu Kalp"
     En: Heart Charger
+    DefaultTr: "H\xFCcumcu Kalp"
+    DefaultEn: Heart Charger
   - Key: threat.charger.attacks
     Tr: "K\u0131sa bir haz\u0131rl\u0131ktan sonra d\xFCz bir \xE7izgide h\u0131zla
       sald\u0131r\u0131r. Duvara \xE7arparsa sersemler."
     En: Winds up briefly, then charges in a straight line. Stuns itself if it hits
       a wall.
+    DefaultTr: "K\u0131sa bir haz\u0131rl\u0131ktan sonra d\xFCz bir \xE7izgide h\u0131zla
+      sald\u0131r\u0131r. Duvara \xE7arparsa sersemler."
+    DefaultEn: Winds up briefly, then charges in a straight line. Stuns itself if
+      it hits a wall.
   - Key: threat.charger.tips
     Tr: "Haz\u0131rl\u0131k titremesini g\xF6rd\xFC\u011F\xFCnde yana \xE7ekil. Duvara
       \xE7arpt\u0131ktan sonraki sersemlemeyi cezaland\u0131r."
     En: Step aside when you see the wind-up shake. Punish the stun after it hits
       a wall.
+    DefaultTr: "Haz\u0131rl\u0131k titremesini g\xF6rd\xFC\u011F\xFCnde yana \xE7ekil.
+      Duvara \xE7arpt\u0131ktan sonraki sersemlemeyi cezaland\u0131r."
+    DefaultEn: Step aside when you see the wind-up shake. Punish the stun after it
+      hits a wall.
   - Key: threat.turret.name
     Tr: "Kafatas\u0131 Tareti"
     En: Skull Turret
+    DefaultTr: "Kafatas\u0131 Tareti"
+    DefaultEn: Skull Turret
   - Key: threat.turret.attacks
     Tr: "Yerinden k\u0131p\u0131rdamaz. Belirli aral\u0131klarla 4 ya da 8 y\xF6ne
       sabit bir mermi deseni atar. Geri itilemez."
     En: Never moves. Fires a fixed 4- or 8-way pattern on a timer. Cannot be knocked
       back.
+    DefaultTr: "Yerinden k\u0131p\u0131rdamaz. Belirli aral\u0131klarla 4 ya da 8
+      y\xF6ne sabit bir mermi deseni atar. Geri itilemez."
+    DefaultEn: Never moves. Fires a fixed 4- or 8-way pattern on a timer. Cannot
+      be knocked back.
   - Key: threat.turret.tips
-    Tr: "Mermi hatlar\u0131n\u0131n aras\u0131nda dur ve at\u0131\u015Flar aras\u0131nda
-      vur."
-    En: Stand between its bullet lanes and hit it between volleys.
+    Tr: "Mermi hatlar\u0131n\u0131n aras\u0131ndan yakla\u015F; gelen mermiyi k\u0131l\u0131\xE7la
+      kes, at\u0131\u015Flar aras\u0131nda kombonu bitir."
+    En: Approach between its bullet lanes; cut incoming shots and finish your combo
+      between volleys.
+    DefaultTr: "Mermi hatlar\u0131n\u0131n aras\u0131ndan yakla\u015F; gelen mermiyi
+      k\u0131l\u0131\xE7la kes, at\u0131\u015Flar aras\u0131nda kombonu bitir."
+    DefaultEn: Approach between its bullet lanes; cut incoming shots and finish your
+      combo between volleys.
   - Key: threat.miniboss_f1.name
     Tr: "A\u011Flayan Gardiyan"
     En: The Weeping Warden
+    DefaultTr: "A\u011Flayan Gardiyan"
+    DefaultEn: The Weeping Warden
   - Key: threat.miniboss_f1.attacks
     Tr: "K\u0131rm\u0131z\u0131 parlayarak h\xFCcum haz\u0131rlar, sonra oday\u0131
       boydan boya ge\xE7er. Ard\u0131ndan yo\u011Fun mermi halkalar\u0131 yayar.
@@ -369,20 +637,41 @@ MonoBehaviour:
       daha s\u0131k halka atar."
     En: 'Glows red to telegraph a charge, then crosses the room. Follows up with
       dense projectile rings. Enrages at half health: faster charges, denser rings.'
+    DefaultTr: "K\u0131rm\u0131z\u0131 parlayarak h\xFCcum haz\u0131rlar, sonra oday\u0131
+      boydan boya ge\xE7er. Ard\u0131ndan yo\u011Fun mermi halkalar\u0131 yayar.
+      Can\u0131 yar\u0131ya inince \xF6fkelenir: daha h\u0131zl\u0131 h\xFCcum eder,
+      daha s\u0131k halka atar."
+    DefaultEn: 'Glows red to telegraph a charge, then crosses the room. Follows up
+      with dense projectile rings. Enrages at half health: faster charges, denser
+      rings.'
   - Key: threat.miniboss_f1.tips
-    Tr: "H\xFCcumu duvara \xE7arpt\u0131r; sersemleme an\u0131 en g\xFCvenli hasar
-      penceresi. Halkalarda bo\u015Fluk aray\u0131p ona do\u011Fru y\xFCr\xFC. EMP
-      onu k\u0131sa s\xFCreli\u011Fine sersemletir."
-    En: Bait the charge into a wall; the stun is your safest damage window. Walk
-      into the gaps of the rings. EMP stuns it briefly.
+    Tr: "H\xFCcumu duvara \xE7arpt\u0131r; sersemleme an\u0131 tam bir kombo i\xE7in
+      en g\xFCvenli pencere. Halkalardaki mermileri k\u0131l\u0131\xE7la keserek
+      kendine yol a\xE7. EMP onu k\u0131sa s\xFCreli\u011Fine sersemletir."
+    En: Bait the charge into a wall; the stun is the safest window for a full combo.
+      Cut a path through the rings with your sword. EMP stuns it briefly.
+    DefaultTr: "H\xFCcumu duvara \xE7arpt\u0131r; sersemleme an\u0131 tam bir kombo
+      i\xE7in en g\xFCvenli pencere. Halkalardaki mermileri k\u0131l\u0131\xE7la
+      keserek kendine yol a\xE7. EMP onu k\u0131sa s\xFCreli\u011Fine sersemletir."
+    DefaultEn: Bait the charge into a wall; the stun is the safest window for a full
+      combo. Cut a path through the rings with your sword. EMP stuns it briefly.
   - Key: threat.final_operator.name
     Tr: "Asans\xF6r ve \u015Eof\xF6r"
     En: The Elevator & Operator
+    DefaultTr: "Asans\xF6r ve \u015Eof\xF6r"
+    DefaultEn: The Elevator & Operator
   - Key: threat.final_operator.attacks
     Tr: "Kat 5. Bilinen tek kay\u0131t: \"Kol \xE7ekildi\u011Finde herkes iner.\""
     En: 'Floor 5. The only surviving record: "When the lever is pulled, everyone
+      gets off."'
+    DefaultTr: "Kat 5. Bilinen tek kay\u0131t: \"Kol \xE7ekildi\u011Finde herkes
+      iner.\""
+    DefaultEn: 'Floor 5. The only surviving record: "When the lever is pulled, everyone
       gets off."'
   - Key: threat.final_operator.tips
     Tr: "Bu kay\u0131t eksik. K\u0131rm\u0131z\u0131 d\xFC\u011Fmeyi bulmadan yukar\u0131
       \xE7\u0131kma."
     En: This record is incomplete. Do not go up without the red button.
+    DefaultTr: "Bu kay\u0131t eksik. K\u0131rm\u0131z\u0131 d\xFC\u011Fmeyi bulmadan
+      yukar\u0131 \xE7\u0131kma."
+    DefaultEn: This record is incomplete. Do not go up without the red button.

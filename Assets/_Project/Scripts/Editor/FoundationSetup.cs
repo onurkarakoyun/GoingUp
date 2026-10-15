@@ -224,7 +224,6 @@ namespace Elevator.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             Assets a = CreateAssets();
-            var tearPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsDir + "/Tear.prefab").GetComponent<Projectile>();
 
             Transform systems = new GameObject("--- Systems").transform;
             Transform environment = new GameObject("--- Environment").transform;
@@ -234,7 +233,7 @@ namespace Elevator.EditorTools
 
             BuildArena(environment);
             AddGlobalLight(environment);
-            GameObject player = BuildPlayer(actors, a, tearPrefab);
+            GameObject player = BuildPlayer(actors, a);
             BuildCamera(cameras, a, player.transform);
             BuildTestProps(actors, a);
             BuildHud(ui, a);
@@ -286,20 +285,17 @@ namespace Elevator.EditorTools
             col.size = new Vector2(size.x / s.x, size.y / s.y);
         }
 
-        internal static GameObject BuildPlayer(Transform parent, Assets a, Projectile tearPrefab, SkillData[] startingSkills = null)
+        internal static GameObject BuildPlayer(Transform parent, Assets a, SkillData[] startingSkills = null)
         {
             var player = new GameObject("Player") { tag = "Player" };
             player.transform.SetParent(parent, false);
 
+            PlayerArt.Sprites art = PlayerArt.Create();
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
             var sr = visual.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadSprite("Assets/Sprites/player.png");
+            sr.sprite = art.Down;
             sr.sortingOrder = 10;
-
-            var muzzle = new GameObject("Muzzle");
-            muzzle.transform.SetParent(player.transform, false);
-            muzzle.transform.localPosition = new Vector3(0f, 0.15f, 0f);
 
             player.AddComponent<Rigidbody2D>();
             var col = player.AddComponent<CircleCollider2D>();
@@ -349,25 +345,63 @@ namespace Elevator.EditorTools
             Set(motor, "input", a.InputReader);
             Set(motor, "stats", a.PlayerStats);
 
-            var launcher = player.AddComponent<ProjectileLauncher>();
-            Set(launcher, "prefab", tearPrefab);
-            Set(launcher, "data", a.TearData);
-            Set(launcher, "faction", Faction.Player);
-            Set(launcher, "muzzle", muzzle.transform);
+            // Sword: pivot (rotates) -> blade (moves on thrusts); trails are separate renderers.
+            var vfxMat = AssetDatabase.LoadAssetAtPath<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");
+            var swordPivot = new GameObject("SwordPivot").transform;
+            swordPivot.SetParent(player.transform, false);
+            swordPivot.localPosition = new Vector3(0f, 0.12f, 0f);
+            var blade = new GameObject("Blade");
+            blade.transform.SetParent(swordPivot, false);
+            blade.transform.localPosition = new Vector3(0.14f, 0f, 0f);
+            blade.transform.localScale = Vector3.one * 0.85f;
+            var bladeSr = blade.AddComponent<SpriteRenderer>();
+            bladeSr.sprite = art.Sword;
+            bladeSr.sortingOrder = 11;
 
-            var shooter = player.AddComponent<PlayerShooter>();
-            Set(shooter, "input", a.InputReader);
-            Set(shooter, "stats", a.PlayerStats);
-            Set(shooter, "recoilTarget", visual.transform);
-            SetLayerMask(shooter, "pointerBlockMask", LayerMask.GetMask(InteractableLayer));
-            AudioSetup.SetCue(shooter, "shootSound", SoundId.Shoot);
+            SpriteRenderer Trail(string name, Sprite sprite)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(player.transform, false);
+                go.transform.localPosition = new Vector3(0f, 0.12f, 0f);
+                var trail = go.AddComponent<SpriteRenderer>();
+                trail.sprite = sprite;
+                trail.sortingOrder = 12;
+                if (vfxMat != null) trail.sharedMaterial = vfxMat;
+                trail.enabled = false;
+                return trail;
+            }
+            SpriteRenderer slash = Trail("SlashTrail", art.Slash);
+            SpriteRenderer thrust = Trail("ThrustTrail", art.Thrust);
+
+            var swordCombo = GetOrCreate<SwordComboSO>(DataPlayer, "SwordCombo");
+            var sword = player.AddComponent<PlayerSword>();
+            Set(sword, "input", a.InputReader);
+            Set(sword, "stats", a.PlayerStats);
+            Set(sword, "combo", swordCombo);
+            SetLayerMask(sword, "pointerBlockMask", LayerMask.GetMask(InteractableLayer));
+            Set(sword, "swordPivot", swordPivot);
+            Set(sword, "swordBlade", blade.transform);
+            Set(sword, "swordRenderer", bladeSr);
+            Set(sword, "slashRenderer", slash);
+            Set(sword, "thrustRenderer", thrust);
+            Set(sword, "cameraShake", a.CameraShake);
+            AudioSetup.SetCue(sword, "swingSound", SoundId.SwordSwing);
+            AudioSetup.SetCue(sword, "parrySound", SoundId.SwordParry);
+
+            var look = player.AddComponent<PlayerVisual>();
+            Set(look, "body", sr);
+            Set(look, "down", art.Down);
+            Set(look, "up", art.Up);
+            Set(look, "side", art.Side);
+            Set(look, "sword", sword);
+            Set(look, "motor", motor);
 
             var registrant = player.AddComponent<TargetRegistrant>();
             Set(registrant, "registry", a.TargetRegistry);
 
             var death = player.AddComponent<PlayerDeathHandler>();
             Set(death, "motor", motor);
-            Set(death, "shooter", shooter);
+            Set(death, "sword", sword);
             Set(death, "visual", visual);
 
             return player;

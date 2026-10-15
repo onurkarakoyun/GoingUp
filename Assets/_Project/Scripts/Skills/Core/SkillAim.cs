@@ -12,12 +12,12 @@ namespace Elevator.Skills
             return caster.TryGetComponent(out PlayerMotor2D motor) ? motor.LastMoveDirection : Vector2.down;
         }
 
-        /// <summary>Facing used for attacks: last shot direction, else movement.</summary>
+        /// <summary>Facing used for attacks: the sword's facing, else movement.</summary>
         public static Vector2 Facing(GameObject caster)
         {
-            if (caster.TryGetComponent(out PlayerShooter shooter) && shooter.LastShotDirection.sqrMagnitude > 0.01f)
+            if (caster.TryGetComponent(out PlayerSword sword) && sword.Facing.sqrMagnitude > 0.01f)
             {
-                return shooter.LastShotDirection;
+                return sword.Facing;
             }
             return Move(caster);
         }

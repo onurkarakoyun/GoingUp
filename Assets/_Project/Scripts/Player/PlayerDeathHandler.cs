@@ -8,7 +8,7 @@ namespace Elevator.Player
     public sealed class PlayerDeathHandler : MonoBehaviour
     {
         [SerializeField] private PlayerMotor2D motor;
-        [SerializeField] private PlayerShooter shooter;
+        [SerializeField] private PlayerSword sword;
         [SerializeField] private GameObject visual;
 
         private Health _health;
@@ -20,7 +20,7 @@ namespace Elevator.Player
         private void OnDied()
         {
             if (motor != null) motor.CanMove = false;
-            if (shooter != null) shooter.enabled = false;
+            if (sword != null) sword.enabled = false;
             if (visual != null) visual.SetActive(false);
         }
     }

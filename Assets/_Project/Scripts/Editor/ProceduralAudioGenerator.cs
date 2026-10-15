@@ -39,6 +39,8 @@ namespace Elevator.EditorTools
             new Recipe(SoundId.Shoot, "sfx_shoot", Shoot, 0.45f, 0.92f, 1.1f, 0.04f),
             new Recipe(SoundId.HitEnemy, "sfx_hit_enemy", HitEnemy, 0.6f, 0.9f, 1.1f, 0.03f),
             new Recipe(SoundId.PlayerHurt, "sfx_player_hurt", PlayerHurt, 0.8f, 0.96f, 1.04f, 0.1f),
+            new Recipe(SoundId.SwordSwing, "sfx_sword_swing", SwordSwing, 0.55f, 0.9f, 1.12f, 0.04f),
+            new Recipe(SoundId.SwordParry, "sfx_sword_parry", SwordParry, 0.6f, 0.94f, 1.08f, 0.05f),
             new Recipe(SoundId.MiniGameClick, "sfx_minigame_click", MiniGameClick, 0.6f, 0.95f, 1.1f, 0.03f),
             new Recipe(SoundId.MiniGameSpark, "sfx_minigame_spark", MiniGameSpark, 0.7f, 0.9f, 1.1f, 0.08f),
             new Recipe(SoundId.MiniGameComplete, "sfx_minigame_complete", MiniGameComplete, 0.75f),
@@ -286,6 +288,43 @@ namespace Elevator.EditorTools
                 pz += TwoPi * (300f + 600f * Mathf.Exp(-t / 0.02f)) / SR;
                 float zap = Mathf.Sin(pz) * Env(t, 0f, 0.05f) * 0.5f;
                 b[i] = buzz * 0.7f + zap + Noise(rng) * Env(t, 0f, 0.02f) * 0.4f;
+            }
+            return Finish(b, 0.85f);
+        }
+
+        private static float[] SwordSwing()
+        {
+            // Whoosh: noise through a band that sweeps up then down, fast attack, soft tail.
+            var rng = new System.Random(23);
+            float[] b = Buf(0.22f);
+            float len = b.Length / (float)SR;
+            float lp = 0f, hp = 0f;
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = T(i);
+                float k = t / len;
+                float center = Mathf.Lerp(700f, 2600f, Mathf.Sin(Mathf.Min(1f, k * 1.3f) * Mathf.PI));
+                lp = LowPassStep(lp, Noise(rng), center * 1.6f);
+                hp = LowPassStep(hp, lp, center * 0.6f);
+                float env = Mathf.Sin(Mathf.Clamp01(k * 1.15f) * Mathf.PI);
+                b[i] = (lp - hp) * env * env;
+            }
+            return Finish(b, 0.8f);
+        }
+
+        private static float[] SwordParry()
+        {
+            // Bright metal clang with a short spark of noise.
+            var rng = new System.Random(24);
+            float[] b = Buf(0.6f);
+            float[] partials = { 1780f, 2640f, 3910f, 5230f, 7100f };
+            float[] decays = { 0.32f, 0.22f, 0.15f, 0.1f, 0.06f };
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = T(i);
+                float s = Noise(rng) * Env(t, 0f, 0.004f) * 0.8f;
+                for (int p = 0; p < partials.Length; p++) s += Mathf.Sin(TwoPi * partials[p] * t) * Env(t, 0.0005f, decays[p]) * (0.5f - p * 0.07f);
+                b[i] = s;
             }
             return Finish(b, 0.85f);
         }

@@ -26,6 +26,9 @@ namespace Elevator.Player
         public Vector2 LastMoveDirection { get; private set; } = Vector2.down;
         public bool IsDashing => Time.time < _dashUntil;
 
+        /// <summary>Movement speed scale set by actions (e.g. 0.5 while swinging the sword).</summary>
+        public float MoveSpeedScale { get; set; } = 1f;
+
         private float MoveSpeed => _statManager != null ? _statManager.MoveSpeed : stats.MoveSpeed;
 
         /// <summary>Disable during cutscenes, death or mini-game lockouts.</summary>
@@ -69,7 +72,7 @@ namespace Elevator.Player
                 return;
             }
 
-            Vector2 desired = _canMove ? input.Move * MoveSpeed : Vector2.zero;
+            Vector2 desired = _canMove ? input.Move * MoveSpeed * MoveSpeedScale : Vector2.zero;
             if (desired.sqrMagnitude > 0.0001f) LastMoveDirection = desired.normalized;
 
             bool recovering = Time.time < _controlLockedUntil;
