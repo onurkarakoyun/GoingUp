@@ -1,5 +1,6 @@
 using DG.Tweening;
 using Elevator.Combat;
+using Elevator.Core.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -46,6 +47,13 @@ namespace Elevator.UI
                 _group.DOKill();
                 _group.DOFadeCompat(1f, 0.4f);
                 fill.fillAmount = chip.fillAmount = 1f;
+                // Enemies are named "Enemy_<id>": show the localized threat name.
+                if (nameLabel != null && args.Source != null)
+                {
+                    string id = args.Source.name.StartsWith("Enemy_") ? args.Source.name.Substring(6) : args.Source.name;
+                    nameLabel.text = Loc.Get($"threat.{id}.name", bossName).ToUpper(
+                        new System.Globalization.CultureInfo(Loc.Language == Core.Settings.GameLanguage.Turkish ? "tr-TR" : "en-US"));
+                }
             }
 
             fill.fillAmount = args.Normalized;

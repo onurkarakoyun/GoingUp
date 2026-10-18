@@ -66,12 +66,15 @@ namespace Elevator.EditorTools
             ImportIcons();
             Assets a = CreateAssets();
             AudioSetup.Ensure(); // sound channels must exist before prefabs/scenes wire their cues
+            WeaponSetup.Ensure();
             CreateTearPrefab(a.TearData);
             CreateEnemyAssetsAndPrefabs();
             CreateHubAssets();
             CreateItemAssets();
             CreateSkillAssets();
             CreateFloor01Assets();
+            CreateFloor01MapAssets();
+            CreateFloor01Map();
             LocalizationSetup.Ensure();
             CreateCompendiumAssets();
             ConfigureFlow();
@@ -390,7 +393,7 @@ namespace Elevator.EditorTools
             Set(flow, "hubRequested", GetOrCreate<VoidEventChannelSO>(DataEvents, "HubRequested"));
             Set(flow, "startRunRequested", a.StartRunRequested);
             Set(flow, "enterFloorRequested", a.EnterFloorRequested);
-            Set(flow, "miniBossDefeated", a.MiniBossDefeated);
+            Set(flow, "escapeTriggered", a.EscapeTriggered);
             Set(flow, "reachedElevator", a.ReachedElevator);
             Set(flow, "finalBossDefeated", a.FinalBossDefeated);
             Set(flow, "playerDied", a.PlayerDied);
@@ -897,113 +900,6 @@ namespace Elevator.EditorTools
             table.IntervalRange = interval;
             table.InitialDelay = 0.8f;
             EditorUtility.SetDirty(table);
-        }
-
-        private static string BuildFloor01Scene()
-        {
-            string path = ScenesDir + "/Floor_01.unity";
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            SceneManager.SetActiveScene(scene);
-
-            var f = new FloorAssets
-            {
-                A = CreateAssets(),
-                EnemyPrefab = Load<GameObject>(PrefabsEnemies + "/Enemy.prefab").GetComponent<EnemyBase>(),
-                PickupPrefab = Load<GameObject>(PrefabsItems + "/ItemPickup.prefab").GetComponent<ItemPickup2D>(),
-                RoomEntered = Load<RoomEnteredChannelSO>(DataEvents + "/RoomEntered.asset"),
-                BossHealth = Load<HealthChangedChannelSO>(DataEvents + "/BossHealthChanged.asset"),
-                WireMaterial = GetUnlitMaterial("Mat_Particle", GetWhiteSprite().texture)
-            };
-
-            Transform systems = new GameObject("--- Systems").transform;
-            Transform rooms = new GameObject("--- Rooms").transform;
-            Transform actors = new GameObject("--- Actors").transform;
-            Transform cameras = new GameObject("--- Cameras").transform;
-            Transform ui = new GameObject("--- UI").transform;
-            AddGlobalLight(systems);
-            AudioSetup.AddSceneAmbience(systems, SoundId.None);
-
-            // Room centers (L layout): Hub → R1 (N) → R2 (N, corner) → R3 (E) → R4 (E, boss)
-            var hubC = new Vector2(0f, 0f);
-            var r1C = new Vector2(0f, RoomH);
-            var r2C = new Vector2(0f, RoomH * 2f);
-            var r3C = new Vector2(RoomW, RoomH * 2f);
-            var r4C = new Vector2(RoomW * 2f, RoomH * 2f);
-
-            Transform doorsRoot = new GameObject("Doors").transform;
-            doorsRoot.SetParent(rooms, false);
-            RoomDoor dHub1 = CreateDoor(doorsRoot, "Door_Hub_R1", hubC + new Vector2(0f, RoomH / 2f), horizontal: true);
-            RoomDoor d12 = CreateDoor(doorsRoot, "Door_R1_R2", r1C + new Vector2(0f, RoomH / 2f), horizontal: true);
-            RoomDoor d23 = CreateDoor(doorsRoot, "Door_R2_R3", r2C + new Vector2(RoomW / 2f, 0f), horizontal: false);
-            RoomDoor d34 = CreateDoor(doorsRoot, "Door_R3_R4", r3C + new Vector2(RoomW / 2f, 0f), horizontal: false);
-
-            // --- Elevator hub (lobby)
-            RoomController hub = CreateRoom(rooms, "ElevatorHub", hubC, RoomType.Hub, f, new[] { Side.North });
-            BuildElevatorCabin(hub.transform, hubC + new Vector2(0f, -1.8f));
-            AddRoomLabel(hub.transform, "ELEVATOR HUB", hubC + new Vector2(0f, 3.6f));
-
-            // --- Room 1: wires
-            RoomController r1 = CreateRoom(rooms, "Room1", r1C, RoomType.Combat, f, new[] { Side.South, Side.North });
-            WorldMiniGameBase wires = BuildWireConsole(r1.transform, r1C + new Vector2(0f, 1.2f), f);
-            ContinuousSpawner s1 = CreateRoomSpawner(r1.transform, r1C, "SpawnTable_F1_Room1", f);
-            WireRoom(r1, RoomType.Combat, new[] { dHub1, d12 }, s1, wires, null, f);
-
-            // --- Room 2: valve (corner)
-            RoomController r2 = CreateRoom(rooms, "Room2_Corner", r2C, RoomType.Combat, f, new[] { Side.South, Side.East });
-            WorldMiniGameBase valve = BuildValveConsole(r2.transform, r2C + new Vector2(-3f, 1.5f), f);
-            ContinuousSpawner s2 = CreateRoomSpawner(r2.transform, r2C, "SpawnTable_F1_Room2", f);
-            WireRoom(r2, RoomType.Combat, new[] { d12, d23 }, s2, valve, null, f);
-
-            // --- Room 3: memory + sparking wires
-            RoomController r3 = CreateRoom(rooms, "Room3_Industrial", r3C, RoomType.Combat, f, new[] { Side.West, Side.East });
-            WorldMiniGameBase memory = BuildMemoryConsole(r3.transform, r3C + new Vector2(0f, 2.2f), f);
-            ContinuousSpawner s3 = CreateRoomSpawner(r3.transform, r3C, "SpawnTable_F1_Room3", f);
-            CreateHazardStrip(r3.transform, r3C + new Vector2(-4.5f, -1.5f), new Vector2(1.2f, 5f));
-            CreateHazardStrip(r3.transform, r3C + new Vector2(4.5f, -1.5f), new Vector2(1.2f, 5f));
-            CreateHazardStrip(r3.transform, r3C + new Vector2(0f, -3.2f), new Vector2(5f, 1.2f));
-            WireRoom(r3, RoomType.Combat, new[] { d23, d34 }, s3, memory, null, f);
-
-            // --- Room 4: mini-boss
-            RoomController r4 = CreateRoom(rooms, "Room4_MiniBoss", r4C, RoomType.MiniBoss, f, new[] { Side.West });
-            AddRoomLabel(r4.transform, "MINI-BOSS", r4C + new Vector2(0f, 4f));
-            var bossGo = (GameObject)PrefabUtility.InstantiatePrefab(f.EnemyPrefab.gameObject, scene);
-            bossGo.name = "MiniBoss_F1";
-            bossGo.transform.SetParent(r4.transform, false);
-            bossGo.transform.position = r4C + new Vector2(3f, 0f);
-            var bossEnemy = bossGo.GetComponent<EnemyBase>();
-            Set(bossEnemy, "definition", Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_MiniBoss_F1.asset"));
-            Set(bossGo.GetComponent<Health>(), "healthChangedChannel", f.BossHealth);
-            bossGo.SetActive(false);
-            WireRoom(r4, RoomType.MiniBoss, new[] { d34 }, null, null, bossEnemy, f);
-
-            // --- Player, camera, HUD
-            GameObject player = BuildPlayer(actors, f.A);
-            player.transform.position = hubC + new Vector2(0f, -2.4f);
-
-            BuildCamera(cameras, f.A, player.transform);
-            Transform rig = cameras.GetChild(0);
-            Object.DestroyImmediate(rig.GetComponent<CameraFollow2D>());
-            rig.position = new Vector3(hubC.x, hubC.y, -10f);
-            rig.GetComponentInChildren<Camera>().orthographicSize = 5.6f;
-            var roomCam = rig.gameObject.AddComponent<CameraRoomController>();
-            Set(roomCam, "roomEntered", f.RoomEntered);
-
-            BuildHud(ui, f.A);
-            BuildBossBar(ui, f.BossHealth);
-            BuildSkillRewardModal(ui, f.A);
-            BuildEventSystem(systems);
-
-            var numbers = new GameObject("DamageNumberSpawner").AddComponent<DamageNumberSpawner>();
-            numbers.transform.SetParent(systems, false);
-            Set(numbers, "channel", f.A.DamageNumbers);
-
-            var raycaster = new GameObject("WorldPointerRaycaster").AddComponent<WorldPointerRaycaster>();
-            raycaster.transform.SetParent(systems, false);
-            Set(raycaster, "input", f.A.InputReader);
-
-            EditorSceneManager.SaveScene(scene, path);
-            EditorSceneManager.CloseScene(scene, true);
-            return path;
         }
 
         // ---------------- rooms
@@ -1523,7 +1419,7 @@ namespace Elevator.EditorTools
             confirm.SetActive(false);
 
             var modal = modalGo.AddComponent<SkillRewardModal>();
-            Set(modal, "openTrigger", a.MiniBossDefeated);
+            Set(modal, "openTrigger", a.SkillRewardRequested);
             Set(modal, "pool", Load<SkillPoolSO>(DataSkills + "/SkillPool.asset"));
             Set(modal, "loadout", a.SkillLoadout);
             Set(modal, "input", a.InputReader);

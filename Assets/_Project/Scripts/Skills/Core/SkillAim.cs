@@ -15,7 +15,7 @@ namespace Elevator.Skills
         /// <summary>Facing used for attacks: the sword's facing, else movement.</summary>
         public static Vector2 Facing(GameObject caster)
         {
-            if (caster.TryGetComponent(out PlayerSword sword) && sword.Facing.sqrMagnitude > 0.01f)
+            if (caster.TryGetComponent(out PlayerWeapon sword) && sword.Facing.sqrMagnitude > 0.01f)
             {
                 return sword.Facing;
             }

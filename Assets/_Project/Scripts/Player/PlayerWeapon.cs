@@ -1,70 +1,80 @@
+using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using Elevator.Combat;
 using Elevator.Core.Audio;
 using Elevator.Core.Events;
+using Elevator.Core.Save;
 using Elevator.Input;
 using UnityEngine;
 
 namespace Elevator.Player
 {
     /// <summary>
-    /// Melee attack: 3-hit sword combo aimed with the mouse (free aim toward the cursor) or the
-    /// arrow keys (4 directions). The swing arc damages enemies once per strike and cuts enemy
-    /// projectiles out of the air. Attack Speed scales all timings; Damage scales the hits.
-    /// Mouse attacks are ignored over interactables (mini-game consoles), as before.
+    /// The player's weapon. Melee weapons run a combo of strikes (each strike damages enemies
+    /// in its arc once and can cut enemy projectiles); ranged weapons fire projectiles while
+    /// held. Aim: mouse = free aim toward the cursor, arrow keys = 4 directions. Attack Speed
+    /// scales all timings / fire rate; Damage scales hits. Mouse attacks are ignored over
+    /// interactables (mini-game consoles). The equipped weapon id is kept in the run state.
     /// </summary>
-    public sealed class PlayerSword : MonoBehaviour
+    public sealed class PlayerWeapon : MonoBehaviour
     {
         private enum Phase { Idle, Windup, Active, Recovery }
 
         [SerializeField] private InputReaderSO input;
         [SerializeField] private PlayerStatsSO stats;
-        [SerializeField] private SwordComboSO combo;
+        [SerializeField] private WeaponDatabaseSO database;
+        [SerializeField] private RunStateSO runState;
         [SerializeField] private Camera aimCamera;
 
         [Tooltip("Mouse attacks are ignored while the cursor is over colliders on these layers.")]
         [SerializeField] private LayerMask pointerBlockMask;
 
         [Header("Visuals")]
-        [SerializeField] private Transform swordPivot;
-        [SerializeField] private Transform swordBlade;
-        [SerializeField] private SpriteRenderer swordRenderer;
+        [SerializeField] private Transform weaponPivot;
+        [SerializeField] private Transform weaponHolder;
+        [SerializeField] private SpriteRenderer weaponRenderer;
         [SerializeField] private SpriteRenderer slashRenderer;
         [SerializeField] private SpriteRenderer thrustRenderer;
-        [SerializeField] private Color slashColor = new Color(1f, 0.96f, 0.88f, 0.55f);
-        [Tooltip("Sword angle relative to the facing while not attacking.")]
-        [SerializeField] private float restAngle = -115f;
         [SerializeField] private int frontOrder = 11;
         [SerializeField] private int backOrder = 9;
+
+        [Header("Ranged")]
+        [SerializeField] private ProjectileLauncher launcher;
 
         [Header("Feedback")]
         [SerializeField] private SoundCue swingSound;
         [SerializeField] private SoundCue parrySound;
+        [SerializeField] private SoundCue shootSound;
         [SerializeField] private CameraShakeChannelSO cameraShake;
         [SerializeField] private CameraShakeRequest finisherShake = new CameraShakeRequest(0.12f, 0.12f);
 
         private PlayerStatManager _statManager;
         private PlayerMotor2D _motor;
+        private WeaponDataSO _weapon;
         private Phase _phase = Phase.Idle;
         private int _step;
         private float _phaseEnds;
         private float _comboExpires;
+        private float _nextShot;
         private bool _queued;
         private bool _pressedLast;
         private Vector2 _aim = Vector2.down;
-        private SwordStrike _strike;
+        private MeleeStrike _strike;
         private float _timeScale = 1f;
+        private float _lastAttackTime = -10f;
         private readonly HashSet<IDamageable> _hitThisStrike = new HashSet<IDamageable>();
         private readonly List<Collider2D> _overlaps = new List<Collider2D>();
         private ContactFilter2D _filter;
-        private Vector3 _bladeRest;
         private Tween _swingTween;
 
-        /// <summary>Where the player is facing: the attack aim while attacking, else movement.</summary>
+        /// <summary>Where the player is facing: the aim while attacking, else movement.</summary>
         public Vector2 Facing { get; private set; } = Vector2.down;
-        public bool IsAttacking => _phase != Phase.Idle;
+        public WeaponDataSO Weapon => _weapon;
+        public bool IsAttacking => _phase != Phase.Idle || Time.time - _lastAttackTime < 0.25f;
         public int ComboStep => _step;
+
+        public event Action<WeaponDataSO> WeaponChanged;
 
         private float AttackRate => _statManager != null ? _statManager.AttackRate : stats.AttackRate;
         private float DamageMultiplier => _statManager != null ? _statManager.DamageMultiplier : stats.DamageMultiplier;
@@ -75,9 +85,16 @@ namespace Elevator.Player
             _motor = GetComponent<PlayerMotor2D>();
             if (aimCamera == null) aimCamera = Camera.main;
             _filter = new ContactFilter2D { useTriggers = true, useLayerMask = false };
-            if (swordBlade != null) _bladeRest = swordBlade.localPosition;
             if (slashRenderer != null) slashRenderer.enabled = false;
             if (thrustRenderer != null) thrustRenderer.enabled = false;
+        }
+
+        private void Start()
+        {
+            if (_weapon != null) return;
+            WeaponDataSO saved = runState != null && runState.HasActiveRun && database != null
+                ? database.Find(runState.Data.WeaponId) : null;
+            Equip(saved != null ? saved : database != null ? database.Default : null);
         }
 
         private void OnEnable() => input.EnableGameplay();
@@ -88,9 +105,51 @@ namespace Elevator.Player
             _phase = Phase.Idle;
         }
 
+        // ------------------------------------------------------------------ equip
+
+        public void Equip(WeaponDataSO weapon)
+        {
+            if (weapon == null) return;
+            _weapon = weapon;
+            _phase = Phase.Idle;
+            _step = 0;
+            _queued = false;
+            if (_motor != null) _motor.MoveSpeedScale = 1f;
+            _swingTween?.Kill();
+
+            if (weaponRenderer != null)
+            {
+                weaponRenderer.sprite = weapon.HeldSprite;
+                weaponRenderer.transform.localScale = Vector3.one * weapon.HeldScale;
+            }
+            if (weaponHolder != null) weaponHolder.localPosition = weapon.HeldOffset;
+            if (launcher != null && weapon.Kind == WeaponKind.Ranged && weapon.ProjectilePrefab != null)
+            {
+                launcher.Configure(weapon.ProjectilePrefab, weapon.ProjectileData, Faction.Player);
+            }
+            if (runState != null && runState.HasActiveRun) runState.Data.WeaponId = weapon.Id;
+
+            if (weaponPivot != null)
+            {
+                weaponPivot.DOComplete();
+                weaponPivot.DOPunchScale(Vector3.one * 0.35f, 0.3f, 6, 0.5f).SetLink(gameObject);
+            }
+            WeaponChanged?.Invoke(weapon);
+        }
+
+        // ------------------------------------------------------------------ update
+
         private void Update()
         {
+            if (_weapon == null) return;
             bool pressed = TryGetAttackDirection(out Vector2 direction);
+
+            if (_weapon.Kind == WeaponKind.Ranged)
+            {
+                UpdateRanged(pressed, direction);
+                return;
+            }
+
             bool newPress = pressed && !_pressedLast;
             _pressedLast = pressed;
 
@@ -124,28 +183,70 @@ namespace Elevator.Player
                     break;
                 case Phase.Recovery:
                     FinishStrike();
-                    if (_queued && _step < combo.Strikes.Length)
+                    if (_queued && _step < _weapon.Strikes.Length)
                     {
                         BeginStrike(pressed ? direction : _aim);
                     }
                     else
                     {
-                        if (_step >= combo.Strikes.Length) _step = 0;
-                        _comboExpires = Time.time + combo.ComboWindow;
+                        if (_step >= _weapon.Strikes.Length) _step = 0;
+                        _comboExpires = Time.time + _weapon.ComboWindow;
                     }
                     break;
             }
         }
 
-        // ------------------------------------------------------------------ strike flow
+        // ------------------------------------------------------------------ ranged
+
+        private void UpdateRanged(bool pressed, Vector2 direction)
+        {
+            if (pressed)
+            {
+                _aim = direction;
+                Facing = direction;
+                _lastAttackTime = Time.time;
+                if (_motor != null) _motor.MoveSpeedScale = _weapon.MoveSpeedScaleWhileFiring;
+                if (Time.time >= _nextShot && launcher != null)
+                {
+                    launcher.Fire(direction, DamageMultiplier);
+                    shootSound.Play();
+                    float rate = _weapon.ShotsPerSecond * AttackRate / Mathf.Max(0.1f, stats.AttackRate);
+                    _nextShot = Time.time + 1f / Mathf.Max(0.1f, rate);
+                    if (weaponHolder != null)
+                    {
+                        weaponHolder.DOComplete();
+                        weaponHolder.DOPunchPosition(Vector3.left * 0.12f, 0.12f, 4, 0.5f).SetLink(gameObject);
+                    }
+                }
+            }
+            else
+            {
+                if (_motor != null) _motor.MoveSpeedScale = 1f;
+                if (Time.time - _lastAttackTime > 0.25f && _motor != null && _motor.LastMoveDirection.sqrMagnitude > 0.01f)
+                {
+                    Facing = _motor.LastMoveDirection;
+                }
+            }
+
+            if (weaponPivot != null) weaponPivot.localRotation = Quaternion.Euler(0f, 0f, AngleOf(Facing));
+            if (weaponRenderer != null)
+            {
+                weaponRenderer.flipY = Facing.x < -0.05f;
+                weaponRenderer.sortingOrder = Facing.y > 0.35f ? backOrder : frontOrder;
+            }
+        }
+
+        // ------------------------------------------------------------------ melee strike flow
 
         private void BeginStrike(Vector2 direction)
         {
-            _strike = combo.Strikes[_step];
+            if (_weapon.Strikes.Length == 0) return;
+            _strike = _weapon.Strikes[_step];
             _step++;
             _queued = false;
             _aim = direction;
             Facing = direction;
+            _lastAttackTime = Time.time;
             _timeScale = Mathf.Max(0.1f, stats.AttackRate / AttackRate); // faster attack speed = shorter timings
             _hitThisStrike.Clear();
             if (_motor != null) _motor.MoveSpeedScale = _strike.MoveSpeedScale;
@@ -168,10 +269,9 @@ namespace Elevator.Player
         private void FinishStrike()
         {
             _phase = Phase.Idle;
+            _lastAttackTime = Time.time;
             if (_motor != null) _motor.MoveSpeedScale = 1f;
         }
-
-        // ------------------------------------------------------------------ hits + parry
 
         private void SweepHits()
         {
@@ -187,14 +287,13 @@ namespace Elevator.Player
 
                 Vector2 point = other.ClosestPoint(origin);
                 Vector2 to = point - origin;
-                bool inArc = to.magnitude <= combo.PointBlankRadius || Vector2.Angle(_aim, to) <= halfArc;
+                bool inArc = to.magnitude <= _weapon.PointBlankRadius || Vector2.Angle(_aim, to) <= halfArc;
                 if (!inArc) continue;
 
-                // Enemy projectile: cut it.
                 var projectile = other.GetComponent<Projectile>();
                 if (projectile != null)
                 {
-                    if (projectile.IsActive && projectile.Faction != Faction.Player)
+                    if (_weapon.CanParry && projectile.IsActive && projectile.Faction != Faction.Player)
                     {
                         projectile.Cancel();
                         parrySound.Play();
@@ -207,17 +306,20 @@ namespace Elevator.Player
                 _hitThisStrike.Add(target);
 
                 Vector2 knockDir = to.sqrMagnitude > 0.0001f ? to.normalized : _aim;
-                target.TakeDamage(new DamageInfo(_strike.Damage * DamageMultiplier, knockDir, _strike.Knockback,
-                                                 point, Faction.Player, gameObject));
-                landed = true;
+                if (target.TakeDamage(new DamageInfo(_strike.Damage * DamageMultiplier, knockDir, _strike.Knockback,
+                                                      point, Faction.Player, gameObject)))
+                {
+                    landed = true;
+                }
             }
 
-            if (landed && _strike.Thrust && cameraShake != null) cameraShake.Raise(finisherShake);
+            if (landed && _strike.ShakeOnHit && cameraShake != null) cameraShake.Raise(finisherShake);
         }
 
         private static IDamageable FindDamageable(Collider2D other)
         {
             if (other.TryGetComponent(out IDamageable direct)) return direct;
+            if (other.transform.parent != null && other.transform.parent.TryGetComponent(out IDamageable parent)) return parent;
             Rigidbody2D body = other.attachedRigidbody;
             return body != null && body.TryGetComponent(out IDamageable viaBody) ? viaBody : null;
         }
@@ -255,60 +357,68 @@ namespace Elevator.Player
 
         private void UpdateRestPose()
         {
-            if (swordPivot == null) return;
+            if (weaponPivot == null) return;
             float facing = AngleOf(Facing);
-            // Lower the blade on the side the player faces.
             float side = Facing.x < -0.1f ? -1f : 1f;
-            swordPivot.localRotation = Quaternion.Euler(0f, 0f, facing + restAngle * side * (Mathf.Abs(Facing.y) > 0.7f ? 0.6f : 1f));
-            SetSwordOrder(Facing);
+            float rest = _weapon != null ? _weapon.RestAngle : -115f;
+            weaponPivot.localRotation = Quaternion.Euler(0f, 0f, facing + rest * side * (Mathf.Abs(Facing.y) > 0.7f ? 0.6f : 1f));
+            if (weaponRenderer != null) weaponRenderer.flipY = false;
+            SetWeaponOrder(Facing);
         }
 
         private void PlaySwingVisual()
         {
-            if (swordPivot == null) return;
+            if (weaponPivot == null) return;
             float aim = AngleOf(_aim);
             float total = (_strike.Windup + _strike.Active) * _timeScale;
             _swingTween?.Kill();
-            if (swordBlade != null) swordBlade.localPosition = _bladeRest;
-            SetSwordOrder(_aim);
+            Vector3 rest = _weapon.HeldOffset;
+            if (weaponHolder != null) weaponHolder.localPosition = rest;
+            SetWeaponOrder(_aim);
 
             if (_strike.Thrust)
             {
-                swordPivot.localRotation = Quaternion.Euler(0f, 0f, aim);
-                _swingTween = DOTween.Sequence()
-                    .Append(swordBlade.DOLocalMove(_bladeRest - Vector3.right * 0.15f, _strike.Windup * _timeScale))
-                    .Append(swordBlade.DOLocalMove(_bladeRest + Vector3.right * _strike.ThrustReach, _strike.Active * _timeScale).SetEase(Ease.OutExpo))
-                    .Append(swordBlade.DOLocalMove(_bladeRest, _strike.Recovery * _timeScale).SetEase(Ease.InQuad))
-                    .SetLink(gameObject);
+                weaponPivot.localRotation = Quaternion.Euler(0f, 0f, aim);
+                if (weaponHolder != null)
+                {
+                    _swingTween = DOTween.Sequence()
+                        .Append(weaponHolder.DOLocalMove(rest - Vector3.right * 0.15f, _strike.Windup * _timeScale))
+                        .Append(weaponHolder.DOLocalMove(rest + Vector3.right * _strike.ThrustReach, _strike.Active * _timeScale).SetEase(Ease.OutExpo))
+                        .Append(weaponHolder.DOLocalMove(rest, _strike.Recovery * _timeScale).SetEase(Ease.InQuad))
+                        .SetLink(gameObject);
+                }
                 FlashTrail(thrustRenderer, aim, _strike.Range, total + 0.06f);
             }
             else
             {
                 float from = aim + _strike.SwingFrom, to = aim + _strike.SwingTo;
-                swordPivot.localRotation = Quaternion.Euler(0f, 0f, from);
-                _swingTween = DOTween.To(() => from, a => swordPivot.localRotation = Quaternion.Euler(0f, 0f, a), to, total)
+                weaponPivot.localRotation = Quaternion.Euler(0f, 0f, from);
+                _swingTween = DOTween.To(() => from, a => weaponPivot.localRotation = Quaternion.Euler(0f, 0f, a), to, total)
                     .SetEase(Ease.OutCubic).SetLink(gameObject);
-                // Mirror the crescent for back-slashes so the trail follows the blade.
-                FlashTrail(slashRenderer, aim, _strike.Range, total + 0.08f, _strike.SwingTo > _strike.SwingFrom);
+                // Mirror the crescent for back-swings so the trail follows the blade.
+                FlashTrail(slashRenderer, aim, _strike.Range, total + 0.08f, _strike.SwingTo > _strike.SwingFrom,
+                           _strike.ArcDegrees / 130f);
             }
         }
 
-        private void FlashTrail(SpriteRenderer trail, float angle, float range, float duration, bool mirror = false)
+        private void FlashTrail(SpriteRenderer trail, float angle, float range, float duration, bool mirror = false, float widthScale = 1f)
         {
             if (trail == null) return;
             trail.DOKill();
             trail.enabled = true;
             trail.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
-            trail.transform.localScale = new Vector3(range, mirror ? -range : range, 1f);
-            trail.color = slashColor;
-            DOTween.To(() => trail.color, c => trail.color = c, new Color(slashColor.r, slashColor.g, slashColor.b, 0f), duration)
+            float y = range * Mathf.Clamp(widthScale, 0.6f, 1.6f);
+            trail.transform.localScale = new Vector3(range, mirror ? -y : y, 1f);
+            Color c0 = _weapon.TrailColor;
+            trail.color = c0;
+            DOTween.To(() => trail.color, c => trail.color = c, new Color(c0.r, c0.g, c0.b, 0f), duration)
                 .SetEase(Ease.InQuad).SetTarget(trail).SetLink(gameObject)
                 .OnComplete(() => trail.enabled = false);
         }
 
-        private void SetSwordOrder(Vector2 dir)
+        private void SetWeaponOrder(Vector2 dir)
         {
-            if (swordRenderer != null) swordRenderer.sortingOrder = dir.y > 0.35f ? backOrder : frontOrder;
+            if (weaponRenderer != null) weaponRenderer.sortingOrder = dir.y > 0.35f ? backOrder : frontOrder;
         }
     }
 }

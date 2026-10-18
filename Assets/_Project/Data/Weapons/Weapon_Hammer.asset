@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aa8b441915281444ad06351b8873a5e, type: 3}
+  m_Name: Weapon_Hammer
+  m_EditorClassIdentifier: Elevator.Player::Elevator.Player.WeaponDataSO
+  Id: hammer
+  DisplayName: Sledgehammer
+  Icon: {fileID: 21300000, guid: b5f84a98b84f20b4a88a0a952d5fa539, type: 3}
+  HeldSprite: {fileID: 21300000, guid: b5f84a98b84f20b4a88a0a952d5fa539, type: 3}
+  HeldOffset: {x: 0.1, y: 0}
+  HeldScale: 0.95
+  RestAngle: -125
+  TrailColor: {r: 1, g: 0.75, b: 0.45, a: 0.6}
+  Kind: 0
+  Strikes:
+  - Name: Wide Swing
+    Damage: 24
+    Range: 1.6
+    ArcDegrees: 170
+    Knockback: 6
+    Windup: 0.2
+    Active: 0.12
+    Recovery: 0.25
+    SwingFrom: 100
+    SwingTo: -100
+    Thrust: 0
+    ThrustReach: 0.45
+    LungeSpeed: 0
+    LungeSeconds: 0
+    MoveSpeedScale: 0.35
+    ShakeOnHit: 0
+  - Name: Slam
+    Damage: 34
+    Range: 1.85
+    ArcDegrees: 220
+    Knockback: 12
+    Windup: 0.32
+    Active: 0.1
+    Recovery: 0.4
+    SwingFrom: -110
+    SwingTo: 100
+    Thrust: 0
+    ThrustReach: 0.45
+    LungeSpeed: 0
+    LungeSeconds: 0
+    MoveSpeedScale: 0.2
+    ShakeOnHit: 1
+  ComboWindow: 0.45
+  PointBlankRadius: 0.45
+  CanParry: 1
+  ProjectilePrefab: {fileID: 0}
+  ProjectileData: {fileID: 0}
+  ShotsPerSecond: 1.6
+  MoveSpeedScaleWhileFiring: 0.8

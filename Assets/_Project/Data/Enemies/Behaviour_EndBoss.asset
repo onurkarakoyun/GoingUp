@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4c90aacec0c1e0439426ebf5da9cf03, type: 3}
+  m_Name: Behaviour_EndBoss
+  m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.EndBossBehaviourSO
+  IntroDelay: 1.5
+  RecoverSeconds: 0.9
+  ChaseSpeedScale: 0.4
+  SpiralSeconds: 2.4
+  SpiralShotsPerSecond: 10
+  SpiralDegreesPerShot: 23
+  SpiralArms: 2
+  Charges: 3
+  TelegraphSeconds: 0.6
+  DashSpeed: 14
+  MaxDashSeconds: 0.8
+  WallStunSeconds: 0.7
+  TelegraphColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  MinionPrefab: {fileID: 1172987724210384923, guid: 0e320e1a9e5a0f84f953a910bf50841c, type: 3}
+  MinionDefinition: {fileID: 11400000, guid: efdd5198459888b4fa54b979a34702ab, type: 2}
+  MinionsPerSummon: 3
+  MaxMinions: 5
+  SummonRadius: 2.2
+  EnrageHealthFraction: 0.5
+  EnrageTimeScale: 0.75
+  EnrageExtraArms: 1
+  EnrageRingBullets: 16
+  CameraShake: {fileID: 11400000, guid: f93beabd8c24b1b47905d75e2061d5de, type: 2}
+  WallShake:
+    Duration: 0.3
+    Strength: 0.4
+    Vibrato: 20

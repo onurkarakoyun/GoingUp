@@ -111,6 +111,17 @@ namespace Elevator.Combat
             return true;
         }
 
+        /// <summary>Instant death that ignores i-frames and modifiers (e.g. escape timer ran out).</summary>
+        public void Kill()
+        {
+            if (!IsAlive) return;
+            float before = _current;
+            _current = 0f;
+            Broadcast(-before);
+            Died?.Invoke();
+            if (diedChannel != null) diedChannel.Raise();
+        }
+
         public void Heal(float amount)
         {
             if (!IsAlive || amount <= 0f) return;
@@ -141,7 +152,7 @@ namespace Elevator.Combat
 
         private void Broadcast(float delta)
         {
-            var args = new HealthChangedArgs(_current, maxHealth, delta);
+            var args = new HealthChangedArgs(_current, maxHealth, delta, gameObject);
             Changed?.Invoke(args);
             if (healthChangedChannel != null) healthChangedChannel.Raise(args);
         }

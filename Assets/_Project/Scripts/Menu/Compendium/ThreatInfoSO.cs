@@ -10,7 +10,8 @@ namespace Elevator.Menu.Compendium
     {
         Enemy = 0,
         MiniBoss = 1,
-        FinalBoss = 2
+        FinalBoss = 2,
+        FloorBoss = 3
     }
 
     /// <summary>Archive profile of an enemy or boss. Text comes from threat.&lt;Id&gt;.* keys.</summary>

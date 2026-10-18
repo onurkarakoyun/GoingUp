@@ -10,6 +10,9 @@ namespace Elevator.Combat
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class Projectile : MonoBehaviour
     {
+        [Tooltip("Rotate the sprite to the flight direction (bolts, arrows).")]
+        [SerializeField] private bool alignToDirection;
+
         private Rigidbody2D _rb;
         private ProjectileDataSO _data;
         private Faction _faction;
@@ -47,6 +50,7 @@ namespace Elevator.Combat
             _active = true;
 
             transform.position = position;
+            if (alignToDirection) transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg);
             _rb.position = position;
             _rb.linearVelocity = _direction * data.Speed;
         }

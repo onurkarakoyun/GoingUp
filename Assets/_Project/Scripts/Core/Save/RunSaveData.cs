@@ -23,6 +23,8 @@ namespace Elevator.Core.Save
         public float MaxHealth;
         public float CurrentHealth;
 
+        /// <summary>Equipped weapon id (empty = default weapon).</summary>
+        public string WeaponId = "";
         public List<string> PassiveItemIds = new List<string>();
         public List<string> RepairItemIds = new List<string>();
         public List<string> SkillIds = new List<string>();
@@ -38,6 +40,7 @@ namespace Elevator.Core.Save
                 HighestClearedFloor = HighestClearedFloor,
                 MaxHealth = MaxHealth,
                 CurrentHealth = CurrentHealth,
+                WeaponId = WeaponId,
                 PassiveItemIds = new List<string>(PassiveItemIds),
                 RepairItemIds = new List<string>(RepairItemIds),
                 SkillIds = new List<string>(SkillIds),

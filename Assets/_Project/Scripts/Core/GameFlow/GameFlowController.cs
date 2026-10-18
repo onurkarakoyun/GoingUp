@@ -24,7 +24,8 @@ namespace Elevator.Core.GameFlow
         [Tooltip("Main menu CONTINUE: load the saved floor (or the hub if there is no save).")]
         [SerializeField] private VoidEventChannelSO startRunRequested;
         [SerializeField] private IntEventChannelSO enterFloorRequested;
-        [SerializeField] private VoidEventChannelSO miniBossDefeated;
+        [Tooltip("Floor progression item taken: the escape phase starts.")]
+        [SerializeField] private VoidEventChannelSO escapeTriggered;
         [SerializeField] private VoidEventChannelSO reachedElevator;
         [SerializeField] private VoidEventChannelSO finalBossDefeated;
         [SerializeField] private VoidEventChannelSO playerDied;
@@ -50,7 +51,7 @@ namespace Elevator.Core.GameFlow
             Subscribe(hubRequested, OnHubRequested);
             Subscribe(startRunRequested, OnStartRunRequested);
             if (enterFloorRequested != null) enterFloorRequested.Raised += OnEnterFloorRequested;
-            Subscribe(miniBossDefeated, OnMiniBossDefeated);
+            Subscribe(escapeTriggered, OnEscapeTriggered);
             Subscribe(reachedElevator, OnReachedElevator);
             Subscribe(finalBossDefeated, OnFinalBossDefeated);
             Subscribe(playerDied, OnPlayerDied);
@@ -61,7 +62,7 @@ namespace Elevator.Core.GameFlow
             Unsubscribe(hubRequested, OnHubRequested);
             Unsubscribe(startRunRequested, OnStartRunRequested);
             if (enterFloorRequested != null) enterFloorRequested.Raised -= OnEnterFloorRequested;
-            Unsubscribe(miniBossDefeated, OnMiniBossDefeated);
+            Unsubscribe(escapeTriggered, OnEscapeTriggered);
             Unsubscribe(reachedElevator, OnReachedElevator);
             Unsubscribe(finalBossDefeated, OnFinalBossDefeated);
             Unsubscribe(playerDied, OnPlayerDied);
@@ -113,7 +114,7 @@ namespace Elevator.Core.GameFlow
             _ = TransitionAsync(new FloorState(_context, floor), config.FloorEnterFadeColor);
         }
 
-        private void OnMiniBossDefeated()
+        private void OnEscapeTriggered()
         {
             if (_busy || CurrentState != GameState.Floor) return;
             _ = _machine.ChangeStateAsync(new EscapeState()); // same scene, no fade

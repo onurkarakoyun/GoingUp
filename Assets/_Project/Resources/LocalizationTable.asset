@@ -675,3 +675,273 @@ MonoBehaviour:
     DefaultTr: "Bu kay\u0131t eksik. K\u0131rm\u0131z\u0131 d\xFC\u011Fmeyi bulmadan
       yukar\u0131 \xE7\u0131kma."
     DefaultEn: This record is incomplete. Do not go up without the red button.
+  - Key: ui.archive.badge.weapon
+    Tr: "S\u0130LAH"
+    En: WEAPON
+    DefaultTr: "S\u0130LAH"
+    DefaultEn: WEAPON
+  - Key: ui.archive.badge.floorboss
+    Tr: KAT BOSSU
+    En: FLOOR BOSS
+    DefaultTr: KAT BOSSU
+    DefaultEn: FLOOR BOSS
+  - Key: ui.archive.weapon.type
+    Tr: "T\xDCR"
+    En: TYPE
+    DefaultTr: "T\xDCR"
+    DefaultEn: TYPE
+  - Key: ui.archive.weapon.melee
+    Tr: "Yak\u0131n d\xF6v\xFC\u015F"
+    En: Melee
+    DefaultTr: "Yak\u0131n d\xF6v\xFC\u015F"
+    DefaultEn: Melee
+  - Key: ui.archive.weapon.ranged
+    Tr: Uzak
+    En: Ranged
+    DefaultTr: Uzak
+    DefaultEn: Ranged
+  - Key: ui.archive.weapon.combo
+    Tr: KOMBO HASARI
+    En: COMBO DAMAGE
+    DefaultTr: KOMBO HASARI
+    DefaultEn: COMBO DAMAGE
+  - Key: ui.archive.weapon.damage
+    Tr: HASAR
+    En: DAMAGE
+    DefaultTr: HASAR
+    DefaultEn: DAMAGE
+  - Key: ui.archive.weapon.rate
+    Tr: "ATI\u015E HIZI"
+    En: FIRE RATE
+    DefaultTr: "ATI\u015E HIZI"
+    DefaultEn: FIRE RATE
+  - Key: ui.archive.weapon.parry
+    Tr: "MERM\u0130 KESER"
+    En: CUTS BULLETS
+    DefaultTr: "MERM\u0130 KESER"
+    DefaultEn: CUTS BULLETS
+  - Key: ui.archive.yes
+    Tr: Evet
+    En: Yes
+    DefaultTr: Evet
+    DefaultEn: Yes
+  - Key: ui.archive.no
+    Tr: "Hay\u0131r"
+    En: No
+    DefaultTr: "Hay\u0131r"
+    DefaultEn: No
+  - Key: room.start
+    Tr: "ASANS\xD6R"
+    En: ELEVATOR
+    DefaultTr: "ASANS\xD6R"
+    DefaultEn: ELEVATOR
+  - Key: room.challenge
+    Tr: MEYDAN OKUMA
+    En: CHALLENGE
+    DefaultTr: MEYDAN OKUMA
+    DefaultEn: CHALLENGE
+  - Key: room.miniboss
+    Tr: "M\u0130N\u0130 BOSS"
+    En: MINI-BOSS
+    DefaultTr: "M\u0130N\u0130 BOSS"
+    DefaultEn: MINI-BOSS
+  - Key: room.endboss
+    Tr: "USTABA\u015EI"
+    En: THE FOREMAN
+    DefaultTr: "USTABA\u015EI"
+    DefaultEn: THE FOREMAN
+  - Key: room.upgrade
+    Tr: "Y\xDCKSELTME: B\u0130R\u0130N\u0130 SE\xC7"
+    En: 'UPGRADE: CHOOSE ONE'
+    DefaultTr: "Y\xDCKSELTME: B\u0130R\u0130N\u0130 SE\xC7"
+    DefaultEn: 'UPGRADE: CHOOSE ONE'
+  - Key: room.weapon
+    Tr: "CEPHANEL\u0130K: S\u0130LAHINI DE\u011E\u0130\u015ET\u0130R"
+    En: 'ARMORY: SWAP YOUR WEAPON'
+    DefaultTr: "CEPHANEL\u0130K: S\u0130LAHINI DE\u011E\u0130\u015ET\u0130R"
+    DefaultEn: 'ARMORY: SWAP YOUR WEAPON'
+  - Key: room.hidden
+    Tr: "G\u0130ZL\u0130"
+    En: SECRET
+    DefaultTr: "G\u0130ZL\u0130"
+    DefaultEn: SECRET
+  - Key: ui.escape.title
+    Tr: "ASANS\xD6RE YET\u0130\u015E!"
+    En: GET TO THE ELEVATOR!
+    DefaultTr: "ASANS\xD6RE YET\u0130\u015E!"
+    DefaultEn: GET TO THE ELEVATOR!
+  - Key: weapon.sword.name
+    Tr: "K\u0131l\u0131\xE7"
+    En: Sword
+    DefaultTr: "K\u0131l\u0131\xE7"
+    DefaultEn: Sword
+  - Key: weapon.sword.desc
+    Tr: "Dengeli \xFC\xE7l\xFC kombo: savuru\u015F, ters savuru\u015F, \xF6ne at\u0131larak
+      saplama. Yay i\xE7indeki mermileri keser."
+    En: 'Balanced 3-hit combo: slash, back slash, lunging thrust. Cuts bullets inside
+      its arc.'
+    DefaultTr: "Dengeli \xFC\xE7l\xFC kombo: savuru\u015F, ters savuru\u015F, \xF6ne
+      at\u0131larak saplama. Yay i\xE7indeki mermileri keser."
+    DefaultEn: 'Balanced 3-hit combo: slash, back slash, lunging thrust. Cuts bullets
+      inside its arc.'
+  - Key: weapon.spear.name
+    Tr: "M\u0131zrak"
+    En: Spear
+    DefaultTr: "M\u0131zrak"
+    DefaultEn: Spear
+  - Key: weapon.spear.desc
+    Tr: "Uzun menzilli, dar saplamalar. Son vuru\u015Fta ileri at\u0131l\u0131r.
+      D\xFC\u015Fman\u0131 uzakta tutmak i\xE7in ideal."
+    En: Long, narrow thrusts; the last one lunges forward. Ideal for keeping enemies
+      at a distance.
+    DefaultTr: "Uzun menzilli, dar saplamalar. Son vuru\u015Fta ileri at\u0131l\u0131r.
+      D\xFC\u015Fman\u0131 uzakta tutmak i\xE7in ideal."
+    DefaultEn: Long, narrow thrusts; the last one lunges forward. Ideal for keeping
+      enemies at a distance.
+  - Key: weapon.hammer.name
+    Tr: Balyoz
+    En: Sledgehammer
+    DefaultTr: Balyoz
+    DefaultEn: Sledgehammer
+  - Key: weapon.hammer.desc
+    Tr: "Yava\u015F ama y\u0131k\u0131c\u0131. Geni\u015F savuru\u015F ve ard\u0131ndan
+      her yan\u0131 vuran bir \xE7akma. \xC7ok uza\u011Fa iter."
+    En: Slow but devastating. A wide swing followed by a slam that hits all around.
+      Huge knockback.
+    DefaultTr: "Yava\u015F ama y\u0131k\u0131c\u0131. Geni\u015F savuru\u015F ve
+      ard\u0131ndan her yan\u0131 vuran bir \xE7akma. \xC7ok uza\u011Fa iter."
+    DefaultEn: Slow but devastating. A wide swing followed by a slam that hits all
+      around. Huge knockback.
+  - Key: weapon.daggers.name
+    Tr: "\u0130kiz Han\xE7er"
+    En: Twin Daggers
+    DefaultTr: "\u0130kiz Han\xE7er"
+    DefaultEn: Twin Daggers
+  - Key: weapon.daggers.desc
+    Tr: "\xC7ok h\u0131zl\u0131 d\xF6rt vuru\u015Fluk kombo. K\u0131sa menzil, d\xFC\u015F\xFCk
+      hasar; s\xFCrekli sald\u0131r\u0131rken hareket etmeye devam edebilirsin."
+    En: A very fast 4-hit combo. Short reach, low damage; you keep moving while you
+      attack.
+    DefaultTr: "\xC7ok h\u0131zl\u0131 d\xF6rt vuru\u015Fluk kombo. K\u0131sa menzil,
+      d\xFC\u015F\xFCk hasar; s\xFCrekli sald\u0131r\u0131rken hareket etmeye devam
+      edebilirsin."
+    DefaultEn: A very fast 4-hit combo. Short reach, low damage; you keep moving
+      while you attack.
+  - Key: weapon.crossbow.name
+    Tr: Arbalet
+    En: Crossbow
+    DefaultTr: Arbalet
+    DefaultEn: Crossbow
+  - Key: weapon.crossbow.desc
+    Tr: "Bas\u0131l\u0131 tutunca c\u0131vata f\u0131rlat\u0131r. Uzaktan g\xFCvenli,
+      ama mermi kesemez ve yak\u0131n d\xF6v\xFC\u015F yoktur."
+    En: Hold to fire bolts. Safe at range, but it cannot cut bullets and has no melee.
+    DefaultTr: "Bas\u0131l\u0131 tutunca c\u0131vata f\u0131rlat\u0131r. Uzaktan
+      g\xFCvenli, ama mermi kesemez ve yak\u0131n d\xF6v\xFC\u015F yoktur."
+    DefaultEn: Hold to fire bolts. Safe at range, but it cannot cut bullets and has
+      no melee.
+  - Key: item.rusty_gear.name
+    Tr: "Pasl\u0131 Di\u015Fli"
+    En: Rusty Gear
+    DefaultTr: "Pasl\u0131 Di\u015Fli"
+    DefaultEn: Rusty Gear
+  - Key: item.rusty_gear.desc
+    Tr: "A\u011F\u0131r ve t\u0131rt\u0131kl\u0131. Daha sert vurursun, biraz yava\u015Flars\u0131n."
+    En: Heavy and jagged. Hits harder, moves a little slower.
+    DefaultTr: "A\u011F\u0131r ve t\u0131rt\u0131kl\u0131. Daha sert vurursun, biraz
+      yava\u015Flars\u0131n."
+    DefaultEn: Heavy and jagged. Hits harder, moves a little slower.
+  - Key: item.oiled_boots.name
+    Tr: "Ya\u011Fl\u0131 Botlar"
+    En: Oiled Boots
+    DefaultTr: "Ya\u011Fl\u0131 Botlar"
+    DefaultEn: Oiled Boots
+  - Key: item.oiled_boots.desc
+    Tr: "G\u0131c\u0131rd\u0131yor ama h\u0131zl\u0131."
+    En: Squeaky, but fast.
+    DefaultTr: "G\u0131c\u0131rd\u0131yor ama h\u0131zl\u0131."
+    DefaultEn: Squeaky, but fast.
+  - Key: item.fuse_box.name
+    Tr: Sigorta Kutusu
+    En: Fuse Box
+    DefaultTr: Sigorta Kutusu
+    DefaultEn: Fuse Box
+  - Key: item.fuse_box.desc
+    Tr: "Kollar\u0131n \xE7al\u0131nt\u0131 ak\u0131mla se\u011Firiyor. Daha h\u0131zl\u0131
+      sald\u0131r\u0131rs\u0131n, darbe sonras\u0131 koruman k\u0131sal\u0131r."
+    En: Your arms twitch with stolen current. Faster attacks, shorter protection
+      after a hit.
+    DefaultTr: "Kollar\u0131n \xE7al\u0131nt\u0131 ak\u0131mla se\u011Firiyor. Daha
+      h\u0131zl\u0131 sald\u0131r\u0131rs\u0131n, darbe sonras\u0131 koruman k\u0131sal\u0131r."
+    DefaultEn: Your arms twitch with stolen current. Faster attacks, shorter protection
+      after a hit.
+  - Key: item.thick_coat.name
+    Tr: "Kal\u0131n Palto"
+    En: Thick Coat
+    DefaultTr: "Kal\u0131n Palto"
+    DefaultEn: Thick Coat
+  - Key: item.thick_coat.desc
+    Tr: "Dolgulu i\u015F k\u0131yafeti. Darbe sonras\u0131 koruman uzar, biraz a\u011F\u0131rla\u015F\u0131rs\u0131n."
+    En: Padded workwear. Longer protection after a hit, a bit heavier.
+    DefaultTr: "Dolgulu i\u015F k\u0131yafeti. Darbe sonras\u0131 koruman uzar, biraz
+      a\u011F\u0131rla\u015F\u0131rs\u0131n."
+    DefaultEn: Padded workwear. Longer protection after a hit, a bit heavier.
+  - Key: threat.miniboss_f1b.name
+    Tr: "Pasl\u0131 Kalp"
+    En: The Rust Heart
+    DefaultTr: "Pasl\u0131 Kalp"
+    DefaultEn: The Rust Heart
+  - Key: threat.miniboss_f1b.attacks
+    Tr: "Turuncu parlay\u0131p \xE7ok h\u0131zl\u0131 h\xFCcum eder, duvara \xE7arp\u0131nca
+      uzun s\xFCre sersemler. Arada iki seyrek mermi halkas\u0131 atar."
+    En: Glows orange and charges very fast; stuns itself for a long time when it
+      hits a wall. Fires two sparse rings in between.
+    DefaultTr: "Turuncu parlay\u0131p \xE7ok h\u0131zl\u0131 h\xFCcum eder, duvara
+      \xE7arp\u0131nca uzun s\xFCre sersemler. Arada iki seyrek mermi halkas\u0131
+      atar."
+    DefaultEn: Glows orange and charges very fast; stuns itself for a long time when
+      it hits a wall. Fires two sparse rings in between.
+  - Key: threat.miniboss_f1b.tips
+    Tr: "H\xFCcum \xE7izgisinden yana \xE7ekil ve onu duvara g\xF6nder. Sersemlemi\u015Fken
+      tam kombo indir."
+    En: Sidestep the charge line and send it into a wall. Land a full combo while
+      it is stunned.
+    DefaultTr: "H\xFCcum \xE7izgisinden yana \xE7ekil ve onu duvara g\xF6nder. Sersemlemi\u015Fken
+      tam kombo indir."
+    DefaultEn: Sidestep the charge line and send it into a wall. Land a full combo
+      while it is stunned.
+  - Key: threat.endboss_f1.name
+    Tr: "Ustaba\u015F\u0131"
+    En: The Foreman
+    DefaultTr: "Ustaba\u015F\u0131"
+    DefaultEn: The Foreman
+  - Key: threat.endboss_f1.attacks
+    Tr: "Kat 1'in sahibi. S\u0131rayla d\xF6ner mermi sarmal\u0131, art arda \xFC\xE7
+      h\xFCcum ve kovalay\u0131c\u0131 \xE7a\u011F\u0131rma yapar. Can\u0131 yar\u0131ya
+      inince her \u015Fey h\u0131zlan\u0131r ve h\xFCcumlar mermi halkas\u0131yla
+      biter. \u0130ki mini boss \xF6lmeden m\xFChr\xFC a\xE7\u0131lmaz."
+    En: Owner of Floor 1. Cycles a rotating bullet spiral, a chain of three charges
+      and a chaser summon. At half health everything speeds up and charges end in
+      a bullet ring. Its seal stays shut until both mini-bosses are dead.
+    DefaultTr: "Kat 1'in sahibi. S\u0131rayla d\xF6ner mermi sarmal\u0131, art arda
+      \xFC\xE7 h\xFCcum ve kovalay\u0131c\u0131 \xE7a\u011F\u0131rma yapar. Can\u0131
+      yar\u0131ya inince her \u015Fey h\u0131zlan\u0131r ve h\xFCcumlar mermi halkas\u0131yla
+      biter. \u0130ki mini boss \xF6lmeden m\xFChr\xFC a\xE7\u0131lmaz."
+    DefaultEn: Owner of Floor 1. Cycles a rotating bullet spiral, a chain of three
+      charges and a chaser summon. At half health everything speeds up and charges
+      end in a bullet ring. Its seal stays shut until both mini-bosses are dead.
+  - Key: threat.endboss_f1.tips
+    Tr: "Sarmalda bo\u015Flu\u011Fu takip ederek etraf\u0131nda d\xF6n. \xC7a\u011Fr\u0131lan
+      kovalay\u0131c\u0131lar\u0131 hemen temizle. Duvara \xE7arpt\u0131rd\u0131\u011F\u0131n
+      h\xFCcum zinciri bitirir. D\xFC\u015F\xFCrd\xFC\u011F\xFC tamir par\xE7as\u0131n\u0131
+      al\u0131nca 2 dakikal\u0131k ka\xE7\u0131\u015F ba\u015Flar."
+    En: Circle it following the gap in the spiral. Clear summoned chasers quickly.
+      A charge into a wall ends the chain. Taking the repair part it drops starts
+      a 2-minute escape.
+    DefaultTr: "Sarmalda bo\u015Flu\u011Fu takip ederek etraf\u0131nda d\xF6n. \xC7a\u011Fr\u0131lan
+      kovalay\u0131c\u0131lar\u0131 hemen temizle. Duvara \xE7arpt\u0131rd\u0131\u011F\u0131n
+      h\xFCcum zinciri bitirir. D\xFC\u015F\xFCrd\xFC\u011F\xFC tamir par\xE7as\u0131n\u0131
+      al\u0131nca 2 dakikal\u0131k ka\xE7\u0131\u015F ba\u015Flar."
+    DefaultEn: Circle it following the gap in the spiral. Clear summoned chasers
+      quickly. A charge into a wall ends the chain. Taking the repair part it drops
+      starts a 2-minute escape.

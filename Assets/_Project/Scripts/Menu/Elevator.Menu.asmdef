@@ -12,7 +12,8 @@
         "Elevator.Items",
         "Elevator.Enemies",
         "Elevator.Input",
-        "Elevator.Combat"
+        "Elevator.Combat",
+        "Elevator.Player"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

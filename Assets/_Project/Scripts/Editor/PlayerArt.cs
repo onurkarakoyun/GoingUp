@@ -12,6 +12,7 @@ namespace Elevator.EditorTools
         internal sealed class Sprites
         {
             public Sprite Down, Up, Side, Sword, Slash, Thrust;
+            public Sprite Spear, Hammer, Daggers, Crossbow, Bolt;
         }
 
         private static readonly Color Ink = new Color(0.08f, 0.055f, 0.045f);
@@ -37,7 +38,13 @@ namespace Elevator.EditorTools
                 // Crescent with outer radius 1 unit (scaled to the strike range at runtime).
                 Slash = ProjectSetup.PaintSprite("Player_Slash", new PCanvas(256, 256), PaintSlash, new Vector2(0.5f, 0.5f), 128f),
                 // Streak 1 unit long from the pivot forward.
-                Thrust = ProjectSetup.PaintSprite("Player_Thrust", new PCanvas(256, 64), PaintThrust, new Vector2(0f, 0.5f), 256f)
+                Thrust = ProjectSetup.PaintSprite("Player_Thrust", new PCanvas(256, 64), PaintThrust, new Vector2(0f, 0.5f), 256f),
+                // Other weapons (all point along +X from the grip).
+                Spear = ProjectSetup.PaintSprite("Weapon_Spear", new PCanvas(224, 32), PaintSpear, new Vector2(0.12f, 0.5f), 128f),
+                Hammer = ProjectSetup.PaintSprite("Weapon_Hammer", new PCanvas(128, 64), PaintHammer, new Vector2(0.08f, 0.5f), 128f),
+                Daggers = ProjectSetup.PaintSprite("Weapon_Daggers", new PCanvas(96, 48), PaintDaggers, new Vector2(0.12f, 0.5f), 128f),
+                Crossbow = ProjectSetup.PaintSprite("Weapon_Crossbow", new PCanvas(128, 80), PaintCrossbow, new Vector2(0.25f, 0.5f), 128f),
+                Bolt = ProjectSetup.PaintSprite("Weapon_Bolt", new PCanvas(64, 16), PaintBolt, new Vector2(0.5f, 0.5f), 128f)
             };
         }
 
@@ -128,6 +135,68 @@ namespace Elevator.EditorTools
             c.Inked(PCanvas.BoxSdf(20, 5, 27, 27, 2), gold, 1.8f, Ink);
             c.Inked(PCanvas.BoxSdf(6, 12, 21, 20, 2), grip, 1.8f, Ink);
             c.Inked(PCanvas.CircleSdf(6, 16, 4.5f), gold, 1.8f, Ink);
+        }
+
+        private static readonly Color Steel = new Color(0.78f, 0.8f, 0.83f);
+        private static readonly Color Wood = new Color(0.45f, 0.29f, 0.15f);
+        private static readonly Color Brass = new Color(0.82f, 0.62f, 0.25f);
+
+        private static void PaintSpear(PCanvas c)
+        {
+            c.Inked(PCanvas.BoxSdf(4, 13, 176, 19, 2), Wood, 1.8f, Ink);
+            c.Inked(PCanvas.BoxSdf(150, 10, 160, 22, 2), Brass, 1.8f, Ink);
+            c.Inked((x, y) =>
+            {
+                // leaf blade 160..220
+                float t = Mathf.InverseLerp(160f, 220f, x);
+                float half = Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI * 0.85f + 0.2f) * 9f * (1f - t * 0.6f);
+                float dx = Mathf.Max(160f - x, x - 220f, 0f);
+                return Mathf.Max(Mathf.Abs(y - 16f) - half, dx > 0f ? dx : -1f);
+            }, Steel, 1.8f, Ink);
+            c.Fill(PCanvas.LineSdf(164, 16.5f, 212, 16.2f, 1.4f), new Color(0.96f, 0.97f, 0.99f));
+        }
+
+        private static void PaintHammer(PCanvas c)
+        {
+            c.Inked(PCanvas.BoxSdf(4, 28, 100, 36, 3), Wood, 2f, Ink);
+            c.Inked(PCanvas.BoxSdf(88, 8, 122, 56, 5), new Color(0.42f, 0.44f, 0.47f), 2f, Ink);
+            c.Fill(PCanvas.BoxSdf(92, 44, 118, 52, 2), new Color(0.62f, 0.64f, 0.68f));
+            c.Inked(PCanvas.BoxSdf(82, 24, 90, 40, 2), Brass, 1.8f, Ink);
+        }
+
+        private static void PaintDaggers(PCanvas c)
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                float oy = k == 0 ? 15f : 33f;
+                c.Inked(PCanvas.BoxSdf(4, oy - 3, 22, oy + 3, 2), new Color(0.3f, 0.18f, 0.1f), 1.6f, Ink);
+                c.Inked(PCanvas.BoxSdf(20, oy - 7, 25, oy + 7, 1.5f), Brass, 1.6f, Ink);
+                c.Inked((x, y) =>
+                {
+                    float t = Mathf.InverseLerp(25f, 88f, x);
+                    float half = Mathf.Lerp(4.5f, 0.5f, t);
+                    float dx = Mathf.Max(25f - x, x - 88f, 0f);
+                    return Mathf.Max(Mathf.Abs(y - oy) - half, dx > 0f ? dx : -1f);
+                }, Steel, 1.6f, Ink);
+            }
+        }
+
+        private static void PaintCrossbow(PCanvas c)
+        {
+            c.Inked(PCanvas.BoxSdf(4, 34, 104, 46, 4), Wood, 2f, Ink);              // stock
+            c.Inked(PCanvas.LineSdf(92, 8, 100, 40, 6), new Color(0.35f, 0.25f, 0.15f), 2f, Ink); // limbs
+            c.Inked(PCanvas.LineSdf(100, 40, 92, 72, 6), new Color(0.35f, 0.25f, 0.15f), 2f, Ink);
+            c.Fill(PCanvas.LineSdf(92, 8, 60, 40, 1.4f), new Color(0.85f, 0.82f, 0.75f)); // string
+            c.Fill(PCanvas.LineSdf(60, 40, 92, 72, 1.4f), new Color(0.85f, 0.82f, 0.75f));
+            c.Inked(PCanvas.BoxSdf(56, 38, 124, 42, 1), Steel, 1.4f, Ink);            // loaded bolt
+            c.Inked(PCanvas.BoxSdf(30, 24, 40, 36, 2), Brass, 1.6f, Ink);             // trigger
+        }
+
+        private static void PaintBolt(PCanvas c)
+        {
+            c.Fill(PCanvas.BoxSdf(6, 6.5f, 52, 9.5f, 1), Wood);
+            c.Fill((x, y) => Mathf.Max(Mathf.Abs(y - 8f) - (62f - x) * 0.45f, 50f - x), Steel);
+            c.Fill(PCanvas.BoxSdf(2, 4, 12, 12, 1), new Color(0.75f, 0.2f, 0.15f));
         }
 
         private static void PaintSlash(PCanvas c)

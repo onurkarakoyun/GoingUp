@@ -36,6 +36,9 @@ namespace Elevator.EditorTools
             }
             db.Skills.Sort((x, y) => x.Slot.CompareTo(y.Slot));
 
+            // Weapons
+            db.Weapons = new List<Elevator.Player.WeaponDataSO>(Load<Elevator.Player.WeaponDatabaseSO>(WeaponSetup.DatabasePath).Weapons);
+
             // Passive items: the run item database.
             db.Items = new List<ItemData>(Load<ItemDatabaseSO>(DataItems + "/ItemDatabase.asset").Items);
 
@@ -69,6 +72,8 @@ namespace Elevator.EditorTools
                 Threat("charger", ThreatTier.Enemy, "Enemy_Charger"),
                 Threat("turret", ThreatTier.Enemy, "Enemy_Turret"),
                 Threat("miniboss_f1", ThreatTier.MiniBoss, "Enemy_MiniBoss_F1"),
+                Threat("miniboss_f1b", ThreatTier.MiniBoss, "Enemy_MiniBoss_F1B"),
+                Threat("endboss_f1", ThreatTier.FloorBoss, "Enemy_EndBoss_F1"),
                 Threat("final_operator", ThreatTier.FinalBoss, null, PaintIcon("Icon_Threat_Operator", PaintOperatorSilhouette))
             };
 

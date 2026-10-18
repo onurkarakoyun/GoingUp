@@ -8,7 +8,7 @@ namespace Elevator.Player
     public sealed class PlayerDeathHandler : MonoBehaviour
     {
         [SerializeField] private PlayerMotor2D motor;
-        [SerializeField] private PlayerSword sword;
+        [SerializeField] private PlayerWeapon sword;
         [SerializeField] private GameObject visual;
 
         private Health _health;

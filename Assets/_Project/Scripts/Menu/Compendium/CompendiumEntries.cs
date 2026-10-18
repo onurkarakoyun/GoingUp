@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using Elevator.Core.Localization;
 using Elevator.Items;
+using Elevator.Player;
 using Elevator.Skills;
 using UnityEngine;
 
@@ -46,6 +47,7 @@ namespace Elevator.Menu.Compendium
                     foreach (SkillData s in db.Skills) if (s != null) list.Add(Skill(s));
                     break;
                 case CompendiumTab.Items:
+                    foreach (WeaponDataSO w in db.Weapons) if (w != null) list.Add(Weapon(w));
                     foreach (ItemData i in db.Items) if (i != null) list.Add(Item(i));
                     foreach (RepairPartInfoSO r in db.RepairParts) if (r != null) list.Add(Repair(r));
                     break;
@@ -78,6 +80,38 @@ namespace Elevator.Menu.Compendium
                     return sb.ToString();
                 },
                 Body = () => Loc.Get(k + ".desc", s.Description)
+            };
+        }
+
+        // ------------------------------------------------------------------ weapons
+
+        private static CompendiumEntry Weapon(WeaponDataSO w)
+        {
+            string k = "weapon." + w.Id;
+            return new CompendiumEntry
+            {
+                Icon = w.Icon != null ? w.Icon : w.HeldSprite,
+                Title = () => Loc.Get(k + ".name", w.DisplayName),
+                Badge = () => Loc.Get("ui.archive.badge.weapon"),
+                Details = () =>
+                {
+                    var sb = new StringBuilder();
+                    if (w.Kind == WeaponKind.Ranged)
+                    {
+                        Line(sb, Loc.Get("ui.archive.weapon.type"), Loc.Get("ui.archive.weapon.ranged"));
+                        float dmg = w.ProjectileData != null ? w.ProjectileData.Damage : 0f;
+                        Line(sb, Loc.Get("ui.archive.weapon.damage"), Num(dmg));
+                        Line(sb, Loc.Get("ui.archive.weapon.rate"), $"{Num(w.ShotsPerSecond)}/{Loc.Get("ui.archive.seconds")}");
+                        return sb.ToString();
+                    }
+                    Line(sb, Loc.Get("ui.archive.weapon.type"), Loc.Get("ui.archive.weapon.melee"));
+                    var dmgs = new List<string>();
+                    foreach (MeleeStrike s in w.Strikes) dmgs.Add(Num(s.Damage));
+                    Line(sb, Loc.Get("ui.archive.weapon.combo"), string.Join(" → ", dmgs));
+                    Line(sb, Loc.Get("ui.archive.weapon.parry"), Loc.Get(w.CanParry ? "ui.archive.yes" : "ui.archive.no"));
+                    return sb.ToString();
+                },
+                Body = () => Loc.Get(k + ".desc", "")
             };
         }
 
@@ -164,6 +198,7 @@ namespace Elevator.Menu.Compendium
                 Title = () => Loc.Get(k + ".name", t.Id),
                 Badge = () => Loc.Get(t.Tier == ThreatTier.Enemy ? "ui.archive.badge.enemy"
                                     : t.Tier == ThreatTier.MiniBoss ? "ui.archive.badge.miniboss"
+                                    : t.Tier == ThreatTier.FloorBoss ? "ui.archive.badge.floorboss"
                                     : "ui.archive.badge.finalboss"),
                 Details = () =>
                 {

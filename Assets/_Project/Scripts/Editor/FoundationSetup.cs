@@ -86,6 +86,10 @@ namespace Elevator.EditorTools
             public VoidEventChannelSO StartRunRequested;
             public IntEventChannelSO EnterFloorRequested;
             public VoidEventChannelSO MiniBossDefeated;
+            public VoidEventChannelSO EscapeTriggered;
+            public VoidEventChannelSO SkillRewardRequested;
+            public FloatEventChannelSO EscapeTimeLeft;
+            public Elevator.Core.Map.MapEventChannelSO MapEvents;
             public VoidEventChannelSO ReachedElevator;
             public VoidEventChannelSO FinalBossDefeated;
             public GameStateChannelSO GameStateChanged;
@@ -114,6 +118,10 @@ namespace Elevator.EditorTools
                 StartRunRequested = GetOrCreate<VoidEventChannelSO>(DataEvents, "StartRunRequested"),
                 EnterFloorRequested = GetOrCreate<IntEventChannelSO>(DataEvents, "EnterFloorRequested"),
                 MiniBossDefeated = GetOrCreate<VoidEventChannelSO>(DataEvents, "MiniBossDefeated"),
+                EscapeTriggered = GetOrCreate<VoidEventChannelSO>(DataEvents, "EscapeTriggered"),
+                SkillRewardRequested = GetOrCreate<VoidEventChannelSO>(DataEvents, "SkillRewardRequested"),
+                EscapeTimeLeft = GetOrCreate<FloatEventChannelSO>(DataEvents, "EscapeTimeLeft"),
+                MapEvents = GetOrCreate<Elevator.Core.Map.MapEventChannelSO>(DataEvents, "MapEvents"),
                 ReachedElevator = GetOrCreate<VoidEventChannelSO>(DataEvents, "ReachedElevator"),
                 FinalBossDefeated = GetOrCreate<VoidEventChannelSO>(DataEvents, "FinalBossDefeated"),
                 GameStateChanged = GetOrCreate<GameStateChannelSO>(DataEvents, "GameStateChanged"),
@@ -208,7 +216,7 @@ namespace Elevator.EditorTools
             Set(flow, "runState", a.RunState);
             Set(flow, "startRunRequested", a.StartRunRequested);
             Set(flow, "enterFloorRequested", a.EnterFloorRequested);
-            Set(flow, "miniBossDefeated", a.MiniBossDefeated);
+            Set(flow, "escapeTriggered", a.EscapeTriggered);
             Set(flow, "reachedElevator", a.ReachedElevator);
             Set(flow, "finalBossDefeated", a.FinalBossDefeated);
             Set(flow, "playerDied", a.PlayerDied);
@@ -345,18 +353,23 @@ namespace Elevator.EditorTools
             Set(motor, "input", a.InputReader);
             Set(motor, "stats", a.PlayerStats);
 
-            // Sword: pivot (rotates) -> blade (moves on thrusts); trails are separate renderers.
+            // Weapon: pivot (rotates) -> holder (moves on thrusts) -> renderer; trails are separate.
             var vfxMat = AssetDatabase.LoadAssetAtPath<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");
-            var swordPivot = new GameObject("SwordPivot").transform;
-            swordPivot.SetParent(player.transform, false);
-            swordPivot.localPosition = new Vector3(0f, 0.12f, 0f);
-            var blade = new GameObject("Blade");
-            blade.transform.SetParent(swordPivot, false);
-            blade.transform.localPosition = new Vector3(0.14f, 0f, 0f);
-            blade.transform.localScale = Vector3.one * 0.85f;
-            var bladeSr = blade.AddComponent<SpriteRenderer>();
-            bladeSr.sprite = art.Sword;
-            bladeSr.sortingOrder = 11;
+            var weaponPivot = new GameObject("WeaponPivot").transform;
+            weaponPivot.SetParent(player.transform, false);
+            weaponPivot.localPosition = new Vector3(0f, 0.12f, 0f);
+            var holder = new GameObject("Holder").transform;
+            holder.SetParent(weaponPivot, false);
+            holder.localPosition = new Vector3(0.14f, 0f, 0f);
+            var weaponGo = new GameObject("Weapon");
+            weaponGo.transform.SetParent(holder, false);
+            weaponGo.transform.localScale = Vector3.one * 0.85f;
+            var weaponSr = weaponGo.AddComponent<SpriteRenderer>();
+            weaponSr.sprite = art.Sword;
+            weaponSr.sortingOrder = 11;
+            var muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(holder, false);
+            muzzle.localPosition = new Vector3(0.65f, 0f, 0f);
 
             SpriteRenderer Trail(string name, Sprite sprite)
             {
@@ -373,20 +386,27 @@ namespace Elevator.EditorTools
             SpriteRenderer slash = Trail("SlashTrail", art.Slash);
             SpriteRenderer thrust = Trail("ThrustTrail", art.Thrust);
 
-            var swordCombo = GetOrCreate<SwordComboSO>(DataPlayer, "SwordCombo");
-            var sword = player.AddComponent<PlayerSword>();
+            var launcher = player.AddComponent<ProjectileLauncher>();
+            Set(launcher, "faction", Faction.Player);
+            Set(launcher, "muzzle", muzzle);
+
+            var weaponDb = AssetDatabase.LoadAssetAtPath<WeaponDatabaseSO>(WeaponSetup.DatabasePath);
+            var sword = player.AddComponent<PlayerWeapon>();
             Set(sword, "input", a.InputReader);
             Set(sword, "stats", a.PlayerStats);
-            Set(sword, "combo", swordCombo);
+            Set(sword, "database", weaponDb);
+            Set(sword, "runState", a.RunState);
             SetLayerMask(sword, "pointerBlockMask", LayerMask.GetMask(InteractableLayer));
-            Set(sword, "swordPivot", swordPivot);
-            Set(sword, "swordBlade", blade.transform);
-            Set(sword, "swordRenderer", bladeSr);
+            Set(sword, "weaponPivot", weaponPivot);
+            Set(sword, "weaponHolder", holder);
+            Set(sword, "weaponRenderer", weaponSr);
             Set(sword, "slashRenderer", slash);
             Set(sword, "thrustRenderer", thrust);
+            Set(sword, "launcher", launcher);
             Set(sword, "cameraShake", a.CameraShake);
             AudioSetup.SetCue(sword, "swingSound", SoundId.SwordSwing);
             AudioSetup.SetCue(sword, "parrySound", SoundId.SwordParry);
+            AudioSetup.SetCue(sword, "shootSound", SoundId.Shoot);
 
             var look = player.AddComponent<PlayerVisual>();
             Set(look, "body", sr);
@@ -840,6 +860,9 @@ namespace Elevator.EditorTools
                 case int i: p.intValue = i; break;
                 case bool b: p.boolValue = b; break;
                 case Color c: p.colorValue = c; break;
+                case Vector2Int v2i: p.vector2IntValue = v2i; break;
+                case Vector2 v2: p.vector2Value = v2; break;
+                case Vector3 v3: p.vector3Value = v3; break;
                 case System.Enum e: p.enumValueIndex = System.Array.IndexOf(System.Enum.GetValues(e.GetType()), e); break;
                 case null: p.objectReferenceValue = null; break;
                 default: Debug.LogError($"[Elevator] Unsupported type for '{field}'."); break;

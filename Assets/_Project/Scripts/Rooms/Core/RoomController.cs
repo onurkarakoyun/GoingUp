@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Elevator.Combat;
 using Elevator.Core.Events;
+using Elevator.Core.Map;
 using Elevator.Enemies;
 using Elevator.MiniGames;
 using UnityEngine;
@@ -9,14 +9,16 @@ using UnityEngine;
 namespace Elevator.Rooms
 {
     /// <summary>
-    /// One room of a floor. Owns its area trigger, doors, spawner, console and boss.
-    /// Dormant → (player fully inside) Active → (console solved / boss dead) Cleared.
+    /// One room of a floor. Owns its area trigger, doors and contents (spawners, console,
+    /// boss, rewards). Dormant → (player fully inside) Active → (goal met) Cleared.
+    /// During the escape phase rooms never lock; the one the player is in gets infested.
     /// </summary>
     [RequireComponent(typeof(BoxCollider2D))]
     public sealed class RoomController : MonoBehaviour
     {
         [SerializeField] private string roomId = "Room";
         [SerializeField] private RoomType type = RoomType.Combat;
+        [SerializeField] private Vector2Int cell;
 
         [Header("Activation")]
         [Tooltip("Player must be this far inside the room bounds before it locks.")]
@@ -25,21 +27,34 @@ namespace Elevator.Rooms
         [Header("Contents")]
         [SerializeField] private List<RoomDoor> doors = new List<RoomDoor>();
         [SerializeField] private ContinuousSpawner spawner;
+        [SerializeField] private WaveSpawner waves;
         [SerializeField] private WorldMiniGameBase miniGame;
         [SerializeField] private EnemyBase boss;
+        [SerializeField] private EndBossSeal seal;
         [SerializeField] private List<GameObject> activateOnStart = new List<GameObject>();
+        [Tooltip("Hidden until the room is cleared (challenge rewards, boss drops).")]
+        [SerializeField] private List<GameObject> revealOnClear = new List<GameObject>();
+
+        [Header("Escape")]
+        [Tooltip("Streams enemies while the player is here during the escape phase.")]
+        [SerializeField] private ContinuousSpawner escapeSpawner;
 
         [Header("Channels")]
         [SerializeField] private RoomEnteredChannelSO roomEnteredChannel;
+        [SerializeField] private MapEventChannelSO mapChannel;
         [Tooltip("Raised when this room's mini-boss dies.")]
         [SerializeField] private VoidEventChannelSO miniBossDefeatedChannel;
+        [Tooltip("Raised when the room clears (e.g. challenge -> skill reward).")]
+        [SerializeField] private VoidEventChannelSO clearedRewardChannel;
 
         private BoxCollider2D _area;
         private RoomState _state = RoomState.Dormant;
+        private bool _escapeMode;
 
         public string RoomId => roomId;
         public RoomType Type => type;
         public RoomState State => _state;
+        public Vector2Int Cell => cell;
         public Rect Bounds
         {
             get
@@ -58,16 +73,19 @@ namespace Elevator.Rooms
             _area = GetComponent<BoxCollider2D>();
             _area.isTrigger = true;
             if (boss != null) boss.gameObject.SetActive(false);
+            foreach (GameObject go in revealOnClear) if (go != null) go.SetActive(false);
         }
 
         private void OnEnable()
         {
             if (miniGame != null) miniGame.Solved += OnMiniGameSolved;
+            if (waves != null) waves.Completed += OnWavesCompleted;
         }
 
         private void OnDisable()
         {
             if (miniGame != null) miniGame.Solved -= OnMiniGameSolved;
+            if (waves != null) waves.Completed -= OnWavesCompleted;
             if (boss != null) boss.Died -= OnBossDied;
         }
 
@@ -75,11 +93,13 @@ namespace Elevator.Rooms
         {
             if (!IsPlayer(other)) return;
             if (roomEnteredChannel != null) roomEnteredChannel.Raise(new RoomInfo(roomId, Bounds));
+            if (mapChannel != null) mapChannel.Raise(new MapEvent(cell, MapEventType.Entered));
         }
 
         private void OnTriggerStay2D(Collider2D other)
         {
-            if (_state != RoomState.Dormant || !IsPlayer(other)) return;
+            if (_state != RoomState.Dormant || _escapeMode || !IsPlayer(other)) return;
+            if (type == RoomType.EndBoss && (seal == null || !seal.IsOpen)) return; // walk-through until unsealed
 
             Rect inner = Bounds;
             inner.xMin += lockInset;
@@ -99,6 +119,8 @@ namespace Elevator.Rooms
             switch (type)
             {
                 case RoomType.Hub:
+                case RoomType.Treasure:
+                case RoomType.Choice:
                     Clear();
                     return;
 
@@ -106,11 +128,21 @@ namespace Elevator.Rooms
                     SetDoorsLocked(true);
                     if (spawner != null) spawner.StartSpawning();
                     if (miniGame != null) miniGame.Activate();
+                    else if (waves == null) Clear();
+                    if (waves != null) waves.Begin();
+                    break;
+
+                case RoomType.Arena:
+                case RoomType.Challenge:
+                    SetDoorsLocked(true);
+                    if (waves != null) waves.Begin();
                     else Clear();
                     break;
 
                 case RoomType.MiniBoss:
+                case RoomType.EndBoss:
                     SetDoorsLocked(true);
+                    if (seal != null) seal.Release();
                     if (boss != null)
                     {
                         boss.gameObject.SetActive(true);
@@ -129,12 +161,18 @@ namespace Elevator.Rooms
             Clear();
         }
 
+        private void OnWavesCompleted()
+        {
+            if (miniGame != null && !miniGame.IsSolved) return; // console rooms clear on the console
+            Clear();
+        }
+
         private void OnBossDied(EnemyBase deadBoss)
         {
             deadBoss.Died -= OnBossDied;
             if (spawner != null) spawner.StopSpawning(true);
             Clear();
-            if (miniBossDefeatedChannel != null) miniBossDefeatedChannel.Raise();
+            if (type == RoomType.MiniBoss && miniBossDefeatedChannel != null) miniBossDefeatedChannel.Raise();
         }
 
         private void Clear()
@@ -142,8 +180,35 @@ namespace Elevator.Rooms
             if (_state == RoomState.Cleared) return;
             _state = RoomState.Cleared;
             SetDoorsLocked(false);
+            foreach (GameObject go in revealOnClear) if (go != null) go.SetActive(true);
+            if (clearedRewardChannel != null) clearedRewardChannel.Raise();
+            if (mapChannel != null) mapChannel.Raise(new MapEvent(cell, MapEventType.Cleared));
             Cleared?.Invoke(this);
         }
+
+        // ------------------------------------------------------------------ escape
+
+        /// <summary>Escape phase: doors open everywhere, unvisited rooms no longer lock.</summary>
+        public void EnterEscapeMode()
+        {
+            _escapeMode = true;
+            if (_state == RoomState.Active)
+            {
+                if (spawner != null) spawner.StopSpawning(false);
+            }
+            SetDoorsLocked(false);
+        }
+
+        public bool CanBeInfested => escapeSpawner != null;
+
+        public void SetInfested(bool on)
+        {
+            if (escapeSpawner == null) return;
+            if (on) escapeSpawner.StartSpawning();
+            else escapeSpawner.StopSpawning(false);
+        }
+
+        // ------------------------------------------------------------------ helpers
 
         private void SetDoorsLocked(bool locked)
         {
@@ -166,7 +231,8 @@ namespace Elevator.Rooms
         {
             var area = GetComponent<BoxCollider2D>();
             if (area == null) return;
-            Gizmos.color = type == RoomType.MiniBoss ? Color.red : type == RoomType.Hub ? Color.cyan : Color.yellow;
+            Gizmos.color = type == RoomType.MiniBoss || type == RoomType.EndBoss ? Color.red
+                : type == RoomType.Hub ? Color.cyan : Color.yellow;
             Gizmos.DrawWireCube(transform.position + (Vector3)area.offset, area.size);
         }
     }

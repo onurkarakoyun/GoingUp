@@ -41,6 +41,7 @@ namespace Elevator.Enemies
         public ProjectileLauncher Launcher => launcher;
         public SpriteRenderer Body => body;
         public Transform Target => targets != null ? targets.Current : null;
+        public TargetRegistrySO TargetRegistry => targets;
         public bool IsStunned => Time.time < _stunnedUntil;
 
         public event Action<EnemyBase> Died;

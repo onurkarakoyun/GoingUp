@@ -12,7 +12,7 @@ namespace Elevator.Player
         [SerializeField] private Sprite down;
         [SerializeField] private Sprite up;
         [SerializeField] private Sprite side;
-        [SerializeField] private PlayerSword sword;
+        [SerializeField] private PlayerWeapon sword;
         [SerializeField] private PlayerMotor2D motor;
 
         [Header("Walk Bob")]

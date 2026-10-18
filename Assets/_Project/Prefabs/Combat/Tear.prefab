@@ -169,3 +169,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10813a0de8933df4cbed33cadd9c595a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Elevator.Combat::Elevator.Combat.Projectile
+  alignToDirection: 0
