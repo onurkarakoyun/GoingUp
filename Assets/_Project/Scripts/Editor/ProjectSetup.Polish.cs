@@ -469,6 +469,7 @@ namespace Elevator.EditorTools
             ttrt.anchoredPosition = new Vector2(108f, -10f);
             ttrt.sizeDelta = new Vector2(570f, 38f);
             TextMeshProUGUI toastDesc = CreateUiText(toast.transform, "Description", "", 21f, new Color(0.9f, 0.88f, 0.84f));
+            FontSetup.UseBody(toastDesc);
             toastDesc.alignment = TextAlignmentOptions.TopLeft;
             RectTransform tdrt = toastDesc.rectTransform;
             tdrt.anchorMin = tdrt.anchorMax = tdrt.pivot = new Vector2(0f, 1f);

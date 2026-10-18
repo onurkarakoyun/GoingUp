@@ -75,6 +75,7 @@ namespace Elevator.EditorTools
             ImportIcons();
             Assets a = CreateAssets();
             AudioSetup.Ensure(); // sound channels must exist before prefabs/scenes wire their cues
+            FontSetup.Ensure();  // TMP default font = The Inquisition TR before any text is created
             WeaponSetup.Ensure();
             CreateTearPrefab(a.TearData);
             CreatePolishAssets();
@@ -1503,6 +1504,7 @@ namespace Elevator.EditorTools
             TextMeshProUGUI slot = CreateUiText(go.transform, "Slot", "[Q]", 26f, amber);
             Anchor(slot.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -232f), new Vector2(330f, 36f));
             TextMeshProUGUI desc = CreateUiText(go.transform, "Description", "", 21f, new Color(0.85f, 0.82f, 0.78f));
+            FontSetup.UseBody(desc);
             Anchor(desc.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(310f, 120f));
             desc.alignment = TextAlignmentOptions.Top;
             TextMeshProUGUI replace = CreateUiText(go.transform, "Replace", "", 22f, Color.white);

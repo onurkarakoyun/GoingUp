@@ -503,6 +503,7 @@ namespace Elevator.EditorTools
             var bvImg = bodyViewport.AddComponent<Image>();
             bvImg.color = new Color(0f, 0f, 0f, 0f);
             TextMeshProUGUI body = CreateUiText(bodyViewport.transform, "Body", "", 23f, new Color(0.84f, 0.79f, 0.7f));
+            FontSetup.UseBody(body);
             var bodyRt = body.rectTransform;
             bodyRt.anchorMin = new Vector2(0f, 1f);
             bodyRt.anchorMax = new Vector2(1f, 1f);

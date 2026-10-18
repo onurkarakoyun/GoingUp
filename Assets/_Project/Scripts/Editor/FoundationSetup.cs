@@ -588,6 +588,7 @@ namespace Elevator.EditorTools
             var statsTextGo = new GameObject("StatsText", typeof(RectTransform));
             statsTextGo.transform.SetParent(right, false);
             var statsText = statsTextGo.AddComponent<TextMeshProUGUI>();
+            FontSetup.UseBody(statsText);
             statsText.fontSize = 24f;
             statsText.alignment = TextAlignmentOptions.TopLeft;
             statsText.richText = true;
