@@ -558,9 +558,9 @@ namespace Elevator.EditorTools
             var panelColor = new Color(0.06f, 0.05f, 0.05f, 0.72f);
             var amber = new Color(1f, 0.8f, 0.45f);
 
-            // ---------------- Left: collected items ----------------
+            // ---------------- Top-left: collected items ----------------
             RectTransform left = CreatePanel(canvasGo.transform, "Left_Items", uiSprite, panelColor,
-                new Vector2(0f, 0.5f), new Vector2(28f, 60f), new Vector2(110f, 560f));
+                new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(290f, 380f));
             CreateHeader(left, "ITEMS", amber);
             var gridGo = new GameObject("Grid", typeof(RectTransform));
             gridGo.transform.SetParent(left, false);
@@ -573,9 +573,9 @@ namespace Elevator.EditorTools
             grid.cellSize = new Vector2(76f, 76f);
             grid.spacing = new Vector2(8f, 10f);
             grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
-            grid.childAlignment = TextAnchor.UpperCenter;
+            grid.childAlignment = TextAnchor.UpperLeft;
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = 1;
+            grid.constraintCount = 3;
             var items = left.gameObject.AddComponent<ItemListHUD>();
             Set(items, "statsChanged", a.StatsChanged);
             Set(items, "itemCollected", a.ItemCollected);
@@ -600,51 +600,20 @@ namespace Elevator.EditorTools
             Set(statsHud, "statsChanged", a.StatsChanged);
             Set(statsHud, "text", statsText);
 
-            // ---------------- Bottom: health bar ----------------
-            var bar = new GameObject("HealthBar", typeof(RectTransform));
-            bar.transform.SetParent(canvasGo.transform, false);
-            var barRt = (RectTransform)bar.transform;
-            barRt.anchorMin = barRt.anchorMax = new Vector2(0.5f, 0f);
-            barRt.pivot = new Vector2(0.5f, 0f);
-            barRt.anchoredPosition = new Vector2(0f, 156f);
-            barRt.sizeDelta = new Vector2(420f, 34f);
+            // ---------------- Bottom-left: health bar (heart + framed bar) ----------------
+            BuildHealthBar(canvasGo.transform, a, amber);
 
-            Image background = CreateImage(bar.transform, "Background", uiSprite, new Color(0.08f, 0.06f, 0.06f, 0.9f), false);
-            Stretch(background.rectTransform, 0f);
-            Image chip = CreateImage(bar.transform, "Chip", uiSprite, new Color(1f, 0.9f, 0.75f), true);
-            Stretch(chip.rectTransform, 4f);
-            Image fill = CreateImage(bar.transform, "Fill", uiSprite, new Color(0.85f, 0.15f, 0.15f), true);
-            Stretch(fill.rectTransform, 4f);
-
-            var labelGo = new GameObject("Label", typeof(RectTransform));
-            labelGo.transform.SetParent(bar.transform, false);
-            var label = labelGo.AddComponent<TextMeshProUGUI>();
-            label.text = "100 / 100";
-            label.fontSize = 22f;
-            label.fontStyle = FontStyles.Bold;
-            label.alignment = TextAlignmentOptions.Center;
-            label.color = Color.white;
-            label.raycastTarget = false;
-            Stretch(label.rectTransform, 0f);
-
-            var hud = bar.AddComponent<HealthBarHUD>();
-            Set(hud, "channel", a.PlayerHealthChanged);
-            Set(hud, "fill", fill);
-            Set(hud, "chip", chip);
-            Set(hud, "label", label);
-            Set(hud, "shakeTarget", barRt);
-
-            // ---------------- Bottom: skill bar ----------------
+            // ---------------- Bottom-left: skill bar ----------------
             var skillBar = new GameObject("SkillBar", typeof(RectTransform));
             skillBar.transform.SetParent(canvasGo.transform, false);
             var skillRt = (RectTransform)skillBar.transform;
-            skillRt.anchorMin = skillRt.anchorMax = new Vector2(0.5f, 0f);
-            skillRt.pivot = new Vector2(0.5f, 0f);
-            skillRt.anchoredPosition = new Vector2(0f, 28f);
+            skillRt.anchorMin = skillRt.anchorMax = new Vector2(0f, 0f);
+            skillRt.pivot = new Vector2(0f, 0f);
+            skillRt.anchoredPosition = new Vector2(24f, 36f);
             skillRt.sizeDelta = new Vector2(3 * 104f + 2 * 18f, 104f);
             var row = skillBar.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 18f;
-            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childAlignment = TextAnchor.MiddleLeft;
             row.childControlWidth = row.childControlHeight = false;
             row.childForceExpandWidth = row.childForceExpandHeight = false;
 
@@ -657,6 +626,140 @@ namespace Elevator.EditorTools
             slots.arraySize = 3;
             for (int i = 0; i < 3; i++) slots.GetArrayElementAtIndex(i).objectReferenceValue = views[i];
             skillSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// Heart + framed bar: dark rim and amber edge, chip, fill with a shine strip, HP ticks,
+        /// a gleam that sweeps across (clipped by a mask) and a soft glow behind for heal / low HP.
+        /// Plain white sprites for every filled image, so the ends stay square.
+        /// </summary>
+        private static void BuildHealthBar(Transform canvas, Assets a, Color amber)
+        {
+            Sprite white = WhiteUiSprite();
+            Sprite heartSprite = ProjectSetup.PaintSprite("Hud_Heart", new ProjectSetup.IconCanvas(64, 64), PaintHeart, new Vector2(0.5f, 0.5f), 64f);
+            Sprite glowSprite = ProjectSetup.PaintSprite("Hud_SoftGlow", new ProjectSetup.IconCanvas(64, 64), PaintSoftGlow, new Vector2(0.5f, 0.5f), 64f);
+
+            var root = new GameObject("HealthBar", typeof(RectTransform));
+            root.transform.SetParent(canvas, false);
+            var rootRt = (RectTransform)root.transform;
+            rootRt.anchorMin = rootRt.anchorMax = rootRt.pivot = Vector2.zero;
+            rootRt.anchoredPosition = new Vector2(24f, 166f);
+            rootRt.sizeDelta = new Vector2(480f, 60f);
+
+            Image glow = CreateImage(root.transform, "Glow", glowSprite, new Color(1f, 0.2f, 0.1f, 0f), false);
+            glow.type = Image.Type.Simple;
+            Stretch(glow.rectTransform, -26f);
+
+            // Bar
+            var bar = new GameObject("Bar", typeof(RectTransform));
+            bar.transform.SetParent(root.transform, false);
+            var barRt = (RectTransform)bar.transform;
+            barRt.anchorMin = barRt.anchorMax = new Vector2(0f, 0.5f);
+            barRt.pivot = new Vector2(0f, 0.5f);
+            barRt.anchoredPosition = new Vector2(52f, 0f);
+            barRt.sizeDelta = new Vector2(420f, 30f);
+
+            Image outer = CreateImage(bar.transform, "Outer", white, new Color(0.03f, 0.02f, 0.02f, 0.95f), false);
+            Stretch(outer.rectTransform, -5f);
+            Image rim = CreateImage(bar.transform, "Rim", white, new Color(amber.r * 0.75f, amber.g * 0.62f, amber.b * 0.45f, 1f), false);
+            Stretch(rim.rectTransform, -2f);
+            Image back = CreateImage(bar.transform, "Background", white, new Color(0.13f, 0.03f, 0.03f, 1f), false);
+            Stretch(back.rectTransform, 0f);
+
+            Image chip = CreateImage(bar.transform, "Chip", white, new Color(1f, 0.88f, 0.7f), true);
+            Stretch(chip.rectTransform, 0f);
+            Image fill = CreateImage(bar.transform, "Fill", white, new Color(0.82f, 0.12f, 0.14f), true);
+            Stretch(fill.rectTransform, 0f);
+            Image shine = CreateImage(bar.transform, "Shine", white, new Color(1f, 1f, 1f, 0.16f), true);
+            shine.rectTransform.anchorMin = new Vector2(0f, 0.55f);
+            shine.rectTransform.anchorMax = new Vector2(1f, 0.9f);
+            shine.rectTransform.offsetMin = shine.rectTransform.offsetMax = Vector2.zero;
+            Image shade = CreateImage(bar.transform, "Shade", white, new Color(0f, 0f, 0f, 0.22f), false);
+            shade.rectTransform.anchorMin = new Vector2(0f, 0f);
+            shade.rectTransform.anchorMax = new Vector2(1f, 0.28f);
+            shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
+
+            var ticks = new GameObject("Ticks", typeof(RectTransform));
+            ticks.transform.SetParent(bar.transform, false);
+            Stretch((RectTransform)ticks.transform, 0f);
+
+            var mask = new GameObject("GleamMask", typeof(RectTransform));
+            mask.transform.SetParent(bar.transform, false);
+            Stretch((RectTransform)mask.transform, 0f);
+            mask.AddComponent<RectMask2D>();
+            Image gleam = CreateImage(mask.transform, "Gleam", white, new Color(1f, 0.97f, 0.9f, 0.32f), false);
+            gleam.rectTransform.anchorMin = gleam.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            gleam.rectTransform.sizeDelta = new Vector2(26f, 70f);
+            gleam.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -22f);
+
+            var labelGo = new GameObject("Label", typeof(RectTransform));
+            labelGo.transform.SetParent(bar.transform, false);
+            var label = labelGo.AddComponent<TextMeshProUGUI>();
+            label.text = "100 / 100";
+            label.fontSize = 22f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = new Color(1f, 0.96f, 0.9f);
+            label.outlineWidth = 0.22f;
+            label.outlineColor = new Color32(30, 5, 5, 255);
+            label.raycastTarget = false;
+            Stretch(label.rectTransform, 0f);
+
+            // Heart (overlaps the left end of the bar)
+            Image heart = CreateImage(root.transform, "Heart", heartSprite, Color.white, false);
+            heart.type = Image.Type.Simple;
+            heart.preserveAspect = true;
+            RectTransform hrt = heart.rectTransform;
+            hrt.anchorMin = hrt.anchorMax = hrt.pivot = new Vector2(0f, 0.5f);
+            hrt.pivot = new Vector2(0.5f, 0.5f);
+            hrt.anchoredPosition = new Vector2(34f, 0f);
+            hrt.sizeDelta = new Vector2(64f, 64f);
+
+            var hud = root.AddComponent<HealthBarHUD>();
+            Set(hud, "channel", a.PlayerHealthChanged);
+            Set(hud, "fill", fill);
+            Set(hud, "fillShine", shine);
+            Set(hud, "chip", chip);
+            Set(hud, "label", label);
+            Set(hud, "shakeTarget", rootRt);
+            Set(hud, "heart", hrt);
+            Set(hud, "glow", glow);
+            Set(hud, "gleam", gleam.rectTransform);
+            Set(hud, "ticksRoot", (RectTransform)ticks.transform);
+        }
+
+        private static Sprite WhiteUiSprite() =>
+            ProjectSetup.PaintSprite("Hud_White", new ProjectSetup.IconCanvas(8, 8),
+                c => { for (int i = 0; i < c.Px.Length; i++) c.Px[i] = Color.white; }, new Vector2(0.5f, 0.5f), 8f);
+
+        private static void PaintHeart(ProjectSetup.IconCanvas c)
+        {
+            var dark = new Color(0.25f, 0.02f, 0.04f);
+            var red = new Color(0.86f, 0.12f, 0.15f);
+            // outline
+            c.Circle(22, 40, 15, dark);
+            c.Circle(42, 40, 15, dark);
+            c.Line(9, 36, 32, 8, 12, dark);
+            c.Line(55, 36, 32, 8, 12, dark);
+            // body
+            c.Circle(22, 40, 12, red);
+            c.Circle(42, 40, 12, red);
+            c.Line(12, 37, 32, 12, 8, red);
+            c.Line(52, 37, 32, 12, 8, red);
+            c.Box(18, 26, 46, 42, 4, red);
+            // highlight
+            c.Circle(19, 44, 4.5f, new Color(1f, 0.6f, 0.55f));
+        }
+
+        private static void PaintSoftGlow(ProjectSetup.IconCanvas c)
+        {
+            for (int y = 0; y < c.H; y++)
+            for (int x = 0; x < c.W; x++)
+            {
+                float dx = (x + 0.5f) / c.W * 2f - 1f, dy = (y + 0.5f) / c.H * 2f - 1f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Clamp01(1f - d);
+                c.Px[y * c.W + x] = new Color(1f, 1f, 1f, a * a);
+            }
         }
 
         private static RectTransform CreatePanel(Transform parent, string name, Sprite sprite, Color color,

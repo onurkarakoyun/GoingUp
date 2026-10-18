@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DG.Tweening;
 using Elevator.Combat;
 using TMPro;
@@ -7,8 +8,10 @@ using UnityEngine.UI;
 namespace Elevator.UI
 {
     /// <summary>
-    /// 100-HP style bar. The fill snaps to the new value; a trailing "chip" bar
-    /// drains after a short delay so the lost chunk stays visible.
+    /// Player health bar. The fill snaps to the new value and flashes; a trailing "chip" drains
+    /// after a short delay so the lost chunk stays visible. Extras: tick marks every
+    /// <c>tickEvery</c> HP, a light gleam that sweeps the bar now and then, a heart that beats
+    /// (faster, with a red glow pulse, when health is low) and a green glow on heals.
     /// Listens to a channel only: no reference to the player.
     /// </summary>
     public sealed class HealthBarHUD : MonoBehaviour
@@ -17,58 +20,114 @@ namespace Elevator.UI
 
         [Header("Bar")]
         [SerializeField] private Image fill;
+        [SerializeField] private Image fillShine;
         [SerializeField] private Image chip;
         [SerializeField] private TMP_Text label;
         [SerializeField] private RectTransform shakeTarget;
+
+        [Header("Effects")]
+        [SerializeField] private RectTransform heart;
+        [SerializeField] private Image glow;
+        [SerializeField] private RectTransform gleam;
+        [SerializeField] private RectTransform ticksRoot;
+        [SerializeField, Min(1f)] private float tickEvery = 20f;
+        [SerializeField] private Color tickColor = new Color(0f, 0f, 0f, 0.45f);
+        [SerializeField, Min(0.5f)] private float gleamInterval = 4.5f;
 
         [Header("Timing")]
         [SerializeField, Min(0f)] private float chipDelay = 0.35f;
         [SerializeField, Min(0f)] private float chipDrainDuration = 0.4f;
 
         [Header("Colors")]
-        [SerializeField] private Color healthyColor = new Color(0.85f, 0.15f, 0.15f);
-        [SerializeField] private Color lowColor = new Color(1f, 0.45f, 0.1f);
+        [SerializeField] private Color healthyColor = new Color(0.82f, 0.12f, 0.14f);
+        [SerializeField] private Color lowColor = new Color(1f, 0.42f, 0.08f);
+        [SerializeField] private Color hitFlashColor = new Color(1f, 0.95f, 0.85f);
+        [SerializeField] private Color healGlowColor = new Color(0.35f, 1f, 0.45f, 0.75f);
+        [SerializeField] private Color lowGlowColor = new Color(1f, 0.15f, 0.1f, 0.6f);
         [SerializeField, Range(0f, 1f)] private float lowThreshold = 0.3f;
 
+        private readonly List<Image> _ticks = new List<Image>();
         private Tween _chipTween;
+        private Tween _flashTween;
+        private Tween _heartBeat;
+        private Tween _lowPulse;
+        private Tween _glowTween;
+        private Sequence _gleamLoop;
         private Vector2 _shakeRest;
+        private float _lastMax = -1f;
+        private bool _low;
+
+        private Color BaseColor => _low ? lowColor : healthyColor;
 
         private void Awake()
         {
             if (shakeTarget != null) _shakeRest = shakeTarget.anchoredPosition;
+            SetGlowAlpha(0f);
         }
 
         private void OnEnable()
         {
             if (channel != null) channel.Raised += OnHealthChanged;
+            StartGleam();
+            SetHeartRate(false);
         }
 
         private void OnDisable()
         {
             if (channel != null) channel.Raised -= OnHealthChanged;
+            _gleamLoop?.Kill();
+            _heartBeat?.Kill();
+            _lowPulse?.Kill();
         }
 
         private void OnHealthChanged(HealthChangedArgs args)
         {
             float target = args.Normalized;
-
             fill.fillAmount = target;
-            fill.color = target <= lowThreshold ? lowColor : healthyColor;
+            if (fillShine != null) fillShine.fillAmount = target;
             if (label != null) label.text = $"{Mathf.CeilToInt(args.Current)} / {Mathf.CeilToInt(args.Max)}";
+            if (!Mathf.Approximately(args.Max, _lastMax)) BuildTicks(args.Max);
+
+            bool low = target <= lowThreshold && target > 0f;
+            if (low != _low)
+            {
+                _low = low;
+                SetHeartRate(low);
+            }
 
             _chipTween?.Kill();
-            if (chip == null) return;
-
             if (args.Delta < 0f)
             {
-                _chipTween = DOTween.To(() => chip.fillAmount, v => chip.fillAmount = v, target, chipDrainDuration)
-                    .SetDelay(chipDelay).SetEase(Ease.OutQuad).SetLink(gameObject);
+                if (chip != null)
+                {
+                    _chipTween = DOTween.To(() => chip.fillAmount, v => chip.fillAmount = v, target, chipDrainDuration)
+                        .SetDelay(chipDelay).SetEase(Ease.OutQuad).SetLink(gameObject);
+                }
+                FlashFill();
                 Shake();
+                PunchHeart(0.45f);
             }
             else
             {
-                chip.fillAmount = target;
+                if (chip != null) chip.fillAmount = target;
+                if (args.Delta > 0f)
+                {
+                    Glow(healGlowColor, 0.6f);
+                    PunchHeart(0.3f);
+                }
             }
+        }
+
+        // ------------------------------------------------------------------ effects
+
+        private void FlashFill()
+        {
+            _flashTween?.Kill();
+            _lowPulse?.Kill();
+            fill.color = hitFlashColor;
+            _flashTween = DOTween.To(() => fill.color, c => fill.color = c, BaseColor, 0.25f)
+                .SetEase(Ease.OutQuad).SetLink(gameObject)
+                .OnComplete(() => { if (_low) StartLowPulse(); });
         }
 
         private void Shake()
@@ -82,6 +141,116 @@ namespace Elevator.UI
                 .SetTarget(shakeTarget)
                 .SetLink(gameObject)
                 .OnKill(() => shakeTarget.anchoredPosition = _shakeRest);
+        }
+
+        private void PunchHeart(float strength)
+        {
+            if (heart == null) return;
+            _heartBeat?.Pause();
+            heart.localScale = Vector3.one;
+            heart.DOPunchScale(Vector3.one * strength, 0.3f, 6, 0.5f).SetLink(gameObject)
+                .OnComplete(() => _heartBeat?.Play());
+        }
+
+        private void Glow(Color color, float duration)
+        {
+            if (glow == null) return;
+            _glowTween?.Kill();
+            glow.color = color;
+            _glowTween = DOTween.To(() => glow.color, c => glow.color = c, new Color(color.r, color.g, color.b, 0f), duration)
+                .SetEase(Ease.OutQuad).SetLink(gameObject);
+        }
+
+        private void SetGlowAlpha(float a)
+        {
+            if (glow != null) glow.color = new Color(glow.color.r, glow.color.g, glow.color.b, a);
+        }
+
+        /// <summary>Heartbeat: calm normally, fast with a red glow pulse when low.</summary>
+        private void SetHeartRate(bool low)
+        {
+            _heartBeat?.Kill();
+            _lowPulse?.Kill();
+            if (heart != null)
+            {
+                heart.localScale = Vector3.one;
+                float period = low ? 0.45f : 1.1f;
+                float amount = low ? 1.22f : 1.08f;
+                _heartBeat = DOTween.Sequence()
+                    .Append(heart.DOScale(amount, period * 0.18f).SetEase(Ease.OutQuad))
+                    .Append(heart.DOScale(1f, period * 0.22f).SetEase(Ease.InQuad))
+                    .Append(heart.DOScale(amount * 0.97f, period * 0.15f).SetEase(Ease.OutQuad))
+                    .Append(heart.DOScale(1f, period * 0.2f).SetEase(Ease.InQuad))
+                    .AppendInterval(period * 0.25f)
+                    .SetLoops(-1).SetLink(gameObject);
+            }
+            if (low) StartLowPulse();
+            else
+            {
+                fill.color = healthyColor;
+                if (_glowTween == null || !_glowTween.IsActive()) SetGlowAlpha(0f);
+            }
+        }
+
+        private void StartLowPulse()
+        {
+            _lowPulse?.Kill();
+            fill.color = lowColor;
+            Color bright = Color.Lerp(lowColor, Color.white, 0.25f);
+            var seq = DOTween.Sequence();
+            seq.Append(DOTween.To(() => fill.color, c => fill.color = c, bright, 0.35f));
+            if (glow != null) seq.Join(DOTween.To(() => glow.color, c => glow.color = c, lowGlowColor, 0.35f));
+            seq.Append(DOTween.To(() => fill.color, c => fill.color = c, lowColor, 0.35f));
+            if (glow != null)
+            {
+                Color faint = new Color(lowGlowColor.r, lowGlowColor.g, lowGlowColor.b, 0.1f);
+                seq.Join(DOTween.To(() => glow.color, c => glow.color = c, faint, 0.35f));
+            }
+            _lowPulse = seq.SetLoops(-1).SetLink(gameObject);
+        }
+
+        private void StartGleam()
+        {
+            if (gleam == null) return;
+            _gleamLoop?.Kill();
+            var parent = (RectTransform)gleam.parent;
+            float half = parent.rect.width * 0.5f + gleam.rect.width;
+            gleam.anchoredPosition = new Vector2(-half, 0f);
+            _gleamLoop = DOTween.Sequence()
+                .AppendInterval(gleamInterval)
+                .Append(DOTween.To(() => gleam.anchoredPosition.x, x => gleam.anchoredPosition = new Vector2(x, 0f), half, 0.7f)
+                    .SetEase(Ease.InOutSine))
+                .AppendCallback(() => gleam.anchoredPosition = new Vector2(-half, 0f))
+                .SetLoops(-1).SetLink(gameObject);
+        }
+
+        private void BuildTicks(float max)
+        {
+            _lastMax = max;
+            if (ticksRoot == null || max <= 0f) return;
+            int count = Mathf.Max(0, Mathf.CeilToInt(max / tickEvery) - 1);
+            while (_ticks.Count < count)
+            {
+                var go = new GameObject("Tick", typeof(RectTransform));
+                go.transform.SetParent(ticksRoot, false);
+                var img = go.AddComponent<Image>();
+                img.raycastTarget = false;
+                img.color = tickColor;
+                _ticks.Add(img);
+            }
+            for (int i = 0; i < _ticks.Count; i++)
+            {
+                bool on = i < count;
+                _ticks[i].gameObject.SetActive(on);
+                if (!on) continue;
+                float x = (i + 1) * tickEvery / max;
+                RectTransform rt = _ticks[i].rectTransform;
+                rt.anchorMin = new Vector2(x, 0f);
+                rt.anchorMax = new Vector2(x, 1f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(2f, 0f);
+                rt.anchoredPosition = Vector2.zero;
+            }
         }
     }
 }

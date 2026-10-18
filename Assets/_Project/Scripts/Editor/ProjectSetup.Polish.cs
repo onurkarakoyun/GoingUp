@@ -409,7 +409,7 @@ namespace Elevator.EditorTools
             Canvas hud = NewOverlayCanvas(ui, "Polish_HUD_Canvas", 4, false);
 
             Image weaponPanel = CreateImage(hud.transform, "Weapon_Panel", uiSprite, panelColor, false);
-            Anchor(weaponPanel.rectTransform, Vector2.zero, new Vector2(28f, 28f), new Vector2(320f, 112f));
+            Anchor(weaponPanel.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 36f), new Vector2(320f, 112f)); // bottom-right
             Image iconFrame = CreateImage(weaponPanel.transform, "IconFrame", uiSprite, new Color(0.14f, 0.12f, 0.1f, 1f), false);
             Anchor(iconFrame.rectTransform, new Vector2(0f, 0.5f), new Vector2(12f, 0f), new Vector2(88f, 88f));
             iconFrame.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -453,7 +453,7 @@ namespace Elevator.EditorTools
 
             // Item toast (above the health bar)
             Image toast = CreateImage(hud.transform, "Item_Toast", uiSprite, new Color(0.05f, 0.045f, 0.04f, 0.88f), false);
-            Anchor(toast.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 250f), new Vector2(700f, 104f));
+            Anchor(toast.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(700f, 104f));
             toast.gameObject.AddComponent<CanvasGroup>();
             Image toastIcon = CreateImage(toast.transform, "Icon", null, Color.white, false);
             toastIcon.type = Image.Type.Simple;
