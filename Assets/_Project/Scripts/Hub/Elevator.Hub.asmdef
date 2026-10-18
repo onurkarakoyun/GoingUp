@@ -3,7 +3,9 @@
     "rootNamespace": "Elevator.Hub",
     "references": [
         "Elevator.Core",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Elevator.Input",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

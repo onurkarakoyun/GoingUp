@@ -119,7 +119,7 @@ namespace Elevator.EditorTools
 
         private const float PersonHeight = 0.95f; // cabin is 1.38 tall in box units
 
-        private static void BuildHubCharacters(Transform cabin)
+        private static GameObject BuildHubCharacters(Transform cabin)
         {
             var root = new GameObject("People").transform;
             root.SetParent(cabin, false);
@@ -128,11 +128,12 @@ namespace Elevator.EditorTools
             Sprite playerSprite = PaintSprite("Hub_Player_Back", new IconCanvas(256, 512), PaintPlayerBack, new Vector2(0.5f, 0f));
 
             // Operator stands by the panel wall, the player in front of the mirror, slightly right.
-            PlacePerson(root, "Operator", operatorSprite, new Vector3(-0.62f, 0f, 2.05f), 20);
+            GameObject op = PlacePerson(root, "Operator", operatorSprite, new Vector3(-0.62f, 0f, 2.05f), 20);
             PlacePerson(root, "Player", playerSprite, new Vector3(0.52f, 0f, 1.78f), 21);
+            return op;
         }
 
-        private static void PlacePerson(Transform parent, string name, Sprite sprite, Vector3 feet3D, int order)
+        private static GameObject PlacePerson(Transform parent, string name, Sprite sprite, Vector3 feet3D, int order)
         {
             feet3D.y = -BoxHalfHeight;
             Vector2 feet = ProjectToScreen(feet3D);
@@ -155,6 +156,7 @@ namespace Elevator.EditorTools
             sr.sprite = sprite;
             sr.sortingOrder = order;
             go.AddComponent<HubCharacterIdle>();
+            return go;
         }
 
         // ------------------------------------------------------------------ painters (256x512, y up)

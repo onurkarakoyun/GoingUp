@@ -21,6 +21,8 @@ namespace Elevator.Hub
 
         public event Action<ElevatorFloorSO> FloorSelected;
 
+        public IReadOnlyList<ElevatorButton> Buttons => buttons;
+
         private void OnEnable()
         {
             foreach (ElevatorButton b in buttons)

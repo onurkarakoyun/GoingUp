@@ -44,6 +44,8 @@ namespace Elevator.Core.GameFlow
 
         public GameState CurrentState => _machine?.Current?.Id ?? GameState.Boot;
 
+        private int CurrentFloorNumber => runState != null && runState.HasActiveRun ? runState.Data.CurrentFloor : 0;
+
         private void Awake()
         {
             _context = new GameFlowContext(config, new SceneLoader(), saveService, runState);
@@ -138,6 +140,7 @@ namespace Elevator.Core.GameFlow
             {
                 runState.Data.HighestClearedFloor = Mathf.Max(runState.Data.HighestClearedFloor, runState.Data.CurrentFloor);
             }
+            RunHistory.RecordEscape(CurrentFloorNumber);
             _ = TransitionAsync(new HubState(_context), config.DefaultFadeColor);
         }
 
@@ -149,6 +152,7 @@ namespace Elevator.Core.GameFlow
         private void OnHomeRequested()
         {
             if (_busy) return;
+            if (CurrentState == GameState.Floor || CurrentState == GameState.Escape) RunHistory.RecordReturn(CurrentFloorNumber);
             Timing.GameTime.ResetAll();
             _ = GoHomeAsync();
         }
@@ -158,6 +162,7 @@ namespace Elevator.Core.GameFlow
         private void OnPlayerDied()
         {
             if (CurrentState == GameState.GameOver) return;
+            RunHistory.RecordDeath(CurrentFloorNumber);
             _ = EndRunAsync(GameState.GameOver, config.GameOverDelaySeconds);
         }
 

@@ -1,0 +1,60 @@
+using UnityEngine;
+
+namespace Elevator.Core.Save
+{
+    /// <summary>How the last trip away from the hub ended (what the operator comments on).</summary>
+    public enum TripOutcome
+    {
+        None = 0,
+        Died = 1,
+        Escaped = 2,
+        Returned = 3
+    }
+
+    /// <summary>
+    /// Long-term player history kept in PlayerPrefs (survives runs and sessions): deaths,
+    /// escapes, hub visits and the outcome of the last trip. GameFlow records; the hub reads.
+    /// </summary>
+    public static class RunHistory
+    {
+        private const string DeathsKey = "history.deaths";
+        private const string EscapesKey = "history.escapes";
+        private const string VisitsKey = "history.hubVisits";
+        private const string OutcomeKey = "history.lastOutcome";
+        private const string FloorKey = "history.lastFloor";
+
+        public static int Deaths => PlayerPrefs.GetInt(DeathsKey, 0);
+        public static int Escapes => PlayerPrefs.GetInt(EscapesKey, 0);
+        public static int HubVisits => PlayerPrefs.GetInt(VisitsKey, 0);
+        public static int LastFloor => PlayerPrefs.GetInt(FloorKey, 0);
+        public static TripOutcome PendingOutcome => (TripOutcome)PlayerPrefs.GetInt(OutcomeKey, 0);
+
+        public static void RecordDeath(int floor) => Record(TripOutcome.Died, DeathsKey, floor);
+        public static void RecordEscape(int floor) => Record(TripOutcome.Escaped, EscapesKey, floor);
+
+        public static void RecordReturn(int floor)
+        {
+            PlayerPrefs.SetInt(OutcomeKey, (int)TripOutcome.Returned);
+            PlayerPrefs.SetInt(FloorKey, floor);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>Returns the last trip outcome once and clears it; counts the hub visit.</summary>
+        public static TripOutcome TakeOutcome()
+        {
+            var outcome = PendingOutcome;
+            PlayerPrefs.SetInt(OutcomeKey, 0);
+            PlayerPrefs.SetInt(VisitsKey, HubVisits + 1);
+            PlayerPrefs.Save();
+            return outcome;
+        }
+
+        private static void Record(TripOutcome outcome, string counterKey, int floor)
+        {
+            PlayerPrefs.SetInt(counterKey, PlayerPrefs.GetInt(counterKey, 0) + 1);
+            PlayerPrefs.SetInt(OutcomeKey, (int)outcome);
+            PlayerPrefs.SetInt(FloorKey, floor);
+            PlayerPrefs.Save();
+        }
+    }
+}

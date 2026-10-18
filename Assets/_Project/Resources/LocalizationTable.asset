@@ -1115,3 +1115,249 @@ MonoBehaviour:
     En: TAB
     DefaultTr: TAB
     DefaultEn: TAB
+  - Key: ui.timer
+    Tr: "S\xDCRE"
+    En: TIME
+    DefaultTr: "S\xDCRE"
+    DefaultEn: TIME
+  - Key: floor.1.name
+    Tr: 1. Kat
+    En: Floor 1
+    DefaultTr: 1. Kat
+    DefaultEn: Floor 1
+  - Key: floor.2.name
+    Tr: 2. Kat
+    En: Floor 2
+    DefaultTr: 2. Kat
+    DefaultEn: Floor 2
+  - Key: floor.3.name
+    Tr: 3. Kat
+    En: Floor 3
+    DefaultTr: 3. Kat
+    DefaultEn: Floor 3
+  - Key: floor.4.name
+    Tr: 4. Kat
+    En: Floor 4
+    DefaultTr: 4. Kat
+    DefaultEn: Floor 4
+  - Key: floor.5.name
+    Tr: "5. Kat: Asans\xF6r Odas\u0131"
+    En: 'Floor 5: The Elevator Chamber'
+    DefaultTr: "5. Kat: Asans\xF6r Odas\u0131"
+    DefaultEn: 'Floor 5: The Elevator Chamber'
+  - Key: floor.-1.name
+    Tr: "-1. Kat: At\u0131\u015F Alan\u0131"
+    En: 'Floor -1: Practice Range'
+    DefaultTr: "-1. Kat: At\u0131\u015F Alan\u0131"
+    DefaultEn: 'Floor -1: Practice Range'
+  - Key: floor.-2.name
+    Tr: "-2. Kat: E\u011Fitim"
+    En: 'Floor -2: Tutorial'
+    DefaultTr: "-2. Kat: E\u011Fitim"
+    DefaultEn: 'Floor -2: Tutorial'
+  - Key: operator.name
+    Tr: "\u015Eof\xF6r"
+    En: The Operator
+    DefaultTr: "\u015Eof\xF6r"
+    DefaultEn: The Operator
+  - Key: operator.first.1
+    Tr: "Ho\u015F geldin, yolcu. Ben bu asans\xF6r\xFCn \u015Fof\xF6r\xFCy\xFCm."
+    En: Welcome, passenger. I run this elevator.
+    DefaultTr: "Ho\u015F geldin, yolcu. Ben bu asans\xF6r\xFCn \u015Fof\xF6r\xFCy\xFCm."
+    DefaultEn: Welcome, passenger. I run this elevator.
+  - Key: operator.first.2
+    Tr: "Yukar\u0131daki katlar seni bekliyor, her biri bir \xF6ncekinden ac\u0131mas\u0131z.
+      Ba\u015Ftan s\xF6yleyeyim: kolay olmayacak."
+    En: 'The floors above are waiting for you, each one crueler than the last. Let
+      me say it now: it won''t be easy.'
+    DefaultTr: "Yukar\u0131daki katlar seni bekliyor, her biri bir \xF6ncekinden
+      ac\u0131mas\u0131z. Ba\u015Ftan s\xF6yleyeyim: kolay olmayacak."
+    DefaultEn: 'The floors above are waiting for you, each one crueler than the last.
+      Let me say it now: it won''t be easy.'
+  - Key: operator.first.3
+    Tr: "Nereye gitmek istedi\u011Fini bana s\xF6yle ya da paneldeki d\xFC\u011Fmelere
+      bas. Haz\u0131r oldu\u011Funda bana t\u0131kla."
+    En: Tell me where you want to go, or press the buttons on the panel. Click me
+      when you're ready.
+    DefaultTr: "Nereye gitmek istedi\u011Fini bana s\xF6yle ya da paneldeki d\xFC\u011Fmelere
+      bas. Haz\u0131r oldu\u011Funda bana t\u0131kla."
+    DefaultEn: Tell me where you want to go, or press the buttons on the panel. Click
+      me when you're ready.
+  - Key: operator.death.1
+    Tr: "Kolay olmayaca\u011F\u0131n\u0131 s\xF6ylemi\u015Ftim. Kalk, tekrar dene."
+    En: I told you it wouldn't be easy. Get up, try again.
+    DefaultTr: "Kolay olmayaca\u011F\u0131n\u0131 s\xF6ylemi\u015Ftim. Kalk, tekrar
+      dene."
+    DefaultEn: I told you it wouldn't be easy. Get up, try again.
+  - Key: operator.death.2
+    Tr: "Yine mi? Asans\xF6r seni geri getirdi. Her zaman getirir."
+    En: Again? The elevator brought you back. It always does.
+    DefaultTr: "Yine mi? Asans\xF6r seni geri getirdi. Her zaman getirir."
+    DefaultEn: Again? The elevator brought you back. It always does.
+  - Key: operator.death.3
+    Tr: "\xD6lmek burada bir son de\u011Fil, sadece bir mola. Bir daha dene."
+    En: Dying isn't an ending here, just a pause. Try once more.
+    DefaultTr: "\xD6lmek burada bir son de\u011Fil, sadece bir mola. Bir daha dene."
+    DefaultEn: Dying isn't an ending here, just a pause. Try once more.
+  - Key: operator.death.4
+    Tr: "Hatalar\u0131ndan \xF6\u011Freniyorsun... umar\u0131m. Tekrar dene."
+    En: You're learning from your mistakes... I hope. Try again.
+    DefaultTr: "Hatalar\u0131ndan \xF6\u011Freniyorsun... umar\u0131m. Tekrar dene."
+    DefaultEn: You're learning from your mistakes... I hope. Try again.
+  - Key: operator.death.5
+    Tr: "Saymay\u0131 b\u0131rakt\u0131m. Ama sen b\u0131rakma."
+    En: I've stopped counting. Don't you stop trying.
+    DefaultTr: "Saymay\u0131 b\u0131rakt\u0131m. Ama sen b\u0131rakma."
+    DefaultEn: I've stopped counting. Don't you stop trying.
+  - Key: operator.death.6
+    Tr: "Bu ka\xE7\u0131nc\u0131 oldu? Neyse. Kol haz\u0131r, sen haz\u0131r m\u0131s\u0131n?"
+    En: How many is that now? Never mind. The lever is ready. Are you?
+    DefaultTr: "Bu ka\xE7\u0131nc\u0131 oldu? Neyse. Kol haz\u0131r, sen haz\u0131r
+      m\u0131s\u0131n?"
+    DefaultEn: How many is that now? Never mind. The lever is ready. Are you?
+  - Key: operator.escape.1
+    Tr: "Kurtulmu\u015Fsun. Az kals\u0131n kap\u0131lar\u0131 kapat\u0131yordum."
+    En: You made it. I almost closed the doors.
+    DefaultTr: "Kurtulmu\u015Fsun. Az kals\u0131n kap\u0131lar\u0131 kapat\u0131yordum."
+    DefaultEn: You made it. I almost closed the doors.
+  - Key: operator.escape.2
+    Tr: "Getirdi\u011Fin par\xE7a yeni bir d\xFC\u011Fmeyi \xE7al\u0131\u015Ft\u0131r\u0131r.
+      Bir kat daha a\xE7\u0131ld\u0131."
+    En: The part you brought wakes another button. One more floor is open.
+    DefaultTr: "Getirdi\u011Fin par\xE7a yeni bir d\xFC\u011Fmeyi \xE7al\u0131\u015Ft\u0131r\u0131r.
+      Bir kat daha a\xE7\u0131ld\u0131."
+    DefaultEn: The part you brought wakes another button. One more floor is open.
+  - Key: operator.return.1
+    Tr: "Erken d\xF6nd\xFCn. Bir \u015Fey mi unuttun?"
+    En: Back early. Forget something?
+    DefaultTr: "Erken d\xF6nd\xFCn. Bir \u015Fey mi unuttun?"
+    DefaultEn: Back early. Forget something?
+  - Key: operator.return.2
+    Tr: "Merak etme, kimseye s\xF6ylemem. Haz\u0131r oldu\u011Funda s\xF6yle."
+    En: Don't worry, I won't tell anyone. Say when you're ready.
+    DefaultTr: "Merak etme, kimseye s\xF6ylemem. Haz\u0131r oldu\u011Funda s\xF6yle."
+    DefaultEn: Don't worry, I won't tell anyone. Say when you're ready.
+  - Key: operator.ask.1
+    Tr: Nereye, yolcu?
+    En: Where to, passenger?
+    DefaultTr: Nereye, yolcu?
+    DefaultEn: Where to, passenger?
+  - Key: operator.ask.2
+    Tr: Hangi kata?
+    En: Which floor?
+    DefaultTr: Hangi kata?
+    DefaultEn: Which floor?
+  - Key: operator.ask.3
+    Tr: "S\xF6yle bakal\u0131m, nereye?"
+    En: Go on, where to?
+    DefaultTr: "S\xF6yle bakal\u0131m, nereye?"
+    DefaultEn: Go on, where to?
+  - Key: operator.nofloor.1
+    Tr: "\u015Eu an hi\xE7bir d\xFC\u011Fme \xE7al\u0131\u015Fm\u0131yor. \xD6nce
+      bir par\xE7a bulman gerek."
+    En: No button works right now. You'll need to find a part first.
+    DefaultTr: "\u015Eu an hi\xE7bir d\xFC\u011Fme \xE7al\u0131\u015Fm\u0131yor.
+      \xD6nce bir par\xE7a bulman gerek."
+    DefaultEn: No button works right now. You'll need to find a part first.
+  - Key: operator.opt.floor
+    Tr: '{0}'
+    En: '{0}'
+    DefaultTr: '{0}'
+    DefaultEn: '{0}'
+  - Key: operator.opt.where
+    Tr: "Buras\u0131 neresi?"
+    En: Where are we?
+    DefaultTr: "Buras\u0131 neresi?"
+    DefaultEn: Where are we?
+  - Key: operator.opt.who
+    Tr: Sen kimsin?
+    En: Who are you?
+    DefaultTr: Sen kimsin?
+    DefaultEn: Who are you?
+  - Key: operator.opt.tip
+    Tr: "Bir tavsiyen var m\u0131?"
+    En: Any advice?
+    DefaultTr: "Bir tavsiyen var m\u0131?"
+    DefaultEn: Any advice?
+  - Key: operator.opt.leave
+    Tr: "\u015Eimdilik hi\xE7bir yere."
+    En: Nowhere for now.
+    DefaultTr: "\u015Eimdilik hi\xE7bir yere."
+    DefaultEn: Nowhere for now.
+  - Key: operator.where.1
+    Tr: "Asans\xF6r. Her kat bir s\u0131nav, her d\xFC\u011Fme bir bedel."
+    En: The elevator. Every floor is a trial, every button has a price.
+    DefaultTr: "Asans\xF6r. Her kat bir s\u0131nav, her d\xFC\u011Fme bir bedel."
+    DefaultEn: The elevator. Every floor is a trial, every button has a price.
+  - Key: operator.where.2
+    Tr: "K\u0131r\u0131k d\xFC\u011Fmeleri onaracak par\xE7alar\u0131 katlar\u0131n
+      sahipleri ta\u015F\u0131r. Onlar\u0131 al, yukar\u0131 \xE7\u0131k."
+    En: The parts that fix the broken buttons are carried by the masters of each
+      floor. Take them, go up.
+    DefaultTr: "K\u0131r\u0131k d\xFC\u011Fmeleri onaracak par\xE7alar\u0131 katlar\u0131n
+      sahipleri ta\u015F\u0131r. Onlar\u0131 al, yukar\u0131 \xE7\u0131k."
+    DefaultEn: The parts that fix the broken buttons are carried by the masters of
+      each floor. Take them, go up.
+  - Key: operator.who.1
+    Tr: "\u015Eof\xF6r. Kolu ben \xE7ekerim."
+    En: The operator. I pull the lever.
+    DefaultTr: "\u015Eof\xF6r. Kolu ben \xE7ekerim."
+    DefaultEn: The operator. I pull the lever.
+  - Key: operator.who.2
+    Tr: "Kimin inece\u011Fine ben karar vermem... hen\xFCz."
+    En: I don't decide who gets off... yet.
+    DefaultTr: "Kimin inece\u011Fine ben karar vermem... hen\xFCz."
+    DefaultEn: I don't decide who gets off... yet.
+  - Key: operator.tip.1
+    Tr: "\xC7atlak bir duvar g\xF6r\xFCrsen vur. Bazen arkas\u0131nda g\xFCzel \u015Feyler
+      olur."
+    En: If you see a cracked wall, hit it. Sometimes there's something nice behind
+      it.
+    DefaultTr: "\xC7atlak bir duvar g\xF6r\xFCrsen vur. Bazen arkas\u0131nda g\xFCzel
+      \u015Feyler olur."
+    DefaultEn: If you see a cracked wall, hit it. Sometimes there's something nice
+      behind it.
+  - Key: operator.tip.2
+    Tr: "\u0130ki mini boss \xF6lmeden Ustaba\u015F\u0131'n\u0131n m\xFChr\xFC a\xE7\u0131lmaz."
+    En: The Foreman's seal won't open until both mini-bosses are dead.
+    DefaultTr: "\u0130ki mini boss \xF6lmeden Ustaba\u015F\u0131'n\u0131n m\xFChr\xFC
+      a\xE7\u0131lmaz."
+    DefaultEn: The Foreman's seal won't open until both mini-bosses are dead.
+  - Key: operator.tip.3
+    Tr: "Par\xE7ay\u0131 al\u0131nca saat i\u015Flemeye ba\u015Flar. \u0130ki dakika.
+      Oyalanma."
+    En: Once you take the part, the clock starts. Two minutes. Don't dawdle.
+    DefaultTr: "Par\xE7ay\u0131 al\u0131nca saat i\u015Flemeye ba\u015Flar. \u0130ki
+      dakika. Oyalanma."
+    DefaultEn: Once you take the part, the clock starts. Two minutes. Don't dawdle.
+  - Key: operator.tip.4
+    Tr: "Mermileri k\u0131l\u0131\xE7la kesebilirsin. Zamanlama her \u015Feydir."
+    En: You can cut bullets with a sword. Timing is everything.
+    DefaultTr: "Mermileri k\u0131l\u0131\xE7la kesebilirsin. Zamanlama her \u015Feydir."
+    DefaultEn: You can cut bullets with a sword. Timing is everything.
+  - Key: operator.tip.5
+    Tr: "Tab'a bas\u0131l\u0131 tut, kat\u0131n haritas\u0131n\u0131 g\xF6r\xFCrs\xFCn."
+    En: Hold Tab to see the floor's map.
+    DefaultTr: "Tab'a bas\u0131l\u0131 tut, kat\u0131n haritas\u0131n\u0131 g\xF6r\xFCrs\xFCn."
+    DefaultEn: Hold Tab to see the floor's map.
+  - Key: operator.tip.6
+    Tr: "Kombonun son vuru\u015Fu en sert olan\u0131d\u0131r. Onu bo\u015Fa harcama."
+    En: The last hit of a combo hits hardest. Don't waste it.
+    DefaultTr: "Kombonun son vuru\u015Fu en sert olan\u0131d\u0131r. Onu bo\u015Fa
+      harcama."
+    DefaultEn: The last hit of a combo hits hardest. Don't waste it.
+  - Key: operator.go.1
+    Tr: "{0}. S\u0131k\u0131 tutun."
+    En: '{0}. Hold on tight.'
+    DefaultTr: "{0}. S\u0131k\u0131 tutun."
+    DefaultEn: '{0}. Hold on tight.'
+  - Key: operator.go.2
+    Tr: "{0}. Kap\u0131lar kapan\u0131yor."
+    En: '{0}. Doors closing.'
+    DefaultTr: "{0}. Kap\u0131lar kapan\u0131yor."
+    DefaultEn: '{0}. Doors closing.'
+  - Key: operator.leave.1
+    Tr: "Ben buraday\u0131m. Her zaman buraday\u0131m."
+    En: I'll be here. I'm always here.
+    DefaultTr: "Ben buraday\u0131m. Her zaman buraday\u0131m."
+    DefaultEn: I'll be here. I'm always here.

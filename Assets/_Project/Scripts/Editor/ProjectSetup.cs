@@ -491,7 +491,7 @@ namespace Elevator.EditorTools
             BuildCabinWalls(cabin);
             MirrorPortal mirror = BuildMirror(cabin);
             ElevatorPanel panel = BuildPanel(cabin, a);
-            BuildHubCharacters(cabin);
+            GameObject operatorGo = BuildHubCharacters(cabin);
 
             var shaker = cabin.gameObject.AddComponent<CabinShaker>();
             Set(shaker, "cabin", cabin);
@@ -515,6 +515,7 @@ namespace Elevator.EditorTools
             // Esc pause menu (settings / main menu) in the hub too.
             Transform hubUi = new GameObject("--- UI").transform;
             BuildPauseMenu(hubUi, a, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"), new Color(1f, 0.8f, 0.45f));
+            BuildOperatorDialogue(hubUi, operatorGo, panel, a);
             BuildEventSystem(systems);
 
             EditorSceneManager.SaveScene(scene, path);

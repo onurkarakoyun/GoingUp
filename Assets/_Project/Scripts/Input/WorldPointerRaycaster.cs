@@ -36,12 +36,12 @@ namespace Elevator.Input
 
         private void Update()
         {
-            SetHovered(FindUnderPointer());
+            SetHovered(WorldInteraction.IsLocked ? null : FindUnderPointer());
         }
 
         private void OnClick()
         {
-            if (Elevator.Core.Timing.GameTime.IsPaused) return;
+            if (Elevator.Core.Timing.GameTime.IsPaused || WorldInteraction.IsLocked) return;
             IWorldClickable target = FindUnderPointer();
             if (target != null && target.IsInteractable) target.OnPointerClick();
         }

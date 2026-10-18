@@ -451,6 +451,18 @@ namespace Elevator.EditorTools
             SetArray(weaponHud, "pips", pips);
             Set(weaponHud, "reloadFill", reloadFill);
 
+            // Floor clock (top-right)
+            Image clock = CreateImage(hud.transform, "FloorTimer", uiSprite, panelColor, false);
+            Anchor(clock.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(230f, 92f));
+            TextMeshProUGUI clockTitle = LocText(clock.transform, "Title", "ui.timer", "TIME", 22f, amber);
+            Anchor(clockTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(220f, 28f));
+            TextMeshProUGUI clockTime = CreateUiText(clock.transform, "Time", "00:00", 44f, new Color(0.95f, 0.9f, 0.82f));
+            Anchor(clockTime.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(220f, 52f));
+            var timer = clock.gameObject.AddComponent<FloorTimerHUD>();
+            Set(timer, "timeText", clockTime);
+            Set(timer, "playerDied", a.PlayerDied);
+            Set(timer, "reachedElevator", a.ReachedElevator);
+
             // Item toast (above the health bar)
             Image toast = CreateImage(hud.transform, "Item_Toast", uiSprite, new Color(0.05f, 0.045f, 0.04f, 0.88f), false);
             Anchor(toast.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(700f, 104f));
