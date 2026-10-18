@@ -45,6 +45,12 @@ namespace Elevator.EditorTools
             new Recipe(SoundId.MiniGameSpark, "sfx_minigame_spark", MiniGameSpark, 0.7f, 0.9f, 1.1f, 0.08f),
             new Recipe(SoundId.MiniGameComplete, "sfx_minigame_complete", MiniGameComplete, 0.75f),
             new Recipe(SoundId.EscapeSiren, "sfx_escape_siren", EscapeSiren, 0.6f),
+            new Recipe(SoundId.EnemyDeath, "sfx_enemy_death", EnemyDeath, 0.6f, 0.9f, 1.12f, 0.05f),
+            new Recipe(SoundId.EscapeSirenUrgent, "sfx_escape_siren_urgent", EscapeSirenUrgent, 0.65f),
+            new Recipe(SoundId.RoomClear, "sfx_room_clear", RoomClear, 0.7f),
+            new Recipe(SoundId.ItemPickup, "sfx_item_pickup", ItemPickup, 0.7f),
+            new Recipe(SoundId.WallCrack, "sfx_wall_crack", WallCrack, 0.75f, 0.9f, 1.1f, 0.06f),
+            new Recipe(SoundId.UiPause, "sfx_ui_pause", UiPause, 0.6f),
             new Recipe(SoundId.AmbIndustrialDrone, "amb_industrial_drone", IndustrialDrone, 0.55f, 1f, 1f, 0f)
         };
 
@@ -406,6 +412,107 @@ namespace Elevator.EditorTools
                 b[i] = lp;
             }
             return Finish(b, 0.85f);
+        }
+
+        private static float[] EnemyDeath()
+        {
+            // Crunchy burst: falling thump + crackle of debris.
+            var rng = new System.Random(31);
+            float[] b = Buf(0.45f);
+            AddThump(b, 0f, 220f, 45f, 0.09f, 1f);
+            float lp = 0f;
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = T(i);
+                lp = LowPassStep(lp, Noise(rng), 2600f);
+                float crackle = rng.NextDouble() < 0.02 * Mathf.Exp(-t / 0.15f) ? Noise(rng) : 0f;
+                b[i] += lp * Env(t, 0.001f, 0.07f) * 0.9f + crackle * 0.7f;
+            }
+            Crush(b, 2, 6);
+            return Finish(b, 0.85f);
+        }
+
+        private static float[] EscapeSirenUrgent()
+        {
+            // Faster, higher klaxon: four pulses per second, 2s seamless loop.
+            float[] b = Buf(2f);
+            float phase = 0f, lp = 0f;
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = T(i);
+                float local = t % 0.5f - 0.01f;
+                float s = 0f;
+                if (local >= 0f && local < 0.34f)
+                {
+                    float f = Mathf.Lerp(560f, 760f, Mathf.Clamp01(local / 0.2f));
+                    phase += TwoPi * f / SR;
+                    float env = Mathf.Clamp01(local / 0.008f) * Mathf.Clamp01((0.34f - local) / 0.04f);
+                    s = (Mathf.Sin(phase) + 0.45f * Mathf.Sin(phase * 3f) + 0.2f * Mathf.Sin(phase * 5f)) * env;
+                }
+                lp = LowPassStep(lp, (float)Math.Tanh(s * 2.2f), 2800f);
+                b[i] = lp;
+            }
+            return Finish(b, 0.85f);
+        }
+
+        private static float[] RoomClear()
+        {
+            // Heavy bolt unlatch + rising two-note chime.
+            var rng = new System.Random(32);
+            float[] b = Buf(1.1f);
+            AddImpact(b, 0f, rng, 0.8f, 300f, 900f, 0.03f, 0.08f, 5);
+            AddThump(b, 0f, 120f, 50f, 0.08f, 0.7f);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = T(i);
+                b[i] += Chime(t - 0.12f, 523f, 0.3f) * 0.45f + Chime(t - 0.26f, 784f, 0.5f) * 0.45f;
+            }
+            return Finish(b, 0.8f);
+        }
+
+        private static float[] ItemPickup()
+        {
+            // Quick ascending arpeggio.
+            float[] b = Buf(0.6f);
+            float[] notes = { 659f, 880f, 1175f };
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = T(i);
+                float s = 0f;
+                for (int n = 0; n < notes.Length; n++) s += Chime(t - n * 0.06f, notes[n], 0.18f + n * 0.08f);
+                b[i] = s;
+            }
+            return Finish(b, 0.8f);
+        }
+
+        private static float[] WallCrack()
+        {
+            // Stone crack: sharp noise transient + low knock + grit tail.
+            var rng = new System.Random(33);
+            float[] b = Buf(0.4f);
+            AddThump(b, 0f, 160f, 60f, 0.05f, 0.9f);
+            float lp = 0f;
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = T(i);
+                lp = LowPassStep(lp, Noise(rng), 3500f);
+                float grit = rng.NextDouble() < 0.04 * Mathf.Exp(-t / 0.1f) ? Noise(rng) * 0.6f : 0f;
+                b[i] += lp * Env(t, 0f, 0.02f) * 1.3f + grit;
+            }
+            LowPass(b, 5000f);
+            return Finish(b, 0.85f);
+        }
+
+        private static float[] UiPause()
+        {
+            // Soft descending two-tone.
+            float[] b = Buf(0.45f);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = T(i);
+                b[i] = Chime(t, 784f, 0.12f) * 0.6f + Chime(t - 0.08f, 523f, 0.2f) * 0.6f;
+            }
+            return Finish(b, 0.7f);
         }
 
         private static float[] IndustrialDrone()

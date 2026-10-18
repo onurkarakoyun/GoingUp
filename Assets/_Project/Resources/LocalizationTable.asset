@@ -945,3 +945,173 @@ MonoBehaviour:
     DefaultEn: Circle it following the gap in the spiral. Clear summoned chasers
       quickly. A charge into a wall ends the chain. Taking the repair part it drops
       starts a 2-minute escape.
+  - Key: minigame.fuse_panel.name
+    Tr: Sigorta Panosu
+    En: Fuse Panel
+    DefaultTr: Sigorta Panosu
+    DefaultEn: Fuse Panel
+  - Key: minigame.fuse_panel.steps
+    Tr: "Her yuvan\u0131n \xFCst\xFCnde istedi\u011Fi amper yazar. Alttaki tepsiden
+      bir sigortaya t\u0131klay\u0131p kald\u0131r, sonra do\u011Fru yuvaya t\u0131kla.
+      Yanl\u0131\u015F yuva k\u0131v\u0131lc\u0131m \xE7\u0131kar\u0131r ve sigorta
+      tepsiye geri d\xFC\u015Fer. Yerler her seferinde kar\u0131\u015F\u0131r."
+    En: Every socket is labelled with the amperage it needs. Click a fuse in the
+      tray to lift it, then click the matching socket. A wrong socket sparks and
+      drops the fuse back. Positions are shuffled every time.
+    DefaultTr: "Her yuvan\u0131n \xFCst\xFCnde istedi\u011Fi amper yazar. Alttaki
+      tepsiden bir sigortaya t\u0131klay\u0131p kald\u0131r, sonra do\u011Fru yuvaya
+      t\u0131kla. Yanl\u0131\u015F yuva k\u0131v\u0131lc\u0131m \xE7\u0131kar\u0131r
+      ve sigorta tepsiye geri d\xFC\u015Fer. Yerler her seferinde kar\u0131\u015F\u0131r."
+    DefaultEn: Every socket is labelled with the amperage it needs. Click a fuse
+      in the tray to lift it, then click the matching socket. A wrong socket sparks
+      and drops the fuse back. Positions are shuffled every time.
+  - Key: minigame.fuse_panel.reward
+    Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
+    En: Drops a random passive item. Unlocks the room doors.
+    DefaultTr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131
+      a\xE7\u0131l\u0131r."
+    DefaultEn: Drops a random passive item. Unlocks the room doors.
+  - Key: minigame.pipe_flow.name
+    Tr: "Boru Hatt\u0131"
+    En: Pipe Flow
+    DefaultTr: "Boru Hatt\u0131"
+    DefaultEn: Pipe Flow
+  - Key: minigame.pipe_flow.steps
+    Tr: "Su soldaki giri\u015Ften akar. Borulara t\u0131klayarak 90\xB0 \xE7evir
+      ve suyu sa\u011Fda yanan \xE7\u0131k\u0131\u015Fa ula\u015Ft\u0131r. Ba\u011Fl\u0131
+      borular maviye d\xF6ner. Her seferinde yeni bir d\xFCzen \xE7\u0131kar."
+    En: "Water enters on the left. Click pipes to turn them 90\xB0 and lead the water
+      to the lit outlet on the right. Connected pipes turn blue. A new layout every
+      time."
+    DefaultTr: "Su soldaki giri\u015Ften akar. Borulara t\u0131klayarak 90\xB0 \xE7evir
+      ve suyu sa\u011Fda yanan \xE7\u0131k\u0131\u015Fa ula\u015Ft\u0131r. Ba\u011Fl\u0131
+      borular maviye d\xF6ner. Her seferinde yeni bir d\xFCzen \xE7\u0131kar."
+    DefaultEn: "Water enters on the left. Click pipes to turn them 90\xB0 and lead
+      the water to the lit outlet on the right. Connected pipes turn blue. A new
+      layout every time."
+  - Key: minigame.pipe_flow.reward
+    Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
+    En: Drops a random passive item. Unlocks the room doors.
+    DefaultTr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131
+      a\xE7\u0131l\u0131r."
+    DefaultEn: Drops a random passive item. Unlocks the room doors.
+  - Key: ui.pause.title
+    Tr: DURAKLATILDI
+    En: PAUSED
+    DefaultTr: DURAKLATILDI
+    DefaultEn: PAUSED
+  - Key: ui.pause.resume
+    Tr: DEVAM ET
+    En: RESUME
+    DefaultTr: DEVAM ET
+    DefaultEn: RESUME
+  - Key: ui.pause.settings
+    Tr: AYARLAR
+    En: SETTINGS
+    DefaultTr: AYARLAR
+    DefaultEn: SETTINGS
+  - Key: ui.pause.menu
+    Tr: "ANA MEN\xDC"
+    En: MAIN MENU
+    DefaultTr: "ANA MEN\xDC"
+    DefaultEn: MAIN MENU
+  - Key: ui.pause.back
+    Tr: "GER\u0130"
+    En: BACK
+    DefaultTr: "GER\u0130"
+    DefaultEn: BACK
+  - Key: ui.pause.master
+    Tr: Ana Ses
+    En: Master
+    DefaultTr: Ana Ses
+    DefaultEn: Master
+  - Key: ui.pause.music
+    Tr: "M\xFCzik / Ortam"
+    En: Music / Ambience
+    DefaultTr: "M\xFCzik / Ortam"
+    DefaultEn: Music / Ambience
+  - Key: ui.pause.sfx
+    Tr: Efektler
+    En: Effects
+    DefaultTr: Efektler
+    DefaultEn: Effects
+  - Key: ui.pause.language
+    Tr: Dil
+    En: Language
+    DefaultTr: Dil
+    DefaultEn: Language
+  - Key: ui.pause.hint
+    Tr: "Esc: devam  \xB7  Tab: harita"
+    En: "Esc: resume  \xB7  Tab: map"
+    DefaultTr: "Esc: devam  \xB7  Tab: harita"
+    DefaultEn: "Esc: resume  \xB7  Tab: map"
+  - Key: ui.summary.dead
+    Tr: "\xD6LD\xDCN"
+    En: YOU DIED
+    DefaultTr: "\xD6LD\xDCN"
+    DefaultEn: YOU DIED
+  - Key: ui.summary.victory
+    Tr: "KA\xC7TIN"
+    En: ESCAPED
+    DefaultTr: "KA\xC7TIN"
+    DefaultEn: ESCAPED
+  - Key: ui.summary.floor
+    Tr: Kat
+    En: Floor
+    DefaultTr: Kat
+    DefaultEn: Floor
+  - Key: ui.summary.time
+    Tr: "S\xFCre"
+    En: Time
+    DefaultTr: "S\xFCre"
+    DefaultEn: Time
+  - Key: ui.summary.kills
+    Tr: "\xD6ld\xFCr\xFClen"
+    En: Kills
+    DefaultTr: "\xD6ld\xFCr\xFClen"
+    DefaultEn: Kills
+  - Key: ui.summary.weapon
+    Tr: Silah
+    En: Weapon
+    DefaultTr: Silah
+    DefaultEn: Weapon
+  - Key: ui.summary.cause
+    Tr: "\xD6l\xFCm sebebi"
+    En: Killed by
+    DefaultTr: "\xD6l\xFCm sebebi"
+    DefaultEn: Killed by
+  - Key: ui.summary.cause.escape
+    Tr: "Asans\xF6r sensiz gitti"
+    En: The elevator left without you
+    DefaultTr: "Asans\xF6r sensiz gitti"
+    DefaultEn: The elevator left without you
+  - Key: ui.summary.items
+    Tr: "TOPLANAN E\u015EYALAR"
+    En: ITEMS COLLECTED
+    DefaultTr: "TOPLANAN E\u015EYALAR"
+    DefaultEn: ITEMS COLLECTED
+  - Key: ui.summary.continue
+    Tr: DEVAM
+    En: CONTINUE
+    DefaultTr: DEVAM
+    DefaultEn: CONTINUE
+  - Key: ui.weapon.dps
+    Tr: Hasar/sn
+    En: DPS
+    DefaultTr: Hasar/sn
+    DefaultEn: DPS
+  - Key: ui.weapon.speed
+    Tr: "H\u0131z"
+    En: Speed
+    DefaultTr: "H\u0131z"
+    DefaultEn: Speed
+  - Key: ui.weapon.reach
+    Tr: Menzil
+    En: Reach
+    DefaultTr: Menzil
+    DefaultEn: Reach
+  - Key: ui.map.hint
+    Tr: TAB
+    En: TAB
+    DefaultTr: TAB
+    DefaultEn: TAB

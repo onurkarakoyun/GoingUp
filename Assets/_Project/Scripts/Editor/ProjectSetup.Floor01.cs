@@ -268,6 +268,7 @@ namespace Elevator.EditorTools
                 MapRoom ra = map.Find(link.A), rb = map.Find(link.B);
                 if (ra.Kind == MapRoomKind.Challenge || rb.Kind == MapRoomKind.Challenge) TintDoorFrame(door, new Color(1f, 0.5f, 0.15f));
                 if (ra.Kind == MapRoomKind.EndBoss || rb.Kind == MapRoomKind.EndBoss) TintDoorFrame(door, new Color(0.75f, 0.1f, 0.12f));
+                AddDoorIcons(door.transform, ra, rb, mid);
                 doorsByRoom[link.A].Add(door);
                 doorsByRoom[link.B].Add(door);
             }
@@ -289,7 +290,7 @@ namespace Elevator.EditorTools
 
                 ContinuousSpawner streamer = null;
                 WaveSpawner waves = null;
-                WorldMiniGameBase console = null;
+                ConsoleSlot console = null;
                 EnemyBase boss = null;
                 var reveal = new List<GameObject>();
 
@@ -305,9 +306,8 @@ namespace Elevator.EditorTools
                         if (r.Content == MapRoomContent.Console)
                         {
                             Vector2 pos = c + new Vector2(info.tier == 2 ? -3f : 0f, 1.6f);
-                            console = r.Console == "pressure_valve" ? BuildValveConsole(room.transform, pos, f)
-                                    : r.Console == "memory_relay" ? BuildMemoryConsole(room.transform, pos, f)
-                                    : BuildWireConsole(room.transform, pos, f);
+                            // Pool: the room picks a console at runtime (least used on the floor / in the run).
+                            console = BuildConsoleSlot(room.transform, pos, f);
                             streamer = CreateRoomSpawner(room.transform, c, $"SpawnTable_F1_Room{Mathf.Clamp(info.tier, 1, 3)}", f);
                         }
                         else
@@ -366,7 +366,8 @@ namespace Elevator.EditorTools
                 for (int i = 0; i < roomDoors.Count; i++) doorList.GetArrayElementAtIndex(i).objectReferenceValue = roomDoors[i];
                 so.FindProperty("spawner").objectReferenceValue = streamer;
                 so.FindProperty("waves").objectReferenceValue = waves;
-                so.FindProperty("miniGame").objectReferenceValue = console;
+                so.FindProperty("miniGame").objectReferenceValue = null;
+                so.FindProperty("consoleSlot").objectReferenceValue = console;
                 so.FindProperty("boss").objectReferenceValue = boss;
                 so.FindProperty("escapeSpawner").objectReferenceValue = escape;
                 SerializedProperty revealList = so.FindProperty("revealOnClear");
@@ -397,6 +398,8 @@ namespace Elevator.EditorTools
             BuildBossBar(ui, f.BossHealth);
             BuildSkillRewardModal(ui, f.A);
             MinimapHUD minimap = BuildMapHud(ui, map, f.A, out EscapeTimerHUD timer);
+            AddMinimapExpander(minimap, f.A);
+            BuildPolishUi(ui, f.A, withSummary: true);
             BuildEventSystem(systems);
 
             var numbers = new GameObject("DamageNumberSpawner").AddComponent<DamageNumberSpawner>();
@@ -417,6 +420,7 @@ namespace Elevator.EditorTools
             Set(escapeCtrl, "timeLeftChannel", f.A.EscapeTimeLeft);
             Set(escapeCtrl, "ambienceChannel", AudioSetup.AmbienceChannel);
             Set(escapeCtrl, "player", player.GetComponent<Health>());
+            WireEscapeAtmosphere(escapeCtrl, rig.GetComponentInChildren<Camera>().transform, f.A);
             var escSo = new SerializedObject(escapeCtrl);
             SerializedProperty roomList = escSo.FindProperty("rooms");
             roomList.arraySize = rooms.Count;
@@ -556,6 +560,10 @@ namespace Elevator.EditorTools
             var enemy = go.GetComponent<EnemyBase>();
             Set(enemy, "definition", Load<EnemyDefinitionSO>($"{DataEnemies}/{definition}.asset"));
             Set(go.GetComponent<Health>(), "healthChangedChannel", f.BossHealth);
+            var death = go.GetComponent<DestroyOnDeath>();
+            Set(death, "deathHitStop", 0.2f);
+            Set(death, "deathSlowSeconds", 0.9f);
+            Set(death, "deathPopScale", 1.45f);
             go.SetActive(false);
             return enemy;
         }
@@ -608,8 +616,10 @@ namespace Elevator.EditorTools
             arr.arraySize = cracks.Count;
             for (int i = 0; i < cracks.Count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = cracks[i];
             so.ApplyModifiedPropertiesWithoutUndo();
-            AudioSetup.SetCue(cw, "hitSound", SoundId.HitEnemy);
+            AudioSetup.SetCue(cw, "hitSound", SoundId.WallCrack);
             AudioSetup.SetCue(cw, "breakSound", SoundId.GrateDoor);
+            Set(cw, "hitVfx", Load<GameObject>(VfxDustPuffPath));
+            Set(cw, "breakVfx", Load<GameObject>(VfxDustBurstPath));
         }
 
         // ---------------- special rooms
@@ -673,12 +683,13 @@ namespace Elevator.EditorTools
                 icon.sortingOrder = 8;
                 var labelGo = new GameObject("Label");
                 labelGo.transform.SetParent(plinth.transform, false);
-                labelGo.transform.localPosition = new Vector3(0f, -1.1f, 0f);
+                labelGo.transform.localPosition = new Vector3(0f, -0.8f, 0f);
                 var label = labelGo.AddComponent<TextMeshPro>();
                 label.fontSize = 3f;
-                label.alignment = TextAlignmentOptions.Center;
+                label.alignment = TextAlignmentOptions.Top;
                 label.color = new Color(0.85f, 0.95f, 1f);
-                label.rectTransform.sizeDelta = new Vector2(3.6f, 0.8f);
+                label.rectTransform.pivot = new Vector2(0.5f, 1f);
+                label.rectTransform.sizeDelta = new Vector2(3.8f, 2.4f);
                 label.sortingOrder = 8;
                 var col = plinth.AddComponent<CircleCollider2D>();
                 col.isTrigger = true;

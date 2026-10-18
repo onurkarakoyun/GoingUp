@@ -8,6 +8,7 @@ namespace Elevator.Core.Audio
         // UI / menu
         UiHover = 10,
         UiClick = 11,
+        UiPause = 16,
         ElevatorDing = 12,
         GrateDoor = 13,
         ElevatorRumble = 14,
@@ -16,6 +17,7 @@ namespace Elevator.Core.Audio
         // Combat
         Shoot = 30,
         HitEnemy = 31,
+        EnemyDeath = 35,
         PlayerHurt = 32,
         SwordSwing = 33,
         SwordParry = 34,
@@ -27,6 +29,10 @@ namespace Elevator.Core.Audio
 
         // Floor events
         EscapeSiren = 70,
+        EscapeSirenUrgent = 71,
+        RoomClear = 72,
+        ItemPickup = 73,
+        WallCrack = 74,
 
         // Ambience
         AmbIndustrialDrone = 100

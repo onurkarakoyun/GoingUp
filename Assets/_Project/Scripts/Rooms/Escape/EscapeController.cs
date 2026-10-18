@@ -27,10 +27,21 @@ namespace Elevator.Rooms
         [SerializeField] private Health player;
         [SerializeField] private List<RoomController> rooms = new List<RoomController>();
 
+        [Header("Atmosphere")]
+        [Tooltip("Enabled while escaping (falling dust under the camera).")]
+        [SerializeField] private GameObject escapeVfx;
+        [Tooltip("Below this many seconds the siren switches to the fast klaxon.")]
+        [SerializeField, Min(0f)] private float urgentSeconds = 20f;
+        [SerializeField] private CameraShakeChannelSO cameraShake;
+        [SerializeField] private CameraShakeRequest rumble = new CameraShakeRequest(0.35f, 0.12f);
+        [SerializeField] private Vector2 rumbleInterval = new Vector2(3f, 6f);
+
         private bool _running;
         private bool _finished;
         private float _endsAt;
         private RoomController _infested;
+        private bool _urgent;
+        private float _nextRumble;
 
         public bool IsRunning => _running;
         public float TimeLeft => _running ? Mathf.Max(0f, _endsAt - Time.time) : 0f;
@@ -75,6 +86,9 @@ namespace Elevator.Rooms
 
             foreach (RoomController room in rooms) if (room != null) room.EnterEscapeMode();
             if (ambienceChannel != null) ambienceChannel.Raise(SoundId.EscapeSiren);
+            if (escapeVfx != null) escapeVfx.SetActive(true);
+            _urgent = false;
+            _nextRumble = Time.time + 1f;
             Started?.Invoke();
 
             // Infest the room the player is standing in right now.
@@ -86,10 +100,22 @@ namespace Elevator.Rooms
             if (!_running) return;
             float left = TimeLeft;
             if (timeLeftChannel != null) timeLeftChannel.Raise(left);
+
+            if (!_urgent && left <= urgentSeconds)
+            {
+                _urgent = true;
+                if (ambienceChannel != null) ambienceChannel.Raise(SoundId.EscapeSirenUrgent);
+            }
+            if (cameraShake != null && Time.time >= _nextRumble)
+            {
+                cameraShake.Raise(rumble);
+                float k = _urgent ? 0.5f : 1f;
+                _nextRumble = Time.time + UnityEngine.Random.Range(rumbleInterval.x, rumbleInterval.y) * k;
+            }
             if (left > 0f) return;
 
+            if (player != null) player.Kill(); // before Finish: the run summary still sees 0s left
             Finish(success: false);
-            if (player != null) player.Kill();
         }
 
         public void Finish(bool success)
@@ -98,6 +124,7 @@ namespace Elevator.Rooms
             _running = false;
             _finished = true;
             if (_infested != null) _infested.SetInfested(false);
+            if (escapeVfx != null) escapeVfx.SetActive(false);
             if (ambienceChannel != null) ambienceChannel.Raise(SoundId.None);
             if (timeLeftChannel != null) timeLeftChannel.Raise(-1f);
         }

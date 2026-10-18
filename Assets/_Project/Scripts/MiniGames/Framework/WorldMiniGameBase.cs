@@ -110,6 +110,7 @@ namespace Elevator.MiniGames
         {
             if (statusLight == null) return;
             _lightPulse?.Kill();
+            statusLight.DOKill(); // a mistake flash must not paint over the new state
             statusLight.color = color;
             if (!pulse) return;
             Color dim = color * 0.45f;

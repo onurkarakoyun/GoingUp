@@ -84,5 +84,43 @@ namespace Elevator.Player
         [Tooltip("Shots per second at base attack speed.")]
         [Min(0.1f)] public float ShotsPerSecond = 1.6f;
         [Range(0f, 1f)] public float MoveSpeedScaleWhileFiring = 0.8f;
+
+        // ------------------------------------------------------------------ comparison stats
+
+        /// <summary>Average damage per second while attacking non-stop (base stats).</summary>
+        public float DamagePerSecond
+        {
+            get
+            {
+                if (Kind == WeaponKind.Ranged) return ProjectileData != null ? ProjectileData.Damage * ShotsPerSecond : 0f;
+                float dmg = 0f, time = 0f;
+                foreach (MeleeStrike s in Strikes) { dmg += s.Damage; time += s.Windup + s.Active + s.Recovery; }
+                return time > 0f ? dmg / time : 0f;
+            }
+        }
+
+        /// <summary>Attacks per second.</summary>
+        public float AttackSpeed
+        {
+            get
+            {
+                if (Kind == WeaponKind.Ranged) return ShotsPerSecond;
+                float time = 0f;
+                foreach (MeleeStrike s in Strikes) time += s.Windup + s.Active + s.Recovery;
+                return time > 0f ? Strikes.Length / time : 0f;
+            }
+        }
+
+        /// <summary>How far it hits, in world units.</summary>
+        public float Reach
+        {
+            get
+            {
+                if (Kind == WeaponKind.Ranged) return ProjectileData != null ? ProjectileData.Speed * ProjectileData.Lifetime : 0f;
+                float r = 0f;
+                foreach (MeleeStrike s in Strikes) r = Mathf.Max(r, s.Range + (s.Thrust ? s.ThrustReach : 0f));
+                return r;
+            }
+        }
     }
 }

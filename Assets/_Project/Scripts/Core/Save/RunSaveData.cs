@@ -30,6 +30,10 @@ namespace Elevator.Core.Save
         public List<string> SkillIds = new List<string>();
         public List<string> UsedMiniGameIds = new List<string>();
 
+        /// <summary>Run statistics for the summary screen.</summary>
+        public int Kills;
+        public float PlaySeconds;
+
         public RunSaveData Clone()
         {
             return new RunSaveData
@@ -44,7 +48,9 @@ namespace Elevator.Core.Save
                 PassiveItemIds = new List<string>(PassiveItemIds),
                 RepairItemIds = new List<string>(RepairItemIds),
                 SkillIds = new List<string>(SkillIds),
-                UsedMiniGameIds = new List<string>(UsedMiniGameIds)
+                UsedMiniGameIds = new List<string>(UsedMiniGameIds),
+                Kills = Kills,
+                PlaySeconds = PlaySeconds
             };
         }
     }

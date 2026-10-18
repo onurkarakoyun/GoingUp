@@ -25,6 +25,7 @@ namespace Elevator.Input
         private InputAction _skillControl;
         private InputAction _skillUtility;
         private InputAction _pause;
+        private InputAction _map;
 
         /// <summary>WASD / left stick, already normalised to max length 1.</summary>
         public Vector2 Move => _move != null ? Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f) : Vector2.zero;
@@ -37,6 +38,9 @@ namespace Elevator.Input
 
         /// <summary>Pointer position in screen pixels.</summary>
         public Vector2 PointerScreenPosition => _point != null ? _point.ReadValue<Vector2>() : Vector2.zero;
+
+        /// <summary>True while the full map key (Tab / Select) is held.</summary>
+        public bool MapHeld => _map != null && _map.IsPressed();
 
         public event Action<SkillSlot> SkillPressed;
         public event Action PausePressed;
@@ -88,6 +92,7 @@ namespace Elevator.Input
             _skillControl = _gameplay.FindAction("SkillControl", true);
             _skillUtility = _gameplay.FindAction("SkillUtility", true);
             _pause = _gameplay.FindAction("Pause", true);
+            _map = _gameplay.FindAction("Map", false);
 
             _skillMobility.performed += OnSkillMobility;
             _skillControl.performed += OnSkillControl;

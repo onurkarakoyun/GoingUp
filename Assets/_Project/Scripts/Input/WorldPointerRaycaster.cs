@@ -41,6 +41,7 @@ namespace Elevator.Input
 
         private void OnClick()
         {
+            if (Elevator.Core.Timing.GameTime.IsPaused) return;
             IWorldClickable target = FindUnderPointer();
             if (target != null && target.IsInteractable) target.OnPointerClick();
         }

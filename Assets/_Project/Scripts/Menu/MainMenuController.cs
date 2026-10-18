@@ -115,7 +115,7 @@ namespace Elevator.Menu
 
         private void Start()
         {
-            Time.timeScale = 1f;
+            Elevator.Core.Timing.GameTime.ResetAll();
             RefreshAvailability();
         }
 

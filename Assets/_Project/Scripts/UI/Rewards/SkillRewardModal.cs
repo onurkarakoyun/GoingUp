@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using Elevator.Core.Events;
+using Elevator.Core.Timing;
 using Elevator.Input;
 using Elevator.Skills;
 using TMPro;
@@ -36,7 +37,6 @@ namespace Elevator.UI
         private CanvasGroup _group;
         private SkillData _pending;
         private bool _open;
-        private float _previousTimeScale = 1f;
 
         public bool IsOpen => _open;
 
@@ -92,8 +92,7 @@ namespace Elevator.UI
             }
 
             if (confirmPanel != null) confirmPanel.SetActive(false);
-            _previousTimeScale = Time.timeScale;
-            Time.timeScale = 0f;
+            GameTime.Pause(this);
             if (input != null) input.DisableGameplay();
             SetVisible(true, instant: false);
         }
@@ -103,7 +102,7 @@ namespace Elevator.UI
             if (!_open) return;
             _open = false;
             _pending = null;
-            Time.timeScale = _previousTimeScale <= 0f ? 1f : _previousTimeScale;
+            GameTime.Resume(this);
             if (input != null) input.EnableGameplay();
             SetVisible(false, instant: false);
         }

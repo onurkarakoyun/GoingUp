@@ -1,4 +1,6 @@
 using DG.Tweening;
+using Elevator.Core.Audio;
+using Elevator.Core.Timing;
 using UnityEngine;
 
 namespace Elevator.Combat
@@ -12,6 +14,12 @@ namespace Elevator.Combat
         [Tooltip("Optional particle burst spawned at the death position.")]
         [SerializeField] private GameObject deathVfxPrefab;
         [SerializeField, Min(0f)] private float vfxLifetime = 1.5f;
+        [SerializeField] private SoundCue deathSound;
+        [Tooltip("Real-time freeze on death (bosses: longer).")]
+        [SerializeField, Min(0f)] private float deathHitStop = 0.05f;
+        [Tooltip("Optional slow motion after the freeze (0 = none).")]
+        [SerializeField, Min(0f)] private float deathSlowSeconds;
+        [SerializeField, Min(0f)] private float deathPopScale = 1.25f;
 
         private Health _health;
 
@@ -34,9 +42,21 @@ namespace Elevator.Combat
                 Destroy(vfx, vfxLifetime);
             }
 
+            deathSound.Play();
+            GameTime.HitStop(deathHitStop);
+            if (deathSlowSeconds > 0f) GameTime.SlowMotion(0.35f, deathHitStop + deathSlowSeconds);
+
+            // Flash white, pop, then implode.
+            foreach (SpriteRenderer sr in visual.GetComponentsInChildren<SpriteRenderer>())
+            {
+                sr.DOKill();
+                sr.color = new Color(1f, 1f, 1f, sr.color.a);
+            }
             visual.DOKill();
-            visual.DOScale(Vector3.zero, implodeDuration)
-                .SetEase(Ease.InBack)
+            Vector3 baseScale = visual.localScale;
+            DOTween.Sequence()
+                .Append(visual.DOScale(baseScale * deathPopScale, 0.06f).SetEase(Ease.OutQuad))
+                .Append(visual.DOScale(Vector3.zero, implodeDuration).SetEase(Ease.InBack))
                 .SetLink(gameObject)
                 .OnComplete(() => Destroy(gameObject));
         }

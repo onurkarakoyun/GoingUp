@@ -61,7 +61,9 @@ namespace Elevator.EditorTools
             {
                 MiniGameInfo("wire_match", PaintIcon("Icon_Console_Wires", PaintWireConsole)),
                 MiniGameInfo("pressure_valve", PaintIcon("Icon_Console_Valve", PaintValveConsole)),
-                MiniGameInfo("memory_relay", PaintIcon("Icon_Console_Memory", PaintMemoryConsole))
+                MiniGameInfo("memory_relay", PaintIcon("Icon_Console_Memory", PaintMemoryConsole)),
+                MiniGameInfo("fuse_panel", PaintIcon("Icon_Console_Fuses", PaintFuseConsoleIcon)),
+                MiniGameInfo("pipe_flow", PaintIcon("Icon_Console_Pipes", PaintPipeConsoleIcon))
             };
 
             // Threats
@@ -292,6 +294,34 @@ namespace Elevator.EditorTools
                 c.Box(x, y, x + 34f, y + 34f, 6f, colors[i] * (i == 1 ? 1.15f : 0.6f));
             }
             c.Ring(85f, 85f, 22f, 3f, new Color(1f, 1f, 0.85f, 0.8f));
+        }
+
+        private static void PaintFuseConsoleIcon(IconCanvas c)
+        {
+            ConsolePlate(c);
+            Color[] bands = { new Color(0.95f, 0.8f, 0.25f), WarningRed, IconWireBlue, new Color(0.35f, 0.85f, 0.4f) };
+            for (int i = 0; i < 4; i++)
+            {
+                float x = 26f + i * 22f;
+                c.Box(x - 8f, 62f, x + 8f, 100f, 3f, IconDark);
+                if (i == 2) continue; // one empty socket
+                float y = i == 1 ? 30f : 66f; // one fuse still in the tray
+                c.Box(x - 6f, y, x + 6f, y + 30f, 3f, new Color(0.92f, 0.88f, 0.8f));
+                c.Box(x - 6f, y + 12f, x + 6f, y + 18f, 1f, bands[i]);
+            }
+        }
+
+        private static void PaintPipeConsoleIcon(IconCanvas c)
+        {
+            ConsolePlate(c);
+            var water = new Color(0.35f, 0.8f, 1f);
+            var dry = new Color(0.55f, 0.55f, 0.6f);
+            c.Line(18, 64, 64, 64, 12, water);
+            c.Line(64, 64, 64, 96, 12, water);
+            c.Line(64, 96, 110, 96, 12, water);
+            c.Line(30, 32, 98, 32, 12, dry);
+            c.Circle(64, 64, 6, water);
+            c.Circle(64, 96, 6, water);
         }
 
         private static void PaintRepairPlate(IconCanvas c, bool red)

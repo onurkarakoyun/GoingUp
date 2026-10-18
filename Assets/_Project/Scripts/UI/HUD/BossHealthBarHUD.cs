@@ -12,6 +12,8 @@ namespace Elevator.UI
     public sealed class BossHealthBarHUD : MonoBehaviour
     {
         [SerializeField] private HealthChangedChannelSO channel;
+        [Tooltip("Boss id raised by the boss room when the fight starts.")]
+        [SerializeField] private Elevator.Core.Events.StringEventChannelSO bossIntroChannel;
         [SerializeField] private Image fill;
         [SerializeField] private Image chip;
         [SerializeField] private TMP_Text nameLabel;
@@ -21,6 +23,7 @@ namespace Elevator.UI
         private CanvasGroup _group;
         private bool _visible;
         private Tween _chipTween;
+        private string _bossId;
 
         private void Awake()
         {
@@ -32,11 +35,28 @@ namespace Elevator.UI
         private void OnEnable()
         {
             if (channel != null) channel.Raised += OnHealthChanged;
+            if (bossIntroChannel != null) bossIntroChannel.Raised += OnBossIntro;
+            Loc.LanguageChanged += RefreshName;
         }
 
         private void OnDisable()
         {
             if (channel != null) channel.Raised -= OnHealthChanged;
+            if (bossIntroChannel != null) bossIntroChannel.Raised -= OnBossIntro;
+            Loc.LanguageChanged -= RefreshName;
+        }
+
+        private void OnBossIntro(string id)
+        {
+            _bossId = id;
+            RefreshName();
+        }
+
+        private void RefreshName()
+        {
+            if (nameLabel == null || string.IsNullOrEmpty(_bossId)) return;
+            var culture = new System.Globalization.CultureInfo(Loc.Language == Core.Settings.GameLanguage.Turkish ? "tr-TR" : "en-US");
+            nameLabel.text = Loc.Get($"threat.{_bossId}.name", bossName).ToUpper(culture);
         }
 
         private void OnHealthChanged(HealthChangedArgs args)
@@ -47,13 +67,12 @@ namespace Elevator.UI
                 _group.DOKill();
                 _group.DOFadeCompat(1f, 0.4f);
                 fill.fillAmount = chip.fillAmount = 1f;
-                // Enemies are named "Enemy_<id>": show the localized threat name.
-                if (nameLabel != null && args.Source != null)
+                // The boss room names the fight; without it fall back to the health source ("Enemy_<id>").
+                if (bossIntroChannel == null && args.Source != null)
                 {
-                    string id = args.Source.name.StartsWith("Enemy_") ? args.Source.name.Substring(6) : args.Source.name;
-                    nameLabel.text = Loc.Get($"threat.{id}.name", bossName).ToUpper(
-                        new System.Globalization.CultureInfo(Loc.Language == Core.Settings.GameLanguage.Turkish ? "tr-TR" : "en-US"));
+                    _bossId = args.Source.name.StartsWith("Enemy_") ? args.Source.name.Substring(6) : args.Source.name;
                 }
+                RefreshName();
             }
 
             fill.fillAmount = args.Normalized;

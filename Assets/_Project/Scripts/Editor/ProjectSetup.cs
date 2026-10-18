@@ -44,7 +44,16 @@ namespace Elevator.EditorTools
         private const string ButtonBell = "dügme_7";
 
         [MenuItem("Elevator/Setup/Build All")]
-        public static void BuildAll()
+        public static void BuildAll() => Build(rebuildScenes: true);
+
+        /// <summary>
+        /// Same as Build All for assets/prefabs, but scenes that already exist are kept as they
+        /// are (your manual scene edits survive). Only missing scenes are generated.
+        /// </summary>
+        [MenuItem("Elevator/Setup/Build Missing (keep existing scenes)")]
+        public static void BuildMissing() => Build(rebuildScenes: false);
+
+        private static void Build(bool rebuildScenes)
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -68,6 +77,7 @@ namespace Elevator.EditorTools
             AudioSetup.Ensure(); // sound channels must exist before prefabs/scenes wire their cues
             WeaponSetup.Ensure();
             CreateTearPrefab(a.TearData);
+            CreatePolishAssets();
             CreateEnemyAssetsAndPrefabs();
             CreateHubAssets();
             CreateItemAssets();
@@ -80,12 +90,22 @@ namespace Elevator.EditorTools
             ConfigureFlow();
             AssetDatabase.SaveAssets();
 
-            string bootstrap = BuildBootstrapScene();
-            string sandbox = CreateSandboxScene();
-            string hub = BuildHubScene();
-            string floor01 = BuildFloor01Scene();
-            string practice = BuildPracticeScene();
-            string mainMenu = BuildMainMenuScene();
+            string Scene(string name, System.Func<string> build)
+            {
+                string existing = ScenesDir + "/" + name + ".unity";
+                if (!rebuildScenes && File.Exists(existing))
+                {
+                    Debug.Log($"[Elevator] Kept existing scene {name}.");
+                    return existing;
+                }
+                return build();
+            }
+            string bootstrap = Scene("Bootstrap", BuildBootstrapScene);
+            string sandbox = Scene("Sandbox_Player", CreateSandboxScene);
+            string hub = Scene("ElevatorHub", BuildHubScene);
+            string floor01 = Scene("Floor_01", BuildFloor01Scene);
+            string practice = Scene("Floor_M1_Practice", BuildPracticeScene);
+            string mainMenu = Scene("MainMenu", BuildMainMenuScene);
 
             EditorBuildSettings.scenes = new[]
             {
@@ -99,7 +119,8 @@ namespace Elevator.EditorTools
 
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(bootstrap, OpenSceneMode.Single);
-            Debug.Log("[Elevator] Build All complete. Open Bootstrap and press Play.");
+            Debug.Log(rebuildScenes ? "[Elevator] Build All complete. Open Bootstrap and press Play."
+                                    : "[Elevator] Build Missing complete (existing scenes kept).");
         }
 
         // =============================================================== flow config
@@ -110,6 +131,7 @@ namespace Elevator.EditorTools
             var so = new SerializedObject(config);
             so.FindProperty("homeState").enumValueIndex = (int)HomeState.MainMenu;
             so.FindProperty("mainMenuScene").stringValue = "MainMenu";
+            so.FindProperty("gameOverDelaySeconds").floatValue = 30f; // summary screen; CONTINUE skips
 
             var entries = new List<(int, string)>
             {
@@ -193,6 +215,8 @@ namespace Elevator.EditorTools
                 var death = go.AddComponent<DestroyOnDeath>();
                 Set(death, "visual", go.transform);
                 Set(death, "deathVfxPrefab", deathVfx);
+                Set(death, "deathHitStop", 0.035f);
+                AudioSetup.SetCue(death, "deathSound", SoundId.EnemyDeath);
 
                 var motor = go.AddComponent<EnemyMotor2D>();
                 SetLayerMask(motor, "obstacleMask", obstacles);
@@ -397,6 +421,8 @@ namespace Elevator.EditorTools
             Set(flow, "reachedElevator", a.ReachedElevator);
             Set(flow, "finalBossDefeated", a.FinalBossDefeated);
             Set(flow, "playerDied", a.PlayerDied);
+            Set(flow, "homeRequested", a.HomeRequested);
+            Set(flow, "runEndContinue", a.RunEndContinue);
             Set(flow, "gameStateChanged", a.GameStateChanged);
 
             EditorSceneManager.SaveScene(scene, path);
@@ -484,6 +510,11 @@ namespace Elevator.EditorTools
             AudioSetup.SetCue(controller, "dingSound", SoundId.ElevatorDing);
             AudioSetup.SetCue(controller, "rumbleSound", SoundId.ElevatorRumble);
             AudioSetup.AddSceneAmbience(systems, SoundId.AmbIndustrialDrone);
+
+            // Esc pause menu (settings / main menu) in the hub too.
+            Transform hubUi = new GameObject("--- UI").transform;
+            BuildPauseMenu(hubUi, a, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"), new Color(1f, 0.8f, 0.45f));
+            BuildEventSystem(systems);
 
             EditorSceneManager.SaveScene(scene, path);
             EditorSceneManager.CloseScene(scene, true);
@@ -934,6 +965,8 @@ namespace Elevator.EditorTools
             Set(room, "roomId", id);
             Set(room, "type", type);
             Set(room, "roomEnteredChannel", f.RoomEntered);
+            Set(room, "bossIntroChannel", f.A.BossIntro);
+            AddRoomClearFeedback(room);
             return room;
         }
 
@@ -1352,6 +1385,7 @@ namespace Elevator.EditorTools
             Set(hud, "fill", fill);
             Set(hud, "chip", chip);
             Set(hud, "nameLabel", name);
+            Set(hud, "bossIntroChannel", AssetDatabase.LoadAssetAtPath<StringEventChannelSO>(DataEvents + "/BossIntro.asset"));
         }
 
         private static void BuildSkillRewardModal(Transform ui, Assets a)
@@ -1684,6 +1718,8 @@ namespace Elevator.EditorTools
             player.transform.position = new Vector2(0f, -0.5f);
             BuildCamera(cameras, a, player.transform);
             BuildHud(ui, a);
+            BuildPolishUi(ui, a, withSummary: true);
+            if (Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null) BuildEventSystem(systems);
 
             var numbers = new GameObject("DamageNumberSpawner").AddComponent<DamageNumberSpawner>();
             numbers.transform.SetParent(systems, false);

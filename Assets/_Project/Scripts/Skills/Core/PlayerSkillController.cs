@@ -72,6 +72,7 @@ namespace Elevator.Skills
 
         private void OnSkillPressed(SkillSlot slot)
         {
+            if (Elevator.Core.Timing.GameTime.IsPaused) return;
             int i = (int)slot;
             SkillData skill = _slots[i];
             if (skill == null || Time.time < _cooldownUntil[i]) return;

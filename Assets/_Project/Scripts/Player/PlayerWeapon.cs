@@ -5,6 +5,7 @@ using Elevator.Combat;
 using Elevator.Core.Audio;
 using Elevator.Core.Events;
 using Elevator.Core.Save;
+using Elevator.Core.Timing;
 using Elevator.Input;
 using UnityEngine;
 
@@ -48,6 +49,15 @@ namespace Elevator.Player
         [SerializeField] private SoundCue shootSound;
         [SerializeField] private CameraShakeChannelSO cameraShake;
         [SerializeField] private CameraShakeRequest finisherShake = new CameraShakeRequest(0.12f, 0.12f);
+        [Tooltip("Real-time freeze when a strike lands (finisher = last strike of the combo).")]
+        [SerializeField, Min(0f)] private float hitStop = 0.045f;
+        [SerializeField, Min(0f)] private float finisherHitStop = 0.1f;
+        [SerializeField, Range(0.05f, 1f)] private float parrySlowScale = 0.3f;
+        [SerializeField, Min(0f)] private float parrySlowSeconds = 0.22f;
+        [SerializeField] private GameObject parryVfx;
+        [SerializeField] private WeaponHudChannelSO hudChannel;
+        [Tooltip("Finisher trail size multiplier.")]
+        [SerializeField, Min(1f)] private float finisherTrailScale = 1.3f;
 
         private PlayerStatManager _statManager;
         private PlayerMotor2D _motor;
@@ -74,10 +84,18 @@ namespace Elevator.Player
         public bool IsAttacking => _phase != Phase.Idle || Time.time - _lastAttackTime < 0.25f;
         public int ComboStep => _step;
 
+        /// <summary>Last strike of the current combo.</summary>
+        public bool IsFinisher => _weapon != null && _weapon.Strikes.Length > 1 && _step >= _weapon.Strikes.Length;
+
+        /// <summary>Extra outgoing damage factor (debug cheats).</summary>
+        public float ExtraDamageScale { get; set; } = 1f;
+
         public event Action<WeaponDataSO> WeaponChanged;
+        /// <summary>A strike started: (combo step 1-based, strikes in combo).</summary>
+        public event Action<int, int> StrikeStarted;
 
         private float AttackRate => _statManager != null ? _statManager.AttackRate : stats.AttackRate;
-        private float DamageMultiplier => _statManager != null ? _statManager.DamageMultiplier : stats.DamageMultiplier;
+        private float DamageMultiplier => (_statManager != null ? _statManager.DamageMultiplier : stats.DamageMultiplier) * ExtraDamageScale;
 
         private void Awake()
         {
@@ -135,13 +153,21 @@ namespace Elevator.Player
                 weaponPivot.DOPunchScale(Vector3.one * 0.35f, 0.3f, 6, 0.5f).SetLink(gameObject);
             }
             WeaponChanged?.Invoke(weapon);
+            RaiseHud(0f);
+        }
+
+        private void RaiseHud(float cooldown)
+        {
+            if (hudChannel == null || _weapon == null) return;
+            hudChannel.Raise(new WeaponHudInfo(_weapon.Id, _weapon.DisplayName, _weapon.Icon != null ? _weapon.Icon : _weapon.HeldSprite,
+                _weapon.Kind == WeaponKind.Ranged, _step, _weapon.Strikes.Length, cooldown));
         }
 
         // ------------------------------------------------------------------ update
 
         private void Update()
         {
-            if (_weapon == null) return;
+            if (_weapon == null || GameTime.IsPaused) return;
             bool pressed = TryGetAttackDirection(out Vector2 direction);
 
             if (_weapon.Kind == WeaponKind.Ranged)
@@ -155,6 +181,11 @@ namespace Elevator.Player
 
             if (_phase == Phase.Idle)
             {
+                if (_step > 0 && Time.time > _comboExpires)
+                {
+                    _step = 0; // combo window ran out
+                    RaiseHud(0f);
+                }
                 if (_motor != null && _motor.LastMoveDirection.sqrMagnitude > 0.01f) Facing = _motor.LastMoveDirection;
                 if (pressed)
                 {
@@ -189,7 +220,11 @@ namespace Elevator.Player
                     }
                     else
                     {
-                        if (_step >= _weapon.Strikes.Length) _step = 0;
+                        if (_step >= _weapon.Strikes.Length)
+                        {
+                            _step = 0;
+                            RaiseHud(0f);
+                        }
                         _comboExpires = Time.time + _weapon.ComboWindow;
                     }
                     break;
@@ -212,6 +247,7 @@ namespace Elevator.Player
                     shootSound.Play();
                     float rate = _weapon.ShotsPerSecond * AttackRate / Mathf.Max(0.1f, stats.AttackRate);
                     _nextShot = Time.time + 1f / Mathf.Max(0.1f, rate);
+                    RaiseHud(1f / Mathf.Max(0.1f, rate));
                     if (weaponHolder != null)
                     {
                         weaponHolder.DOComplete();
@@ -253,6 +289,8 @@ namespace Elevator.Player
             EnterPhase(Phase.Windup, _strike.Windup);
             PlaySwingVisual();
             swingSound.Play();
+            StrikeStarted?.Invoke(_step, _weapon.Strikes.Length);
+            RaiseHud(0f);
 
             if (_strike.LungeSpeed > 0f && _motor != null && !_motor.IsDashing)
             {
@@ -295,8 +333,10 @@ namespace Elevator.Player
                 {
                     if (_weapon.CanParry && projectile.IsActive && projectile.Faction != Faction.Player)
                     {
+                        if (parryVfx != null) Destroy(Instantiate(parryVfx, other.transform.position, Quaternion.identity), 1.5f);
                         projectile.Cancel();
                         parrySound.Play();
+                        GameTime.SlowMotion(parrySlowScale, parrySlowSeconds);
                     }
                     continue;
                 }
@@ -313,7 +353,9 @@ namespace Elevator.Player
                 }
             }
 
-            if (landed && _strike.ShakeOnHit && cameraShake != null) cameraShake.Raise(finisherShake);
+            if (!landed) return;
+            if (_strike.ShakeOnHit && cameraShake != null) cameraShake.Raise(finisherShake);
+            GameTime.HitStop(IsFinisher ? finisherHitStop : hitStop);
         }
 
         private static IDamageable FindDamageable(Collider2D other)
@@ -387,7 +429,7 @@ namespace Elevator.Player
                         .Append(weaponHolder.DOLocalMove(rest, _strike.Recovery * _timeScale).SetEase(Ease.InQuad))
                         .SetLink(gameObject);
                 }
-                FlashTrail(thrustRenderer, aim, _strike.Range, total + 0.06f);
+                FlashTrail(thrustRenderer, aim, _strike.Range * TrailScale, total + 0.06f);
             }
             else
             {
@@ -396,10 +438,12 @@ namespace Elevator.Player
                 _swingTween = DOTween.To(() => from, a => weaponPivot.localRotation = Quaternion.Euler(0f, 0f, a), to, total)
                     .SetEase(Ease.OutCubic).SetLink(gameObject);
                 // Mirror the crescent for back-swings so the trail follows the blade.
-                FlashTrail(slashRenderer, aim, _strike.Range, total + 0.08f, _strike.SwingTo > _strike.SwingFrom,
+                FlashTrail(slashRenderer, aim, _strike.Range * TrailScale, total + 0.08f, _strike.SwingTo > _strike.SwingFrom,
                            _strike.ArcDegrees / 130f);
             }
         }
+
+        private float TrailScale => IsFinisher ? finisherTrailScale : 1f;
 
         private void FlashTrail(SpriteRenderer trail, float angle, float range, float duration, bool mirror = false, float widthScale = 1f)
         {
@@ -410,6 +454,7 @@ namespace Elevator.Player
             float y = range * Mathf.Clamp(widthScale, 0.6f, 1.6f);
             trail.transform.localScale = new Vector3(range, mirror ? -y : y, 1f);
             Color c0 = _weapon.TrailColor;
+            if (IsFinisher) c0 = Color.Lerp(c0, Color.white, 0.45f);
             trail.color = c0;
             DOTween.To(() => trail.color, c => trail.color = c, new Color(c0.r, c0.g, c0.b, 0f), duration)
                 .SetEase(Ease.InQuad).SetTarget(trail).SetLink(gameObject)

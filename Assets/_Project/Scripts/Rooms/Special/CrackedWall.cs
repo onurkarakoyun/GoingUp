@@ -21,6 +21,9 @@ namespace Elevator.Rooms
         [SerializeField] private SoundCue hitSound;
         [SerializeField] private SoundCue breakSound;
         [SerializeField, Min(0f)] private float hitCooldown = 0.12f;
+        [Tooltip("Dust puff at the hit point; bigger burst when it breaks.")]
+        [SerializeField] private GameObject hitVfx;
+        [SerializeField] private GameObject breakVfx;
 
         private int _hits;
         private float _nextHit;
@@ -43,6 +46,8 @@ namespace Elevator.Rooms
             {
                 if (crackStages[i] != null) crackStages[i].enabled = i < _hits;
             }
+            Vector3 at = info.HitPoint != Vector2.zero ? (Vector3)info.HitPoint : transform.position;
+            if (hitVfx != null) Destroy(Instantiate(hitVfx, at, Quaternion.identity), 2f);
             transform.DOComplete();
             transform.DOShakePosition(0.18f, 0.08f, 25, 90f, false, true).SetLink(gameObject);
 
@@ -53,6 +58,7 @@ namespace Elevator.Rooms
             }
 
             breakSound.Play();
+            if (breakVfx != null) Destroy(Instantiate(breakVfx, transform.position, Quaternion.identity), 2.5f);
             if (blocker != null) blocker.enabled = false;
             if (mapChannel != null) mapChannel.Raise(new MapEvent(hiddenCell, MapEventType.Revealed));
             var renderers = GetComponentsInChildren<SpriteRenderer>();

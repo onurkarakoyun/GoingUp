@@ -1,0 +1,159 @@
+using DG.Tweening;
+using Elevator.Core.Audio;
+using Elevator.Core.Events;
+using Elevator.Core.Localization;
+using Elevator.Core.Settings;
+using Elevator.Core.Timing;
+using Elevator.Input;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Elevator.UI
+{
+    /// <summary>
+    /// Esc / Start pause menu: resume, settings (volumes + language) and back to the main menu.
+    /// Freezes the game through GameTime. Without GameFlow (scene played directly) the menu
+    /// button loads the main menu scene itself.
+    /// </summary>
+    [RequireComponent(typeof(CanvasGroup))]
+    public sealed class PauseMenu : MonoBehaviour
+    {
+        [SerializeField] private InputReaderSO input;
+        [SerializeField] private GameObject mainPage;
+        [SerializeField] private GameObject settingsPage;
+
+        [Header("Main Page")]
+        [SerializeField] private Button resumeButton;
+        [SerializeField] private Button settingsButton;
+        [SerializeField] private Button menuButton;
+
+        [Header("Settings Page")]
+        [SerializeField] private Slider masterSlider;
+        [SerializeField] private Slider musicSlider;
+        [SerializeField] private Slider sfxSlider;
+        [SerializeField] private Button languageButton;
+        [SerializeField] private TMP_Text languageLabel;
+        [SerializeField] private Button backButton;
+
+        [Header("Flow")]
+        [Tooltip("Raised to go back to the main menu (GameFlow listens).")]
+        [SerializeField] private VoidEventChannelSO homeRequested;
+        [SerializeField] private string mainMenuScene = "MainMenu";
+        [SerializeField] private SoundCue openSound;
+        [SerializeField] private SoundCue clickSound;
+
+        private CanvasGroup _group;
+        private bool _open;
+
+        public bool IsOpen => _open;
+
+        private void Awake()
+        {
+            _group = GetComponent<CanvasGroup>();
+            SetVisible(false, instant: true);
+            if (resumeButton != null) resumeButton.onClick.AddListener(() => { clickSound.Play(); Close(); });
+            if (settingsButton != null) settingsButton.onClick.AddListener(() => { clickSound.Play(); ShowSettings(true); });
+            if (backButton != null) backButton.onClick.AddListener(() => { clickSound.Play(); ShowSettings(false); });
+            if (menuButton != null) menuButton.onClick.AddListener(GoToMenu);
+            if (languageButton != null) languageButton.onClick.AddListener(ToggleLanguage);
+            Bind(masterSlider, GameSettings.MasterVolume, v => GameSettings.MasterVolume = v);
+            Bind(musicSlider, GameSettings.MusicVolume, v => GameSettings.MusicVolume = v);
+            Bind(sfxSlider, GameSettings.SfxVolume, v => GameSettings.SfxVolume = v);
+            RefreshLanguage();
+        }
+
+        private static void Bind(Slider slider, float value, UnityEngine.Events.UnityAction<float> set)
+        {
+            if (slider == null) return;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.SetValueWithoutNotify(value);
+            slider.onValueChanged.AddListener(set);
+        }
+
+        private void OnEnable()
+        {
+            if (input != null) input.PausePressed += Toggle;
+            Loc.LanguageChanged += RefreshLanguage;
+        }
+
+        private void OnDisable()
+        {
+            if (input != null) input.PausePressed -= Toggle;
+            Loc.LanguageChanged -= RefreshLanguage;
+            if (_open)
+            {
+                _open = false;
+                GameTime.Resume(this);
+            }
+        }
+
+        private void Toggle()
+        {
+            if (_open)
+            {
+                if (settingsPage != null && settingsPage.activeSelf) ShowSettings(false);
+                else Close();
+                return;
+            }
+            if (GameTime.IsPaused) return; // another modal owns the pause
+            Open();
+        }
+
+        public void Open()
+        {
+            if (_open) return;
+            _open = true;
+            GameTime.Pause(this);
+            openSound.Play();
+            ShowSettings(false);
+            SetVisible(true, instant: false);
+        }
+
+        public void Close()
+        {
+            if (!_open) return;
+            _open = false;
+            GameTime.Resume(this);
+            SetVisible(false, instant: false);
+        }
+
+        private void ShowSettings(bool on)
+        {
+            if (mainPage != null) mainPage.SetActive(!on);
+            if (settingsPage != null) settingsPage.SetActive(on);
+        }
+
+        private void ToggleLanguage()
+        {
+            clickSound.Play();
+            GameSettings.Language = GameSettings.Language == GameLanguage.Turkish ? GameLanguage.English : GameLanguage.Turkish;
+            RefreshLanguage();
+        }
+
+        private void RefreshLanguage()
+        {
+            if (languageLabel != null) languageLabel.text = GameSettings.Language == GameLanguage.Turkish ? "TÜRKÇE" : "ENGLISH";
+        }
+
+        private void GoToMenu()
+        {
+            clickSound.Play();
+            Close();
+            GameTime.ResetAll();
+            if (homeRequested != null && homeRequested.HasListeners) homeRequested.Raise();
+            else SceneManager.LoadScene(mainMenuScene);
+        }
+
+        private void SetVisible(bool visible, bool instant)
+        {
+            _group.interactable = visible;
+            _group.blocksRaycasts = visible;
+            _group.DOKill();
+            if (instant) _group.alpha = visible ? 1f : 0f;
+            else _group.DOFadeCompat(visible ? 1f : 0f, 0.15f);
+        }
+    }
+}

@@ -105,6 +105,11 @@ namespace Elevator.EditorTools
             public StatsChangedChannelSO StatsChanged;
             public ItemDatabaseSO ItemDatabase;
             public SkillLoadoutStateSO SkillLoadout;
+            public StringEventChannelSO BossIntro;
+            public WeaponHudChannelSO WeaponHud;
+            public Elevator.Core.GameFlow.RunSummaryChannelSO RunSummary;
+            public VoidEventChannelSO HomeRequested;
+            public VoidEventChannelSO RunEndContinue;
         }
 
         internal static Assets CreateAssets()
@@ -136,7 +141,12 @@ namespace Elevator.EditorTools
                 ItemCollected = GetOrCreate<ItemCollectedChannelSO>(DataEvents, "ItemCollected"),
                 StatsChanged = GetOrCreate<StatsChangedChannelSO>(DataEvents, "PlayerStatsChanged"),
                 ItemDatabase = GetOrCreate<ItemDatabaseSO>(DataItems, "ItemDatabase"),
-                SkillLoadout = GetOrCreate<SkillLoadoutStateSO>(DataSkills, "SkillLoadoutState")
+                SkillLoadout = GetOrCreate<SkillLoadoutStateSO>(DataSkills, "SkillLoadoutState"),
+                BossIntro = GetOrCreate<StringEventChannelSO>(DataEvents, "BossIntro"),
+                WeaponHud = GetOrCreate<WeaponHudChannelSO>(DataEvents, "WeaponHud"),
+                RunSummary = GetOrCreate<Elevator.Core.GameFlow.RunSummaryChannelSO>(DataEvents, "RunSummary"),
+                HomeRequested = GetOrCreate<VoidEventChannelSO>(DataEvents, "HomeRequested"),
+                RunEndContinue = GetOrCreate<VoidEventChannelSO>(DataEvents, "RunEndContinue")
             };
 
             var controls = AssetDatabase.LoadAssetAtPath<InputActionAsset>(Root + "/Input/GameControls.inputactions");
@@ -423,6 +433,18 @@ namespace Elevator.EditorTools
             Set(death, "motor", motor);
             Set(death, "sword", sword);
             Set(death, "visual", visual);
+
+            Set(sword, "hudChannel", a.WeaponHud);
+            Set(sword, "parryVfx", AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/VFX/VFX_Parry.prefab"));
+
+            var stats = player.AddComponent<RunStatsTracker>();
+            Set(stats, "runState", a.RunState);
+            Set(stats, "enemyDied", a.EnemyDied);
+            Set(stats, "summaryChannel", a.RunSummary);
+            Set(stats, "escapeTimeLeft", a.EscapeTimeLeft);
+
+            var cheats = player.AddComponent<DebugCheats>();
+            Set(cheats, "weapon", sword);
 
             return player;
         }

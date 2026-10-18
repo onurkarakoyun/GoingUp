@@ -39,6 +39,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a7b6d9649ac044f4e89180f7016c2135, type: 2}
   - {fileID: 11400000, guid: 53214be4a7c3fe249b88ba4f3a4553cc, type: 2}
   - {fileID: 11400000, guid: 84cb474990156ea43af3d25f5b9b6398, type: 2}
+  - {fileID: 11400000, guid: 5c9423b6a7adaeb4c9dbce1f716197b4, type: 2}
+  - {fileID: 11400000, guid: 792ddb396c3768348b0217cb98dca40c, type: 2}
   Threats:
   - {fileID: 11400000, guid: 0b5f38dd2fdbf854b92c204ca6974a5f, type: 2}
   - {fileID: 11400000, guid: 23526e6b6b25d4b4682bedab77022f46, type: 2}

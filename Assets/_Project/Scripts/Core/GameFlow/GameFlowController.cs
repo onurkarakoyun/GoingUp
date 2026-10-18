@@ -29,6 +29,10 @@ namespace Elevator.Core.GameFlow
         [SerializeField] private VoidEventChannelSO reachedElevator;
         [SerializeField] private VoidEventChannelSO finalBossDefeated;
         [SerializeField] private VoidEventChannelSO playerDied;
+        [Tooltip("Pause menu: back to the main menu (the save is kept).")]
+        [SerializeField] private VoidEventChannelSO homeRequested;
+        [Tooltip("Run summary CONTINUE: stop waiting on the end-of-run screen.")]
+        [SerializeField] private VoidEventChannelSO runEndContinue;
 
         [Header("Broadcast Channels (raised)")]
         [SerializeField] private GameStateChannelSO gameStateChanged;
@@ -36,6 +40,7 @@ namespace Elevator.Core.GameFlow
         private GameFlowStateMachine _machine;
         private GameFlowContext _context;
         private bool _busy;
+        private bool _endContinue;
 
         public GameState CurrentState => _machine?.Current?.Id ?? GameState.Boot;
 
@@ -55,6 +60,8 @@ namespace Elevator.Core.GameFlow
             Subscribe(reachedElevator, OnReachedElevator);
             Subscribe(finalBossDefeated, OnFinalBossDefeated);
             Subscribe(playerDied, OnPlayerDied);
+            Subscribe(homeRequested, OnHomeRequested);
+            Subscribe(runEndContinue, OnRunEndContinue);
         }
 
         private void OnDisable()
@@ -66,6 +73,8 @@ namespace Elevator.Core.GameFlow
             Unsubscribe(reachedElevator, OnReachedElevator);
             Unsubscribe(finalBossDefeated, OnFinalBossDefeated);
             Unsubscribe(playerDied, OnPlayerDied);
+            Unsubscribe(homeRequested, OnHomeRequested);
+            Unsubscribe(runEndContinue, OnRunEndContinue);
         }
 
         private void Start()
@@ -137,6 +146,15 @@ namespace Elevator.Core.GameFlow
             _ = EndRunAsync(GameState.Victory, config.VictoryDelaySeconds);
         }
 
+        private void OnHomeRequested()
+        {
+            if (_busy) return;
+            Timing.GameTime.ResetAll();
+            _ = GoHomeAsync();
+        }
+
+        private void OnRunEndContinue() => _endContinue = true;
+
         private void OnPlayerDied()
         {
             if (CurrentState == GameState.GameOver) return;
@@ -175,12 +193,14 @@ namespace Elevator.Core.GameFlow
             _busy = true;
             try
             {
-                await _machine.ChangeStateAsync(new RunEndState(_context, endState, delay));
+                _endContinue = false;
+                await _machine.ChangeStateAsync(new RunEndState(_context, endState, delay, () => _endContinue));
             }
             finally
             {
                 _busy = false;
             }
+            Timing.GameTime.ResetAll();
             await GoHomeAsync();
         }
 

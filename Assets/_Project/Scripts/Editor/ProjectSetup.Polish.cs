@@ -1,0 +1,705 @@
+using System.Collections.Generic;
+using Elevator.Core.Audio;
+using Elevator.Core.Map;
+using Elevator.MiniGames;
+using Elevator.Rooms;
+using Elevator.UI;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using static Elevator.EditorTools.FoundationSetup;
+
+namespace Elevator.EditorTools
+{
+    /// <summary>
+    /// Game-feel pass: VFX prefabs, the fuse / pipe consoles and the console pool, door icons,
+    /// and the weapon HUD, item toast, pause menu, run summary and full-map toggle.
+    /// </summary>
+    public static partial class ProjectSetup
+    {
+        private const string VfxParryPath = PrefabsVfx + "/VFX_Parry.prefab";
+        private const string VfxDustPuffPath = PrefabsVfx + "/VFX_DustPuff.prefab";
+        private const string VfxDustBurstPath = PrefabsVfx + "/VFX_DustBurst.prefab";
+        private const string VfxEscapeDustPath = PrefabsVfx + "/VFX_EscapeDust.prefab";
+
+        // =============================================================== assets
+
+        private static void CreatePolishAssets()
+        {
+            Sprite circle = GetCircleSprite();
+            Material soft = GetUnlitMaterial("Mat_ParticleSoft", circle.texture);
+            Material hard = GetUnlitMaterial("Mat_Particle", GetWhiteSprite().texture);
+
+            CreateBurstVfx(VfxParryPath, "VFX_Parry", hard, 18, new Vector2(4f, 9f), new Vector2(0.05f, 0.12f),
+                new Vector2(0.12f, 0.3f), new Color(1f, 1f, 0.85f), new Color(1f, 0.75f, 0.3f), 0f, 0.05f, 40);
+            CreateBurstVfx(VfxDustPuffPath, "VFX_DustPuff", soft, 10, new Vector2(0.8f, 2.4f), new Vector2(0.15f, 0.35f),
+                new Vector2(0.3f, 0.6f), new Color(0.75f, 0.68f, 0.6f, 0.8f), new Color(0.45f, 0.4f, 0.35f, 0.7f), 0.2f, 0.15f, 31);
+            CreateBurstVfx(VfxDustBurstPath, "VFX_DustBurst", soft, 34, new Vector2(1.5f, 5f), new Vector2(0.2f, 0.5f),
+                new Vector2(0.4f, 0.9f), new Color(0.8f, 0.72f, 0.62f, 0.85f), new Color(0.4f, 0.35f, 0.3f, 0.75f), 0.35f, 0.5f, 31);
+            CreateEscapeDustPrefab(soft);
+        }
+
+        private static GameObject CreateBurstVfx(string path, string name, Material mat, int count, Vector2 speed, Vector2 size,
+                                                 Vector2 life, Color a, Color b, float gravity, float radius, int order)
+        {
+            var go = new GameObject(name);
+            try
+            {
+                var ps = go.AddComponent<ParticleSystem>();
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = ps.main;
+                main.duration = 0.4f;
+                main.loop = false;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(life.x, life.y);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(speed.x, speed.y);
+                main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
+                main.startColor = new ParticleSystem.MinMaxGradient(a, b);
+                main.gravityModifier = gravity;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.playOnAwake = true;
+                main.stopAction = ParticleSystemStopAction.Destroy;
+
+                var emission = ps.emission;
+                emission.rateOverTime = 0f;
+                emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
+
+                var shape = ps.shape;
+                shape.shapeType = ParticleSystemShapeType.Circle;
+                shape.radius = radius;
+
+                var sizeLife = ps.sizeOverLifetime;
+                sizeLife.enabled = true;
+                sizeLife.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.3f));
+
+                var col = ps.colorOverLifetime;
+                col.enabled = true;
+                var g = new Gradient();
+                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                          new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+                col.color = g;
+
+                var renderer = go.GetComponent<ParticleSystemRenderer>();
+                renderer.sharedMaterial = mat;
+                renderer.sortingOrder = order;
+                PrefabUtility.SaveAsPrefabAsset(go, path);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        /// <summary>Looping dust that falls across the screen; parented to the camera during the escape.</summary>
+        private static void CreateEscapeDustPrefab(Material mat)
+        {
+            var go = new GameObject("VFX_EscapeDust");
+            try
+            {
+                var ps = go.AddComponent<ParticleSystem>();
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = ps.main;
+                main.duration = 2f;
+                main.loop = true;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.6f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0.3f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.16f);
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.8f, 0.72f, 0.6f, 0.75f), new Color(0.5f, 0.45f, 0.4f, 0.55f));
+                main.gravityModifier = 0.25f;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.playOnAwake = true;
+                main.maxParticles = 300;
+
+                var emission = ps.emission;
+                emission.rateOverTime = 70f;
+                emission.SetBursts(new[] { new ParticleSystem.Burst(0.5f, 12, 3, 1.4f) });
+
+                var shape = ps.shape;
+                shape.shapeType = ParticleSystemShapeType.Box;
+                shape.scale = new Vector3(22f, 0.5f, 1f);
+                go.transform.localPosition = new Vector3(0f, 6.5f, 10f);
+
+                var col = ps.colorOverLifetime;
+                col.enabled = true;
+                var g = new Gradient();
+                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                          new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
+                col.color = g;
+
+                var renderer = go.GetComponent<ParticleSystemRenderer>();
+                renderer.sharedMaterial = mat;
+                renderer.sortingOrder = 60;
+                PrefabUtility.SaveAsPrefabAsset(go, VfxEscapeDustPath);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        // =============================================================== consoles (pool)
+
+        /// <summary>Every console variant at one spot; ConsoleSlot keeps one at runtime.</summary>
+        private static ConsoleSlot BuildConsoleSlot(Transform room, Vector2 position, FloorAssets f, string fixedId = "")
+        {
+            var slotGo = new GameObject("ConsoleSlot");
+            slotGo.transform.SetParent(room, false);
+            slotGo.transform.position = position;
+            var variants = new List<WorldMiniGameBase>
+            {
+                BuildWireConsole(slotGo.transform, position, f),
+                BuildValveConsole(slotGo.transform, position, f),
+                BuildMemoryConsole(slotGo.transform, position, f),
+                BuildFuseConsole(slotGo.transform, position, f),
+                BuildPipeConsole(slotGo.transform, position, f)
+            };
+            foreach (WorldMiniGameBase v in variants) v.gameObject.SetActive(false);
+            var slot = slotGo.AddComponent<ConsoleSlot>();
+            SetArray(slot, "variants", variants.ToArray());
+            Set(slot, "fixedId", fixedId ?? "");
+            Set(slot, "runState", f.A.RunState);
+            return slot;
+        }
+
+        private static WorldMiniGameBase BuildFuseConsole(Transform room, Vector2 position, FloorAssets f)
+        {
+            GameObject root = BuildConsoleShell(room, "Console_Fuses", position, new Vector2(3.6f, 2.6f), "FUSE PANEL", out SpriteRenderer light);
+            var game = root.AddComponent<FuseSortMiniGame>();
+            Sprite white = GetWhiteSprite();
+            Sprite fuse = PaintSprite("Console_Fuse", new IconCanvas(32, 64), PaintFuseCartridge, new Vector2(0.5f, 0.5f), 64f);
+            int[] amps = { 5, 10, 15, 20 };
+            Color[] bands = { new Color(0.95f, 0.8f, 0.25f), new Color(0.95f, 0.35f, 0.3f), new Color(0.35f, 0.65f, 1f), new Color(0.4f, 0.9f, 0.45f) };
+            var parts = new MiniGamePart[8];
+            for (int i = 0; i < 4; i++)
+            {
+                float x = -1.2f + i * 0.8f;
+                MiniGamePart socket = CreatePart(root.transform, i, new Vector2(x, 0.45f), new Vector2(0.5f, 0.85f), white,
+                    new Color(0.18f, 0.17f, 0.17f), $"Socket_{amps[i]}A");
+                socket.GetComponent<CircleCollider2D>().radius = 0.6f;
+                AddConsoleText(socket.transform, $"{amps[i]}A", new Vector2(0f, 0.75f), 2.2f, bands[i]);
+                parts[i] = socket;
+
+                MiniGamePart cart = CreatePart(root.transform, 4 + i, new Vector2(x, -0.75f), new Vector2(0.5f, 0.75f), fuse,
+                    Color.white, $"Fuse_{amps[i]}A");
+                cart.GetComponent<SpriteRenderer>().sortingOrder = 8;
+                var bandGo = new GameObject("Band");
+                bandGo.transform.SetParent(cart.transform, false);
+                bandGo.transform.localScale = new Vector3(0.9f, 0.18f, 1f);
+                var band = bandGo.AddComponent<SpriteRenderer>();
+                band.sprite = white;
+                band.color = bands[i];
+                band.sortingOrder = 9;
+                parts[4 + i] = cart;
+            }
+            FinishConsole(root, game, "fuse_panel", light, parts, f);
+            return game;
+        }
+
+        private static WorldMiniGameBase BuildPipeConsole(Transform room, Vector2 position, FloorAssets f)
+        {
+            GameObject root = BuildConsoleShell(room, "Console_Pipes", position, new Vector2(3.2f, 3f), "PIPE FLOW", out SpriteRenderer light);
+            var game = root.AddComponent<PipeFlowMiniGame>();
+            Sprite straight = PaintSprite("Console_PipeStraight", new IconCanvas(64, 64), c => PaintPipe(c, false), new Vector2(0.5f, 0.5f), 64f);
+            Sprite corner = PaintSprite("Console_PipeCorner", new IconCanvas(64, 64), c => PaintPipe(c, true), new Vector2(0.5f, 0.5f), 64f);
+            Sprite white = GetWhiteSprite();
+            const float step = 0.78f;
+            var parts = new MiniGamePart[9];
+            for (int y = 0; y < 3; y++)
+            {
+                for (int x = 0; x < 3; x++)
+                {
+                    int i = y * 3 + x;
+                    MiniGamePart tile = CreatePart(root.transform, i, new Vector2((x - 1) * step, (1 - y) * step - 0.05f),
+                        Vector2.one * 0.74f, straight, new Color(0.55f, 0.55f, 0.6f), $"Pipe_{x}{y}");
+                    tile.GetComponent<CircleCollider2D>().radius = 0.62f;
+                    parts[i] = tile;
+                }
+            }
+            // Inlet (left middle) and one possible outlet per row on the right.
+            SpriteRenderer Marker(string name, Vector2 local, Color color)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = local;
+                go.transform.localScale = new Vector3(0.3f, 0.3f, 1f);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = white;
+                sr.color = color;
+                sr.sortingOrder = 7;
+                return sr;
+            }
+            Marker("Inlet", new Vector2(-1.5f * step - 0.05f, -0.05f), new Color(0.35f, 0.8f, 1f));
+            var outlets = new SpriteRenderer[3];
+            for (int y = 0; y < 3; y++) outlets[y] = Marker($"Outlet_{y}", new Vector2(1.5f * step + 0.05f, (1 - y) * step - 0.05f), new Color(0.3f, 1f, 0.45f));
+
+            Set(game, "straightSprite", straight);
+            Set(game, "cornerSprite", corner);
+            SetArray(game, "outlets", outlets);
+            FinishConsole(root, game, "pipe_flow", light, parts, f);
+            return game;
+        }
+
+        private static void AddConsoleText(Transform parent, string text, Vector2 local, float size, Color color)
+        {
+            var go = new GameObject("Text");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = local;
+            // Counter the part's non-uniform scale so the text keeps its shape.
+            Vector3 s = parent.localScale;
+            go.transform.localScale = new Vector3(1f / Mathf.Max(0.01f, s.x), 1f / Mathf.Max(0.01f, s.y), 1f);
+            var tmp = go.AddComponent<TextMeshPro>();
+            tmp.text = text;
+            tmp.fontSize = size;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = color;
+            tmp.rectTransform.sizeDelta = new Vector2(1.2f, 0.5f);
+            tmp.sortingOrder = 9;
+        }
+
+        private static void PaintFuseCartridge(IconCanvas c)
+        {
+            c.Box(4, 2, 28, 12, 3, new Color(0.75f, 0.72f, 0.68f));
+            c.Box(4, 52, 28, 62, 3, new Color(0.75f, 0.72f, 0.68f));
+            c.Box(7, 10, 25, 54, 4, new Color(0.92f, 0.88f, 0.8f));
+            c.Box(12, 14, 20, 50, 2, new Color(0.6f, 0.55f, 0.5f, 0.6f));
+        }
+
+        /// <summary>Pipe tile at rotation 0: straight = left↔right, corner = top↔right.</summary>
+        private static void PaintPipe(IconCanvas c, bool corner)
+        {
+            var edge = new Color(0.35f, 0.35f, 0.38f);
+            c.Box(2, 2, 62, 62, 8, new Color(0.14f, 0.14f, 0.16f));
+            if (corner)
+            {
+                c.Line(32, 32, 64, 32, 22, Color.white);
+                c.Line(32, 32, 32, 64, 22, Color.white);
+                c.Circle(32, 32, 11, Color.white);
+            }
+            else
+            {
+                c.Line(0, 32, 64, 32, 22, Color.white);
+            }
+            c.Ring(32, 32, 30, 2, edge);
+        }
+
+        // =============================================================== door icons
+
+        private static bool HasDoorIcon(MapRoomKind kind) =>
+            kind == MapRoomKind.MiniBoss || kind == MapRoomKind.EndBoss || kind == MapRoomKind.Upgrade ||
+            kind == MapRoomKind.Weapon || kind == MapRoomKind.Challenge;
+
+        /// <summary>Icon on the outside of a door that leads into a special room.</summary>
+        private static void AddDoorIcons(Transform door, MapRoom a, MapRoom b, Vector2 mid)
+        {
+            void One(MapRoom target, MapRoom from)
+            {
+                if (!HasDoorIcon(target.Kind)) return;
+                Vector2 into = ((Vector2)(target.Cell - from.Cell));
+                into.y = -into.y; // map rows grow downward
+                Vector2 pos = mid - into.normalized * 1.15f;
+                var go = new GameObject($"DoorIcon_{target.Kind}");
+                go.transform.SetParent(door, false);
+                go.transform.position = pos;
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = DoorIconSprite(target.Kind);
+                sr.sortingOrder = -35;
+                FitSprite(sr, 0.75f, 0.75f);
+            }
+            One(a, b);
+            One(b, a);
+        }
+
+        private static Sprite DoorIconSprite(MapRoomKind kind)
+        {
+            switch (kind)
+            {
+                case MapRoomKind.MiniBoss: return PaintSprite("DoorIcon_MiniBoss", new IconCanvas(64, 64), c => PaintSkull(c, new Color(0.95f, 0.35f, 0.3f), false), new Vector2(0.5f, 0.5f), 64f);
+                case MapRoomKind.EndBoss: return PaintSprite("DoorIcon_EndBoss", new IconCanvas(64, 64), c => PaintSkull(c, new Color(0.8f, 0.08f, 0.12f), true), new Vector2(0.5f, 0.5f), 64f);
+                case MapRoomKind.Upgrade: return PaintSprite("DoorIcon_Upgrade", new IconCanvas(64, 64), PaintStarIcon, new Vector2(0.5f, 0.5f), 64f);
+                case MapRoomKind.Weapon: return PaintSprite("DoorIcon_Weapon", new IconCanvas(64, 64), PaintSwordIcon, new Vector2(0.5f, 0.5f), 64f);
+                default: return PaintSprite("DoorIcon_Challenge", new IconCanvas(64, 64), PaintChallengeIcon, new Vector2(0.5f, 0.5f), 64f);
+            }
+        }
+
+        private static void IconDisc(IconCanvas c, Color rim)
+        {
+            c.Circle(32, 32, 30, new Color(0.07f, 0.06f, 0.05f, 0.9f));
+            c.Ring(32, 32, 29, 3, rim);
+        }
+
+        private static void PaintSkull(IconCanvas c, Color color, bool crown)
+        {
+            IconDisc(c, color);
+            c.Circle(32, 36, 15, color);
+            c.Box(24, 16, 40, 28, 3, color);
+            c.Circle(26, 37, 4.5f, IconDark);
+            c.Circle(38, 37, 4.5f, IconDark);
+            c.Line(28, 18, 28, 24, 2, IconDark);
+            c.Line(32, 18, 32, 24, 2, IconDark);
+            c.Line(36, 18, 36, 24, 2, IconDark);
+            if (!crown) return;
+            c.Line(20, 50, 24, 58, 3, new Color(1f, 0.8f, 0.3f));
+            c.Line(32, 52, 32, 60, 3, new Color(1f, 0.8f, 0.3f));
+            c.Line(44, 50, 40, 58, 3, new Color(1f, 0.8f, 0.3f));
+        }
+
+        private static void PaintStarIcon(IconCanvas c)
+        {
+            var gold = new Color(1f, 0.82f, 0.25f);
+            IconDisc(c, gold);
+            for (int i = 0; i < 5; i++)
+            {
+                float a = Mathf.PI / 2f + i * Mathf.PI * 2f / 5f;
+                c.Line(32, 32, 32 + Mathf.Cos(a) * 18, 32 + Mathf.Sin(a) * 18, 7, gold);
+            }
+            c.Circle(32, 32, 8, gold);
+        }
+
+        private static void PaintSwordIcon(IconCanvas c)
+        {
+            var blue = new Color(0.4f, 0.85f, 1f);
+            IconDisc(c, blue);
+            c.Line(22, 22, 44, 44, 6, new Color(0.9f, 0.92f, 0.95f));
+            c.Line(18, 30, 30, 18, 4, blue);
+            c.Line(14, 14, 22, 22, 4, new Color(0.55f, 0.4f, 0.25f));
+        }
+
+        private static void PaintChallengeIcon(IconCanvas c)
+        {
+            var orange = new Color(1f, 0.5f, 0.15f);
+            IconDisc(c, orange);
+            c.Box(28, 26, 36, 50, 3, orange);
+            c.Circle(32, 17, 4.5f, orange);
+        }
+
+        // =============================================================== HUD / menus
+
+        private static Canvas NewOverlayCanvas(Transform parent, string name, int order, bool raycast)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = order;
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            if (raycast) go.AddComponent<GraphicRaycaster>();
+            return canvas;
+        }
+
+        private static TextMeshProUGUI LocText(Transform parent, string name, string key, string fallback, float size, Color color)
+        {
+            TextMeshProUGUI t = CreateUiText(parent, name, fallback, size, color);
+            Localize(t, key);
+            return t;
+        }
+
+        /// <summary>Weapon panel, item toast, pause menu and run summary for a gameplay scene.</summary>
+        private static void BuildPolishUi(Transform ui, Assets a, bool withSummary)
+        {
+            Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            var amber = new Color(1f, 0.8f, 0.45f);
+            var panelColor = new Color(0.06f, 0.05f, 0.05f, 0.78f);
+
+            // ---------------- HUD canvas: weapon + toast
+            Canvas hud = NewOverlayCanvas(ui, "Polish_HUD_Canvas", 4, false);
+
+            Image weaponPanel = CreateImage(hud.transform, "Weapon_Panel", uiSprite, panelColor, false);
+            Anchor(weaponPanel.rectTransform, Vector2.zero, new Vector2(28f, 28f), new Vector2(320f, 112f));
+            Image iconFrame = CreateImage(weaponPanel.transform, "IconFrame", uiSprite, new Color(0.14f, 0.12f, 0.1f, 1f), false);
+            Anchor(iconFrame.rectTransform, new Vector2(0f, 0.5f), new Vector2(12f, 0f), new Vector2(88f, 88f));
+            iconFrame.rectTransform.pivot = new Vector2(0f, 0.5f);
+            iconFrame.rectTransform.anchoredPosition = new Vector2(12f, 0f);
+            Image weaponIcon = CreateImage(iconFrame.transform, "Icon", null, Color.white, false);
+            Stretch(weaponIcon.rectTransform, 10f);
+            weaponIcon.type = Image.Type.Simple;
+            weaponIcon.preserveAspect = true;
+            TextMeshProUGUI weaponName = CreateUiText(weaponPanel.transform, "Name", "Sword", 28f, amber);
+            weaponName.alignment = TextAlignmentOptions.Left;
+            weaponName.fontStyle = FontStyles.Bold;
+            Anchor(weaponName.rectTransform, new Vector2(0f, 1f), new Vector2(112f, -14f), new Vector2(200f, 36f));
+            weaponName.rectTransform.pivot = new Vector2(0f, 1f);
+            weaponName.rectTransform.anchoredPosition = new Vector2(112f, -14f);
+
+            var pips = new Image[4];
+            for (int i = 0; i < 4; i++)
+            {
+                pips[i] = CreateImage(weaponPanel.transform, $"Pip_{i}", GetCircleSprite(), new Color(0.25f, 0.22f, 0.2f), false);
+                pips[i].type = Image.Type.Simple;
+                RectTransform prt = pips[i].rectTransform;
+                prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0f, 0f);
+                prt.anchoredPosition = new Vector2(114f + i * 34f, 20f);
+                prt.sizeDelta = new Vector2(24f, 24f);
+            }
+            Image reloadBack = CreateImage(weaponPanel.transform, "Reload", uiSprite, new Color(0.15f, 0.13f, 0.12f), false);
+            RectTransform rrt = reloadBack.rectTransform;
+            rrt.anchorMin = rrt.anchorMax = rrt.pivot = new Vector2(0f, 0f);
+            rrt.anchoredPosition = new Vector2(114f, 22f);
+            rrt.sizeDelta = new Vector2(180f, 18f);
+            Image reloadFill = CreateImage(reloadBack.transform, "Fill", GetWhiteSprite(), new Color(0.45f, 0.85f, 1f), true);
+            Stretch(reloadFill.rectTransform, 3f);
+            reloadBack.gameObject.SetActive(false);
+
+            var weaponHud = weaponPanel.gameObject.AddComponent<WeaponHUD>();
+            Set(weaponHud, "channel", a.WeaponHud);
+            Set(weaponHud, "icon", weaponIcon);
+            Set(weaponHud, "nameLabel", weaponName);
+            SetArray(weaponHud, "pips", pips);
+            Set(weaponHud, "reloadFill", reloadFill);
+
+            // Item toast (above the health bar)
+            Image toast = CreateImage(hud.transform, "Item_Toast", uiSprite, new Color(0.05f, 0.045f, 0.04f, 0.88f), false);
+            Anchor(toast.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 250f), new Vector2(700f, 104f));
+            toast.gameObject.AddComponent<CanvasGroup>();
+            Image toastIcon = CreateImage(toast.transform, "Icon", null, Color.white, false);
+            toastIcon.type = Image.Type.Simple;
+            RectTransform tirt = toastIcon.rectTransform;
+            tirt.anchorMin = tirt.anchorMax = tirt.pivot = new Vector2(0f, 0.5f);
+            tirt.anchoredPosition = new Vector2(16f, 0f);
+            tirt.sizeDelta = new Vector2(76f, 76f);
+            TextMeshProUGUI toastTitle = CreateUiText(toast.transform, "Title", "Item", 30f, amber);
+            toastTitle.alignment = TextAlignmentOptions.Left;
+            toastTitle.fontStyle = FontStyles.Bold;
+            RectTransform ttrt = toastTitle.rectTransform;
+            ttrt.anchorMin = ttrt.anchorMax = ttrt.pivot = new Vector2(0f, 1f);
+            ttrt.anchoredPosition = new Vector2(108f, -10f);
+            ttrt.sizeDelta = new Vector2(570f, 38f);
+            TextMeshProUGUI toastDesc = CreateUiText(toast.transform, "Description", "", 21f, new Color(0.9f, 0.88f, 0.84f));
+            toastDesc.alignment = TextAlignmentOptions.TopLeft;
+            RectTransform tdrt = toastDesc.rectTransform;
+            tdrt.anchorMin = tdrt.anchorMax = tdrt.pivot = new Vector2(0f, 1f);
+            tdrt.anchoredPosition = new Vector2(108f, -48f);
+            tdrt.sizeDelta = new Vector2(570f, 50f);
+            var toastHud = toast.gameObject.AddComponent<ItemToastHUD>();
+            Set(toastHud, "itemCollected", a.ItemCollected);
+            Set(toastHud, "icon", toastIcon);
+            Set(toastHud, "title", toastTitle);
+            Set(toastHud, "description", toastDesc);
+            AudioSetup.SetCue(toastHud, "pickupSound", SoundId.ItemPickup);
+
+            BuildPauseMenu(ui, a, uiSprite, amber);
+            if (withSummary) BuildRunSummary(ui, a, uiSprite, amber);
+        }
+
+        private static void BuildPauseMenu(Transform ui, Assets a, Sprite uiSprite, Color amber)
+        {
+            Canvas canvas = NewOverlayCanvas(ui, "Pause_Canvas", 80, true);
+            var rootGo = new GameObject("PauseMenu", typeof(RectTransform));
+            rootGo.transform.SetParent(canvas.transform, false);
+            Stretch((RectTransform)rootGo.transform, 0f);
+            rootGo.AddComponent<CanvasGroup>();
+            Image dim = rootGo.AddComponent<Image>();
+            dim.color = new Color(0f, 0f, 0f, 0.72f);
+
+            Image card = CreateImage(rootGo.transform, "Card", uiSprite, new Color(0.08f, 0.07f, 0.06f, 0.96f), false);
+            Anchor(card.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 600f));
+            TextMeshProUGUI title = LocText(card.transform, "Title", "ui.pause.title", "PAUSED", 52f, amber);
+            title.fontStyle = FontStyles.Bold;
+            Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(500f, 70f));
+
+            Button MakeButton(Transform parent, string name, string key, string fallback, float y)
+            {
+                Button b = CreateUiButton(parent, name, fallback, uiSprite, new Color(0.22f, 0.18f, 0.14f));
+                Anchor((RectTransform)b.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(380f, 72f));
+                TextMeshProUGUI label = b.GetComponentInChildren<TextMeshProUGUI>();
+                label.fontSize = 30f;
+                label.color = amber;
+                Localize(label, key);
+                ColorBlock colors = b.colors;
+                colors.highlightedColor = new Color(1.35f, 1.25f, 1.1f);
+                colors.pressedColor = new Color(0.8f, 0.75f, 0.7f);
+                b.colors = colors;
+                return b;
+            }
+
+            // Main page
+            var mainPage = new GameObject("Main", typeof(RectTransform));
+            mainPage.transform.SetParent(card.transform, false);
+            Stretch((RectTransform)mainPage.transform, 0f);
+            Button resume = MakeButton(mainPage.transform, "Resume", "ui.pause.resume", "RESUME", -150f);
+            Button settings = MakeButton(mainPage.transform, "Settings", "ui.pause.settings", "SETTINGS", -240f);
+            Button menu = MakeButton(mainPage.transform, "MainMenu", "ui.pause.menu", "MAIN MENU", -330f);
+            TextMeshProUGUI hint = LocText(mainPage.transform, "Hint", "ui.pause.hint", "Esc: resume  ·  Tab: map", 22f, new Color(0.7f, 0.66f, 0.6f));
+            Anchor(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(500f, 34f));
+
+            // Settings page
+            var settingsPage = new GameObject("Settings", typeof(RectTransform));
+            settingsPage.transform.SetParent(card.transform, false);
+            Stretch((RectTransform)settingsPage.transform, 0f);
+            Slider MakeSlider(string name, string key, string fallback, float y)
+            {
+                TextMeshProUGUI label = LocText(settingsPage.transform, name + "_Label", key, fallback, 26f, new Color(0.92f, 0.9f, 0.86f));
+                label.alignment = TextAlignmentOptions.Left;
+                Anchor(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(-90f, y), new Vector2(300f, 40f));
+                return CreateSlider(settingsPage.transform, name, uiSprite, amber, new Vector2(0.5f, 1f), new Vector2(120f, y), new Vector2(230f, 26f));
+            }
+            Slider master = MakeSlider("Master", "ui.pause.master", "Master", -140f);
+            Slider music = MakeSlider("Music", "ui.pause.music", "Music / Ambience", -200f);
+            Slider sfx = MakeSlider("Sfx", "ui.pause.sfx", "Effects", -260f);
+            TextMeshProUGUI langTitle = LocText(settingsPage.transform, "Language_Label", "ui.pause.language", "Language", 26f, new Color(0.92f, 0.9f, 0.86f));
+            langTitle.alignment = TextAlignmentOptions.Left;
+            Anchor(langTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(-90f, -330f), new Vector2(300f, 40f));
+            Button language = CreateUiButton(settingsPage.transform, "Language", "TÜRKÇE", uiSprite, new Color(0.22f, 0.18f, 0.14f));
+            Anchor((RectTransform)language.transform, new Vector2(0.5f, 1f), new Vector2(120f, -330f), new Vector2(230f, 52f));
+            TextMeshProUGUI languageLabel = language.GetComponentInChildren<TextMeshProUGUI>();
+            languageLabel.color = amber;
+            Button back = MakeButton(settingsPage.transform, "Back", "ui.pause.back", "BACK", -430f);
+            settingsPage.SetActive(false);
+
+            var pause = rootGo.AddComponent<PauseMenu>();
+            Set(pause, "input", a.InputReader);
+            Set(pause, "mainPage", mainPage);
+            Set(pause, "settingsPage", settingsPage);
+            Set(pause, "resumeButton", resume);
+            Set(pause, "settingsButton", settings);
+            Set(pause, "menuButton", menu);
+            Set(pause, "masterSlider", master);
+            Set(pause, "musicSlider", music);
+            Set(pause, "sfxSlider", sfx);
+            Set(pause, "languageButton", language);
+            Set(pause, "languageLabel", languageLabel);
+            Set(pause, "backButton", back);
+            Set(pause, "homeRequested", a.HomeRequested);
+            AudioSetup.SetCue(pause, "openSound", SoundId.UiPause);
+            AudioSetup.SetCue(pause, "clickSound", SoundId.UiClick);
+        }
+
+        private static Slider CreateSlider(Transform parent, string name, Sprite uiSprite, Color fillColor, Vector2 anchor, Vector2 pos, Vector2 size)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            Anchor((RectTransform)go.transform, anchor, pos, size);
+            Image bg = CreateImage(go.transform, "Background", uiSprite, new Color(0.18f, 0.15f, 0.13f), false);
+            Stretch(bg.rectTransform, 0f);
+            var fillArea = new GameObject("Fill Area", typeof(RectTransform));
+            fillArea.transform.SetParent(go.transform, false);
+            Stretch((RectTransform)fillArea.transform, 3f);
+            Image fill = CreateImage(fillArea.transform, "Fill", uiSprite, fillColor, false);
+            fill.rectTransform.anchorMin = Vector2.zero;
+            fill.rectTransform.anchorMax = new Vector2(0f, 1f);
+            fill.rectTransform.sizeDelta = Vector2.zero;
+            var handleArea = new GameObject("Handle Slide Area", typeof(RectTransform));
+            handleArea.transform.SetParent(go.transform, false);
+            Stretch((RectTransform)handleArea.transform, 0f);
+            Image handle = CreateImage(handleArea.transform, "Handle", GetCircleSprite(), Color.white, false);
+            handle.type = Image.Type.Simple;
+            handle.raycastTarget = true;
+            handle.rectTransform.sizeDelta = new Vector2(30f, 0f);
+            handle.rectTransform.anchorMin = new Vector2(0f, 0f);
+            handle.rectTransform.anchorMax = new Vector2(0f, 1f);
+            var slider = go.AddComponent<Slider>();
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.value = 1f;
+            bg.raycastTarget = true;
+            return slider;
+        }
+
+        private static void BuildRunSummary(Transform ui, Assets a, Sprite uiSprite, Color amber)
+        {
+            Canvas canvas = NewOverlayCanvas(ui, "Summary_Canvas", 90, true);
+            var rootGo = new GameObject("RunSummary", typeof(RectTransform));
+            rootGo.transform.SetParent(canvas.transform, false);
+            Stretch((RectTransform)rootGo.transform, 0f);
+            rootGo.AddComponent<CanvasGroup>();
+            Image dim = rootGo.AddComponent<Image>();
+            dim.color = new Color(0.05f, 0f, 0f, 0.86f);
+
+            TextMeshProUGUI title = CreateUiText(rootGo.transform, "Title", "YOU DIED", 96f, new Color(0.95f, 0.3f, 0.25f));
+            title.fontStyle = FontStyles.Bold;
+            Anchor(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 300f), new Vector2(1200f, 130f));
+
+            TextMeshProUGUI labels = CreateUiText(rootGo.transform, "Labels", "", 34f, new Color(0.75f, 0.7f, 0.65f));
+            labels.alignment = TextAlignmentOptions.TopRight;
+            labels.lineSpacing = 18f;
+            Anchor(labels.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-170f, 70f), new Vector2(400f, 320f));
+            TextMeshProUGUI values = CreateUiText(rootGo.transform, "Values", "", 34f, new Color(0.98f, 0.95f, 0.9f));
+            values.alignment = TextAlignmentOptions.TopLeft;
+            values.fontStyle = FontStyles.Bold;
+            values.lineSpacing = 18f;
+            Anchor(values.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(250f, 70f), new Vector2(420f, 320f));
+
+            TextMeshProUGUI itemsTitle = LocText(rootGo.transform, "ItemsTitle", "ui.summary.items", "ITEMS COLLECTED", 26f, amber);
+            Anchor(itemsTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(600f, 40f));
+            var row = new GameObject("Items", typeof(RectTransform));
+            row.transform.SetParent(rootGo.transform, false);
+            Anchor((RectTransform)row.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -205f), new Vector2(900f, 56f));
+            var layout = row.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 10f;
+            layout.childControlWidth = layout.childControlHeight = false;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+
+            Button cont = CreateUiButton(rootGo.transform, "Continue", "CONTINUE", uiSprite, new Color(0.25f, 0.2f, 0.15f));
+            Anchor((RectTransform)cont.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(360f, 80f));
+            TextMeshProUGUI contLabel = cont.GetComponentInChildren<TextMeshProUGUI>();
+            contLabel.fontSize = 34f;
+            contLabel.color = amber;
+            Localize(contLabel, "ui.summary.continue");
+
+            var panel = rootGo.AddComponent<RunSummaryPanel>();
+            Set(panel, "summaryChannel", a.RunSummary);
+            Set(panel, "continueChannel", a.RunEndContinue);
+            Set(panel, "itemDatabase", a.ItemDatabase);
+            Set(panel, "title", title);
+            Set(panel, "statsLabel", labels);
+            Set(panel, "statsValues", values);
+            Set(panel, "itemRow", (RectTransform)row.transform);
+            Set(panel, "continueButton", cont);
+        }
+
+        /// <summary>Tab: full-screen map. Adds a backdrop under the minimap panel on its canvas.</summary>
+        private static void AddMinimapExpander(MinimapHUD minimap, Assets a)
+        {
+            var panel = (RectTransform)minimap.transform;
+            Transform canvas = panel.parent;
+            Image backdrop = CreateImage(canvas, "MapBackdrop", null, new Color(0f, 0f, 0f, 0.75f), false);
+            Stretch(backdrop.rectTransform, 0f);
+            backdrop.transform.SetSiblingIndex(panel.GetSiblingIndex()); // right under the map
+            var group = backdrop.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            var expander = canvas.gameObject.AddComponent<MinimapExpander>();
+            Set(expander, "input", a.InputReader);
+            Set(expander, "mapPanel", panel);
+            Set(expander, "backdrop", group);
+        }
+
+        // =============================================================== shared wiring helpers
+
+        private static void AddRoomClearFeedback(RoomController room)
+        {
+            var ringGo = new GameObject("ClearRing");
+            ringGo.transform.SetParent(room.transform, false);
+            var ring = ringGo.AddComponent<SpriteRenderer>();
+            ring.sprite = GetRingSprite();
+            ring.sortingOrder = -30;
+            ring.enabled = false;
+            var fb = room.gameObject.AddComponent<RoomClearFeedback>();
+            Set(fb, "ring", ring);
+            AudioSetup.SetCue(fb, "clearSound", SoundId.RoomClear);
+        }
+
+        /// <summary>Escape dust under the scene camera + rumble shake.</summary>
+        private static void WireEscapeAtmosphere(EscapeController escape, Transform cameraTransform, Assets a)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(VfxEscapeDustPath);
+            if (prefab != null && cameraTransform != null)
+            {
+                var dust = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                dust.transform.SetParent(cameraTransform, false);
+                dust.SetActive(false);
+                Set(escape, "escapeVfx", dust);
+            }
+            Set(escape, "cameraShake", a.CameraShake);
+        }
+    }
+}

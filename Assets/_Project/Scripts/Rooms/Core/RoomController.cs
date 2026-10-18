@@ -29,6 +29,8 @@ namespace Elevator.Rooms
         [SerializeField] private ContinuousSpawner spawner;
         [SerializeField] private WaveSpawner waves;
         [SerializeField] private WorldMiniGameBase miniGame;
+        [Tooltip("Optional: picks the room's console from a pool (overrides miniGame).")]
+        [SerializeField] private ConsoleSlot consoleSlot;
         [SerializeField] private EnemyBase boss;
         [SerializeField] private EndBossSeal seal;
         [SerializeField] private List<GameObject> activateOnStart = new List<GameObject>();
@@ -46,6 +48,8 @@ namespace Elevator.Rooms
         [SerializeField] private VoidEventChannelSO miniBossDefeatedChannel;
         [Tooltip("Raised when the room clears (e.g. challenge -> skill reward).")]
         [SerializeField] private VoidEventChannelSO clearedRewardChannel;
+        [Tooltip("Raised with the boss id when a boss fight starts (boss bar name).")]
+        [SerializeField] private StringEventChannelSO bossIntroChannel;
 
         private BoxCollider2D _area;
         private RoomState _state = RoomState.Dormant;
@@ -72,6 +76,7 @@ namespace Elevator.Rooms
         {
             _area = GetComponent<BoxCollider2D>();
             _area.isTrigger = true;
+            if (consoleSlot != null && consoleSlot.Chosen != null) miniGame = consoleSlot.Chosen;
             if (boss != null) boss.gameObject.SetActive(false);
             foreach (GameObject go in revealOnClear) if (go != null) go.SetActive(false);
         }
@@ -145,6 +150,11 @@ namespace Elevator.Rooms
                     if (seal != null) seal.Release();
                     if (boss != null)
                     {
+                        if (bossIntroChannel != null)
+                        {
+                            bossIntroChannel.Raise(boss.Definition != null ? boss.Definition.Id
+                                : boss.name.StartsWith("Enemy_") ? boss.name.Substring(6) : boss.name);
+                        }
                         boss.gameObject.SetActive(true);
                         boss.Died += OnBossDied;
                     }
