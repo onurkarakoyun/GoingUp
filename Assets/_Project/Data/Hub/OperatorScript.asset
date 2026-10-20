@@ -30,6 +30,9 @@ MonoBehaviour:
   AfterReturn:
   - operator.return.1
   - operator.return.2
+  AfterTutorial:
+  - operator.tutorial.1
+  - operator.tutorial.2
   Question:
   - operator.ask.1
   - operator.ask.2

@@ -22,6 +22,7 @@ namespace Elevator.EditorTools
             s.AfterDeath = Keys("operator.death.", 6);
             s.AfterEscape = Keys("operator.escape.", 2);
             s.AfterReturn = Keys("operator.return.", 2);
+            s.AfterTutorial = Keys("operator.tutorial.", 2);
             s.Question = Keys("operator.ask.", 3);
             s.NoFloor = Keys("operator.nofloor.", 1);
             s.AnswerWhere = Keys("operator.where.", 2);

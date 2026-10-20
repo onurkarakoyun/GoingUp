@@ -17,6 +17,7 @@ namespace Elevator.Hub
         public string[] AfterDeath = new string[0];
         public string[] AfterEscape = new string[0];
         public string[] AfterReturn = new string[0];
+        public string[] AfterTutorial = new string[0];
 
         [Header("Conversation (click the operator)")]
         public string[] Question = new string[0];

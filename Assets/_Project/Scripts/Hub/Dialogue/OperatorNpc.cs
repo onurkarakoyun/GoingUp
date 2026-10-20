@@ -56,12 +56,13 @@ namespace Elevator.Hub
                 : outcome == TripOutcome.Died ? PickDeathLine()
                 : outcome == TripOutcome.Escaped ? script.AfterEscape
                 : outcome == TripOutcome.Returned ? script.AfterReturn
+                : outcome == TripOutcome.Trained ? script.AfterTutorial
                 : null;
             if (lines == null || lines.Length == 0) return;
 
             await Awaitable.WaitForSecondsAsync(greetDelay);
             if (this == null || _riding) return;
-            if (firstVisit || outcome == TripOutcome.Escaped) SayAll(lines, 0, null);
+            if (firstVisit || outcome == TripOutcome.Escaped || outcome == TripOutcome.Trained) SayAll(lines, 0, null);
             else SayAll(new[] { lines[UnityEngine.Random.Range(0, lines.Length)] }, 0, null);
         }
 

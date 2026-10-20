@@ -21,8 +21,8 @@ MonoBehaviour:
   MoveSpeed: 1
   Acceleration: 10
   KnockbackResistance: 0
-  ContactDamage: 10
-  ContactKnockback: 6
+  ContactDamage: 0
+  ContactKnockback: 0
   ProjectilePrefab: {fileID: 0}
   ProjectileData: {fileID: 0}
   Behaviour: {fileID: 11400000, guid: 4953dcbe9df58a24fa106e3a052aa281, type: 2}

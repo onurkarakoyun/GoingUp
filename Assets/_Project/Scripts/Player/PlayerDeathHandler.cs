@@ -23,5 +23,13 @@ namespace Elevator.Player
             if (sword != null) sword.enabled = false;
             if (visual != null) visual.SetActive(false);
         }
+
+        /// <summary>Undo the death lock (tutorial respawn). Health is restored by the caller.</summary>
+        public void Revive()
+        {
+            if (motor != null) motor.CanMove = true;
+            if (sword != null) sword.enabled = true;
+            if (visual != null) visual.SetActive(true);
+        }
     }
 }

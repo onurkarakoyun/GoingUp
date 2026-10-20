@@ -298,8 +298,8 @@ namespace Elevator.EditorTools
                 {
                     case MapRoomKind.Start:
                         startCenter = c;
-                        BuildElevatorCabin(room.transform, c + new Vector2(0f, -1.8f));
-                        AddLocalizedLabel(room.transform, "ELEVATOR", "room.start", c + new Vector2(0f, 3.6f));
+                        // The first room IS the elevator: the cabin interior, doors open toward the floor.
+                        BuildElevatorInterior(room.transform, c, new List<Side>(openSides[r.Cell])[0], "1");
                         break;
 
                     case MapRoomKind.Normal:
@@ -384,7 +384,7 @@ namespace Elevator.EditorTools
 
             // ---------------- player, camera, HUD
             GameObject player = BuildPlayer(actors, f.A);
-            player.transform.position = startCenter + new Vector2(0f, -2.2f);
+            player.transform.position = startCenter + new Vector2(-4f, 0f);
 
             BuildCamera(cameras, f.A, player.transform);
             Transform rig = cameras.GetChild(0);
@@ -430,10 +430,10 @@ namespace Elevator.EditorTools
             // Elevator exit trigger inside the cabin (armed only during the escape).
             var exitGo = new GameObject("ElevatorExit");
             exitGo.transform.SetParent(roomsRoot, false);
-            exitGo.transform.position = startCenter + new Vector2(0f, -2f);
+            exitGo.transform.position = startCenter;
             var exitCol = exitGo.AddComponent<BoxCollider2D>();
             exitCol.isTrigger = true;
-            exitCol.size = new Vector2(3f, 2f);
+            exitCol.size = new Vector2(RoomW - 5f, RoomH - 3f); // anywhere inside the cabin
             var exit = exitGo.AddComponent<ElevatorExit>();
             Set(exit, "gameStateChanged", f.A.GameStateChanged);
             Set(exit, "reachedElevator", f.A.ReachedElevator);

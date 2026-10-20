@@ -1361,3 +1361,99 @@ MonoBehaviour:
     En: I'll be here. I'm always here.
     DefaultTr: "Ben buraday\u0131m. Her zaman buraday\u0131m."
     DefaultEn: I'll be here. I'm always here.
+  - Key: operator.tutorial.1
+    Tr: "Demek e\u011Fitimi bitirdin. Mankenler seni \xF6ld\xFCremedi, bu iyiye i\u015Faret."
+    En: So you finished training. The dummies couldn't kill you; that's a good sign.
+    DefaultTr: "Demek e\u011Fitimi bitirdin. Mankenler seni \xF6ld\xFCremedi, bu
+      iyiye i\u015Faret."
+    DefaultEn: So you finished training. The dummies couldn't kill you; that's a
+      good sign.
+  - Key: operator.tutorial.2
+    Tr: "Ger\xE7ek katlar o kadar nazik de\u011Fil. Haz\u0131r oldu\u011Funda 1.
+      kata \xE7\u0131kar\u0131z."
+    En: The real floors aren't that gentle. When you're ready, we go up to Floor
+      1.
+    DefaultTr: "Ger\xE7ek katlar o kadar nazik de\u011Fil. Haz\u0131r oldu\u011Funda
+      1. kata \xE7\u0131kar\u0131z."
+    DefaultEn: The real floors aren't that gentle. When you're ready, we go up to
+      Floor 1.
+  - Key: tut.start
+    Tr: "Asans\xF6r\xFCn kap\u0131lar\u0131 a\xE7\u0131k. WASD ile y\xFCr\xFC ve
+      sa\u011Fdaki kap\u0131dan \xE7\u0131k."
+    En: The elevator doors are open. Walk with WASD and leave through the door on
+      the right.
+    DefaultTr: "Asans\xF6r\xFCn kap\u0131lar\u0131 a\xE7\u0131k. WASD ile y\xFCr\xFC
+      ve sa\u011Fdaki kap\u0131dan \xE7\u0131k."
+    DefaultEn: The elevator doors are open. Walk with WASD and leave through the
+      door on the right.
+  - Key: tut.move
+    Tr: "SPACE: Ayna At\u0131lmas\u0131. Elektrikli zemin yan\u0131p s\xF6ner: kapal\u0131yken
+      ge\xE7 ya da \xFCst\xFCnden at\u0131l."
+    En: 'SPACE: Mirror Dash. The electric floor pulses: cross while it is off, or
+      dash over it.'
+    DefaultTr: "SPACE: Ayna At\u0131lmas\u0131. Elektrikli zemin yan\u0131p s\xF6ner:
+      kapal\u0131yken ge\xE7 ya da \xFCst\xFCnden at\u0131l."
+    DefaultEn: 'SPACE: Mirror Dash. The electric floor pulses: cross while it is
+      off, or dash over it.'
+  - Key: tut.attack
+    Tr: "SOL TIK (veya ok tu\u015Flar\u0131): sald\u0131r. Basmaya devam et: 3 vuru\u015Fluk
+      kombo, son vuru\u015F en sert. Mankenleri y\u0131k, kap\u0131 a\xE7\u0131l\u0131r."
+    En: 'LEFT CLICK (or the arrow keys): attack. Keep pressing for a 3-hit combo;
+      the last hit is the strongest. Break the dummies to open the door.'
+    DefaultTr: "SOL TIK (veya ok tu\u015Flar\u0131): sald\u0131r. Basmaya devam et:
+      3 vuru\u015Fluk kombo, son vuru\u015F en sert. Mankenleri y\u0131k, kap\u0131
+      a\xE7\u0131l\u0131r."
+    DefaultEn: 'LEFT CLICK (or the arrow keys): attack. Keep pressing for a 3-hit
+      combo; the last hit is the strongest. Break the dummies to open the door.'
+  - Key: tut.parry
+    Tr: "Bu taret ate\u015F eder. K\u0131l\u0131c\u0131n\u0131 savurarak mermileri
+      havada kes, sonra yakla\u015F ve yok et. \xD6l\xFCrsen burada yeniden do\u011Fars\u0131n."
+    En: This turret shoots. Swing your sword to cut bullets out of the air, then
+      close in and destroy it. If you die, you come back here.
+    DefaultTr: "Bu taret ate\u015F eder. K\u0131l\u0131c\u0131n\u0131 savurarak mermileri
+      havada kes, sonra yakla\u015F ve yok et. \xD6l\xFCrsen burada yeniden do\u011Fars\u0131n."
+    DefaultEn: This turret shoots. Swing your sword to cut bullets out of the air,
+      then close in and destroy it. If you die, you come back here.
+  - Key: tut.console
+    Tr: "Konsola t\u0131kla ve bulmacay\u0131 \xE7\xF6z; oda a\xE7\u0131l\u0131r.
+      D\xFC\u015Fmanlar gelirken hareket etmeye devam et. \xC7atlak duvar\u0131 g\xF6rd\xFCn
+      m\xFC? K\u0131l\u0131\xE7la 3 kez vur."
+    En: Click the console and solve the puzzle to open the room. Keep moving while
+      enemies come. See the cracked wall? Hit it 3 times.
+    DefaultTr: "Konsola t\u0131kla ve bulmacay\u0131 \xE7\xF6z; oda a\xE7\u0131l\u0131r.
+      D\xFC\u015Fmanlar gelirken hareket etmeye devam et. \xC7atlak duvar\u0131 g\xF6rd\xFCn
+      m\xFC? K\u0131l\u0131\xE7la 3 kez vur."
+    DefaultEn: Click the console and solve the puzzle to open the room. Keep moving
+      while enemies come. See the cracked wall? Hit it 3 times.
+  - Key: tut.hidden
+    Tr: "Gizli oda! E\u015Fyalar seni kal\u0131c\u0131 olarak g\xFC\xE7lendirir."
+    En: A secret room! Items make you permanently stronger.
+    DefaultTr: "Gizli oda! E\u015Fyalar seni kal\u0131c\u0131 olarak g\xFC\xE7lendirir."
+    DefaultEn: A secret room! Items make you permanently stronger.
+  - Key: tut.skills
+    Tr: "Q: EMP yak\u0131ndaki d\xFC\u015Fmanlar\u0131 sersemletir. E: \xC7elik Halat
+      bir d\xFC\u015Fman\u0131 sana \xE7eker. Son dalgalar\u0131 temizle."
+    En: 'Q: EMP stuns nearby enemies. E: Steel Cable yanks an enemy to you. Clear
+      the last waves.'
+    DefaultTr: "Q: EMP yak\u0131ndaki d\xFC\u015Fmanlar\u0131 sersemletir. E: \xC7elik
+      Halat bir d\xFC\u015Fman\u0131 sana \xE7eker. Son dalgalar\u0131 temizle."
+    DefaultEn: 'Q: EMP stuns nearby enemies. E: Steel Cable yanks an enemy to you.
+      Clear the last waves.'
+  - Key: tut.exit
+    Tr: "E\u011Fitim bitti. Asans\xF6re bin.   TAB: harita   ESC: men\xFC"
+    En: 'Training complete. Step into the elevator.   TAB: map   ESC: menu'
+    DefaultTr: "E\u011Fitim bitti. Asans\xF6re bin.   TAB: harita   ESC: men\xFC"
+    DefaultEn: 'Training complete. Step into the elevator.   TAB: map   ESC: menu'
+  - Key: tut.practice
+    Tr: "Bir silaha dokun, al ve dene; istedi\u011Fin zaman de\u011Fi\u015Ftir. Mankenler
+      asla kar\u015F\u0131l\u0131k vermez."
+    En: Touch a weapon to take it; swap any time. The dummies never fight back.
+    DefaultTr: "Bir silaha dokun, al ve dene; istedi\u011Fin zaman de\u011Fi\u015Ftir.
+      Mankenler asla kar\u015F\u0131l\u0131k vermez."
+    DefaultEn: Touch a weapon to take it; swap any time. The dummies never fight
+      back.
+  - Key: room.practice
+    Tr: "ATI\u015E ALANI  -1"
+    En: PRACTICE RANGE  -1
+    DefaultTr: "ATI\u015E ALANI  -1"
+    DefaultEn: PRACTICE RANGE  -1

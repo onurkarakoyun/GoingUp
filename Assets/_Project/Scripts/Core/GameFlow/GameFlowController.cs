@@ -140,7 +140,8 @@ namespace Elevator.Core.GameFlow
             {
                 runState.Data.HighestClearedFloor = Mathf.Max(runState.Data.HighestClearedFloor, runState.Data.CurrentFloor);
             }
-            RunHistory.RecordEscape(CurrentFloorNumber);
+            if (runState.HasActiveRun) RunHistory.RecordEscape(CurrentFloorNumber);
+            else RunHistory.RecordTutorial(); // pre-run floors (tutorial) end at an elevator too
             _ = TransitionAsync(new HubState(_context), config.DefaultFadeColor);
         }
 

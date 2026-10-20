@@ -18,6 +18,8 @@ namespace Elevator.Player
         [SerializeField] private Elevator.Core.Audio.SoundCue equipSound;
         [Tooltip("Within this distance the label compares the weapon with the one in hand.")]
         [SerializeField, Min(0f)] private float compareRadius = 3.2f;
+        [Tooltip("Weapon rack (practice range): stays after use and can be taken again any time.")]
+        [SerializeField] private bool reusable;
 
         private bool _done;
         private PlayerWeapon _near;
@@ -109,6 +111,20 @@ namespace Elevator.Player
                 ? other.attachedRigidbody.GetComponent<PlayerWeapon>()
                 : other.GetComponent<PlayerWeapon>();
             if (holder == null || holder.Weapon == weapon) return;
+
+            if (reusable)
+            {
+                holder.Equip(weapon);
+                equipSound.Play();
+                if (icon != null)
+                {
+                    DOTween.Kill(this, complete: true); // only the punch, not the hover bob
+                    icon.transform.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f).SetId(this).SetLink(gameObject);
+                }
+                _near = null; // refresh the comparison against the new weapon
+                ApplyLabel();
+                return;
+            }
 
             _done = true;
             holder.Equip(weapon);

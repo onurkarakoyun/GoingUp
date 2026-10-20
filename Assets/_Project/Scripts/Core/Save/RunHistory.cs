@@ -8,7 +8,9 @@ namespace Elevator.Core.Save
         None = 0,
         Died = 1,
         Escaped = 2,
-        Returned = 3
+        Returned = 3,
+        /// <summary>Finished the tutorial.</summary>
+        Trained = 4
     }
 
     /// <summary>
@@ -31,6 +33,13 @@ namespace Elevator.Core.Save
 
         public static void RecordDeath(int floor) => Record(TripOutcome.Died, DeathsKey, floor);
         public static void RecordEscape(int floor) => Record(TripOutcome.Escaped, EscapesKey, floor);
+
+        public static void RecordTutorial()
+        {
+            PlayerPrefs.SetInt(OutcomeKey, (int)TripOutcome.Trained);
+            PlayerPrefs.SetInt(FloorKey, -2);
+            PlayerPrefs.Save();
+        }
 
         public static void RecordReturn(int floor)
         {

@@ -85,6 +85,7 @@ namespace Elevator.EditorTools
             CreateSkillAssets();
             CreateFloor01Assets();
             CreateFloor01MapAssets();
+            CreateTutorialAssets();
             CreateFloor01Map();
             LocalizationSetup.Ensure();
             CreateCompendiumAssets();
@@ -107,6 +108,7 @@ namespace Elevator.EditorTools
             string floor01 = Scene("Floor_01", BuildFloor01Scene);
             string practice = Scene("Floor_M1_Practice", BuildPracticeScene);
             string mainMenu = Scene("MainMenu", BuildMainMenuScene);
+            string tutorial = Scene(TutorialScene, BuildTutorialScene);
 
             EditorBuildSettings.scenes = new[]
             {
@@ -115,6 +117,7 @@ namespace Elevator.EditorTools
                 new EditorBuildSettingsScene(hub, true),
                 new EditorBuildSettingsScene(floor01, true),
                 new EditorBuildSettingsScene(practice, true),
+                new EditorBuildSettingsScene(tutorial, true),
                 new EditorBuildSettingsScene(sandbox, true)
             };
 
@@ -137,7 +140,7 @@ namespace Elevator.EditorTools
             var entries = new List<(int, string)>
             {
                 // Tutorial has no scene yet: it uses the old player sandbox for now.
-                (-2, "Sandbox_Player"), (-1, "Floor_M1_Practice"),
+                (-2, TutorialScene), (-1, "Floor_M1_Practice"),
                 (1, "Floor_01"), (2, "Floor_02"), (3, "Floor_03"), (4, "Floor_04"), (5, "Floor_05_Boss")
             };
             SerializedProperty floors = so.FindProperty("floors");
@@ -1671,8 +1674,9 @@ namespace Elevator.EditorTools
             cable.LineMaterial = GetUnlitMaterial("Mat_Particle", GetWhiteSprite().texture);
             EditorUtility.SetDirty(cable);
 
+            // Practice / tutorial targets never hurt the player.
             Define("Enemy_PracticeDummy", "practice_dummy", "Assets/Sprites/enemy_chaser.png", new Color(0.6f, 0.75f, 0.9f), 1.1f, 0.38f,
-                   hp: 300f, speed: 1f, accel: 10f, resist: 0f, contact: 10f, knock: 6f,
+                   hp: 300f, speed: 1f, accel: 10f, resist: 0f, contact: 0f, knock: 0f,
                    Load<ChaserBehaviourSO>(DataEnemies + "/Behaviour_Chaser.asset"), null, null);
         }
 
@@ -1696,15 +1700,15 @@ namespace Elevator.EditorTools
 
             BuildArena(environment, 10f, 6f);
             AddGlobalLight(environment);
-            CreateRock(environment, new Vector2(-6f, 3.5f));
-            CreateRock(environment, new Vector2(6.5f, 3f));
-            CreateRock(environment, new Vector2(5.5f, -3.5f));
+            CreateRock(environment, new Vector2(8f, -4f));
+            CreateRock(environment, new Vector2(-8f, -4.2f));
 
             var sign = new GameObject("Sign");
             sign.transform.SetParent(environment, false);
             sign.transform.position = new Vector2(0f, 5.2f);
             var signText = sign.AddComponent<TextMeshPro>();
             signText.text = "PRACTICE RANGE  -1";
+            Localize(signText, "room.practice");
             signText.fontSize = 6f;
             signText.alignment = TextAlignmentOptions.Center;
             signText.color = new Color(1f, 0.8f, 0.45f, 0.8f);
@@ -1718,7 +1722,7 @@ namespace Elevator.EditorTools
                 Load<SkillData>(DataSkills + "/Skill_SteelCable.asset")
             };
             GameObject player = BuildPlayer(actors, a, skills);
-            player.transform.position = new Vector2(0f, -0.5f);
+            player.transform.position = new Vector2(0f, -2.6f);
             BuildCamera(cameras, a, player.transform);
             BuildHud(ui, a);
             BuildPolishUi(ui, a, withSummary: true);
@@ -1734,15 +1738,28 @@ namespace Elevator.EditorTools
             CreateItemPickup(pickups, Load<ItemData>(DataItems + "/Item_BrokenWatch.asset"), new Vector2(3f, -3.5f));
             CreatePickup<HealthPickup>(pickups, "Pickup_Heal", new Vector2(7.5f, -1.5f), new Color(0.5f, 1f, 0.5f));
 
-            // Slow practice dummies to test EMP / cable / decoy aggro.
+            // Harmless dummies (no contact damage, no shots) that come back after dying.
             var dummy = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_PracticeDummy.asset");
-            foreach (Vector2 pos in new[] { new Vector2(-7f, 1f), new Vector2(7f, 0.5f), new Vector2(0f, 4f) })
+            var respawnGo = new GameObject("Dummies");
+            respawnGo.transform.SetParent(actors, false);
+            var dummyPoints = new List<Transform>();
+            foreach (Vector2 pos in new[] { new Vector2(-7f, -1f), new Vector2(7f, -1f), new Vector2(-4f, -0.6f), new Vector2(4f, -0.6f) })
             {
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab, scene);
-                go.transform.SetParent(actors, false);
-                go.transform.position = pos;
-                Set(go.GetComponent<EnemyBase>(), "definition", dummy);
+                var point = new GameObject("Point").transform;
+                point.SetParent(respawnGo.transform, false);
+                point.position = pos;
+                dummyPoints.Add(point);
             }
+            var respawner = respawnGo.AddComponent<DummyRespawner>();
+            Set(respawner, "enemyPrefab", enemyPrefab.GetComponent<EnemyBase>());
+            Set(respawner, "definition", dummy);
+            Set(respawner, "targets", a.TargetRegistry);
+            SetArray(respawner, "points", dummyPoints.ToArray());
+
+            // Weapon rack: every weapon, take any of them as often as you like.
+            BuildWeaponRack(environment, new Vector2(0f, 2.9f));
+            AddTutorialSign(environment, "tut.practice", "Touch a weapon to take it; swap any time. The dummies never fight back.",
+                            new Vector2(0f, 4.3f), 12f);
 
             EditorSceneManager.SaveScene(scene, path);
             EditorSceneManager.CloseScene(scene, true);
