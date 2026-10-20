@@ -13,14 +13,14 @@ namespace Elevator.MiniGames
         [Header("Gauge (local X along the bar)")]
         [SerializeField] private Transform needle;
         [SerializeField] private SpriteRenderer zone;
-        [SerializeField] private SpriteRenderer[] progressPips = new SpriteRenderer[3];
+        [SerializeField] private SpriteRenderer[] progressPips = new SpriteRenderer[4];
         [SerializeField] private float barHalfWidth = 1f;
 
         [Header("Tuning")]
-        [SerializeField] private float needleSpeed = 1.6f;
-        [SerializeField] private float startZoneWidth = 0.6f;
-        [SerializeField] private float zoneShrink = 0.15f;
-        [SerializeField] private int requiredHits = 3;
+        [SerializeField] private float needleSpeed = 2.1f;
+        [SerializeField] private float startZoneWidth = 0.5f;
+        [SerializeField] private float zoneShrink = 0.1f;
+        [SerializeField] private int requiredHits = 4;
         [SerializeField] private Color pipOff = new Color(0.25f, 0.25f, 0.25f);
         [SerializeField] private Color pipOn = new Color(0.3f, 1f, 0.4f);
 
@@ -28,10 +28,12 @@ namespace Elevator.MiniGames
         private int _hits;
         private float _zoneCenter;
         private float _zoneWidth;
+        private float _speed;
 
         protected override void OnActivated()
         {
             _hits = 0;
+            _speed = needleSpeed;
             _zoneWidth = startZoneWidth;
             PlaceZone();
             RefreshPips();
@@ -40,7 +42,7 @@ namespace Elevator.MiniGames
         private void Update()
         {
             if (!IsActive || needle == null) return;
-            _t += Time.deltaTime * needleSpeed;
+            _t += Time.deltaTime * _speed;
             float x = Mathf.PingPong(_t, 2f) - 1f; // -1..1
             Vector3 p = needle.localPosition;
             p.x = x * barHalfWidth;
@@ -65,12 +67,15 @@ namespace Elevator.MiniGames
                     return;
                 }
                 _zoneWidth = Mathf.Max(0.2f, _zoneWidth - zoneShrink);
-                needleSpeed *= 1.15f;
+                _speed *= 1.15f;
                 PlaceZone();
             }
             else
             {
-                _hits = Mathf.Max(0, _hits - 1);
+                _hits = 0; // a miss drops all progress
+                _zoneWidth = startZoneWidth;
+                _speed = needleSpeed;
+                PlaceZone();
                 RefreshPips();
                 Mistake();
             }

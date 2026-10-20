@@ -163,6 +163,8 @@ namespace Elevator.EditorTools
             Define("Enemy_EndBoss_F1", "endboss_f1", "Assets/Sprites/icon_skull.png", new Color(0.75f, 0.2f, 0.22f), 3.6f, 0.4f,
                    hp: 1400f, speed: 2f, accel: 18f, resist: 1f, contact: 25f, knock: 14f, eb, shot, shotData);
 
+            CreateShatterBossAssets();
+
             var chaser = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Chaser.asset");
             var charger = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Charger.asset");
             DefineTable("SpawnTable_F1_Escape", 5, new Vector2(0.8f, 1.4f), (chaser, 3f), (charger, 1f));
@@ -341,8 +343,11 @@ namespace Elevator.EditorTools
 
                     case MapRoomKind.MiniBoss:
                         AddLocalizedLabel(room.transform, "MINI-BOSS", "room.miniboss", c + new Vector2(0f, 4f));
-                        boss = SpawnBoss(scene, room.transform, c + new Vector2(3f, 0f),
-                            r.Cell.x <= 3 ? "Enemy_MiniBoss_F1" : "Enemy_MiniBoss_F1B", f);
+                        // West wing: the Weeping Warden. East wing: the Shatterling (placed at the
+                        // room centre; it measures its left/right edges from there).
+                        boss = r.Cell.x <= 3
+                            ? SpawnBoss(scene, room.transform, c + new Vector2(3f, 0f), "Enemy_MiniBoss_F1", f)
+                            : SpawnBoss(scene, room.transform, c, "Enemy_MiniBoss_Shatter", f);
                         break;
 
                     case MapRoomKind.EndBoss:

@@ -63,7 +63,8 @@ namespace Elevator.EditorTools
                 MiniGameInfo("pressure_valve", PaintIcon("Icon_Console_Valve", PaintValveConsole)),
                 MiniGameInfo("memory_relay", PaintIcon("Icon_Console_Memory", PaintMemoryConsole)),
                 MiniGameInfo("fuse_panel", PaintIcon("Icon_Console_Fuses", PaintFuseConsoleIcon)),
-                MiniGameInfo("pipe_flow", PaintIcon("Icon_Console_Pipes", PaintPipeConsoleIcon))
+                MiniGameInfo("pipe_flow", PaintIcon("Icon_Console_Pipes", PaintPipeConsoleIcon)),
+                MiniGameInfo("bullet_lock", PaintIcon("Icon_Console_BulletLock", PaintBulletLockIcon))
             };
 
             // Threats
@@ -74,7 +75,7 @@ namespace Elevator.EditorTools
                 Threat("charger", ThreatTier.Enemy, "Enemy_Charger"),
                 Threat("turret", ThreatTier.Enemy, "Enemy_Turret"),
                 Threat("miniboss_f1", ThreatTier.MiniBoss, "Enemy_MiniBoss_F1"),
-                Threat("miniboss_f1b", ThreatTier.MiniBoss, "Enemy_MiniBoss_F1B"),
+                Threat("miniboss_shatter", ThreatTier.MiniBoss, "Enemy_MiniBoss_Shatter"),
                 Threat("endboss_f1", ThreatTier.FloorBoss, "Enemy_EndBoss_F1"),
                 Threat("final_operator", ThreatTier.FinalBoss, null, PaintIcon("Icon_Threat_Operator", PaintOperatorSilhouette))
             };

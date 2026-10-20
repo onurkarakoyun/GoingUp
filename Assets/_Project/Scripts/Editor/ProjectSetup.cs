@@ -219,7 +219,7 @@ namespace Elevator.EditorTools
                 var death = go.AddComponent<DestroyOnDeath>();
                 Set(death, "visual", go.transform);
                 Set(death, "deathVfxPrefab", deathVfx);
-                Set(death, "deathHitStop", 0.035f);
+                Set(death, "deathHitStop", 0f); // regular kills never freeze the game
                 AudioSetup.SetCue(death, "deathSound", SoundId.EnemyDeath);
 
                 var motor = go.AddComponent<EnemyMotor2D>();
@@ -1262,15 +1262,16 @@ namespace Elevator.EditorTools
 
         private static WorldMiniGameBase BuildWireConsole(Transform room, Vector2 position, FloorAssets f)
         {
-            GameObject root = BuildConsoleShell(room, "Console_Wires", position, new Vector2(3.2f, 2.2f), "WIRES", out SpriteRenderer light);
+            GameObject root = BuildConsoleShell(room, "Console_Wires", position, new Vector2(3.2f, 2.6f), "WIRES", out SpriteRenderer light);
             var game = root.AddComponent<WireMatchMiniGame>();
             Sprite circle = GetCircleSprite();
-            var parts = new MiniGamePart[6];
-            float[] ys = { 0.6f, 0f, -0.6f };
-            for (int i = 0; i < 3; i++)
+            const int pairs = 4;
+            var parts = new MiniGamePart[pairs * 2];
+            float[] ys = { 0.84f, 0.28f, -0.28f, -0.84f };
+            for (int i = 0; i < pairs; i++)
             {
-                parts[i] = CreatePart(root.transform, i, new Vector2(-1.1f, ys[i]), Vector2.one * 0.42f, circle, Color.white, $"Terminal_{i}");
-                parts[3 + i] = CreatePart(root.transform, 3 + i, new Vector2(1.1f, ys[i]), Vector2.one * 0.42f, circle, Color.gray, $"Socket_{i}");
+                parts[i] = CreatePart(root.transform, i, new Vector2(-1.1f, ys[i]), Vector2.one * 0.38f, circle, Color.white, $"Terminal_{i}");
+                parts[pairs + i] = CreatePart(root.transform, pairs + i, new Vector2(1.1f, ys[i]), Vector2.one * 0.38f, circle, Color.gray, $"Socket_{i}");
             }
             Set(game, "input", f.A.InputReader);
             Set(game, "wireMaterial", f.WireMaterial);
@@ -1305,10 +1306,10 @@ namespace Elevator.EditorTools
             SpriteRenderer zone = Quad("Zone", gauge.transform, Vector2.zero, new Vector2(0.6f, 0.3f), new Color(0.3f, 1f, 0.4f, 0.85f), 5);
             SpriteRenderer needle = Quad("Needle", gauge.transform, Vector2.zero, new Vector2(0.07f, 0.5f), Color.white, 7);
 
-            var pips = new SpriteRenderer[3];
-            for (int i = 0; i < 3; i++)
+            var pips = new SpriteRenderer[4];
+            for (int i = 0; i < 4; i++)
             {
-                pips[i] = Quad($"Pip_{i}", root.transform, new Vector2(-0.4f + i * 0.4f, 0.95f), Vector2.one * 0.18f, Color.gray, 6);
+                pips[i] = Quad($"Pip_{i}", root.transform, new Vector2(-0.6f + i * 0.4f, 0.95f), Vector2.one * 0.18f, Color.gray, 6);
                 pips[i].sprite = circle;
             }
 
@@ -1319,8 +1320,8 @@ namespace Elevator.EditorTools
             Set(game, "barHalfWidth", 1.2f);
             var so = new SerializedObject(game);
             SerializedProperty arr = so.FindProperty("progressPips");
-            arr.arraySize = 3;
-            for (int i = 0; i < 3; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = pips[i];
+            arr.arraySize = 4;
+            for (int i = 0; i < 4; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = pips[i];
             so.ApplyModifiedPropertiesWithoutUndo();
 
             FinishConsole(root, game, "pressure_valve", light, new[] { valve }, f);

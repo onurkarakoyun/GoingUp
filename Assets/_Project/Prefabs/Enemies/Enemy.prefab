@@ -167,7 +167,7 @@ MonoBehaviour:
   deathSound:
     Channel: {fileID: 11400000, guid: 16a96b425476cc645a85aa5dd9c6622a, type: 2}
     Id: 35
-  deathHitStop: 0.035
+  deathHitStop: 0
   deathSlowSeconds: 0
   deathPopScale: 1.25
 --- !u!114 &151218196611887686

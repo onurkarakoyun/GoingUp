@@ -18,7 +18,7 @@ namespace Elevator.MiniGames
             (N, new Vector2Int(0, -1), S), (E, new Vector2Int(1, 0), W), (S, new Vector2Int(0, 1), N), (W, new Vector2Int(-1, 0), E)
         };
 
-        [SerializeField, Min(2)] private int size = 3;
+        [SerializeField, Min(2)] private int size = 4;
         [SerializeField] private Sprite straightSprite;
         [SerializeField] private Sprite cornerSprite;
         [Tooltip("One outlet marker per row on the right edge; only the active one is shown.")]

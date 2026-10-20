@@ -11,7 +11,7 @@ namespace Elevator.MiniGames
     /// </summary>
     public sealed class FuseSortMiniGame : WorldMiniGameBase
     {
-        [SerializeField, Min(2)] private int fuseCount = 4;
+        [SerializeField, Min(2)] private int fuseCount = 5;
         [SerializeField] private Color liftedTint = new Color(1f, 1f, 0.6f);
         [SerializeField] private float liftHeight = 0.18f;
 

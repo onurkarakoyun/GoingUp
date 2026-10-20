@@ -420,7 +420,7 @@ MonoBehaviour:
     DefaultEn: Wire Matching
   - Key: minigame.wire_match.steps
     Tr: "1. Soldaki renkli bir terminale t\u0131kla; kablo imlecini takip eder.\n2.
-      Ayn\u0131 renkteki sokete t\u0131kla.\n3. \xDC\xE7 kabloyu da ba\u011Fla. Soketler
+      Ayn\u0131 renkteki sokete t\u0131kla.\n3. D\xF6rt kabloyu da ba\u011Fla. Soketler
       her a\xE7\u0131l\u0131\u015Fta kar\u0131\u015F\u0131r.\n\u0130pucu: \xD6nce
       yak\u0131ndaki d\xFC\u015Fmanlar\u0131 temizle, yanl\u0131\u015F soket konsolu
       sarsar ve zaman kaybettirir."
@@ -429,13 +429,13 @@ MonoBehaviour:
       2.
       Click the socket of the same color.
 
-      3. Connect all three wires. Sockets
+      3. Connect all four wires. Sockets
       are shuffled every activation.
 
       Tip: clear nearby enemies first; a wrong
       socket rattles the console and costs time.'
     DefaultTr: "1. Soldaki renkli bir terminale t\u0131kla; kablo imlecini takip
-      eder.\n2. Ayn\u0131 renkteki sokete t\u0131kla.\n3. \xDC\xE7 kabloyu da ba\u011Fla.
+      eder.\n2. Ayn\u0131 renkteki sokete t\u0131kla.\n3. D\xF6rt kabloyu da ba\u011Fla.
       Soketler her a\xE7\u0131l\u0131\u015Fta kar\u0131\u015F\u0131r.\n\u0130pucu:
       \xD6nce yak\u0131ndaki d\xFC\u015Fmanlar\u0131 temizle, yanl\u0131\u015F soket
       konsolu sarsar ve zaman kaybettirir."
@@ -445,7 +445,7 @@ MonoBehaviour:
       2. Click the socket of the same color.
 
       3. Connect all
-      three wires. Sockets are shuffled every activation.
+      four wires. Sockets are shuffled every activation.
 
       Tip: clear nearby
       enemies first; a wrong socket rattles the console and costs time.'
@@ -462,35 +462,35 @@ MonoBehaviour:
     DefaultEn: Pressure Valve
   - Key: minigame.pressure_valve.steps
     Tr: "1. \u0130bre g\xF6stergede gidip gelir.\n2. \u0130bre ye\u015Fil b\xF6lgedeyken
-      vanaya t\u0131kla.\n3. \xDC\xE7 temiz vuru\u015F gerekir; her vuru\u015Fta
-      b\xF6lge k\xFC\xE7\xFCl\xFCr ve yer de\u011Fi\u015Ftirir.\n\u0130pucu: Her
-      \u0131ska bir vuru\u015Fluk ilerlemeyi geri al\u0131r. Ka\xE7arken de\u011Fil,
-      sakin bir anda t\u0131kla."
+      vanaya t\u0131kla.\n3. D\xF6rt temiz vuru\u015F gerekir; her vuru\u015Fta b\xF6lge
+      k\xFC\xE7\xFCl\xFCr, ibre h\u0131zlan\u0131r.\n\u0130pucu: Tek bir \u0131ska
+      t\xFCm ilerlemeyi s\u0131f\u0131rlar. Ka\xE7arken de\u011Fil, sakin bir anda
+      t\u0131kla."
     En: '1. A needle sweeps the gauge.
 
       2. Click the valve while the needle
       is inside the green zone.
 
-      3. Three clean hits solve it; each hit shrinks
-      and moves the zone.
+      3. Four clean hits solve it; each hit shrinks
+      the zone and speeds up the needle.
 
-      Tip: every miss costs one hit of progress. Click
-      in a calm moment, not mid-dodge.'
+      Tip: a single miss resets all progress.
+      Click in a calm moment, not mid-dodge.'
     DefaultTr: "1. \u0130bre g\xF6stergede gidip gelir.\n2. \u0130bre ye\u015Fil
-      b\xF6lgedeyken vanaya t\u0131kla.\n3. \xDC\xE7 temiz vuru\u015F gerekir; her
-      vuru\u015Fta b\xF6lge k\xFC\xE7\xFCl\xFCr ve yer de\u011Fi\u015Ftirir.\n\u0130pucu:
-      Her \u0131ska bir vuru\u015Fluk ilerlemeyi geri al\u0131r. Ka\xE7arken de\u011Fil,
+      b\xF6lgedeyken vanaya t\u0131kla.\n3. D\xF6rt temiz vuru\u015F gerekir; her
+      vuru\u015Fta b\xF6lge k\xFC\xE7\xFCl\xFCr, ibre h\u0131zlan\u0131r.\n\u0130pucu:
+      Tek bir \u0131ska t\xFCm ilerlemeyi s\u0131f\u0131rlar. Ka\xE7arken de\u011Fil,
       sakin bir anda t\u0131kla."
     DefaultEn: '1. A needle sweeps the gauge.
 
       2. Click the valve while the
       needle is inside the green zone.
 
-      3. Three clean hits solve it; each
-      hit shrinks and moves the zone.
+      3. Four clean hits solve it; each hit
+      shrinks the zone and speeds up the needle.
 
-      Tip: every miss costs one hit of progress.
-      Click in a calm moment, not mid-dodge.'
+      Tip: a single miss resets
+      all progress. Click in a calm moment, not mid-dodge.'
   - Key: minigame.pressure_valve.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.
@@ -1457,3 +1457,80 @@ MonoBehaviour:
     En: PRACTICE RANGE  -1
     DefaultTr: "ATI\u015E ALANI  -1"
     DefaultEn: PRACTICE RANGE  -1
+  - Key: minigame.bullet_lock.name
+    Tr: Mermi Kilidi
+    En: Bullet Lock
+    DefaultTr: Mermi Kilidi
+    DefaultEn: Bullet Lock
+  - Key: minigame.bullet_lock.steps
+    Tr: "Konsol a\xE7\u0131l\u0131nca odan\u0131n \xFCst k\xF6\u015Felerinde ni\u015Fanc\u0131lar
+      belirir. Raydaki kilit sadece D\xDC\u015EMAN mermisiyle a\xE7\u0131l\u0131r:
+      kilidin arkas\u0131na ge\xE7 ki sana at\u0131lan mermiler kilide \xE7arps\u0131n.
+      K\u0131l\u0131\xE7 ya da kendi at\u0131\u015Flar\u0131n kilidi sadece sarsar.
+      \xDC\xE7 isabet gerekir; \xF6len ni\u015Fanc\u0131lar k\u0131sa s\xFCre sonra
+      geri gelir."
+    En: 'Opening the console brings shooters to the top corners of the room. The
+      lock on the rail only opens to ENEMY bullets: stand behind it so the shots
+      aimed at you hit the lock. Your sword or your own shots only rattle it. Three
+      hits are needed; killed shooters come back after a moment.'
+    DefaultTr: "Konsol a\xE7\u0131l\u0131nca odan\u0131n \xFCst k\xF6\u015Felerinde
+      ni\u015Fanc\u0131lar belirir. Raydaki kilit sadece D\xDC\u015EMAN mermisiyle
+      a\xE7\u0131l\u0131r: kilidin arkas\u0131na ge\xE7 ki sana at\u0131lan mermiler
+      kilide \xE7arps\u0131n. K\u0131l\u0131\xE7 ya da kendi at\u0131\u015Flar\u0131n
+      kilidi sadece sarsar. \xDC\xE7 isabet gerekir; \xF6len ni\u015Fanc\u0131lar
+      k\u0131sa s\xFCre sonra geri gelir."
+    DefaultEn: 'Opening the console brings shooters to the top corners of the room.
+      The lock on the rail only opens to ENEMY bullets: stand behind it so the shots
+      aimed at you hit the lock. Your sword or your own shots only rattle it. Three
+      hits are needed; killed shooters come back after a moment.'
+  - Key: minigame.bullet_lock.reward
+    Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r.
+      Ni\u015Fanc\u0131lar kilitle birlikte \xF6l\xFCr."
+    En: Drops a random passive item. Unlocks the room doors. The shooters die with
+      the lock.
+    DefaultTr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131
+      a\xE7\u0131l\u0131r. Ni\u015Fanc\u0131lar kilitle birlikte \xF6l\xFCr."
+    DefaultEn: Drops a random passive item. Unlocks the room doors. The shooters
+      die with the lock.
+  - Key: threat.miniboss_shatter.name
+    Tr: "Parampar\xE7a"
+    En: The Shatterling
+    DefaultTr: "Parampar\xE7a"
+    DefaultEn: The Shatterling
+  - Key: threat.miniboss_shatter.attacks
+    Tr: "Hi\xE7 ate\u015F etmez; hep odan\u0131n en sa\u011F\u0131nda ya da en solunda
+      durur. Titreyip parlay\u0131nca k\xFCp k\xFCp da\u011F\u0131l\u0131r ve par\xE7alar\u0131n\u0131
+      kar\u015F\u0131 duvara do\u011Fru dalgalar halinde f\u0131rlat\u0131r, sonra
+      kar\u015F\u0131 kenarda yeniden birle\u015Fir. Her dalgada bir bo\u015Fluk
+      b\u0131rak\u0131r. Can\u0131 yar\u0131ya inince daha s\u0131k \u0131\u015F\u0131nlan\u0131r,
+      daha \xE7ok ve daha h\u0131zl\u0131 par\xE7a atar."
+    En: Never shoots; it always clings to the far left or far right of the room.
+      When it shakes and glows it bursts into cubes and throws its own pieces at
+      the opposite wall in waves, then reassembles on that edge. Every wave leaves
+      a gap. Below half health it teleports more often and throws more, faster pieces.
+    DefaultTr: "Hi\xE7 ate\u015F etmez; hep odan\u0131n en sa\u011F\u0131nda ya da
+      en solunda durur. Titreyip parlay\u0131nca k\xFCp k\xFCp da\u011F\u0131l\u0131r
+      ve par\xE7alar\u0131n\u0131 kar\u015F\u0131 duvara do\u011Fru dalgalar halinde
+      f\u0131rlat\u0131r, sonra kar\u015F\u0131 kenarda yeniden birle\u015Fir. Her
+      dalgada bir bo\u015Fluk b\u0131rak\u0131r. Can\u0131 yar\u0131ya inince daha
+      s\u0131k \u0131\u015F\u0131nlan\u0131r, daha \xE7ok ve daha h\u0131zl\u0131
+      par\xE7a atar."
+    DefaultEn: Never shoots; it always clings to the far left or far right of the
+      room. When it shakes and glows it bursts into cubes and throws its own pieces
+      at the opposite wall in waves, then reassembles on that edge. Every wave leaves
+      a gap. Below half health it teleports more often and throws more, faster pieces.
+  - Key: threat.miniboss_shatter.tips
+    Tr: "Sadece bir arada dururken hasar al\u0131r: birle\u015Fti\u011Fi anda yan\u0131na
+      ko\u015F ve kombonu indir, titremeye ba\u015Flay\u0131nca uzakla\u015F. Dalgalardaki
+      bo\u015Flu\u011Fa ge\xE7; yeti\u015Femezsen yoldaki k\xFCp\xFC k\u0131l\u0131\xE7la
+      kes."
+    En: 'It only takes damage while assembled: rush it as soon as it reforms, back
+      off when it starts shaking. Slip through the gap in each wave; if you can''t
+      make it, cut the cube in your way.'
+    DefaultTr: "Sadece bir arada dururken hasar al\u0131r: birle\u015Fti\u011Fi anda
+      yan\u0131na ko\u015F ve kombonu indir, titremeye ba\u015Flay\u0131nca uzakla\u015F.
+      Dalgalardaki bo\u015Flu\u011Fa ge\xE7; yeti\u015Femezsen yoldaki k\xFCp\xFC
+      k\u0131l\u0131\xE7la kes."
+    DefaultEn: 'It only takes damage while assembled: rush it as soon as it reforms,
+      back off when it starts shaking. Slip through the gap in each wave; if you
+      can''t make it, cut the cube in your way.'

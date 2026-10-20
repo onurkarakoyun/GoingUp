@@ -152,7 +152,8 @@ namespace Elevator.EditorTools
                 BuildValveConsole(slotGo.transform, position, f),
                 BuildMemoryConsole(slotGo.transform, position, f),
                 BuildFuseConsole(slotGo.transform, position, f),
-                BuildPipeConsole(slotGo.transform, position, f)
+                BuildPipeConsole(slotGo.transform, position, f),
+                BuildBulletLockConsole(slotGo.transform, position, f)
             };
             foreach (WorldMiniGameBase v in variants) v.gameObject.SetActive(false);
             var slot = slotGo.AddComponent<ConsoleSlot>();
@@ -164,23 +165,25 @@ namespace Elevator.EditorTools
 
         private static WorldMiniGameBase BuildFuseConsole(Transform room, Vector2 position, FloorAssets f)
         {
-            GameObject root = BuildConsoleShell(room, "Console_Fuses", position, new Vector2(3.6f, 2.6f), "FUSE PANEL", out SpriteRenderer light);
+            GameObject root = BuildConsoleShell(room, "Console_Fuses", position, new Vector2(4.4f, 2.6f), "FUSE PANEL", out SpriteRenderer light);
             var game = root.AddComponent<FuseSortMiniGame>();
             Sprite white = GetWhiteSprite();
             Sprite fuse = PaintSprite("Console_Fuse", new IconCanvas(32, 64), PaintFuseCartridge, new Vector2(0.5f, 0.5f), 64f);
-            int[] amps = { 5, 10, 15, 20 };
-            Color[] bands = { new Color(0.95f, 0.8f, 0.25f), new Color(0.95f, 0.35f, 0.3f), new Color(0.35f, 0.65f, 1f), new Color(0.4f, 0.9f, 0.45f) };
-            var parts = new MiniGamePart[8];
-            for (int i = 0; i < 4; i++)
+            int[] amps = { 5, 10, 15, 20, 25 };
+            Color[] bands = { new Color(0.95f, 0.8f, 0.25f), new Color(0.95f, 0.35f, 0.3f), new Color(0.35f, 0.65f, 1f),
+                              new Color(0.4f, 0.9f, 0.45f), new Color(0.85f, 0.5f, 1f) };
+            const int count = 5;
+            var parts = new MiniGamePart[count * 2];
+            for (int i = 0; i < count; i++)
             {
-                float x = -1.2f + i * 0.8f;
+                float x = -1.6f + i * 0.8f;
                 MiniGamePart socket = CreatePart(root.transform, i, new Vector2(x, 0.45f), new Vector2(0.5f, 0.85f), white,
                     new Color(0.18f, 0.17f, 0.17f), $"Socket_{amps[i]}A");
                 socket.GetComponent<CircleCollider2D>().radius = 0.6f;
                 AddConsoleText(socket.transform, $"{amps[i]}A", new Vector2(0f, 0.75f), 2.2f, bands[i]);
                 parts[i] = socket;
 
-                MiniGamePart cart = CreatePart(root.transform, 4 + i, new Vector2(x, -0.75f), new Vector2(0.5f, 0.75f), fuse,
+                MiniGamePart cart = CreatePart(root.transform, count + i, new Vector2(x, -0.75f), new Vector2(0.5f, 0.75f), fuse,
                     Color.white, $"Fuse_{amps[i]}A");
                 cart.GetComponent<SpriteRenderer>().sortingOrder = 8;
                 var bandGo = new GameObject("Band");
@@ -190,27 +193,30 @@ namespace Elevator.EditorTools
                 band.sprite = white;
                 band.color = bands[i];
                 band.sortingOrder = 9;
-                parts[4 + i] = cart;
+                parts[count + i] = cart;
             }
+            Set(game, "fuseCount", count);
             FinishConsole(root, game, "fuse_panel", light, parts, f);
             return game;
         }
 
         private static WorldMiniGameBase BuildPipeConsole(Transform room, Vector2 position, FloorAssets f)
         {
-            GameObject root = BuildConsoleShell(room, "Console_Pipes", position, new Vector2(3.2f, 3f), "PIPE FLOW", out SpriteRenderer light);
+            GameObject root = BuildConsoleShell(room, "Console_Pipes", position, new Vector2(3.9f, 3.7f), "PIPE FLOW", out SpriteRenderer light);
             var game = root.AddComponent<PipeFlowMiniGame>();
             Sprite straight = PaintSprite("Console_PipeStraight", new IconCanvas(64, 64), c => PaintPipe(c, false), new Vector2(0.5f, 0.5f), 64f);
             Sprite corner = PaintSprite("Console_PipeCorner", new IconCanvas(64, 64), c => PaintPipe(c, true), new Vector2(0.5f, 0.5f), 64f);
             Sprite white = GetWhiteSprite();
-            const float step = 0.78f;
-            var parts = new MiniGamePart[9];
-            for (int y = 0; y < 3; y++)
+            const float step = 0.74f;
+            const int n = 4;
+            float mid = (n - 1) * 0.5f;
+            var parts = new MiniGamePart[n * n];
+            for (int y = 0; y < n; y++)
             {
-                for (int x = 0; x < 3; x++)
+                for (int x = 0; x < n; x++)
                 {
-                    int i = y * 3 + x;
-                    MiniGamePart tile = CreatePart(root.transform, i, new Vector2((x - 1) * step, (1 - y) * step - 0.05f),
+                    int i = y * n + x;
+                    MiniGamePart tile = CreatePart(root.transform, i, new Vector2((x - mid) * step, (mid - y) * step - 0.05f),
                         Vector2.one * 0.74f, straight, new Color(0.55f, 0.55f, 0.6f), $"Pipe_{x}{y}");
                     tile.GetComponent<CircleCollider2D>().radius = 0.62f;
                     parts[i] = tile;
@@ -229,12 +235,13 @@ namespace Elevator.EditorTools
                 sr.sortingOrder = 7;
                 return sr;
             }
-            Marker("Inlet", new Vector2(-1.5f * step - 0.05f, -0.05f), new Color(0.35f, 0.8f, 1f));
-            var outlets = new SpriteRenderer[3];
-            for (int y = 0; y < 3; y++) outlets[y] = Marker($"Outlet_{y}", new Vector2(1.5f * step + 0.05f, (1 - y) * step - 0.05f), new Color(0.3f, 1f, 0.45f));
+            Marker("Inlet", new Vector2(-(mid + 1f) * step + 0.12f, (mid - n / 2) * step - 0.05f), new Color(0.35f, 0.8f, 1f));
+            var outlets = new SpriteRenderer[n];
+            for (int y = 0; y < n; y++) outlets[y] = Marker($"Outlet_{y}", new Vector2((mid + 1f) * step - 0.12f, (mid - y) * step - 0.05f), new Color(0.3f, 1f, 0.45f));
 
             Set(game, "straightSprite", straight);
             Set(game, "cornerSprite", corner);
+            Set(game, "size", n);
             SetArray(game, "outlets", outlets);
             FinishConsole(root, game, "pipe_flow", light, parts, f);
             return game;

@@ -16,7 +16,7 @@ namespace Elevator.Combat
         [SerializeField, Min(0f)] private float vfxLifetime = 1.5f;
         [SerializeField] private SoundCue deathSound;
         [Tooltip("Real-time freeze on death (bosses: longer).")]
-        [SerializeField, Min(0f)] private float deathHitStop = 0.05f;
+        [SerializeField, Min(0f)] private float deathHitStop;
         [Tooltip("Optional slow motion after the freeze (0 = none).")]
         [SerializeField, Min(0f)] private float deathSlowSeconds;
         [SerializeField, Min(0f)] private float deathPopScale = 1.25f;
@@ -43,7 +43,7 @@ namespace Elevator.Combat
             }
 
             deathSound.Play();
-            GameTime.HitStop(deathHitStop);
+            if (deathHitStop > 0f) GameTime.HitStop(deathHitStop);
             if (deathSlowSeconds > 0f) GameTime.SlowMotion(0.35f, deathHitStop + deathSlowSeconds);
 
             // Flash white, pop, then implode.

@@ -11,7 +11,7 @@ namespace Elevator.MiniGames
     /// </summary>
     public sealed class WireMatchMiniGame : WorldMiniGameBase
     {
-        [SerializeField] private Color[] wireColors = { Color.red, Color.yellow, new Color(0.3f, 0.6f, 1f) };
+        [SerializeField] private Color[] wireColors = { Color.red, Color.yellow, new Color(0.3f, 0.6f, 1f), new Color(0.35f, 0.95f, 0.4f) };
         [SerializeField] private InputReaderSO input;
         [SerializeField] private Material wireMaterial;
         [SerializeField] private float wireWidth = 0.07f;

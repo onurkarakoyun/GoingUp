@@ -49,9 +49,6 @@ namespace Elevator.Player
         [SerializeField] private SoundCue shootSound;
         [SerializeField] private CameraShakeChannelSO cameraShake;
         [SerializeField] private CameraShakeRequest finisherShake = new CameraShakeRequest(0.12f, 0.12f);
-        [Tooltip("Real-time freeze when a strike lands (finisher = last strike of the combo).")]
-        [SerializeField, Min(0f)] private float hitStop = 0.045f;
-        [SerializeField, Min(0f)] private float finisherHitStop = 0.1f;
         [SerializeField, Range(0.05f, 1f)] private float parrySlowScale = 0.3f;
         [SerializeField, Min(0f)] private float parrySlowSeconds = 0.22f;
         [SerializeField] private GameObject parryVfx;
@@ -354,8 +351,8 @@ namespace Elevator.Player
             }
 
             if (!landed) return;
+            // No hit-stop on regular hits: it read as the game stuttering.
             if (_strike.ShakeOnHit && cameraShake != null) cameraShake.Raise(finisherShake);
-            GameTime.HitStop(IsFinisher ? finisherHitStop : hitStop);
         }
 
         private static IDamageable FindDamageable(Collider2D other)

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccedaa130b29cc747b2d059a8367fbbd, type: 3}
+  m_Name: Behaviour_ShatterBoss
+  m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.ShatterBossBehaviourSO
+  EdgeOffset: 6.8
+  LaneHalfHeight: 3.7
+  LaneSpacing: 0.85
+  DriftSpeed: 0.9
+  IntroDelay: 1.2
+  RestSeconds: 2.4
+  TelegraphSeconds: 0.7
+  Volleys: 3
+  VolleyInterval: 0.4
+  GapLanes: 2
+  ShardPrefab: {fileID: 111278111282033175, guid: 8a335752943c06c4e9fa526514610580, type: 3}
+  ShardData: {fileID: 11400000, guid: ec63e303586aa904cb1fe6bb1cffd8f2, type: 2}
+  ShardSpeedScale: 1
+  EnrageHealthFraction: 0.5
+  EnrageExtraVolleys: 2
+  EnrageRestScale: 0.6
+  EnrageSpeedScale: 1.3
+  TelegraphColor: {r: 0.55, g: 0.9, b: 1, a: 1}
+  CameraShake: {fileID: 11400000, guid: f93beabd8c24b1b47905d75e2061d5de, type: 2}
+  BurstShake:
+    Duration: 0.25
+    Strength: 0.2
+    Vibrato: 20
