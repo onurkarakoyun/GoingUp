@@ -109,9 +109,6 @@ namespace Elevator.EditorTools
             // Threshold plate across the doorway
             Quad("Threshold", doorMid, horizontalExit ? new Vector2(DoorGap, 0.18f) : new Vector2(0.18f, DoorGap), new Color(0.35f, 0.35f, 0.37f), -95);
 
-            // Warm lamp glow (a soft sprite, no extra 2D light)
-            var glow = Quad("LampGlow", c, new Vector2(10f, 7f), new Color(1f, 0.8f, 0.5f, 0.12f), -94);
-            glow.sprite = GetCircleSprite();
         }
 
         private static Color Dim(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1f);

@@ -21,7 +21,9 @@ namespace Elevator.Rooms
             Rigidbody2D body = other.attachedRigidbody;
             if (!(body != null ? body.CompareTag("Player") : other.CompareTag("Player"))) return;
             _done = true;
-            if (reachedElevator != null && reachedElevator.HasListeners) reachedElevator.Raise();
+            // Other things (the floor clock) listen too, so check for GameFlow itself.
+            bool flow = FindFirstObjectByType<Elevator.Core.GameFlow.GameFlowController>() != null;
+            if (flow && reachedElevator != null) reachedElevator.Raise();
             else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
     }

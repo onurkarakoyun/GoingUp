@@ -163,7 +163,7 @@ namespace Elevator.EditorTools
 
                 // Sign near the entrance (top-left of the room)
                 Vector2 signPos = cell.y == 1 ? c + new Vector2(0f, 1.6f)
-                    : t.kind == MapRoomKind.Start ? c + new Vector2(0f, 2.6f) : c + new Vector2(-2.5f, 3.4f);
+                    : t.kind == MapRoomKind.Start ? c + new Vector2(0.5f, -2.7f) : c + new Vector2(-2.5f, 3.4f);
                 AddTutorialSign(room.transform, t.sign, t.fallback, signPos, cell.x == 0 || cell.x == 6 ? 9f : 11f);
 
                 WaveSpawner waves = null;
