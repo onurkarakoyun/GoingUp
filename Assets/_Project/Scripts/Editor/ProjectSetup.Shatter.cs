@@ -19,96 +19,65 @@ namespace Elevator.EditorTools
 
         private static void CreateShatterBossAssets()
         {
-            Sprite bossSprite = PaintSprite("Enemy_Shatterling", new IconCanvas(128, 128), PaintShatterling, new Vector2(0.5f, 0.5f), 128f);
-            Sprite shardSprite = PaintSprite("Shard_Cube", new IconCanvas(32, 32), PaintShardCube, new Vector2(0.5f, 0.5f), 32f);
-
-            var shardData = GetOrCreate<ProjectileDataSO>(DataCombat, "ShatterShardData");
-            shardData.Speed = 8.5f;
-            shardData.Damage = 12f;
-            shardData.Lifetime = 3f;
-            shardData.KnockbackForce = 4f;
-            shardData.ObstacleMask = LayerMask.GetMask("Default", ObstaclesLayer);
-            EditorUtility.SetDirty(shardData);
-            Projectile shard = CreateShardPrefab(PrefabsDir + "/ShatterShard.prefab", shardSprite);
+            Sprite cube = PaintSprite("Shard_Cube", new IconCanvas(32, 32), PaintShardCube, new Vector2(0.5f, 0.5f), 32f);
+            Sprite eye = PaintSprite("Shard_CubeEye", new IconCanvas(32, 32), PaintShardEye, new Vector2(0.5f, 0.5f), 32f);
+            PaintSprite("Enemy_Shatterling", new IconCanvas(128, 128), PaintShatterling, new Vector2(0.5f, 0.5f), 128f);
 
             var b = GetOrCreate<ShatterBossBehaviourSO>(DataEnemies, "Behaviour_ShatterBoss");
-            b.ShardPrefab = shard;
-            b.ShardData = shardData;
+            b.CubeSprite = cube;
+            b.EyeSprite = eye;
+            b.Shape = (string[])ShatterShape.Clone();
+            b.CellSize = 0.5f;
+            b.EdgeOffset = 7f;
+            b.LaneHalfHeight = 2.6f;
+            b.CubeTravelSeconds = 1.25f;
+            b.CubeStagger = 0.07f;
+            b.ArcHeight = 2.2f;
+            b.CubeDamage = 12f;
             b.CameraShake = Load<CameraShakeChannelSO>(DataEvents + "/CameraShake.asset");
             EditorUtility.SetDirty(b);
 
             var shot = Load<GameObject>(PrefabsDir + "/EnemyShot.prefab").GetComponent<Projectile>();
             var shotData = Load<ProjectileDataSO>(DataCombat + "/EnemyShotData.asset");
-            Define("Enemy_MiniBoss_Shatter", "miniboss_shatter", $"{Generated}/Enemy_Shatterling.png", new Color(0.72f, 0.88f, 1f),
-                   1.9f, 0.5f, hp: 480f, speed: 0.5f, accel: 10f, resist: 1f, contact: 18f, knock: 12f, b, shot, shotData);
-            _ = bossSprite;
+            // Sprite = archive icon only; in play the body is built from cubes by the behaviour.
+            Define("Enemy_MiniBoss_Shatter", "miniboss_shatter", $"{Generated}/Enemy_Shatterling.png", Color.white,
+                   1f, 0.6f, hp: 480f, speed: 0.5f, accel: 10f, resist: 1f, contact: 18f, knock: 12f, b, shot, shotData);
         }
 
-        private static Projectile CreateShardPrefab(string path, Sprite sprite)
-        {
-            var go = new GameObject("ShatterShard");
-            try
-            {
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = sprite;
-                sr.color = new Color(0.8f, 0.93f, 1f);
-                sr.sortingOrder = 20;
-                go.transform.localScale = Vector3.one * 0.6f;
-                var rb = go.AddComponent<Rigidbody2D>();
-                rb.bodyType = RigidbodyType2D.Kinematic;
-                rb.gravityScale = 0f;
-                var col = go.AddComponent<BoxCollider2D>();
-                col.isTrigger = true;
-                col.size = new Vector2(0.75f, 0.75f);
-                go.AddComponent<Projectile>();
-                PrefabUtility.SaveAsPrefabAsset(go, path);
-            }
-            finally
-            {
-                Object.DestroyImmediate(go);
-            }
-            return AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<Projectile>();
-        }
+        private static readonly string[] ShatterShape = { "####", ".o##", "..##", "..##", ".###", ".###" };
 
-        /// <summary>A loose cluster of pale cubes held together around one cold eye.</summary>
+        /// <summary>Archive icon: the cube body, as in play.</summary>
         private static void PaintShatterling(IconCanvas c)
         {
-            var ink = new Color(0.06f, 0.07f, 0.1f);
-            var light = new Color(0.92f, 0.96f, 1f);
-            var mid = new Color(0.68f, 0.76f, 0.88f);
-            var dark = new Color(0.42f, 0.5f, 0.64f);
-            var rng = new System.Random(5);
-            // cubes on a jittered 4x4 grid, corners dropped so it reads as a rough sphere
-            for (int gy = 0; gy < 4; gy++)
-            for (int gx = 0; gx < 4; gx++)
+            const float cell = 19f;
+            float ox = 64f - cell * 2f, oy = 64f + cell * 3f;
+            for (int y = 0; y < ShatterShape.Length; y++)
+            for (int x = 0; x < ShatterShape[y].Length; x++)
             {
-                bool corner = (gx == 0 || gx == 3) && (gy == 0 || gy == 3);
-                if (corner) continue;
-                float x = 22 + gx * 22 + (float)rng.NextDouble() * 6 - 3;
-                float y = 22 + gy * 22 + (float)rng.NextDouble() * 6 - 3;
-                float s = 10 + (float)rng.NextDouble() * 3;
-                c.Inked(IconCanvas.BoxSdf(x - s, y - s, x + s, y + s, 2.5f), mid, 2.5f, ink);
-                c.Box(x - s, y + s * 0.2f, x + s, y + s, 2.5f, light);     // lit top face
-                c.Box(x + s * 0.35f, y - s, x + s, y + s * 0.2f, 2f, dark); // shaded side
+                char ch = ShatterShape[y][x];
+                if (ch == '.') continue;
+                float x0 = ox + x * cell, y1 = oy - y * cell;
+                PaintCubeAt(c, x0 + 1, y1 - cell + 1, x0 + cell - 1, y1 - 1, ch == 'o');
             }
-            // floating loose bits
-            c.Inked(IconCanvas.BoxSdf(6, 60, 14, 68, 1.5f), mid, 2f, ink);
-            c.Inked(IconCanvas.BoxSdf(112, 52, 121, 61, 1.5f), mid, 2f, ink);
-            c.Inked(IconCanvas.BoxSdf(58, 112, 66, 120, 1.5f), mid, 2f, ink);
-            // eye
-            c.Inked(IconCanvas.CircleSdf(64, 64, 15), new Color(0.1f, 0.12f, 0.18f), 2.5f, ink);
-            c.Circle(64, 64, 9, new Color(0.45f, 0.9f, 1f));
-            c.Circle(64, 64, 4, new Color(0.05f, 0.08f, 0.12f));
-            c.Circle(60, 68, 2.2f, Color.white);
         }
 
-        private static void PaintShardCube(IconCanvas c)
+        private static void PaintCubeAt(IconCanvas c, float x0, float y0, float x1, float y1, bool eye)
         {
             var ink = new Color(0.06f, 0.07f, 0.1f);
-            c.Inked(IconCanvas.BoxSdf(5, 5, 27, 27, 3f), new Color(0.75f, 0.84f, 0.95f), 2.5f, ink);
-            c.Box(6, 16, 26, 26, 2.5f, new Color(0.95f, 0.98f, 1f));
-            c.Box(18, 6, 26, 16, 2f, new Color(0.5f, 0.58f, 0.72f));
+            float w = x1 - x0, h = y1 - y0;
+            c.Inked(IconCanvas.BoxSdf(x0, y0, x1, y1, w * 0.1f), new Color(0.75f, 0.84f, 0.95f), w * 0.08f, ink);
+            c.Box(x0 + w * 0.05f, y0 + h * 0.5f, x1 - w * 0.05f, y1 - h * 0.05f, w * 0.08f, new Color(0.95f, 0.98f, 1f));
+            c.Box(x0 + w * 0.6f, y0 + h * 0.05f, x1 - w * 0.05f, y0 + h * 0.5f, w * 0.06f, new Color(0.5f, 0.58f, 0.72f));
+            if (!eye) return;
+            float cx = (x0 + x1) * 0.5f, cy = (y0 + y1) * 0.5f;
+            c.Circle(cx, cy, w * 0.36f, ink);
+            c.Circle(cx, cy, w * 0.26f, new Color(0.45f, 0.9f, 1f));
+            c.Circle(cx - w * 0.06f, cy, w * 0.11f, new Color(0.05f, 0.08f, 0.12f));
+            c.Circle(cx - w * 0.12f, cy + w * 0.1f, w * 0.05f, Color.white);
         }
+
+        private static void PaintShardCube(IconCanvas c) => PaintCubeAt(c, 2, 2, 30, 30, false);
+        private static void PaintShardEye(IconCanvas c) => PaintCubeAt(c, 2, 2, 30, 30, true);
 
         // =============================================================== Bullet lock console
 

@@ -12,23 +12,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ccedaa130b29cc747b2d059a8367fbbd, type: 3}
   m_Name: Behaviour_ShatterBoss
   m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.ShatterBossBehaviourSO
-  EdgeOffset: 6.8
-  LaneHalfHeight: 3.7
-  LaneSpacing: 0.85
+  Shape:
+  - '####'
+  - .o##
+  - ..##
+  - ..##
+  - .###
+  - .###
+  CellSize: 0.5
+  CubeSprite: {fileID: 21300000, guid: 9c92e26f2d414a640bb98a79961d50a8, type: 3}
+  EyeSprite: {fileID: 21300000, guid: af160fb2495e94645af7ed36d4fef557, type: 3}
+  CubeColor: {r: 0.78, g: 0.9, b: 1, a: 1}
+  EdgeOffset: 7
+  LaneHalfHeight: 2.6
   DriftSpeed: 0.9
   IntroDelay: 1.2
   RestSeconds: 2.4
   TelegraphSeconds: 0.7
-  Volleys: 3
-  VolleyInterval: 0.4
-  GapLanes: 2
-  ShardPrefab: {fileID: 111278111282033175, guid: 8a335752943c06c4e9fa526514610580, type: 3}
-  ShardData: {fileID: 11400000, guid: ec63e303586aa904cb1fe6bb1cffd8f2, type: 2}
-  ShardSpeedScale: 1
+  CubeTravelSeconds: 1.25
+  CubeStagger: 0.07
+  ArcHeight: 2.2
+  CubeDamage: 12
+  CubeKnockback: 5
   EnrageHealthFraction: 0.5
-  EnrageExtraVolleys: 2
   EnrageRestScale: 0.6
-  EnrageSpeedScale: 1.3
+  EnrageTravelScale: 0.75
+  EnrageArcScale: 1.5
   TelegraphColor: {r: 0.55, g: 0.9, b: 1, a: 1}
   CameraShake: {fileID: 11400000, guid: f93beabd8c24b1b47905d75e2061d5de, type: 2}
   BurstShake:

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.ThreatInfoSO
   Id: miniboss_shatter
   Icon: {fileID: 21300000, guid: bb9e12ec7b0cc2143be76395de0238d3, type: 3}
-  IconTint: {r: 0.72, g: 0.88, b: 1, a: 1}
+  IconTint: {r: 1, g: 1, b: 1, a: 1}
   Tier: 1
   Definition: {fileID: 11400000, guid: d101ccb56982e3e4eb1196ecdfa78120, type: 2}
   Redacted: 0

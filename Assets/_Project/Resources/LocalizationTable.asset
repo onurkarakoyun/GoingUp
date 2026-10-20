@@ -1499,38 +1499,39 @@ MonoBehaviour:
     DefaultEn: The Shatterling
   - Key: threat.miniboss_shatter.attacks
     Tr: "Hi\xE7 ate\u015F etmez; hep odan\u0131n en sa\u011F\u0131nda ya da en solunda
-      durur. Titreyip parlay\u0131nca k\xFCp k\xFCp da\u011F\u0131l\u0131r ve par\xE7alar\u0131n\u0131
-      kar\u015F\u0131 duvara do\u011Fru dalgalar halinde f\u0131rlat\u0131r, sonra
-      kar\u015F\u0131 kenarda yeniden birle\u015Fir. Her dalgada bir bo\u015Fluk
-      b\u0131rak\u0131r. Can\u0131 yar\u0131ya inince daha s\u0131k \u0131\u015F\u0131nlan\u0131r,
-      daha \xE7ok ve daha h\u0131zl\u0131 par\xE7a atar."
-    En: Never shoots; it always clings to the far left or far right of the room.
-      When it shakes and glows it bursts into cubes and throws its own pieces at
-      the opposite wall in waves, then reassembles on that edge. Every wave leaves
-      a gap. Below half health it teleports more often and throws more, faster pieces.
+      durur. Titreyip parlay\u0131nca k\xFCp k\xFCp \xE7\xF6z\xFCl\xFCr: her k\xFCp
+      kendi kavisinde kar\u015F\u0131 kenara u\xE7ar ve orada g\xF6vdeyi par\xE7a
+      par\xE7a yeniden kurar. U\xE7an k\xFCpler de\u011Fdi\u011Fi yeri yakar. Can\u0131
+      yar\u0131ya inince daha az bekler, k\xFCpler daha h\u0131zl\u0131 ve daha geni\u015F
+      kavislerle u\xE7ar."
+    En: 'Never shoots; it always clings to the far left or far right of the room.
+      When it shakes and glows it comes apart cube by cube: each cube flies on its
+      own arc to the opposite edge and rebuilds the body there piece by piece. Flying
+      cubes hurt on touch. Below half health it rests less and its cubes fly faster
+      on wider arcs.'
     DefaultTr: "Hi\xE7 ate\u015F etmez; hep odan\u0131n en sa\u011F\u0131nda ya da
-      en solunda durur. Titreyip parlay\u0131nca k\xFCp k\xFCp da\u011F\u0131l\u0131r
-      ve par\xE7alar\u0131n\u0131 kar\u015F\u0131 duvara do\u011Fru dalgalar halinde
-      f\u0131rlat\u0131r, sonra kar\u015F\u0131 kenarda yeniden birle\u015Fir. Her
-      dalgada bir bo\u015Fluk b\u0131rak\u0131r. Can\u0131 yar\u0131ya inince daha
-      s\u0131k \u0131\u015F\u0131nlan\u0131r, daha \xE7ok ve daha h\u0131zl\u0131
-      par\xE7a atar."
-    DefaultEn: Never shoots; it always clings to the far left or far right of the
-      room. When it shakes and glows it bursts into cubes and throws its own pieces
-      at the opposite wall in waves, then reassembles on that edge. Every wave leaves
-      a gap. Below half health it teleports more often and throws more, faster pieces.
+      en solunda durur. Titreyip parlay\u0131nca k\xFCp k\xFCp \xE7\xF6z\xFCl\xFCr:
+      her k\xFCp kendi kavisinde kar\u015F\u0131 kenara u\xE7ar ve orada g\xF6vdeyi
+      par\xE7a par\xE7a yeniden kurar. U\xE7an k\xFCpler de\u011Fdi\u011Fi yeri yakar.
+      Can\u0131 yar\u0131ya inince daha az bekler, k\xFCpler daha h\u0131zl\u0131
+      ve daha geni\u015F kavislerle u\xE7ar."
+    DefaultEn: 'Never shoots; it always clings to the far left or far right of the
+      room. When it shakes and glows it comes apart cube by cube: each cube flies
+      on its own arc to the opposite edge and rebuilds the body there piece by piece.
+      Flying cubes hurt on touch. Below half health it rests less and its cubes fly
+      faster on wider arcs.'
   - Key: threat.miniboss_shatter.tips
     Tr: "Sadece bir arada dururken hasar al\u0131r: birle\u015Fti\u011Fi anda yan\u0131na
-      ko\u015F ve kombonu indir, titremeye ba\u015Flay\u0131nca uzakla\u015F. Dalgalardaki
-      bo\u015Flu\u011Fa ge\xE7; yeti\u015Femezsen yoldaki k\xFCp\xFC k\u0131l\u0131\xE7la
-      kes."
+      ko\u015F ve kombonu indir, titremeye ba\u015Flay\u0131nca uzakla\u015F. K\xFCp
+      ak\u0131\u015F\u0131n\u0131n aras\u0131ndaki bo\u015Fluklardan ge\xE7; g\xF6vdenin
+      topland\u0131\u011F\u0131 kenara erken gitme."
     En: 'It only takes damage while assembled: rush it as soon as it reforms, back
-      off when it starts shaking. Slip through the gap in each wave; if you can''t
-      make it, cut the cube in your way.'
+      off when it starts shaking. Weave through the gaps in the stream of cubes,
+      and don''t stand where the body is rebuilding.'
     DefaultTr: "Sadece bir arada dururken hasar al\u0131r: birle\u015Fti\u011Fi anda
       yan\u0131na ko\u015F ve kombonu indir, titremeye ba\u015Flay\u0131nca uzakla\u015F.
-      Dalgalardaki bo\u015Flu\u011Fa ge\xE7; yeti\u015Femezsen yoldaki k\xFCp\xFC
-      k\u0131l\u0131\xE7la kes."
+      K\xFCp ak\u0131\u015F\u0131n\u0131n aras\u0131ndaki bo\u015Fluklardan ge\xE7;
+      g\xF6vdenin topland\u0131\u011F\u0131 kenara erken gitme."
     DefaultEn: 'It only takes damage while assembled: rush it as soon as it reforms,
-      back off when it starts shaking. Slip through the gap in each wave; if you
-      can''t make it, cut the cube in your way.'
+      back off when it starts shaking. Weave through the gaps in the stream of cubes,
+      and don''t stand where the body is rebuilding.'
