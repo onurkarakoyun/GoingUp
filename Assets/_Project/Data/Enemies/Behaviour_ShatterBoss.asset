@@ -38,9 +38,13 @@ MonoBehaviour:
   EnrageRestScale: 0.6
   EnrageTravelScale: 0.75
   EnrageArcScale: 1.5
+  PathMaterial: {fileID: 2100000, guid: 9cc921d100d0fe442b3b2a29dbc71607, type: 2}
+  PathColor: {r: 0.55, g: 0.9, b: 1, a: 0.28}
+  PathWidth: 0.09
   TelegraphColor: {r: 0.55, g: 0.9, b: 1, a: 1}
   CameraShake: {fileID: 11400000, guid: f93beabd8c24b1b47905d75e2061d5de, type: 2}
   BurstShake:
     Duration: 0.25
     Strength: 0.2
     Vibrato: 20
+    Kick: {x: 0, y: 0}

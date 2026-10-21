@@ -39,3 +39,4 @@ MonoBehaviour:
     Duration: 0.3
     Strength: 0.4
     Vibrato: 20
+    Kick: {x: 0, y: 0}

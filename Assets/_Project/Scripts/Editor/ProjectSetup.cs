@@ -79,6 +79,7 @@ namespace Elevator.EditorTools
             WeaponSetup.Ensure();
             CreateTearPrefab(a.TearData);
             CreatePolishAssets();
+            CreateDepthAssets();
             CreateEnemyAssetsAndPrefabs();
             CreateHubAssets();
             CreateItemAssets();
@@ -86,6 +87,8 @@ namespace Elevator.EditorTools
             CreateFloor01Assets();
             CreateFloor01MapAssets();
             CreateTutorialAssets();
+            ApplyItemTags();
+            ConfigureEnemyRewards();
             CreateFloor01Map();
             LocalizationSetup.Ensure();
             CreateCompendiumAssets();
@@ -171,6 +174,7 @@ namespace Elevator.EditorTools
             EditorUtility.SetDirty(shotData);
             Projectile shotPrefab = CreateProjectilePrefab(PrefabsDir + "/EnemyShot.prefab", "EnemyShot",
                                                            new Color(0.75f, 0.3f, 1f), 0.7f);
+            ConfigureElites(shotPrefab, shotData);
 
             GameObject deathVfx = CreateDeathVfxPrefab();
 
@@ -239,6 +243,7 @@ namespace Elevator.EditorTools
                 Set(enemy, "launcher", launcher);
                 Set(enemy, "contactDamage", contact);
                 Set(enemy, "enemyDiedChannel", AssetDatabase.LoadAssetAtPath<VoidEventChannelSO>(DataEvents + "/EnemyDied.asset"));
+                DecorateEnemyPrefab(go, sr);
 
                 PrefabUtility.SaveAsPrefabAsset(go, path);
             }
@@ -1005,6 +1010,8 @@ namespace Elevator.EditorTools
             if (!hasDoor)
             {
                 CreateWall(parent, $"Wall_{side}", mid, horizontal ? new Vector2(length, WallT) : new Vector2(WallT, length), layer, sprite);
+                // 3/4 view: the north wall shows its front face (between the side walls).
+                if (side == Side.North) AddWallFace(parent, $"Wall_{side}_Face", mid, length - WallT * 2f, layer);
                 return;
             }
 
@@ -1013,6 +1020,13 @@ namespace Elevator.EditorTools
             Vector2 size = horizontal ? new Vector2(segment, WallT) : new Vector2(WallT, segment);
             CreateWall(parent, $"Wall_{side}_A", mid - offset, size, layer, sprite);
             CreateWall(parent, $"Wall_{side}_B", mid + offset, size, layer, sprite);
+            if (side == Side.North)
+            {
+                float faceW = segment - WallT;
+                Vector2 inward = axis * (WallT / 2f);
+                AddWallFace(parent, $"Wall_{side}_FaceA", mid - offset + inward, faceW, layer);
+                AddWallFace(parent, $"Wall_{side}_FaceB", mid + offset - inward, faceW, layer);
+            }
         }
 
         private static RoomDoor CreateDoor(Transform parent, string name, Vector2 position, bool horizontal)

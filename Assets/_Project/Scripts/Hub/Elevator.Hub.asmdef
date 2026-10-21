@@ -5,6 +5,7 @@
         "Elevator.Core",
         "Unity.TextMeshPro",
         "Elevator.Input",
+        "Elevator.Items",
         "UnityEngine.UI"
     ],
     "includePlatforms": [],

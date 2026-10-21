@@ -2,6 +2,7 @@ using System;
 using DG.Tweening;
 using Elevator.Combat;
 using Elevator.Core.Events;
+using Elevator.Core.Save;
 using Elevator.Core.Targeting;
 using UnityEngine;
 
@@ -12,7 +13,7 @@ namespace Elevator.Enemies
     /// Damage, feedback and death visuals live in sibling components (Health, HitFeedback, DestroyOnDeath).
     /// </summary>
     [RequireComponent(typeof(Health), typeof(EnemyMotor2D))]
-    public sealed class EnemyBase : MonoBehaviour, IStunnable
+    public sealed class EnemyBase : MonoBehaviour, IStunnable, IScrapSource
     {
         [SerializeField] private EnemyDefinitionSO definition;
         [SerializeField] private TargetRegistrySO targets;
@@ -20,6 +21,10 @@ namespace Elevator.Enemies
         [SerializeField] private CircleCollider2D bodyCollider;
         [SerializeField] private ProjectileLauncher launcher;
         [SerializeField] private ContactDamageDealer contactDamage;
+        [SerializeField] private SpriteRenderer shadow;
+
+        [Header("Elites")]
+        [SerializeField] private EliteSettingsSO elites;
 
         [Header("Broadcast")]
         [Tooltip("Raised when any enemy dies (room clear checks, items that trigger on kill).")]
@@ -34,6 +39,8 @@ namespace Elevator.Enemies
         private float _stunnedUntil;
         private bool _stunVisualOn;
         private bool _applied;
+        private Color _tint = Color.white;
+        private int _scrap;
 
         public EnemyDefinitionSO Definition => definition;
         public EnemyMotor2D Motor => _motor;
@@ -43,6 +50,10 @@ namespace Elevator.Enemies
         public Transform Target => targets != null ? targets.Current : null;
         public TargetRegistrySO TargetRegistry => targets;
         public bool IsStunned => Time.time < _stunnedUntil;
+        public SpriteRenderer Shadow => shadow;
+        public bool IsElite { get; private set; }
+        public EliteTrait Trait { get; private set; }
+        public int ScrapReward => _scrap;
 
         public event Action<EnemyBase> Died;
 
@@ -66,6 +77,56 @@ namespace Elevator.Enemies
         {
             targets = targetRegistry;
             Apply(newDefinition);
+            if (elites != null && newDefinition.CanBeElite && UnityEngine.Random.value < elites.CurrentChance)
+            {
+                MakeElite((EliteTrait)UnityEngine.Random.Range(0, 4));
+            }
+        }
+
+        /// <summary>Turns this enemy into an elite with the given trait (bigger, tougher, glowing).</summary>
+        public void MakeElite(EliteTrait trait)
+        {
+            if (IsElite || elites == null || definition == null) return;
+            IsElite = true;
+            Trait = trait;
+            Color color = elites.ColorOf(trait);
+            name += "_Elite";
+
+            float hp = definition.MaxHealth * elites.HealthMultiplier;
+            _health.Initialize(hp, hp);
+            transform.localScale *= elites.ScaleMultiplier;
+            _scrap *= elites.ScrapMultiplier;
+            if (_scrap == 0) _scrap = elites.ScrapMultiplier;
+
+            switch (trait)
+            {
+                case EliteTrait.Swift:
+                    _motor.Configure(definition.MoveSpeed * elites.SwiftSpeedMultiplier, definition.Acceleration * 1.3f,
+                                     definition.KnockbackResistance, definition.ColliderRadius * transform.localScale.x);
+                    break;
+                case EliteTrait.Armored:
+                    _health.AddModifier(new EliteArmor(elites.ArmorReduction));
+                    break;
+                case EliteTrait.Blink:
+                    gameObject.AddComponent<EliteBlink>().Setup(this, elites.BlinkInterval);
+                    break;
+            }
+
+            // Tinted body and a pulsing aura behind it.
+            _tint = Color.Lerp(definition.Tint, color, 0.3f);
+            if (body != null) body.color = _tint;
+            if (elites.AuraSprite != null && body != null)
+            {
+                var auraGo = new GameObject("EliteAura");
+                auraGo.transform.SetParent(body.transform, false);
+                var aura = auraGo.AddComponent<SpriteRenderer>();
+                aura.sprite = elites.AuraSprite;
+                aura.color = new Color(color.r, color.g, color.b, 0.55f);
+                aura.sortingOrder = body.sortingOrder - 1;
+                float size = definition.ColliderRadius * 3.6f;
+                auraGo.transform.localScale = Vector3.one * size;
+                auraGo.transform.DOScale(size * 1.18f, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(gameObject);
+            }
         }
 
         private void Apply(EnemyDefinitionSO def)
@@ -74,11 +135,20 @@ namespace Elevator.Enemies
             definition = def;
             name = $"Enemy_{def.Id}";
 
+            _tint = def.Tint;
             if (body != null)
             {
                 body.sprite = def.Sprite;
                 body.color = def.Tint;
             }
+            if (shadow != null)
+            {
+                // Soft ellipse under the feet (local to the scaled root, like the collider).
+                shadow.transform.localPosition = new Vector3(0f, -def.ColliderRadius * 0.95f, 0f);
+                shadow.transform.localScale = new Vector3(def.ColliderRadius * 2.6f, def.ColliderRadius * 0.9f, 1f);
+                shadow.enabled = true;
+            }
+            _scrap = def.ScrapDrop.y > 0 ? UnityEngine.Random.Range(def.ScrapDrop.x, def.ScrapDrop.y + 1) : 0;
             transform.localScale = Vector3.one * def.Scale;
             if (bodyCollider != null) bodyCollider.radius = def.ColliderRadius;
 
@@ -129,8 +199,22 @@ namespace Elevator.Enemies
             if (contactDamage != null) contactDamage.Active = !on;
             if (body == null || definition == null) return;
             body.DOKill();
-            Color target = on ? stunTint : definition.Tint;
+            Color target = on ? stunTint : _tint;
             DOTween.To(() => body.color, c => body.color = c, target, 0.12f).SetTarget(body).SetLink(gameObject);
+        }
+
+        private void Explode()
+        {
+            if (elites.ExplosionShot == null || elites.ExplosionShotData == null) return;
+            int n = elites.ExplosionBullets;
+            float offset = UnityEngine.Random.Range(0f, 360f);
+            for (int i = 0; i < n; i++)
+            {
+                float a = (offset + i * 360f / n) * Mathf.Deg2Rad;
+                Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                Projectile p = Instantiate(elites.ExplosionShot);
+                p.Launch(elites.ExplosionShotData, (Vector2)transform.position + dir * 0.3f, dir, Faction.Enemy, gameObject, 1f, null);
+            }
         }
 
         private void OnDied()
@@ -138,6 +222,8 @@ namespace Elevator.Enemies
             _motor.EndDash();
             _motor.Stop();
             if (contactDamage != null) contactDamage.Active = false;
+            if (shadow != null) shadow.enabled = false;
+            if (IsElite && Trait == EliteTrait.Explosive) Explode();
             Died?.Invoke(this);
             if (enemyDiedChannel != null) enemyDiedChannel.Raise();
         }

@@ -55,6 +55,12 @@ namespace Elevator.Enemies
         [Range(0.3f, 1f)] public float EnrageTravelScale = 0.75f;
         [Min(1f)] public float EnrageArcScale = 1.5f;
 
+        [Header("Path warning")]
+        [Tooltip("Faint arcs showing where each cube will fly, drawn during the telegraph.")]
+        public Material PathMaterial;
+        public Color PathColor = new Color(0.55f, 0.9f, 1f, 0.28f);
+        [Min(0.01f)] public float PathWidth = 0.09f;
+
         [Header("Feedback")]
         public Color TelegraphColor = new Color(0.45f, 0.95f, 1f);
         public CameraShakeChannelSO CameraShake;
@@ -80,6 +86,19 @@ namespace Elevator.Enemies
             private int _side = 1;            // +1 right edge, -1 left edge
             private int _inFlight;
             private bool _enraged;
+
+            // Flight plan, made when the telegraph starts so the paths can be shown in advance.
+            private struct Flight
+            {
+                public int Cube;
+                public Vector2Int Slot;
+                public Vector2 End;
+                public float Bend, Delay, Spin;
+            }
+            private readonly List<Flight> _plan = new List<Flight>();
+            private readonly List<LineRenderer> _paths = new List<LineRenderer>();
+            private Vector2 _planTo;
+            private const int PathPoints = 18;
 
             public Runtime(ShatterBossBehaviourSO cfg, EnemyBase owner)
             {
@@ -112,6 +131,13 @@ namespace Elevator.Enemies
                 BuildCubes();
                 PlaceCubesAtRest(_side);
                 SetAssembled(true);
+                if (owner.Shadow != null)
+                {
+                    Transform st = owner.Shadow.transform;
+                    Vector3 rs = owner.transform.lossyScale;
+                    st.localPosition = new Vector3(0f, -(_h * cfg.CellSize * 0.5f + 0.02f) / Mathf.Max(0.01f, rs.y), 0f);
+                    st.localScale = new Vector3(_w * cfg.CellSize * 1.15f / Mathf.Max(0.01f, rs.x), 0.45f / Mathf.Max(0.01f, rs.y), 1f);
+                }
 
                 owner.Health.Damaged += OnDamaged;
                 owner.Died += OnOwnerDied;
@@ -235,6 +261,8 @@ namespace Elevator.Enemies
             {
                 _phase = Phase.Telegraph;
                 _phaseEnds = Time.time + _cfg.TelegraphSeconds;
+                PlanFlights();
+                ShowPaths();
                 foreach (ShatterCube c in _cubes)
                 {
                     Transform t = c.transform;
@@ -246,7 +274,108 @@ namespace Elevator.Enemies
                 }
             }
 
-            /// <summary>Come apart: every cube flies on its own to its slot on the other edge.</summary>
+            /// <summary>
+            /// Decide where every cube goes: departure order front-first, arrival slots wall-side
+            /// first, each with its own arc, delay and spin.
+            /// </summary>
+            private void PlanFlights()
+            {
+                _plan.Clear();
+                int newSide = -_side;
+                float toX = _anchor.x + newSide * _cfg.EdgeOffset;
+                _planTo = new Vector2(toX, PickDestinationY(toX));
+
+                var leave = new List<int>();
+                for (int i = 0; i < _cubes.Count; i++) leave.Add(i);
+                float dir = Mathf.Sign(newSide - _side); // < 0 when moving left
+                leave.Sort((a, b) =>
+                {
+                    int cmp = (CellOffset(_cells[b], _side).x * dir).CompareTo(CellOffset(_cells[a], _side).x * dir);
+                    return cmp != 0 ? cmp : _cells[a].y.CompareTo(_cells[b].y);
+                });
+                var arrive = new List<int>(leave);
+                arrive.Sort((a, b) =>
+                {
+                    int cmp = (CellOffset(_cells[b], newSide).x * dir).CompareTo(CellOffset(_cells[a], newSide).x * dir);
+                    return cmp != 0 ? cmp : _cells[a].y.CompareTo(_cells[b].y);
+                });
+
+                float arc = _cfg.ArcHeight * (Enraged ? _cfg.EnrageArcScale : 1f);
+                for (int k = 0; k < leave.Count; k++)
+                {
+                    Vector2Int slot = _cells[arrive[k]];
+                    _plan.Add(new Flight
+                    {
+                        Cube = leave[k],
+                        Slot = slot,
+                        End = _planTo + CellOffset(slot, newSide),
+                        Bend = Random.Range(-arc, arc),
+                        Delay = k * _cfg.CubeStagger + Random.Range(0f, _cfg.CubeStagger * 0.5f),
+                        Spin = Random.Range(180f, 420f) * (Random.value < 0.5f ? -1f : 1f)
+                    });
+                }
+            }
+
+            private static Vector2 ArcPoint(Vector2 start, Vector2 end, float bend, float p)
+            {
+                Vector2 pos = Vector2.Lerp(start, end, p);
+                pos.y += Mathf.Sin(p * Mathf.PI) * bend;
+                return pos;
+            }
+
+            /// <summary>Faint arcs from each cube to its future slot, fading in over the telegraph.</summary>
+            private void ShowPaths()
+            {
+                if (_cfg.PathMaterial == null) return;
+                while (_paths.Count < _plan.Count)
+                {
+                    var go = new GameObject("ShatterPath");
+                    var lr = go.AddComponent<LineRenderer>();
+                    lr.sharedMaterial = _cfg.PathMaterial;
+                    lr.useWorldSpace = true;
+                    lr.positionCount = PathPoints;
+                    lr.numCapVertices = 2;
+                    lr.sortingOrder = 2;
+                    _paths.Add(lr);
+                }
+                for (int i = 0; i < _paths.Count; i++)
+                {
+                    LineRenderer lr = _paths[i];
+                    bool on = i < _plan.Count;
+                    lr.gameObject.SetActive(on);
+                    if (!on) continue;
+                    Flight f = _plan[i];
+                    Vector2 start = _cubes[f.Cube].transform.position;
+                    for (int j = 0; j < PathPoints; j++) lr.SetPosition(j, ArcPoint(start, f.End, f.Bend, j / (PathPoints - 1f)));
+                    lr.startWidth = lr.endWidth = _cfg.PathWidth;
+                    Color c = _cfg.PathColor;
+                    SetLineColor(lr, new Color(c.r, c.g, c.b, 0f));
+                    float d = _cfg.TelegraphSeconds * 0.7f;
+                    DOTween.To(() => 0f, a => SetLineColor(lr, new Color(c.r, c.g, c.b, a)), c.a, d)
+                        .SetTarget(lr).SetLink(_owner.gameObject);
+                }
+            }
+
+            private void HidePaths(float seconds)
+            {
+                foreach (LineRenderer lr in _paths)
+                {
+                    if (lr == null || !lr.gameObject.activeSelf) continue;
+                    DOTween.Kill(lr);
+                    Color c = lr.startColor;
+                    DOTween.To(() => c.a, a => SetLineColor(lr, new Color(c.r, c.g, c.b, a)), 0f, seconds)
+                        .SetTarget(lr).SetLink(_owner.gameObject)
+                        .OnComplete(() => { if (lr != null) lr.gameObject.SetActive(false); });
+                }
+            }
+
+            private static void SetLineColor(LineRenderer lr, Color c)
+            {
+                if (lr == null) return;
+                lr.startColor = lr.endColor = c;
+            }
+
+            /// <summary>Come apart: every cube flies on its own to its planned slot on the other edge.</summary>
             private void Shatter()
             {
                 _phase = Phase.Travelling;
@@ -254,55 +383,22 @@ namespace Elevator.Enemies
                 if (_cfg.CameraShake != null) _cfg.CameraShake.Raise(_cfg.BurstShake);
 
                 int newSide = -_side;
-                Vector2 from = _root.position;
-                float toX = _anchor.x + newSide * _cfg.EdgeOffset;
-                Vector2 to = new Vector2(toX, PickDestinationY(toX));
-
-                // Move the (invisible, intangible) boss now; cubes travel in world space.
                 foreach (ShatterCube c in _cubes) c.transform.SetParent(null, true);
-                if (_body != null) _body.position = to;
-                _owner.transform.position = to;
-
-                // Departure order: the side facing the destination leaves first.
-                // Arrival slots: the wall side of the new body fills first.
-                var leave = new List<int>();
-                for (int i = 0; i < _cubes.Count; i++) leave.Add(i);
-                float dir = newSide - _side; // < 0 when moving left
-                leave.Sort((a, b) =>
-                {
-                    float xa = CellOffset(_cells[a], _side).x * Mathf.Sign(dir);
-                    float xb = CellOffset(_cells[b], _side).x * Mathf.Sign(dir);
-                    int cmp = xb.CompareTo(xa);
-                    return cmp != 0 ? cmp : _cells[a].y.CompareTo(_cells[b].y);
-                });
-                var arrive = new List<int>(leave);
-                arrive.Sort((a, b) =>
-                {
-                    float xa = CellOffset(_cells[a], newSide).x * Mathf.Sign(dir);
-                    float xb = CellOffset(_cells[b], newSide).x * Mathf.Sign(dir);
-                    int cmp = xb.CompareTo(xa);
-                    return cmp != 0 ? cmp : _cells[a].y.CompareTo(_cells[b].y);
-                });
+                if (_body != null) _body.position = _planTo;
+                _owner.transform.position = _planTo;
 
                 float travel = _cfg.CubeTravelSeconds * (Enraged ? _cfg.EnrageTravelScale : 1f);
-                float arc = _cfg.ArcHeight * (Enraged ? _cfg.EnrageArcScale : 1f);
                 var newCells = new Vector2Int[_cubes.Count];
                 _inFlight = _cubes.Count;
-                for (int k = 0; k < leave.Count; k++)
+                foreach (Flight f in _plan)
                 {
-                    int cubeIndex = leave[k];
-                    Vector2Int slot = _cells[arrive[k]];
-                    newCells[cubeIndex] = slot;
-                    ShatterCube cube = _cubes[cubeIndex];
-                    Vector2 start = cube.transform.position;
-                    Vector2 end = to + CellOffset(slot, newSide);
-                    float bend = Random.Range(-arc, arc);
-                    float delay = k * _cfg.CubeStagger + Random.Range(0f, _cfg.CubeStagger * 0.5f);
-                    float spin = Random.Range(180f, 420f) * (Random.value < 0.5f ? -1f : 1f);
-                    Fly(cube, start, end, bend, spin, travel, delay);
+                    newCells[f.Cube] = f.Slot;
+                    ShatterCube cube = _cubes[f.Cube];
+                    Fly(cube, cube.transform.position, f.End, f.Bend, f.Spin, travel, f.Delay);
                 }
                 for (int i = 0; i < _cubes.Count; i++) _cells[i] = newCells[i];
                 _side = newSide;
+                HidePaths(travel * 0.8f + (_plan.Count > 0 ? _plan[_plan.Count - 1].Delay : 0f));
             }
 
             private void Fly(ShatterCube cube, Vector2 start, Vector2 end, float bend, float spin, float duration, float delay)
@@ -316,9 +412,7 @@ namespace Elevator.Enemies
                     .AppendCallback(() => cube.Arm(_cfg.CubeDamage, _cfg.CubeKnockback, _owner.gameObject))
                     .Append(DOTween.To(() => 0f, p =>
                     {
-                        Vector2 pos = Vector2.Lerp(start, end, p);
-                        pos.y += Mathf.Sin(p * Mathf.PI) * bend;
-                        t.position = pos;
+                        t.position = ArcPoint(start, end, bend, p);
                         t.rotation = Quaternion.Euler(0f, 0f, spin * Mathf.Sin(p * Mathf.PI));
                     }, 1f, duration).SetEase(Ease.InOutSine))
                     .AppendCallback(() =>
@@ -362,6 +456,7 @@ namespace Elevator.Enemies
             private void SetAssembled(bool on)
             {
                 foreach (Collider2D c in _colliders) if (c != null) c.enabled = on;
+                if (_owner.Shadow != null) _owner.Shadow.enabled = on;
             }
 
             // ---------------------------------------------------------- feedback / cleanup
@@ -381,6 +476,8 @@ namespace Elevator.Enemies
             private void OnOwnerDied(EnemyBase _)
             {
                 _owner.Health.Damaged -= OnDamaged;
+                foreach (LineRenderer lr in _paths) if (lr != null) Object.Destroy(lr.gameObject);
+                _paths.Clear();
                 // Cubes still in the air would be orphaned: pull them back into the body.
                 foreach (ShatterCube c in _cubes)
                 {

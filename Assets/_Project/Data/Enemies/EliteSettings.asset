@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fb45fd8c30850c478631aad9733158a, type: 3}
+  m_Name: EliteSettings
+  m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.EliteSettingsSO
+  RunState: {fileID: 11400000, guid: e7744a48047ea8747b9957e42feac362, type: 2}
+  BaseChance: 0.07
+  ChancePerFloor: 0.04
+  MaxChance: 0.35
+  HealthMultiplier: 2.2
+  ScaleMultiplier: 1.2
+  ScrapMultiplier: 3
+  AuraSprite: {fileID: 21300000, guid: 9999b3d59d78ea14e8b957808d514256, type: 3}
+  SwiftColor: {r: 0.35, g: 1, b: 0.55, a: 1}
+  ExplosiveColor: {r: 1, g: 0.45, b: 0.15, a: 1}
+  ArmoredColor: {r: 0.65, g: 0.75, b: 1, a: 1}
+  BlinkColor: {r: 0.85, g: 0.4, b: 1, a: 1}
+  SwiftSpeedMultiplier: 1.45
+  ArmorReduction: 0.4
+  BlinkInterval: 3.5
+  ExplosionShot: {fileID: 8413768970842422929, guid: 4a396f60e6de76b478f37bbc286661d9, type: 3}
+  ExplosionShotData: {fileID: 11400000, guid: c84b01bb6f557e045891aafe2680a61a, type: 2}
+  ExplosionBullets: 10

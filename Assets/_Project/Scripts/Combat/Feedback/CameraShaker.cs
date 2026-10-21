@@ -33,8 +33,9 @@ namespace Elevator.Combat
         {
             _shakeTween?.Kill();
             transform.localPosition = _restLocalPosition;
-            _shakeTween = transform
-                .DOShakePosition(request.Duration, request.Strength, Mathf.Max(1, request.Vibrato), 90f, false, true)
+            _shakeTween = (request.Kick.sqrMagnitude > 0.0001f
+                    ? transform.DOPunchPosition(request.Kick, Mathf.Max(0.08f, request.Duration), 6, 0.6f)
+                    : transform.DOShakePosition(request.Duration, request.Strength, Mathf.Max(1, request.Vibrato), 90f, false, true))
                 .SetLink(gameObject)
                 .OnKill(() => transform.localPosition = _restLocalPosition);
         }

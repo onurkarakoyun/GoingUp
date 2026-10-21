@@ -17,13 +17,22 @@ namespace Elevator.UI
     public sealed class ItemToastHUD : MonoBehaviour
     {
         [SerializeField] private ItemCollectedChannelSO itemCollected;
+        [SerializeField] private SynergyChannelSO synergyActivated;
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text description;
         [SerializeField] private SoundCue pickupSound;
         [SerializeField, Min(0.5f)] private float holdSeconds = 2.6f;
 
-        private readonly Queue<ItemData> _queue = new Queue<ItemData>();
+        private struct Entry
+        {
+            public Sprite Icon;
+            public string Title, Description;
+            public Color TitleColor;
+        }
+
+        private readonly Queue<Entry> _queue = new Queue<Entry>();
+        private Color _titleColor;
         private CanvasGroup _group;
         private bool _showing;
         private Vector2 _home;
@@ -33,23 +42,57 @@ namespace Elevator.UI
             _group = GetComponent<CanvasGroup>();
             _group.alpha = 0f;
             _home = ((RectTransform)transform).anchoredPosition;
+            if (title != null) _titleColor = title.color;
         }
 
         private void OnEnable()
         {
             if (itemCollected != null) itemCollected.Raised += OnCollected;
+            if (synergyActivated != null) synergyActivated.Raised += OnSynergy;
         }
 
         private void OnDisable()
         {
             if (itemCollected != null) itemCollected.Raised -= OnCollected;
+            if (synergyActivated != null) synergyActivated.Raised -= OnSynergy;
         }
 
         private void OnCollected(ItemData item)
         {
             if (item == null) return;
             pickupSound.Play();
-            _queue.Enqueue(item);
+            _queue.Enqueue(new Entry
+            {
+                Icon = item.Icon,
+                Title = Loc.Get($"item.{item.Id}.name", item.ItemName) + TagSuffix(item.Tags),
+                Description = Loc.Get($"item.{item.Id}.desc", item.Description),
+                TitleColor = _titleColor
+            });
+            if (!_showing) ShowNext();
+        }
+
+        /// <summary>"  <size=70%>[Electric / Metal]</size>" so the player can plan synergies.</summary>
+        private static string TagSuffix(ItemTag tags)
+        {
+            if (tags == ItemTag.None) return "";
+            var names = new List<string>();
+            foreach (ItemTag t in new[] { ItemTag.Electric, ItemTag.Metal, ItemTag.Swift, ItemTag.Guard })
+            {
+                if ((tags & t) != 0) names.Add(Loc.Get($"tag.{t.ToString().ToLowerInvariant()}", t.ToString()));
+            }
+            return "  <size=70%><color=#B8B0A0>[" + string.Join(" / ", names) + "]</color></size>";
+        }
+
+        private void OnSynergy(ItemSynergySO synergy)
+        {
+            if (synergy == null) return;
+            _queue.Enqueue(new Entry
+            {
+                Icon = synergy.Icon,
+                Title = Loc.Get("ui.synergy_unlocked", "SYNERGY") + ": " + Loc.Get(synergy.NameKey, synergy.Id),
+                Description = Loc.Get(synergy.DescKey, ""),
+                TitleColor = synergy.Color
+            });
             if (!_showing) ShowNext();
         }
 
@@ -61,15 +104,19 @@ namespace Elevator.UI
                 return;
             }
             _showing = true;
-            ItemData item = _queue.Dequeue();
+            Entry e = _queue.Dequeue();
             if (icon != null)
             {
-                icon.sprite = item.Icon;
-                icon.enabled = item.Icon != null;
+                icon.sprite = e.Icon;
+                icon.enabled = e.Icon != null;
                 icon.preserveAspect = true;
             }
-            if (title != null) title.text = Loc.Get($"item.{item.Id}.name", item.ItemName);
-            if (description != null) description.text = Loc.Get($"item.{item.Id}.desc", item.Description);
+            if (title != null)
+            {
+                title.text = e.Title;
+                title.color = e.TitleColor;
+            }
+            if (description != null) description.text = e.Description;
 
             var rt = (RectTransform)transform;
             Vector2 home = _home;

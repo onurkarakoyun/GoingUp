@@ -26,3 +26,5 @@ MonoBehaviour:
   ProjectilePrefab: {fileID: 0}
   ProjectileData: {fileID: 0}
   Behaviour: {fileID: 11400000, guid: 1e589001bc7d9914280ecf7438e0e725, type: 2}
+  CanBeElite: 1
+  ScrapDrop: {x: 1, y: 2}

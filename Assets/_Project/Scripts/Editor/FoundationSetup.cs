@@ -446,6 +446,7 @@ namespace Elevator.EditorTools
             var cheats = player.AddComponent<DebugCheats>();
             Set(cheats, "weapon", sword);
 
+            ProjectSetup.DecoratePlayer(player, sword, sr, a);
             return player;
         }
 

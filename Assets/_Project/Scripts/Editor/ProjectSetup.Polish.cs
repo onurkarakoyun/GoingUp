@@ -469,6 +469,7 @@ namespace Elevator.EditorTools
             Set(timer, "timeText", clockTime);
             Set(timer, "playerDied", a.PlayerDied);
             Set(timer, "reachedElevator", a.ReachedElevator);
+            BuildScrapCounter(hud.transform, uiSprite, panelColor, amber);
 
             // Item toast (above the health bar)
             Image toast = CreateImage(hud.transform, "Item_Toast", uiSprite, new Color(0.05f, 0.045f, 0.04f, 0.88f), false);
@@ -496,6 +497,7 @@ namespace Elevator.EditorTools
             tdrt.sizeDelta = new Vector2(570f, 50f);
             var toastHud = toast.gameObject.AddComponent<ItemToastHUD>();
             Set(toastHud, "itemCollected", a.ItemCollected);
+            Set(toastHud, "synergyActivated", SynergyChannel);
             Set(toastHud, "icon", toastIcon);
             Set(toastHud, "title", toastTitle);
             Set(toastHud, "description", toastDesc);

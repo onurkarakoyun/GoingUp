@@ -1,0 +1,55 @@
+using System;
+using UnityEngine;
+
+namespace Elevator.Core.Save
+{
+    /// <summary>
+    /// Long-term progress that survives death: the scrap bank and the level of each permanent
+    /// cabin upgrade. Kept in PlayerPrefs next to RunHistory. Scrap is banked the moment it is
+    /// picked up, so dying never loses it.
+    /// </summary>
+    public static class MetaProgress
+    {
+        private const string ScrapKey = "meta.scrap";
+        private const string LevelPrefix = "meta.upgrade.";
+
+        public static int Scrap => PlayerPrefs.GetInt(ScrapKey, 0);
+
+        /// <summary>New bank total.</summary>
+        public static event Action<int> ScrapChanged;
+
+        public static void AddScrap(int amount)
+        {
+            if (amount <= 0) return;
+            SetScrap(Scrap + amount);
+        }
+
+        public static bool TrySpend(int amount)
+        {
+            if (amount < 0 || Scrap < amount) return false;
+            SetScrap(Scrap - amount);
+            return true;
+        }
+
+        public static int Level(string upgradeId) => PlayerPrefs.GetInt(LevelPrefix + upgradeId, 0);
+
+        public static void SetLevel(string upgradeId, int level)
+        {
+            PlayerPrefs.SetInt(LevelPrefix + upgradeId, Mathf.Max(0, level));
+            PlayerPrefs.Save();
+        }
+
+        private static void SetScrap(int value)
+        {
+            PlayerPrefs.SetInt(ScrapKey, Mathf.Max(0, value));
+            PlayerPrefs.Save();
+            ScrapChanged?.Invoke(Scrap);
+        }
+    }
+
+    /// <summary>Something that leaves scrap behind when it dies (enemies).</summary>
+    public interface IScrapSource
+    {
+        int ScrapReward { get; }
+    }
+}

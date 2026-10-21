@@ -111,6 +111,14 @@ namespace Elevator.Combat
             return true;
         }
 
+        /// <summary>Adds a damage modifier at runtime (elite armour and the like).</summary>
+        public void AddModifier(IDamageModifier modifier)
+        {
+            if (modifier == null || _modifiers.Contains(modifier)) return;
+            _modifiers.Add(modifier);
+            _modifiers.Sort((a, b) => a.Order.CompareTo(b.Order));
+        }
+
         /// <summary>Instant death that ignores i-frames and modifiers (e.g. escape timer ran out).</summary>
         public void Kill()
         {

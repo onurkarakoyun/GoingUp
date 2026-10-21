@@ -9,12 +9,22 @@ namespace Elevator.Core.Events
         public float Duration;
         public float Strength;
         public int Vibrato;
+        [Tooltip("Optional directional kick (world units). When set, the camera punches this way instead of shaking.")]
+        public Vector2 Kick;
 
         public CameraShakeRequest(float duration, float strength, int vibrato = 20)
         {
             Duration = duration;
             Strength = strength;
             Vibrato = vibrato;
+            Kick = Vector2.zero;
+        }
+
+        public CameraShakeRequest WithKick(Vector2 kick)
+        {
+            CameraShakeRequest r = this;
+            r.Kick = kick;
+            return r;
         }
     }
 

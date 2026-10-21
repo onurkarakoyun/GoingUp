@@ -1535,3 +1535,209 @@ MonoBehaviour:
     DefaultEn: 'It only takes damage while assembled: rush it as soon as it reforms,
       back off when it starts shaking. Weave through the gaps in the stream of cubes,
       and don''t stand where the body is rebuilding.'
+  - Key: ui.synergies
+    Tr: "S\u0130NERJ\u0130LER"
+    En: SYNERGIES
+    DefaultTr: "S\u0130NERJ\u0130LER"
+    DefaultEn: SYNERGIES
+  - Key: ui.synergy_unlocked
+    Tr: "S\u0130NERJ\u0130"
+    En: SYNERGY
+    DefaultTr: "S\u0130NERJ\u0130"
+    DefaultEn: SYNERGY
+  - Key: tag.electric
+    Tr: Elektrik
+    En: Electric
+    DefaultTr: Elektrik
+    DefaultEn: Electric
+  - Key: tag.metal
+    Tr: Metal
+    En: Metal
+    DefaultTr: Metal
+    DefaultEn: Metal
+  - Key: tag.swift
+    Tr: "\xC7evik"
+    En: Swift
+    DefaultTr: "\xC7evik"
+    DefaultEn: Swift
+  - Key: tag.guard
+    Tr: Koruma
+    En: Guard
+    DefaultTr: Koruma
+    DefaultEn: Guard
+  - Key: synergy.short_circuit.name
+    Tr: "K\u0131sa Devre"
+    En: Short Circuit
+    DefaultTr: "K\u0131sa Devre"
+    DefaultEn: Short Circuit
+  - Key: synergy.short_circuit.desc
+    Tr: "Elektrik x2: sald\u0131r\u0131 h\u0131z\u0131 +%10; her 3. isabette en yak\u0131n
+      d\xFC\u015Fmana bir k\u0131v\u0131lc\u0131m s\u0131\xE7rar."
+    En: 'Electric x2: +10% attack speed; every 3rd hit arcs a spark to the nearest
+      enemy.'
+    DefaultTr: "Elektrik x2: sald\u0131r\u0131 h\u0131z\u0131 +%10; her 3. isabette
+      en yak\u0131n d\xFC\u015Fmana bir k\u0131v\u0131lc\u0131m s\u0131\xE7rar."
+    DefaultEn: 'Electric x2: +10% attack speed; every 3rd hit arcs a spark to the
+      nearest enemy.'
+  - Key: synergy.heavy_metal.name
+    Tr: "A\u011F\u0131r Metal"
+    En: Heavy Metal
+    DefaultTr: "A\u011F\u0131r Metal"
+    DefaultEn: Heavy Metal
+  - Key: synergy.heavy_metal.desc
+    Tr: "Metal x2: hasar +%10; vuru\u015Flar\u0131n d\xFC\u015Fmanlar\u0131 \xE7ok
+      daha uza\u011Fa savurur."
+    En: 'Metal x2: +10% damage; your hits knock enemies much further back.'
+    DefaultTr: "Metal x2: hasar +%10; vuru\u015Flar\u0131n d\xFC\u015Fmanlar\u0131
+      \xE7ok daha uza\u011Fa savurur."
+    DefaultEn: 'Metal x2: +10% damage; your hits knock enemies much further back.'
+  - Key: synergy.tailwind.name
+    Tr: "Arka R\xFCzgar"
+    En: Tailwind
+    DefaultTr: "Arka R\xFCzgar"
+    DefaultEn: Tailwind
+  - Key: synergy.tailwind.desc
+    Tr: "\xC7evik x2: hareket ve sald\u0131r\u0131 h\u0131z\u0131 +%10."
+    En: 'Swift x2: +10% move and attack speed.'
+    DefaultTr: "\xC7evik x2: hareket ve sald\u0131r\u0131 h\u0131z\u0131 +%10."
+    DefaultEn: 'Swift x2: +10% move and attack speed.'
+  - Key: synergy.second_wind.name
+    Tr: "\u0130kinci Nefes"
+    En: Second Wind
+    DefaultTr: "\u0130kinci Nefes"
+    DefaultEn: Second Wind
+  - Key: synergy.second_wind.desc
+    Tr: "Koruma x2: savunma +%15; her 8 d\xFC\u015Fmanda 6 can yenilenir."
+    En: 'Guard x2: +15% defense; every 8 kills restore 6 health.'
+    DefaultTr: "Koruma x2: savunma +%15; her 8 d\xFC\u015Fmanda 6 can yenilenir."
+    DefaultEn: 'Guard x2: +15% defense; every 8 kills restore 6 health.'
+  - Key: upgrade.reinforced_hull.name
+    Tr: "Takviyeli G\xF6vde"
+    En: Reinforced Hull
+    DefaultTr: "Takviyeli G\xF6vde"
+    DefaultEn: Reinforced Hull
+  - Key: upgrade.reinforced_hull.desc
+    Tr: "Her seviye: ko\u015Fuya +10 maksimum canla ba\u015Fla."
+    En: 'Each level: start runs with +10 max health.'
+    DefaultTr: "Her seviye: ko\u015Fuya +10 maksimum canla ba\u015Fla."
+    DefaultEn: 'Each level: start runs with +10 max health.'
+  - Key: upgrade.whetstone.name
+    Tr: "Bile\u011Fi Ta\u015F\u0131"
+    En: Whetstone
+    DefaultTr: "Bile\u011Fi Ta\u015F\u0131"
+    DefaultEn: Whetstone
+  - Key: upgrade.whetstone.desc
+    Tr: 'Her seviye: +%8 hasar.'
+    En: 'Each level: +8% damage.'
+    DefaultTr: 'Her seviye: +%8 hasar.'
+    DefaultEn: 'Each level: +8% damage.'
+  - Key: upgrade.greased_pulley.name
+    Tr: "Ya\u011Fl\u0131 Makara"
+    En: Greased Pulley
+    DefaultTr: "Ya\u011Fl\u0131 Makara"
+    DefaultEn: Greased Pulley
+  - Key: upgrade.greased_pulley.desc
+    Tr: "Her seviye: +%5 hareket h\u0131z\u0131."
+    En: 'Each level: +5% move speed.'
+    DefaultTr: "Her seviye: +%5 hareket h\u0131z\u0131."
+    DefaultEn: 'Each level: +5% move speed.'
+  - Key: upgrade.scrap_sense.name
+    Tr: Hurda Sezgisi
+    En: Scrap Sense
+    DefaultTr: Hurda Sezgisi
+    DefaultEn: Scrap Sense
+  - Key: upgrade.scrap_sense.desc
+    Tr: 'Her seviye: toplanan hurda +%25.'
+    En: 'Each level: +25% scrap collected.'
+    DefaultTr: 'Her seviye: toplanan hurda +%25.'
+    DefaultEn: 'Each level: +25% scrap collected.'
+  - Key: operator.opt.repair
+    Tr: Kabini tamir et ({0} hurda)
+    En: Repair the cabin ({0} scrap)
+    DefaultTr: Kabini tamir et ({0} hurda)
+    DefaultEn: Repair the cabin ({0} scrap)
+  - Key: operator.opt.ask
+    Tr: "Bir \u015Fey soraca\u011F\u0131m."
+    En: I have a question.
+    DefaultTr: "Bir \u015Fey soraca\u011F\u0131m."
+    DefaultEn: I have a question.
+  - Key: operator.opt.back
+    Tr: "Bo\u015F ver."
+    En: Never mind.
+    DefaultTr: "Bo\u015F ver."
+    DefaultEn: Never mind.
+  - Key: operator.repair.option
+    Tr: '{0}  {1}/{2}  -  {3} hurda'
+    En: '{0}  {1}/{2}  -  {3} scrap'
+    DefaultTr: '{0}  {1}/{2}  -  {3} hurda'
+    DefaultEn: '{0}  {1}/{2}  -  {3} scrap'
+  - Key: operator.repair.maxed
+    Tr: '{0}  (tamam)'
+    En: '{0}  (done)'
+    DefaultTr: '{0}  (tamam)'
+    DefaultEn: '{0}  (done)'
+  - Key: operator.repair.intro.1
+    Tr: "Hurda getirirsen bu kabini toparlar\u0131m. Elinde {0} par\xE7a var."
+    En: Bring me scrap and I'll patch this cabin up. You've got {0} pieces.
+    DefaultTr: "Hurda getirirsen bu kabini toparlar\u0131m. Elinde {0} par\xE7a var."
+    DefaultEn: Bring me scrap and I'll patch this cabin up. You've got {0} pieces.
+  - Key: operator.repair.intro.2
+    Tr: "Bu mente\u015Feler kendi kendine d\xFCzelmiyor. {0} hurdayla ne yapabiliriz,
+      bakal\u0131m."
+    En: These hinges won't fix themselves. Let's see what {0} scrap buys.
+    DefaultTr: "Bu mente\u015Feler kendi kendine d\xFCzelmiyor. {0} hurdayla ne yapabiliriz,
+      bakal\u0131m."
+    DefaultEn: These hinges won't fix themselves. Let's see what {0} scrap buys.
+  - Key: operator.repair.bought.1
+    Tr: "Oldu. {0} haz\u0131r. {1}"
+    En: Done. {0} is in. {1}
+    DefaultTr: "Oldu. {0} haz\u0131r. {1}"
+    DefaultEn: Done. {0} is in. {1}
+  - Key: operator.repair.bought.2
+    Tr: Biraz kaynak, biraz dua. {0} tamam. {1}
+    En: A bit of welding, a bit of prayer. {0}, done. {1}
+    DefaultTr: Biraz kaynak, biraz dua. {0} tamam. {1}
+    DefaultEn: A bit of welding, a bit of prayer. {0}, done. {1}
+  - Key: operator.repair.bought.3
+    Tr: "{0}. Bir dahaki sefere daha \xE7ok getir. {1}"
+    En: '{0}. Bring more next time. {1}'
+    DefaultTr: "{0}. Bir dahaki sefere daha \xE7ok getir. {1}"
+    DefaultEn: '{0}. Bring more next time. {1}'
+  - Key: operator.repair.poor.1
+    Tr: "Bunun i\xE7in yeterli hurdan yok. Elinde {0} var."
+    En: Not enough scrap for that. You have {0}.
+    DefaultTr: "Bunun i\xE7in yeterli hurdan yok. Elinde {0} var."
+    DefaultEn: Not enough scrap for that. You have {0}.
+  - Key: operator.repair.poor.2
+    Tr: "Bedava tamir yok, evlat. {0} par\xE7a bunu kar\u015F\u0131lamaz."
+    En: No free repairs, kid. {0} pieces won't cover it.
+    DefaultTr: "Bedava tamir yok, evlat. {0} par\xE7a bunu kar\u015F\u0131lamaz."
+    DefaultEn: No free repairs, kid. {0} pieces won't cover it.
+  - Key: operator.askintro.1
+    Tr: "Sor bakal\u0131m."
+    En: Go on, ask.
+    DefaultTr: "Sor bakal\u0131m."
+    DefaultEn: Go on, ask.
+  - Key: operator.askintro.2
+    Tr: "Merak etti\u011Fin ne?"
+    En: What's on your mind?
+    DefaultTr: "Merak etti\u011Fin ne?"
+    DefaultEn: What's on your mind?
+  - Key: operator.tip.7
+    Tr: "Parlayan d\xFC\u015Fmanlar daha sert ama daha \xE7ok hurda d\xFC\u015F\xFCr\xFCr.
+      Hurda \xF6lsen de seninle kal\u0131r."
+    En: Glowing enemies hit harder but drop more scrap. Scrap stays with you even
+      if you die.
+    DefaultTr: "Parlayan d\xFC\u015Fmanlar daha sert ama daha \xE7ok hurda d\xFC\u015F\xFCr\xFCr.
+      Hurda \xF6lsen de seninle kal\u0131r."
+    DefaultEn: Glowing enemies hit harder but drop more scrap. Scrap stays with you
+      even if you die.
+  - Key: operator.tip.8
+    Tr: "Ayn\u0131 t\xFCrden iki e\u015Fya yan yana gelince tuhaf \u015Feyler olur.
+      E\u015Fyalar\u0131n etiketlerine bak."
+    En: Two items of the same kind do strange things together. Check the tags on
+      what you pick up.
+    DefaultTr: "Ayn\u0131 t\xFCrden iki e\u015Fya yan yana gelince tuhaf \u015Feyler
+      olur. E\u015Fyalar\u0131n etiketlerine bak."
+    DefaultEn: Two items of the same kind do strange things together. Check the tags
+      on what you pick up.

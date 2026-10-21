@@ -15,6 +15,8 @@ namespace Elevator.Player
     {
         [SerializeField] private RunStateSO runState;
         [SerializeField] private PlayerStatsSO stats;
+        [Tooltip("Permanent cabin upgrades: extra max health at the start of a run.")]
+        [SerializeField] private Items.MetaUpgradeDatabaseSO metaUpgrades;
 
         private Health _health;
 
@@ -26,7 +28,11 @@ namespace Elevator.Player
             bool hasStoredHealth = data != null && data.MaxHealth > 0f && data.CurrentHealth > 0f;
 
             if (hasStoredHealth) _health.Initialize(data.MaxHealth, data.CurrentHealth);
-            else _health.Initialize(stats.MaxHealth, stats.MaxHealth);
+            else
+            {
+                float max = stats.MaxHealth + (metaUpgrades != null ? metaUpgrades.MaxHealthBonus : 0f);
+                _health.Initialize(max, max);
+            }
         }
 
         private void OnEnable() => _health.Changed += OnChanged;

@@ -32,5 +32,16 @@ namespace Elevator.Hub
         public string[] FloorConfirm = new string[0];
         public string[] NoFloor = new string[0];
         public string[] Leave = new string[0];
+
+        [Header("Cabin repairs (permanent upgrades bought with scrap)")]
+        public string OptionAsk = "operator.opt.ask";
+        public string OptionRepair = "operator.opt.repair";
+        public string OptionBack = "operator.opt.back";
+        public string RepairUpgradeFormat = "operator.repair.option";
+        public string RepairMaxedFormat = "operator.repair.maxed";
+        public string[] RepairIntro = new string[0];
+        public string[] RepairBought = new string[0];
+        public string[] RepairTooPoor = new string[0];
+        public string[] AskIntro = new string[0];
     }
 }

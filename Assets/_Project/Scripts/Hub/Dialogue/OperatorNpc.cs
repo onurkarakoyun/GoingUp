@@ -4,6 +4,7 @@ using DG.Tweening;
 using Elevator.Core.Interaction;
 using Elevator.Core.Localization;
 using Elevator.Core.Save;
+using Elevator.Items;
 using UnityEngine;
 
 namespace Elevator.Hub
@@ -21,6 +22,7 @@ namespace Elevator.Hub
         [SerializeField] private Sprite portrait;
         [SerializeField] private Transform body;
         [SerializeField] private WorldHoverOutline outline;
+        [SerializeField] private MetaUpgradeDatabaseSO upgrades;
         [SerializeField, Min(0f)] private float greetDelay = 1.1f;
 
         private bool _riding;
@@ -113,10 +115,13 @@ namespace Elevator.Hub
                 options.Add(string.Format(Loc.Get(script.OptionFloorFormat, "{0}"), FloorName(button.Floor)));
                 actions.Add(() => GoTo(button));
             }
-            options.Add(Loc.Get(script.OptionWhere, "Where are we?"));
-            actions.Add(() => SayAll(script.AnswerWhere, 0, AskWhere));
-            options.Add(Loc.Get(script.OptionWho, "Who are you?"));
-            actions.Add(() => SayAll(script.AnswerWho, 0, AskWhere));
+            if (upgrades != null && upgrades.Upgrades.Count > 0)
+            {
+                options.Add(string.Format(Loc.Get(script.OptionRepair, "Repair the cabin ({0} scrap)"), MetaProgress.Scrap));
+                actions.Add(() => AskRepair(true));
+            }
+            options.Add(Loc.Get(script.OptionAsk, "I have a question."));
+            actions.Add(AskQuestions);
             options.Add(Loc.Get(script.OptionTip, "Any advice?"));
             actions.Add(() => SayAll(new[] { NextTip() }, 0, AskWhere));
             options.Add(Loc.Get(script.OptionLeave, "Nowhere for now."));
@@ -124,6 +129,66 @@ namespace Elevator.Hub
 
             string question = floors.Count == 0 && script.NoFloor.Length > 0 ? Pick(script.NoFloor) : Pick(script.Question);
             dialogue.Ask(Speaker, portrait, Loc.Get(question, question), options, i => actions[i]());
+        }
+
+        private void AskQuestions()
+        {
+            var options = new List<string>
+            {
+                Loc.Get(script.OptionWhere, "Where are we?"),
+                Loc.Get(script.OptionWho, "Who are you?"),
+                Loc.Get(script.OptionBack, "Never mind.")
+            };
+            var actions = new List<Action>
+            {
+                () => SayAll(script.AnswerWhere, 0, AskWhere),
+                () => SayAll(script.AnswerWho, 0, AskWhere),
+                AskWhere
+            };
+            string intro = script.AskIntro.Length > 0 ? Pick(script.AskIntro) : "...";
+            dialogue.Ask(Speaker, portrait, Loc.Get(intro, intro), options, i => actions[i]());
+        }
+
+        /// <summary>Permanent cabin upgrades: pick one to pay for it with scrap.</summary>
+        private void AskRepair(bool firstTime, string lineKeyOverride = null)
+        {
+            var options = new List<string>();
+            var actions = new List<Action>();
+            foreach (MetaUpgradeSO u in upgrades.Upgrades)
+            {
+                if (u == null) continue;
+                MetaUpgradeSO up = u;
+                string name = Loc.Get(up.NameKey, up.Id);
+                options.Add(up.IsMaxed
+                    ? string.Format(Loc.Get(script.RepairMaxedFormat, "{0} (done)"), name)
+                    : string.Format(Loc.Get(script.RepairUpgradeFormat, "{0} {1}/{2} - {3} scrap"), name, up.Level + 1, up.MaxLevel, up.NextCost));
+                actions.Add(() => Buy(up));
+            }
+            options.Add(Loc.Get(script.OptionBack, "Never mind."));
+            actions.Add(AskWhere);
+
+            string key = lineKeyOverride ?? (script.RepairIntro.Length > 0 ? Pick(script.RepairIntro) : "...");
+            string text = string.Format(Loc.Get(key, key), MetaProgress.Scrap);
+            dialogue.Ask(Speaker, portrait, text, options, i => actions[i]());
+        }
+
+        private void Buy(MetaUpgradeSO upgrade)
+        {
+            if (upgrade.IsMaxed)
+            {
+                AskRepair(false);
+                return;
+            }
+            if (!upgrade.TryBuy())
+            {
+                AskRepair(false, script.RepairTooPoor.Length > 0 ? Pick(script.RepairTooPoor) : null);
+                return;
+            }
+            Bob();
+            string line = script.RepairBought.Length > 0 ? Pick(script.RepairBought) : "...";
+            dialogue.Say(Speaker, portrait,
+                string.Format(Loc.Get(line, line), Loc.Get(upgrade.NameKey, upgrade.Id), Loc.Get(upgrade.DescKey, "")),
+                () => AskRepair(false));
         }
 
         private void GoTo(ElevatorButton button)

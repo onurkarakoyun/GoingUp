@@ -34,6 +34,7 @@ namespace Elevator.EditorTools
             b.CubeStagger = 0.07f;
             b.ArcHeight = 2.2f;
             b.CubeDamage = 12f;
+            b.PathMaterial = GetUnlitMaterial("Mat_Particle", GetWhiteSprite().texture);
             b.CameraShake = Load<CameraShakeChannelSO>(DataEvents + "/CameraShake.asset");
             EditorUtility.SetDirty(b);
 

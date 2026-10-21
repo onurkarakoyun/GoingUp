@@ -1,4 +1,5 @@
 using System.Text;
+using Elevator.Core.Localization;
 using Elevator.Items;
 using TMPro;
 using UnityEngine;
@@ -52,6 +53,16 @@ namespace Elevator.UI
                 }
             }
             if (!any) _sb.Append("<color=#888888>none</color>\n");
+
+            if (s.Synergies.Count > 0)
+            {
+                _sb.Append("\n<color=#").Append(head).Append("><b>").Append(Loc.Get("ui.synergies", "SYNERGIES")).Append("</b></color>\n");
+                foreach (ItemSynergySO syn in s.Synergies)
+                {
+                    _sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(syn.Color)).Append("> + ")
+                       .Append(Loc.Get(syn.NameKey, syn.Id)).Append("</color>\n");
+                }
+            }
 
             _sb.Append("\n<color=#").Append(head).Append("><b>STATS</b></color>\n");
             AppendStat("Speed", s.Final(StatType.MoveSpeed).ToString("0.0"), s.Base(StatType.MoveSpeed), s.Final(StatType.MoveSpeed), pos, neg);

@@ -18,13 +18,18 @@ namespace Elevator.Player
         [SerializeField] private PlayerStatsSO baseStats;
         [SerializeField] private ItemDatabaseSO itemDatabase;
         [SerializeField] private RunStateSO runState;
+        [SerializeField] private SynergyDatabaseSO synergies;
+        [SerializeField] private MetaUpgradeDatabaseSO metaUpgrades;
 
         [Header("Broadcast")]
         [SerializeField] private ItemCollectedChannelSO itemCollectedChannel;
         [SerializeField] private StatsChangedChannelSO statsChangedChannel;
+        [SerializeField] private SynergyChannelSO synergyChannel;
 
         private readonly List<ItemData> _items = new List<ItemData>();
         private readonly float[] _baseValues = new float[StatTypeInfo.Count];
+        private readonly List<ItemSynergySO> _activeSynergies = new List<ItemSynergySO>();
+        private readonly List<StatModifier> _metaModifiers = new List<StatModifier>();
         private StatSnapshot _snapshot;
         private InvulnerabilityWindow _iFrames;
 
@@ -38,6 +43,8 @@ namespace Elevator.Player
         public float DamageMultiplier => Get(StatType.AttackDamage);
         public float AttackRate => Mathf.Max(0.1f, Get(StatType.AttackRate));
         public float InvulnerabilitySeconds => Get(StatType.DefenseInvulnerability);
+
+        public bool Has(SynergySpecial special) => _snapshot != null && _snapshot.Has(special);
 
         private void Awake()
         {
@@ -57,9 +64,14 @@ namespace Elevator.Player
             _items.Add(item);
             if (runState != null && runState.HasActiveRun) runState.Data.PassiveItemIds.Add(item.Id);
 
+            var before = new List<ItemSynergySO>(_activeSynergies);
             Recalculate(broadcast: true);
             OnItemCollected?.Invoke(item);
             if (itemCollectedChannel != null) itemCollectedChannel.Raise(item);
+            foreach (ItemSynergySO s in _activeSynergies)
+            {
+                if (!before.Contains(s) && synergyChannel != null) synergyChannel.Raise(s);
+            }
             return true;
         }
 
@@ -81,7 +93,12 @@ namespace Elevator.Player
             _baseValues[(int)StatType.AttackRate] = baseStats.AttackRate;
             _baseValues[(int)StatType.DefenseInvulnerability] = baseStats.InvulnerabilitySeconds;
 
-            _snapshot = new StatSnapshot(_baseValues, _items);
+            if (synergies != null) synergies.CollectActive(_items, _activeSynergies);
+            else _activeSynergies.Clear();
+            if (metaUpgrades != null) metaUpgrades.CollectStatModifiers(_metaModifiers);
+            else _metaModifiers.Clear();
+
+            _snapshot = new StatSnapshot(_baseValues, _items, _activeSynergies, _metaModifiers);
             if (_iFrames != null) _iFrames.Duration = InvulnerabilitySeconds;
 
             if (broadcast) Broadcast();

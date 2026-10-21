@@ -7,6 +7,7 @@ using Elevator.Core.Events;
 using Elevator.Core.Save;
 using Elevator.Core.Timing;
 using Elevator.Input;
+using Elevator.Items;
 using UnityEngine;
 
 namespace Elevator.Player
@@ -52,6 +53,18 @@ namespace Elevator.Player
         [SerializeField, Range(0.05f, 1f)] private float parrySlowScale = 0.3f;
         [SerializeField, Min(0f)] private float parrySlowSeconds = 0.22f;
         [SerializeField] private GameObject parryVfx;
+        [Tooltip("Sparks spawned where a strike lands, pointing along the hit.")]
+        [SerializeField] private GameObject hitSparkPrefab;
+        [Tooltip("How far the camera is kicked along the swing on the finisher.")]
+        [SerializeField, Min(0f)] private float finisherKick = 0.22f;
+
+        [Header("Synergies")]
+        [SerializeField] private Material chainSparkMaterial;
+        [SerializeField] private Color chainSparkColor = new Color(0.55f, 0.85f, 1f);
+        [SerializeField, Min(0f)] private float chainSparkRange = 4.5f;
+        [SerializeField, Range(0f, 2f)] private float chainSparkDamage = 0.6f;
+        [SerializeField, Min(1)] private int chainSparkEvery = 3;
+        [SerializeField, Min(1f)] private float heavyBlowsKnockback = 1.7f;
         [SerializeField] private WeaponHudChannelSO hudChannel;
         [Tooltip("Finisher trail size multiplier.")]
         [SerializeField, Min(1f)] private float finisherTrailScale = 1.3f;
@@ -68,6 +81,8 @@ namespace Elevator.Player
         private bool _pressedLast;
         private Vector2 _aim = Vector2.down;
         private MeleeStrike _strike;
+        private int _landedHits;
+        private readonly Collider2D[] _chainHits = new Collider2D[16];
         private float _timeScale = 1f;
         private float _lastAttackTime = -10f;
         private readonly HashSet<IDamageable> _hitThisStrike = new HashSet<IDamageable>();
@@ -343,16 +358,88 @@ namespace Elevator.Player
                 _hitThisStrike.Add(target);
 
                 Vector2 knockDir = to.sqrMagnitude > 0.0001f ? to.normalized : _aim;
-                if (target.TakeDamage(new DamageInfo(_strike.Damage * DamageMultiplier, knockDir, _strike.Knockback,
+                bool heavy = _statManager != null && _statManager.Has(SynergySpecial.HeavyBlows);
+                float knock = _strike.Knockback * (heavy ? heavyBlowsKnockback : 1f);
+                if (target.TakeDamage(new DamageInfo(_strike.Damage * DamageMultiplier, knockDir, knock,
                                                       point, Faction.Player, gameObject)))
                 {
                     landed = true;
+                    SpawnSpark(point, knockDir);
+                    _landedHits++;
+                    if (_statManager != null && _statManager.Has(SynergySpecial.ChainSpark) && _landedHits % chainSparkEvery == 0)
+                    {
+                        ChainSpark(point, target);
+                    }
                 }
             }
 
             if (!landed) return;
-            // No hit-stop on regular hits: it read as the game stuttering.
-            if (_strike.ShakeOnHit && cameraShake != null) cameraShake.Raise(finisherShake);
+            // No hit-stop on regular hits: it read as the game stuttering. The finisher kicks the
+            // camera along the swing instead.
+            if (cameraShake != null)
+            {
+                if (IsFinisher) cameraShake.Raise(finisherShake.WithKick(_aim * finisherKick));
+                else if (_strike.ShakeOnHit) cameraShake.Raise(finisherShake);
+            }
+        }
+
+        private void SpawnSpark(Vector2 point, Vector2 direction)
+        {
+            if (hitSparkPrefab == null) return;
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            GameObject vfx = Instantiate(hitSparkPrefab, point, Quaternion.Euler(0f, 0f, angle));
+            Destroy(vfx, 1f);
+        }
+
+        /// <summary>Electric synergy: a bolt jumps from the hit enemy to the nearest other one.</summary>
+        private void ChainSpark(Vector2 from, IDamageable source)
+        {
+            int count = Physics2D.OverlapCircle(from, chainSparkRange, _filter, _chainHits);
+            IDamageable best = null;
+            Vector2 bestPoint = from;
+            float bestDist = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D c = _chainHits[i];
+                if (c == null || c.GetComponent<Projectile>() != null) continue;
+                IDamageable d = FindDamageable(c);
+                if (d == null || d == source || d.Faction != Faction.Enemy || !d.IsAlive || _hitThisStrike.Contains(d)) continue;
+                float dist = ((Vector2)c.transform.position - from).sqrMagnitude;
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = d;
+                    bestPoint = c.transform.position;
+                }
+            }
+            if (best == null) return;
+            Vector2 dir = (bestPoint - from).normalized;
+            best.TakeDamage(new DamageInfo(_strike.Damage * DamageMultiplier * chainSparkDamage, dir, 2f, bestPoint, Faction.Player, gameObject));
+            DrawBolt(from, bestPoint);
+        }
+
+        private void DrawBolt(Vector2 a, Vector2 b)
+        {
+            if (chainSparkMaterial == null) return;
+            var go = new GameObject("ChainSpark");
+            var lr = go.AddComponent<LineRenderer>();
+            lr.sharedMaterial = chainSparkMaterial;
+            lr.useWorldSpace = true;
+            const int n = 8;
+            lr.positionCount = n;
+            Vector2 normal = new Vector2(-(b - a).y, (b - a).x).normalized;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (n - 1f);
+                float jitter = i == 0 || i == n - 1 ? 0f : UnityEngine.Random.Range(-0.25f, 0.25f);
+                lr.SetPosition(i, Vector2.Lerp(a, b, t) + normal * jitter);
+            }
+            lr.startWidth = 0.12f;
+            lr.endWidth = 0.05f;
+            lr.startColor = lr.endColor = chainSparkColor;
+            lr.sortingOrder = 25;
+            DOTween.To(() => 1f, v => { if (lr != null) lr.startColor = lr.endColor = new Color(chainSparkColor.r, chainSparkColor.g, chainSparkColor.b, v); }, 0f, 0.22f)
+                .SetLink(go).OnComplete(() => Destroy(go));
         }
 
         private static IDamageable FindDamageable(Collider2D other)

@@ -21,6 +21,8 @@ namespace Elevator.Combat
         [SerializeField] private Transform punchTarget;
         [SerializeField] private Vector3 punch = new Vector3(0.25f, -0.2f, 0f);
         [SerializeField, Min(0f)] private float punchDuration = 0.18f;
+        [Tooltip("The visual jolts this far (world units) away from the hit, then springs back.")]
+        [SerializeField, Min(0f)] private float recoilDistance = 0.14f;
 
         [Header("Camera Shake")]
         [SerializeField] private CameraShakeChannelSO cameraShakeChannel;
@@ -32,6 +34,7 @@ namespace Elevator.Combat
         private Health _health;
         private Color _baseColor;
         private Vector3 _baseScale;
+        private Vector3 _basePosition;
         private Tween _flashTween;
 
         public CameraShakeChannelSO CameraShakeChannel
@@ -46,6 +49,7 @@ namespace Elevator.Combat
             if (punchTarget == null) punchTarget = transform;
             if (flashRenderer != null) _baseColor = flashRenderer.color;
             _baseScale = punchTarget.localScale;
+            _basePosition = punchTarget.localPosition;
         }
 
         private void OnEnable() => _health.Damaged += OnDamaged;
@@ -54,7 +58,7 @@ namespace Elevator.Combat
         private void OnDamaged(DamageInfo info, float applied)
         {
             Flash();
-            Punch();
+            Punch(info.Direction);
             hitSound.Play();
             if (cameraShakeChannel != null) cameraShakeChannel.Raise(shake);
         }
@@ -78,11 +82,19 @@ namespace Elevator.Combat
             }).SetLink(gameObject);
         }
 
-        private void Punch()
+        private void Punch(Vector2 direction)
         {
             punchTarget.DOKill(complete: true);
             punchTarget.localScale = _baseScale;
+            punchTarget.localPosition = _basePosition;
             punchTarget.DOPunchScale(punch, punchDuration, 8, 0.6f).SetLink(gameObject);
+            if (recoilDistance > 0f && direction.sqrMagnitude > 0.0001f && punchTarget != transform)
+            {
+                // Punch works in the parent's local space: undo the parent scale so the jolt is in world units.
+                Vector3 s = punchTarget.parent != null ? punchTarget.parent.lossyScale : Vector3.one;
+                Vector3 kick = new Vector3(direction.x / Mathf.Max(0.01f, s.x), direction.y / Mathf.Max(0.01f, s.y), 0f) * recoilDistance;
+                punchTarget.DOPunchPosition(kick, punchDuration * 0.9f, 4, 0.4f).SetLink(gameObject);
+            }
         }
     }
 }

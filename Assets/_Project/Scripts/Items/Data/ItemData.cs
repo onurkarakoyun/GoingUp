@@ -16,5 +16,7 @@ namespace Elevator.Items
         public Sprite Icon;
         [TextArea(2, 4)] public string Description;
         public StatModifier[] Modifiers = new StatModifier[0];
+        [Tooltip("Families this item belongs to. Two items of a family unlock that family's synergy.")]
+        public ItemTag Tags;
     }
 }
