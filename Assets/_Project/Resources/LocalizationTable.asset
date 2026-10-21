@@ -463,9 +463,9 @@ MonoBehaviour:
   - Key: minigame.pressure_valve.steps
     Tr: "1. \u0130bre g\xF6stergede gidip gelir.\n2. \u0130bre ye\u015Fil b\xF6lgedeyken
       vanaya t\u0131kla.\n3. D\xF6rt temiz vuru\u015F gerekir; her vuru\u015Fta b\xF6lge
-      k\xFC\xE7\xFCl\xFCr, ibre h\u0131zlan\u0131r.\n\u0130pucu: Tek bir \u0131ska
-      t\xFCm ilerlemeyi s\u0131f\u0131rlar. Ka\xE7arken de\u011Fil, sakin bir anda
-      t\u0131kla."
+      k\xFC\xE7\xFCl\xFCr, ibre h\u0131zlan\u0131r.\n\u0130pucu: Her \u0131ska bir
+      vuru\u015Fluk ilerlemeyi geri al\u0131r. Ka\xE7arken de\u011Fil, sakin bir
+      anda t\u0131kla."
     En: '1. A needle sweeps the gauge.
 
       2. Click the valve while the needle
@@ -474,12 +474,12 @@ MonoBehaviour:
       3. Four clean hits solve it; each hit shrinks
       the zone and speeds up the needle.
 
-      Tip: a single miss resets all progress.
-      Click in a calm moment, not mid-dodge.'
+      Tip: every miss costs one hit of
+      progress. Click in a calm moment, not mid-dodge.'
     DefaultTr: "1. \u0130bre g\xF6stergede gidip gelir.\n2. \u0130bre ye\u015Fil
       b\xF6lgedeyken vanaya t\u0131kla.\n3. D\xF6rt temiz vuru\u015F gerekir; her
       vuru\u015Fta b\xF6lge k\xFC\xE7\xFCl\xFCr, ibre h\u0131zlan\u0131r.\n\u0130pucu:
-      Tek bir \u0131ska t\xFCm ilerlemeyi s\u0131f\u0131rlar. Ka\xE7arken de\u011Fil,
+      Her \u0131ska bir vuru\u015Fluk ilerlemeyi geri al\u0131r. Ka\xE7arken de\u011Fil,
       sakin bir anda t\u0131kla."
     DefaultEn: '1. A needle sweeps the gauge.
 
@@ -489,8 +489,8 @@ MonoBehaviour:
       3. Four clean hits solve it; each hit
       shrinks the zone and speeds up the needle.
 
-      Tip: a single miss resets
-      all progress. Click in a calm moment, not mid-dodge.'
+      Tip: every miss costs one
+      hit of progress. Click in a calm moment, not mid-dodge.'
   - Key: minigame.pressure_valve.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.

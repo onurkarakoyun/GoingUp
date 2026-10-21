@@ -89,6 +89,7 @@ namespace Elevator.EditorTools
             CreateTutorialAssets();
             ApplyItemTags();
             ConfigureEnemyRewards();
+            ApplyBalance();
             CreateFloor01Map();
             LocalizationSetup.Ensure();
             CreateCompendiumAssets();

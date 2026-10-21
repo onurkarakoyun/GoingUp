@@ -17,7 +17,7 @@ namespace Elevator.MiniGames
         [SerializeField] private float barHalfWidth = 1f;
 
         [Header("Tuning")]
-        [SerializeField] private float needleSpeed = 2.1f;
+        [SerializeField] private float needleSpeed = 1.9f;
         [SerializeField] private float startZoneWidth = 0.5f;
         [SerializeField] private float zoneShrink = 0.1f;
         [SerializeField] private int requiredHits = 4;
@@ -72,9 +72,8 @@ namespace Elevator.MiniGames
             }
             else
             {
-                _hits = 0; // a miss drops all progress
-                _zoneWidth = startZoneWidth;
-                _speed = needleSpeed;
+                _hits = Mathf.Max(0, _hits - 1); // a miss costs one hit of progress
+                _zoneWidth = Mathf.Min(startZoneWidth, _zoneWidth + zoneShrink);
                 PlaceZone();
                 RefreshPips();
                 Mistake();

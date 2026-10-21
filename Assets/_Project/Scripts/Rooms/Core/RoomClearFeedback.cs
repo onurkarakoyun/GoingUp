@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Elevator.Combat;
 using Elevator.Core.Audio;
 using UnityEngine;
 
@@ -16,6 +17,8 @@ namespace Elevator.Rooms
         [SerializeField] private Color ringColor = new Color(1f, 0.85f, 0.5f, 0.55f);
         [SerializeField, Min(0.1f)] private float maxScale = 26f;
         [SerializeField, Min(0.05f)] private float duration = 0.7f;
+        [Tooltip("Health given back when a room that locked the player in is cleared.")]
+        [SerializeField, Min(0f)] private float healOnClear = 12f;
 
         private RoomController _room;
         private bool _locked;
@@ -48,6 +51,11 @@ namespace Elevator.Rooms
             if (!_locked) return;
             _locked = false;
             clearSound.Play();
+            if (healOnClear > 0f)
+            {
+                GameObject player = GameObject.FindGameObjectWithTag("Player");
+                if (player != null && player.TryGetComponent(out Health health)) health.Heal(healOnClear);
+            }
             if (ring == null) return;
 
             ring.enabled = true;

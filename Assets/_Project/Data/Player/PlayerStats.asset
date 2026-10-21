@@ -12,12 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bb1efbc22455c142a54df9b620045cd, type: 3}
   m_Name: PlayerStats
   m_EditorClassIdentifier: Elevator.Player::Elevator.Player.PlayerStatsSO
-  MaxHealth: 100
-  Defense: 0
-  InvulnerabilitySeconds: 1
-  MoveSpeed: 6
+  MaxHealth: 140
+  InvulnerabilitySeconds: 1.2
+  MoveSpeed: 6.3
   Acceleration: 60
   Deceleration: 45
   KnockbackRecovery: 0.15
-  FireRate: 3
-  DamageMultiplier: 1
+  AttackRate: 3.3
+  DamageMultiplier: 1.3

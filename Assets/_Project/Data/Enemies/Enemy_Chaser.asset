@@ -18,10 +18,10 @@ MonoBehaviour:
   Scale: 1
   ColliderRadius: 0.35
   MaxHealth: 25
-  MoveSpeed: 3.2
+  MoveSpeed: 2.9
   Acceleration: 25
   KnockbackResistance: 0
-  ContactDamage: 10
+  ContactDamage: 8
   ContactKnockback: 7
   ProjectilePrefab: {fileID: 0}
   ProjectileData: {fileID: 0}

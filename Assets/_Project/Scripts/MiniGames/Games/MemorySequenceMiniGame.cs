@@ -15,8 +15,8 @@ namespace Elevator.MiniGames
             new Color(1f, 0.25f, 0.2f), new Color(0.3f, 0.6f, 1f), new Color(1f, 0.85f, 0.2f), new Color(0.3f, 1f, 0.4f)
         };
         [SerializeField, Range(0.1f, 1f)] private float dimFactor = 0.35f;
-        [SerializeField] private int sequenceLength = 6;
-        [SerializeField] private float flashOn = 0.26f;
+        [SerializeField] private int sequenceLength = 5;
+        [SerializeField] private float flashOn = 0.3f;
         [SerializeField] private float flashGap = 0.1f;
 
         private readonly List<int> _sequence = new List<int>();

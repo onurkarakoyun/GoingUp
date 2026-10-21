@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: EliteSettings
   m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.EliteSettingsSO
   RunState: {fileID: 11400000, guid: e7744a48047ea8747b9957e42feac362, type: 2}
-  BaseChance: 0.07
+  BaseChance: 0.03
   ChancePerFloor: 0.04
   MaxChance: 0.35
-  HealthMultiplier: 2.2
+  HealthMultiplier: 1.8
   ScaleMultiplier: 1.2
   ScrapMultiplier: 3
   AuraSprite: {fileID: 21300000, guid: 9999b3d59d78ea14e8b957808d514256, type: 3}

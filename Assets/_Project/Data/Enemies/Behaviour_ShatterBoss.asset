@@ -27,12 +27,12 @@ MonoBehaviour:
   LaneHalfHeight: 2.6
   DriftSpeed: 0.9
   IntroDelay: 1.2
-  RestSeconds: 2.4
+  RestSeconds: 2.8
   TelegraphSeconds: 0.7
-  CubeTravelSeconds: 1.25
+  CubeTravelSeconds: 1.4
   CubeStagger: 0.07
   ArcHeight: 2.2
-  CubeDamage: 12
+  CubeDamage: 9
   CubeKnockback: 5
   EnrageHealthFraction: 0.5
   EnrageRestScale: 0.6
