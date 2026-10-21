@@ -217,34 +217,55 @@ namespace Elevator.EditorTools
         /// <summary>Hand-made / AI art that replaces a generated sprite of the same name.</summary>
         internal const string ArtOverrides = Root + "/Art/AI";
 
+        /// <summary>
+        /// Imports Art/AI/<name>.png as a sprite <paramref name="worldHeight"/> units tall with the
+        /// given pivot; null when there is no such file.
+        /// </summary>
+        internal static Sprite LoadAiSprite(string name, float worldHeight, Vector2 pivot)
+        {
+            string path = $"{ArtOverrides}/{name}.png";
+            if (!File.Exists(path)) return null;
+            AssetDatabase.ImportAsset(path);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            imp.GetSourceTextureWidthAndHeight(out int _, out int h);
+            float ppu = h / Mathf.Max(0.01f, worldHeight);
+            if (imp.textureType != TextureImporterType.Sprite || !Mathf.Approximately(imp.spritePixelsPerUnit, ppu) || imp.spritePivot != pivot)
+            {
+                imp.textureType = TextureImporterType.Sprite;
+                imp.spriteImportMode = SpriteImportMode.Single;
+                imp.spritePixelsPerUnit = ppu;
+                imp.alphaIsTransparency = true;
+                imp.mipmapEnabled = false;
+                imp.filterMode = FilterMode.Bilinear;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+                var st = new TextureImporterSettings();
+                imp.ReadTextureSettings(st);
+                st.spriteAlignment = (int)SpriteAlignment.Custom;
+                st.spritePivot = pivot;
+                imp.SetTextureSettings(st);
+                imp.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        /// <summary>Animation frames Art/AI/<prefix>0.png, <prefix>1.png ... (empty when none).</summary>
+        internal static Sprite[] LoadAiFrames(string prefix, float worldHeight, Vector2 pivot)
+        {
+            var list = new List<Sprite>();
+            for (int i = 0; i < 16; i++)
+            {
+                Sprite s = LoadAiSprite(prefix + i, worldHeight, pivot);
+                if (s == null) break;
+                list.Add(s);
+            }
+            return list.ToArray();
+        }
+
         internal static Sprite PaintSprite(string name, IconCanvas canvas, System.Action<IconCanvas> paint, Vector2 pivot, float ppu)
         {
             // Art override: Art/AI/<name>.png wins. It keeps the painted sprite's world height and pivot.
-            string overridePath = $"{ArtOverrides}/{name}.png";
-            if (File.Exists(overridePath))
-            {
-                AssetDatabase.ImportAsset(overridePath);
-                var oi = (TextureImporter)AssetImporter.GetAtPath(overridePath);
-                oi.GetSourceTextureWidthAndHeight(out int _, out int oh);
-                float oppu = ppu * (oh / (float)canvas.H);
-                if (oi.textureType != TextureImporterType.Sprite || !Mathf.Approximately(oi.spritePixelsPerUnit, oppu) || oi.spritePivot != pivot)
-                {
-                    oi.textureType = TextureImporterType.Sprite;
-                    oi.spriteImportMode = SpriteImportMode.Single;
-                    oi.spritePixelsPerUnit = oppu;
-                    oi.alphaIsTransparency = true;
-                    oi.mipmapEnabled = false;
-                    oi.filterMode = FilterMode.Bilinear;
-                    oi.textureCompression = TextureImporterCompression.Uncompressed;
-                    var os = new TextureImporterSettings();
-                    oi.ReadTextureSettings(os);
-                    os.spriteAlignment = (int)SpriteAlignment.Custom;
-                    os.spritePivot = pivot;
-                    oi.SetTextureSettings(os);
-                    oi.SaveAndReimport();
-                }
-                return AssetDatabase.LoadAssetAtPath<Sprite>(overridePath);
-            }
+            Sprite ai = LoadAiSprite(name, canvas.H / ppu, pivot);
+            if (ai != null) return ai;
 
             string path = $"{Generated}/{name}.png";
             paint(canvas);

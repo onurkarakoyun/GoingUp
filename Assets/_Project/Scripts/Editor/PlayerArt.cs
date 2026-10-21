@@ -13,6 +13,7 @@ namespace Elevator.EditorTools
         {
             public Sprite Down, Up, Side, Sword, Slash, Thrust;
             public Sprite Spear, Hammer, Daggers, Crossbow, Bolt;
+            public Sprite[] WalkDown, WalkUp, WalkSide;
         }
 
         private static readonly Color Ink = new Color(0.08f, 0.055f, 0.045f);
@@ -28,11 +29,16 @@ namespace Elevator.EditorTools
         internal static Sprites Create()
         {
             var bodyPivot = new Vector2(0.5f, 0.3f);
+            // Hand-drawn (Art/AI) bodies are slimmer than the painted chibi, so they stand taller.
+            const float aiHeight = 1.45f;
+            var aiPivot = new Vector2(0.5f, 0.2f);
+            Sprite Body(string name, System.Action<PCanvas> paint) =>
+                ProjectSetup.LoadAiSprite(name, aiHeight, aiPivot) ?? ProjectSetup.PaintSprite(name, new PCanvas(128, 128), paint, bodyPivot);
             return new Sprites
             {
-                Down = ProjectSetup.PaintSprite("Player_Down", new PCanvas(128, 128), PaintDown, bodyPivot),
-                Up = ProjectSetup.PaintSprite("Player_Up", new PCanvas(128, 128), PaintUp, bodyPivot),
-                Side = ProjectSetup.PaintSprite("Player_Side", new PCanvas(128, 128), PaintSide, bodyPivot),
+                Down = Body("Player_Down", PaintDown),
+                Up = Body("Player_Up", PaintUp),
+                Side = Body("Player_Side", PaintSide),
                 // 1 unit long blade sprite, pivot at the grip.
                 Sword = ProjectSetup.PaintSprite("Player_Sword", new PCanvas(128, 32), PaintSword, new Vector2(0.1f, 0.5f), 128f),
                 // Crescent with outer radius 1 unit (scaled to the strike range at runtime).
@@ -44,7 +50,11 @@ namespace Elevator.EditorTools
                 Hammer = ProjectSetup.PaintSprite("Weapon_Hammer", new PCanvas(128, 64), PaintHammer, new Vector2(0.08f, 0.5f), 128f),
                 Daggers = ProjectSetup.PaintSprite("Weapon_Daggers", new PCanvas(96, 48), PaintDaggers, new Vector2(0.12f, 0.5f), 128f),
                 Crossbow = ProjectSetup.PaintSprite("Weapon_Crossbow", new PCanvas(128, 80), PaintCrossbow, new Vector2(0.25f, 0.5f), 128f),
-                Bolt = ProjectSetup.PaintSprite("Weapon_Bolt", new PCanvas(64, 16), PaintBolt, new Vector2(0.5f, 0.5f), 128f)
+                Bolt = ProjectSetup.PaintSprite("Weapon_Bolt", new PCanvas(64, 16), PaintBolt, new Vector2(0.5f, 0.5f), 128f),
+                // Hand-drawn walk cycles (Art/AI), empty when there are none.
+                WalkDown = ProjectSetup.LoadAiFrames("Player_Down_Walk", aiHeight, aiPivot),
+                WalkUp = ProjectSetup.LoadAiFrames("Player_Up_Walk", aiHeight, aiPivot),
+                WalkSide = ProjectSetup.LoadAiFrames("Player_Side_Walk", aiHeight, aiPivot)
             };
         }
 

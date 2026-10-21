@@ -267,7 +267,8 @@ namespace Elevator.EditorTools
         /// <summary>Player: shadow, Y-sorted group, sparks, synergies and permanent upgrades.</summary>
         internal static void DecoratePlayer(GameObject player, PlayerWeapon sword, SpriteRenderer body, Assets a)
         {
-            AddShadow(player.transform, new Vector3(0f, -0.06f, 0f), new Vector3(0.7f, 0.24f, 1f), body.sortingOrder - 3);
+            bool aiBody = System.IO.File.Exists($"{ArtOverrides}/Player_Down.png");
+            AddShadow(player.transform, new Vector3(0f, aiBody ? -0.24f : -0.06f, 0f), new Vector3(aiBody ? 0.8f : 0.7f, 0.26f, 1f), body.sortingOrder - 3);
             AddSortingGroup(player);
 
             Set(sword, "hitSparkPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(HitSparkPath));

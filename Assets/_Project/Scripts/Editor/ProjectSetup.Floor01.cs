@@ -823,7 +823,7 @@ namespace Elevator.EditorTools
             return go;
         }
 
-        private static void SetArray<T>(Object target, string field, T[] values) where T : Object
+        internal static void SetArray<T>(Object target, string field, T[] values) where T : Object
         {
             var so = new SerializedObject(target);
             SerializedProperty arr = so.FindProperty(field);

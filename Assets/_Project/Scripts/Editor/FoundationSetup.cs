@@ -425,6 +425,9 @@ namespace Elevator.EditorTools
             Set(look, "down", art.Down);
             Set(look, "up", art.Up);
             Set(look, "side", art.Side);
+            ProjectSetup.SetArray(look, "walkDown", art.WalkDown);
+            ProjectSetup.SetArray(look, "walkUp", art.WalkUp);
+            ProjectSetup.SetArray(look, "walkSide", art.WalkSide);
             Set(look, "sword", sword);
             Set(look, "motor", motor);
 
