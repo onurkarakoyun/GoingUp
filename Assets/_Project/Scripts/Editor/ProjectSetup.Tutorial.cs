@@ -188,7 +188,7 @@ namespace Elevator.EditorTools
                     case 4:
                         if (cell.y == 0)
                         {
-                            console = BuildConsoleSlot(room.transform, c + new Vector2(2f, 1.4f), f, "wire_match");
+                            console = BuildConsoleSlot(room.transform, c + new Vector2(2f, -0.2f), f, "wire_match");
                             streamer = CreateRoomSpawner(room.transform, c, "SpawnTable_Tutorial", f);
                         }
                         else

@@ -350,6 +350,8 @@ namespace Elevator.EditorTools
             var skills = player.AddComponent<PlayerSkillController>();
             Set(skills, "input", a.InputReader);
             Set(skills, "loadoutState", a.SkillLoadout);
+            Set(skills, "runState", a.RunState);
+            Set(skills, "pool", AssetDatabase.LoadAssetAtPath<SkillPoolSO>(DataSkills + "/SkillPool.asset"));
             if (startingSkills != null)
             {
                 var skillSo = new SerializedObject(skills);

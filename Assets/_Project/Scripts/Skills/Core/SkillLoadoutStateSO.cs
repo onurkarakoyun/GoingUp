@@ -44,6 +44,17 @@ namespace Elevator.Skills
             SlotChanged?.Invoke(slot);
         }
 
+        /// <summary>Empties every slot (new player / new run); the HUD refreshes.</summary>
+        public void ClearAll()
+        {
+            for (int i = 0; i < SlotCount; i++)
+            {
+                _skills[i] = null;
+                _remaining[i] = 0f;
+                SlotChanged?.Invoke(i);
+            }
+        }
+
         public void SetRemaining(int slot, float seconds) => _remaining[slot] = Mathf.Max(0f, seconds);
 
         public void NotifyCast(int slot) => SkillCast?.Invoke(slot);

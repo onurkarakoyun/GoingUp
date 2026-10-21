@@ -307,7 +307,8 @@ namespace Elevator.EditorTools
                     case MapRoomKind.Normal:
                         if (r.Content == MapRoomContent.Console)
                         {
-                            Vector2 pos = c + new Vector2(info.tier == 2 ? -3f : 0f, 1.6f);
+                            // Room centre (a bit low, below the wall face): every door lane stays open around it.
+                            Vector2 pos = c + new Vector2(0f, -0.4f);
                             // Pool: the room picks a console at runtime (least used on the floor / in the run).
                             console = BuildConsoleSlot(room.transform, pos, f);
                             streamer = CreateRoomSpawner(room.transform, c, $"SpawnTable_F1_Room{Mathf.Clamp(info.tier, 1, 3)}", f);
