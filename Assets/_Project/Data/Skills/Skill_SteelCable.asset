@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_SteelCable
   m_EditorClassIdentifier: Elevator.Skills::Elevator.Skills.SteelCableSkill
   SkillName: Steel Cable
-  Icon: {fileID: 21300000, guid: 1d0a9f97b3e55bf4090b4c738e91ddac, type: 3}
+  Icon: {fileID: 21300000, guid: 4f12b91543062834486f2621125baedd, type: 3}
   Description: Hooks the first enemy in your facing direction and yanks it. Slamming
     it into a wall deals bonus damage.
   Slot: 2

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
   Id: oiled_boots
   ItemName: Oiled Boots
-  Icon: {fileID: 21300000, guid: 25b287da636173645838dfde812462eb, type: 3}
+  Icon: {fileID: 21300000, guid: c6e2977f1025b6a488d4fba17d3619e0, type: 3}
   Description: Squeaky, but fast.
   Modifiers:
   - Stat: 0

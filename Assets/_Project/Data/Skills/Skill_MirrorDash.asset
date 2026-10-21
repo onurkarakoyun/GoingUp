@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_MirrorDash
   m_EditorClassIdentifier: Elevator.Skills::Elevator.Skills.MirrorDashSkill
   SkillName: Mirror Dash
-  Icon: {fileID: 21300000, guid: e71eadeac41c1ff40bea808b8b5a2d07, type: 3}
+  Icon: {fileID: 21300000, guid: bf6a9b6962f849c41a0429bff27c5501, type: 3}
   Description: Dash in your move direction. A mirror decoy stays behind and draws
     enemy aggro for 2s.
   Slot: 0

@@ -125,6 +125,7 @@ namespace Elevator.EditorTools
                 new EditorBuildSettingsScene(sandbox, true)
             };
 
+            ApplyUiSkin(new[] { mainMenu, hub, floor01, practice, tutorial, sandbox });
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(bootstrap, OpenSceneMode.Single);
             Debug.Log(rebuildScenes ? "[Elevator] Build All complete. Open Bootstrap and press Play."
@@ -992,10 +993,20 @@ namespace Elevator.EditorTools
             var floor = new GameObject("Floor");
             floor.transform.SetParent(root.transform, false);
             var floorSr = floor.AddComponent<SpriteRenderer>();
-            floorSr.sprite = LoadSprite("Assets/Sprites/isaac_dungeon_floor.png");
             floorSr.sortingOrder = -100;
+            Sprite tile = LoadFloorTile(4f);
+            if (tile != null)
+            {
+                floorSr.sprite = tile;
+                floorSr.drawMode = SpriteDrawMode.Tiled;
+                floorSr.size = new Vector2(RoomW, RoomH);
+            }
+            else
+            {
+                floorSr.sprite = LoadSprite("Assets/Sprites/isaac_dungeon_floor.png");
+                FitSprite(floorSr, RoomW, RoomH);
+            }
             if (type == RoomType.MiniBoss) floorSr.color = new Color(1f, 0.8f, 0.8f);
-            FitSprite(floorSr, RoomW, RoomH);
 
             int obstacles = LayerMask.NameToLayer(ObstaclesLayer);
             Sprite wallSprite = LoadSprite("Assets/Sprites/dungeon_wall.png");
@@ -1683,7 +1694,7 @@ namespace Elevator.EditorTools
             var item = GetOrCreate<ItemData>(DataItems, asset);
             item.Id = id;
             item.ItemName = displayName;
-            item.Icon = LoadSprite($"{IconsDir}/{icon}.png");
+            item.Icon = IconOrAi(icon, $"{IconsDir}/{icon}.png");
             item.Description = description;
             item.Modifiers = modifiers;
             EditorUtility.SetDirty(item);
@@ -1698,7 +1709,7 @@ namespace Elevator.EditorTools
 
             var dash = GetOrCreate<MirrorDashSkill>(DataSkills, "Skill_MirrorDash");
             dash.SkillName = "Mirror Dash";
-            dash.Icon = LoadSprite(IconsDir + "/Skill_MirrorDash.png");
+            dash.Icon = IconOrAi("Skill_MirrorDash", IconsDir + "/Skill_MirrorDash.png");
             dash.Description = "Dash in your move direction. A mirror decoy stays behind and draws enemy aggro for 2s.";
             dash.Slot = SkillSlot.Mobility;
             dash.Cooldown = 2.5f;
@@ -1707,7 +1718,7 @@ namespace Elevator.EditorTools
 
             var emp = GetOrCreate<EmpStunSkill>(DataSkills, "Skill_EMP");
             emp.SkillName = "EMP Blast";
-            emp.Icon = LoadSprite(IconsDir + "/Skill_EMP.png");
+            emp.Icon = IconOrAi("Skill_EMP", IconsDir + "/Skill_EMP.png");
             emp.Description = "Stuns every enemy within 3m for 2.5s.";
             emp.Slot = SkillSlot.Control;
             emp.Cooldown = 6f;
@@ -1718,7 +1729,7 @@ namespace Elevator.EditorTools
 
             var cable = GetOrCreate<SteelCableSkill>(DataSkills, "Skill_SteelCable");
             cable.SkillName = "Steel Cable";
-            cable.Icon = LoadSprite(IconsDir + "/Skill_SteelCable.png");
+            cable.Icon = IconOrAi("Skill_SteelCable", IconsDir + "/Skill_SteelCable.png");
             cable.Description = "Hooks the first enemy in your facing direction and yanks it. Slamming it into a wall deals bonus damage.";
             cable.Slot = SkillSlot.Utility;
             cable.Cooldown = 4f;

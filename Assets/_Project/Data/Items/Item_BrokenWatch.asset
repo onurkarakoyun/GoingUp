@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
   Id: broken_watch
   ItemName: Broken Watch
-  Icon: {fileID: 21300000, guid: 0983eef83a5c388498fa70a331cfe6e7, type: 3}
+  Icon: {fileID: 21300000, guid: 65110200e98c2a04ab6e20e327606179, type: 3}
   Description: 'Time hesitates around you. Longer recovery after hits, heavier steps.
     (Low-health time slow: coming with the enemy time-scale milestone.)'
   Modifiers:

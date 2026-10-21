@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
   Id: overcharged_battery
   ItemName: Overcharged Battery
-  Icon: {fileID: 21300000, guid: 33dfb01c45de5fe47a6cfdc66d0a0edb, type: 3}
+  Icon: {fileID: 21300000, guid: 24578cffceed2934aa277630c90b2232, type: 3}
   Description: 'Your blade hums with current. Swings much faster, hits slightly softer.
     (Room lightning on mini-game clear: coming soon.)'
   Modifiers:

@@ -21,6 +21,7 @@ namespace Elevator.EditorTools
             var floor = room.Find("Floor").GetComponent<SpriteRenderer>();
             floor.sprite = PaintSprite("Elevator_Floor", new IconCanvas(576, 320), PaintElevatorFloor, new Vector2(0.5f, 0.5f), 32f);
             floor.color = Color.white;
+            floor.drawMode = SpriteDrawMode.Simple;
             FitSprite(floor, RoomW, RoomH);
 
             // Walls: warm wood panelling instead of dungeon stone

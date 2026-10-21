@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
   Id: thick_coat
   ItemName: Thick Coat
-  Icon: {fileID: 21300000, guid: 01c3b8197dab5ea468fd6f299e353623, type: 3}
+  Icon: {fileID: 21300000, guid: 0ae868bc66dc0e340bd97f019f367e25, type: 3}
   Description: Padded workwear. Longer protection after a hit, a bit heavier.
   Modifiers:
   - Stat: 3

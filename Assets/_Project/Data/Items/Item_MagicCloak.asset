@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
   Id: magic_cloak
   ItemName: Magic Cloak
-  Icon: {fileID: 21300000, guid: 96b247d399ea83548a1f922eb2efafc6, type: 3}
+  Icon: {fileID: 21300000, guid: 70e5784a11a8fd04f9428c3afb689419, type: 3}
   Description: Light as smoke. Faster and deadlier, but your recovery window after
     a hit is slightly shorter.
   Modifiers:

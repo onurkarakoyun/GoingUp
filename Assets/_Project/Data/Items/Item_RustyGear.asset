@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
   Id: rusty_gear
   ItemName: Rusty Gear
-  Icon: {fileID: 21300000, guid: 5d82dd9f1e872ed4fa4ca1ac625b4567, type: 3}
+  Icon: {fileID: 21300000, guid: 2c76992de58c3e94d8c35d5a2e06e773, type: 3}
   Description: Heavy and jagged. Hits harder, moves a little slower.
   Modifiers:
   - Stat: 1
