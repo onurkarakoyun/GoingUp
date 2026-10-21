@@ -545,21 +545,49 @@ namespace Elevator.EditorTools
             float h = BoxHalfHeight;
             float wallLen = SideWallLength;
             float ext = FloorExtent;
-            CreateFace(cabin, "Wall_Front", "Assets/Assets/ön.png", front, -95,
+
+            // AI art (Art/AI/Hub_Face_*.png) replaces a face when present; it is a flat texture
+            // that fills its whole image, so the whole image is used.
+            string Face(string aiName, string fallback, ref RectInt rect)
+            {
+                string ai = $"{ArtOverrides}/{aiName}.png";
+                if (!System.IO.File.Exists(ai)) return fallback;
+                AssetDatabase.ImportAsset(ai);
+                var imp = (TextureImporter)AssetImporter.GetAtPath(ai);
+                if (imp.textureType != TextureImporterType.Default || imp.mipmapEnabled || imp.npotScale != TextureImporterNPOTScale.None)
+                {
+                    imp.textureType = TextureImporterType.Default;
+                    imp.npotScale = TextureImporterNPOTScale.None;
+                    imp.mipmapEnabled = false;
+                    imp.wrapMode = TextureWrapMode.Clamp;
+                    imp.textureCompression = TextureImporterCompression.Uncompressed;
+                    imp.SaveAndReimport();
+                }
+                imp.GetSourceTextureWidthAndHeight(out int w, out int hh);
+                rect = new RectInt(0, 0, w, hh);
+                return ai;
+            }
+            string frontTex = Face("Hub_Face_Front", "Assets/Assets/ön.png", ref front);
+            string leftTex = Face("Hub_Face_Left", "Assets/Assets/sol.png", ref left);
+            string rightTex = Face("Hub_Face_Right", "Assets/Assets/sag.png", ref right);
+            string floorTex = Face("Hub_Face_Floor", "Assets/Assets/taban.png", ref floor);
+            string ceilingTex = Face("Hub_Face_Ceiling", "Assets/Assets/tavan.png", ref ceiling);
+
+            CreateFace(cabin, "Wall_Front", frontTex, front, -95,
                 (s, t) => new Vector3(Mathf.Lerp(-1f, 1f, s), Mathf.Lerp(-h, h, t), FarZ));
             // Art: left wall image runs near -> far, right wall image runs far -> near.
-            CreateFace(cabin, "Wall_Left", "Assets/Assets/sol.png", left, -100,
+            CreateFace(cabin, "Wall_Left", leftTex, left, -100,
                 (s, t) => SideWallPoint(true, (1f - s) * wallLen, Mathf.Lerp(-h, h, t)));
-            CreateFace(cabin, "Wall_Right", "Assets/Assets/sag.png", right, -100,
+            CreateFace(cabin, "Wall_Right", rightTex, right, -100,
                 (s, t) => SideWallPoint(false, s * wallLen, Mathf.Lerp(-h, h, t)));
             // Floor / ceiling: trapezoids between the opened walls, extended toward the viewer.
-            CreateFace(cabin, "Floor", "Assets/Assets/taban.png", floor, -101,
+            CreateFace(cabin, "Floor", floorTex, floor, -101,
                 (s, t) =>
                 {
                     float d = (1f - t) * ext;
                     return Vector3.Lerp(SideWallPoint(true, d, -h), SideWallPoint(false, d, -h), s);
                 });
-            CreateFace(cabin, "Ceiling", "Assets/Assets/tavan.png", ceiling, -101,
+            CreateFace(cabin, "Ceiling", ceilingTex, ceiling, -101,
                 (s, t) =>
                 {
                     float d = t * ext;
@@ -588,7 +616,8 @@ namespace Elevator.EditorTools
 
                     float x = Mathf.Lerp(px.xMin + inset, px.xMax - inset, s);
                     float y = Mathf.Lerp(px.yMax - inset, px.yMin + inset, t); // texture rows are top-down
-                    uvs.Add(new Vector2(x / 1920f, 1f - y / 1080f));
+                    float tw = tex != null ? tex.width : 1920f, th = tex != null ? tex.height : 1080f;
+                    uvs.Add(new Vector2(x / tw, 1f - y / th));
                     colors.Add(Color.white);
                 }
             }

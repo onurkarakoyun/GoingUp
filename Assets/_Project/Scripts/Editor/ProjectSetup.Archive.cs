@@ -214,8 +214,38 @@ namespace Elevator.EditorTools
         private static readonly Vector2 IconCanvas128Pivot = new Vector2(0.5f, 0.5f);
 
         /// <summary>Paints a canvas to Art/Generated/name.png and imports it as a sprite (PPU = canvas height).</summary>
+        /// <summary>Hand-made / AI art that replaces a generated sprite of the same name.</summary>
+        internal const string ArtOverrides = Root + "/Art/AI";
+
         internal static Sprite PaintSprite(string name, IconCanvas canvas, System.Action<IconCanvas> paint, Vector2 pivot, float ppu)
         {
+            // Art override: Art/AI/<name>.png wins. It keeps the painted sprite's world height and pivot.
+            string overridePath = $"{ArtOverrides}/{name}.png";
+            if (File.Exists(overridePath))
+            {
+                AssetDatabase.ImportAsset(overridePath);
+                var oi = (TextureImporter)AssetImporter.GetAtPath(overridePath);
+                oi.GetSourceTextureWidthAndHeight(out int _, out int oh);
+                float oppu = ppu * (oh / (float)canvas.H);
+                if (oi.textureType != TextureImporterType.Sprite || !Mathf.Approximately(oi.spritePixelsPerUnit, oppu) || oi.spritePivot != pivot)
+                {
+                    oi.textureType = TextureImporterType.Sprite;
+                    oi.spriteImportMode = SpriteImportMode.Single;
+                    oi.spritePixelsPerUnit = oppu;
+                    oi.alphaIsTransparency = true;
+                    oi.mipmapEnabled = false;
+                    oi.filterMode = FilterMode.Bilinear;
+                    oi.textureCompression = TextureImporterCompression.Uncompressed;
+                    var os = new TextureImporterSettings();
+                    oi.ReadTextureSettings(os);
+                    os.spriteAlignment = (int)SpriteAlignment.Custom;
+                    os.spritePivot = pivot;
+                    oi.SetTextureSettings(os);
+                    oi.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Sprite>(overridePath);
+            }
+
             string path = $"{Generated}/{name}.png";
             paint(canvas);
             var tex = new Texture2D(canvas.W, canvas.H, TextureFormat.RGBA32, false);
