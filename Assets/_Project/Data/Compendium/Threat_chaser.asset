@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Threat_chaser
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.ThreatInfoSO
   Id: chaser
-  Icon: {fileID: 1588443674849565670, guid: 9a7d2f3de1c9acc4f9eef34488a46871, type: 3}
+  Icon: {fileID: 21300000, guid: eead5354f1f6aa241bacc82fb732e199, type: 3}
   IconTint: {r: 1, g: 1, b: 1, a: 1}
   Tier: 0
   Definition: {fileID: 11400000, guid: efdd5198459888b4fa54b979a34702ab, type: 2}

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Player::Elevator.Player.WeaponDataSO
   Id: sword
   DisplayName: Sword
-  Icon: {fileID: 21300000, guid: 3491280ebea430842b3ef7cbe3c806a1, type: 3}
-  HeldSprite: {fileID: 21300000, guid: 3491280ebea430842b3ef7cbe3c806a1, type: 3}
+  Icon: {fileID: 21300000, guid: cbf3c2e315ad0d449b498a373553bd80, type: 3}
+  HeldSprite: {fileID: 21300000, guid: cbf3c2e315ad0d449b498a373553bd80, type: 3}
   HeldOffset: {x: 0.14, y: 0}
   HeldScale: 0.85
   RestAngle: -115

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Threat_turret
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.ThreatInfoSO
   Id: turret
-  Icon: {fileID: 6848405739004670407, guid: 8e0bb90f9a731554493327f07489ba0e, type: 3}
-  IconTint: {r: 0.8, g: 0.85, b: 1, a: 1}
+  Icon: {fileID: 21300000, guid: 42a971401b065884786649a102416826, type: 3}
+  IconTint: {r: 0.95, g: 0.9625, b: 1, a: 1}
   Tier: 0
   Definition: {fileID: 11400000, guid: 13445d30c4fd02f4b859cefe3a901aaf, type: 2}
   Redacted: 0

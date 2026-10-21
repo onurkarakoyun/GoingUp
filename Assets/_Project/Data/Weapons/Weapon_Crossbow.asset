@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Player::Elevator.Player.WeaponDataSO
   Id: crossbow
   DisplayName: Crossbow
-  Icon: {fileID: 21300000, guid: 34fb300c4234ccf49b5f3e798fda1db5, type: 3}
-  HeldSprite: {fileID: 21300000, guid: 34fb300c4234ccf49b5f3e798fda1db5, type: 3}
+  Icon: {fileID: 21300000, guid: cbde380cb625f414ab1bea8616823add, type: 3}
+  HeldSprite: {fileID: 21300000, guid: cbde380cb625f414ab1bea8616823add, type: 3}
   HeldOffset: {x: 0.18, y: 0}
   HeldScale: 0.85
   RestAngle: 0

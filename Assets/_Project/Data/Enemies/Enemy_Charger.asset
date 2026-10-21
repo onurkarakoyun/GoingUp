@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.EnemyDefinitionSO
   Id: charger
   Sprite: {fileID: -1048944327437514355, guid: 633491bff5eb6d642aa878f574229a75, type: 3}
+  Frames: []
+  FrameRate: 8
   Tint: {r: 1, g: 0.65, b: 0.4, a: 1}
   Scale: 1.25
   ColliderRadius: 0.4

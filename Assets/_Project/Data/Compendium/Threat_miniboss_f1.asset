@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Threat_miniboss_f1
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.ThreatInfoSO
   Id: miniboss_f1
-  Icon: {fileID: 5673528175082870354, guid: 58efabad9cc7a434ca0d2a1135deacb0, type: 3}
-  IconTint: {r: 1, g: 0.55, b: 0.55, a: 1}
+  Icon: {fileID: 21300000, guid: df3b9a71c138e1a4894ef881253bfeaa, type: 3}
+  IconTint: {r: 1, g: 0.8875, b: 0.8875, a: 1}
   Tier: 1
   Definition: {fileID: 11400000, guid: 9633ffd1c0a163d4787e29bbb3e37d5a, type: 2}
   Redacted: 0

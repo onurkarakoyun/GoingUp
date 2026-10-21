@@ -41,6 +41,7 @@ namespace Elevator.Enemies
         private bool _applied;
         private Color _tint = Color.white;
         private int _scrap;
+        private float _animOffset;
 
         public EnemyDefinitionSO Definition => definition;
         public EnemyMotor2D Motor => _motor;
@@ -136,6 +137,7 @@ namespace Elevator.Enemies
             name = $"Enemy_{def.Id}";
 
             _tint = def.Tint;
+            _animOffset = UnityEngine.Random.value * 10f;
             if (body != null)
             {
                 body.sprite = def.Sprite;
@@ -176,6 +178,15 @@ namespace Elevator.Enemies
                 return;
             }
             _behaviour?.Tick(Time.deltaTime);
+            Animate();
+        }
+
+        private void Animate()
+        {
+            if (body == null || definition == null || definition.Frames == null || definition.Frames.Length == 0) return;
+            if (body.sprite == null) return; // behaviour hid the body (e.g. the Shatterling)
+            Sprite[] f = definition.Frames;
+            body.sprite = f[(int)((Time.time + _animOffset) * definition.FrameRate) % f.Length];
         }
 
         public void Stun(float seconds)

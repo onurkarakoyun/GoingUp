@@ -13,6 +13,9 @@ namespace Elevator.Enemies
         [Header("Identity")]
         public string Id = "enemy";
         public Sprite Sprite;
+        [Tooltip("Optional looping animation (replaces Sprite while alive).")]
+        public Sprite[] Frames = new Sprite[0];
+        [Min(1f)] public float FrameRate = 8f;
         public Color Tint = Color.white;
         [Min(0.1f)] public float Scale = 1f;
         [Min(0.05f)] public float ColliderRadius = 0.4f;

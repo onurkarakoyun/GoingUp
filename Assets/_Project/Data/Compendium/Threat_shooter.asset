@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Threat_shooter
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.ThreatInfoSO
   Id: shooter
-  Icon: {fileID: 5673528175082870354, guid: 58efabad9cc7a434ca0d2a1135deacb0, type: 3}
+  Icon: {fileID: 21300000, guid: 951c7561acdeefc468f33ad3733181f5, type: 3}
   IconTint: {r: 1, g: 1, b: 1, a: 1}
   Tier: 0
   Definition: {fileID: 11400000, guid: c15e55f1ab3d62d409674dfb1bf0c482, type: 2}

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Player::Elevator.Player.WeaponDataSO
   Id: spear
   DisplayName: Spear
-  Icon: {fileID: 21300000, guid: 6230a3cfeb0f1544fa516ac084ff2704, type: 3}
-  HeldSprite: {fileID: 21300000, guid: 6230a3cfeb0f1544fa516ac084ff2704, type: 3}
+  Icon: {fileID: 21300000, guid: 2727241cf87dd4d4e881efa9489953d5, type: 3}
+  HeldSprite: {fileID: 21300000, guid: 2727241cf87dd4d4e881efa9489953d5, type: 3}
   HeldOffset: {x: 0.05, y: 0}
   HeldScale: 0.9
   RestAngle: -100

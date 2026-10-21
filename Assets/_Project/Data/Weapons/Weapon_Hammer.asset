@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Player::Elevator.Player.WeaponDataSO
   Id: hammer
   DisplayName: Sledgehammer
-  Icon: {fileID: 21300000, guid: b5f84a98b84f20b4a88a0a952d5fa539, type: 3}
-  HeldSprite: {fileID: 21300000, guid: b5f84a98b84f20b4a88a0a952d5fa539, type: 3}
+  Icon: {fileID: 21300000, guid: 7c000da23de68f9468de5f8717dbed6f, type: 3}
+  HeldSprite: {fileID: 21300000, guid: 7c000da23de68f9468de5f8717dbed6f, type: 3}
   HeldOffset: {x: 0.1, y: 0}
   HeldScale: 0.95
   RestAngle: -125

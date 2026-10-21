@@ -272,6 +272,14 @@ namespace Elevator.EditorTools
             var d = GetOrCreate<EnemyDefinitionSO>(DataEnemies, asset);
             d.Id = id;
             d.Sprite = LoadSprite(sprite);
+            // Hand-made animation (Art/AI/Enemy_<id>_0.png ...) at the same on-screen height.
+            float height = d.Sprite != null ? d.Sprite.bounds.size.y : 1f;
+            d.Frames = LoadAiFrames($"Enemy_{id}_", height, new Vector2(0.5f, 0.5f));
+            if (d.Frames.Length > 0)
+            {
+                d.Sprite = d.Frames[0];
+                tint = Color.Lerp(tint, Color.white, 0.75f); // the art carries its own colours
+            }
             d.Tint = tint;
             d.Scale = scale;
             d.ColliderRadius = radius;

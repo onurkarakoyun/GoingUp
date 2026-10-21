@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Player::Elevator.Player.WeaponDataSO
   Id: daggers
   DisplayName: Twin Daggers
-  Icon: {fileID: 21300000, guid: 71ef3ba2188b0fe46aa1f359cb5dbbfa, type: 3}
-  HeldSprite: {fileID: 21300000, guid: 71ef3ba2188b0fe46aa1f359cb5dbbfa, type: 3}
+  Icon: {fileID: 21300000, guid: e591c62f55edf8a4c8aba4cab9adb186, type: 3}
+  HeldSprite: {fileID: 21300000, guid: e591c62f55edf8a4c8aba4cab9adb186, type: 3}
   HeldOffset: {x: 0.12, y: 0}
   HeldScale: 0.8
   RestAngle: -110
