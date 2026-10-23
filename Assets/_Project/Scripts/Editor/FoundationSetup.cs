@@ -77,6 +77,9 @@ namespace Elevator.EditorTools
 
         // ------------------------------------------------------------------ assets
 
+        /// <summary>Hand height above the player origin (feet pivot) for the Art/AI body.</summary>
+        private const float HandHeight = 0.28f;
+
         internal sealed class Assets
         {
             public HealthChangedChannelSO PlayerHealthChanged;
@@ -369,10 +372,10 @@ namespace Elevator.EditorTools
             var vfxMat = AssetDatabase.LoadAssetAtPath<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");
             var weaponPivot = new GameObject("WeaponPivot").transform;
             weaponPivot.SetParent(player.transform, false);
-            weaponPivot.localPosition = new Vector3(0f, 0.12f, 0f);
+            weaponPivot.localPosition = new Vector3(0f, HandHeight, 0f);
             var holder = new GameObject("Holder").transform;
             holder.SetParent(weaponPivot, false);
-            holder.localPosition = new Vector3(0.14f, 0f, 0f);
+            holder.localPosition = new Vector3(0.16f, 0f, 0f); // hand distance from the body centre
             var weaponGo = new GameObject("Weapon");
             weaponGo.transform.SetParent(holder, false);
             weaponGo.transform.localScale = Vector3.one * 0.85f;
@@ -387,7 +390,7 @@ namespace Elevator.EditorTools
             {
                 var go = new GameObject(name);
                 go.transform.SetParent(player.transform, false);
-                go.transform.localPosition = new Vector3(0f, 0.12f, 0f);
+                go.transform.localPosition = new Vector3(0f, HandHeight, 0f);
                 var trail = go.AddComponent<SpriteRenderer>();
                 trail.sprite = sprite;
                 trail.sortingOrder = 12;
@@ -565,8 +568,11 @@ namespace Elevator.EditorTools
             var amber = new Color(1f, 0.8f, 0.45f);
 
             // ---------------- Top-left: collected items ----------------
+            // Tab overlay (Megabonk-style): backdrop + items + stats, hidden until Tab is held.
+            Image tabBackdrop = CreateImage(canvasGo.transform, "Tab_Backdrop", null, new Color(0f, 0f, 0f, 0.7f), false);
+            Stretch(tabBackdrop.rectTransform, 0f);
             RectTransform left = CreatePanel(canvasGo.transform, "Left_Items", uiSprite, panelColor,
-                new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(290f, 380f));
+                new Vector2(0.5f, 0.5f), new Vector2(-170f, 0f), new Vector2(290f, 420f));
             CreateHeader(left, "ITEMS", amber);
             var gridGo = new GameObject("Grid", typeof(RectTransform));
             gridGo.transform.SetParent(left, false);
@@ -590,7 +596,7 @@ namespace Elevator.EditorTools
 
             // ---------------- Right: stats & bonuses ----------------
             RectTransform right = CreatePanel(canvasGo.transform, "Right_Stats", uiSprite, panelColor,
-                new Vector2(1f, 0.5f), new Vector2(-28f, 60f), new Vector2(300f, 420f));
+                new Vector2(0.5f, 0.5f), new Vector2(175f, 0f), new Vector2(300f, 420f));
             var statsTextGo = new GameObject("StatsText", typeof(RectTransform));
             statsTextGo.transform.SetParent(right, false);
             var statsText = statsTextGo.AddComponent<TextMeshProUGUI>();
@@ -606,6 +612,15 @@ namespace Elevator.EditorTools
             Set(statsHud, "statsChanged", a.StatsChanged);
             Set(statsHud, "text", statsText);
 
+            var tab = canvasGo.AddComponent<TabOverlayHUD>();
+            Set(tab, "input", a.InputReader);
+            ProjectSetup.SetArray(tab, "groups", new[]
+            {
+                tabBackdrop.gameObject.AddComponent<CanvasGroup>(),
+                left.gameObject.AddComponent<CanvasGroup>(),
+                right.gameObject.AddComponent<CanvasGroup>()
+            });
+
             // ---------------- Bottom-left: health bar (heart + framed bar) ----------------
             BuildHealthBar(canvasGo.transform, a, amber);
 
@@ -613,13 +628,13 @@ namespace Elevator.EditorTools
             var skillBar = new GameObject("SkillBar", typeof(RectTransform));
             skillBar.transform.SetParent(canvasGo.transform, false);
             var skillRt = (RectTransform)skillBar.transform;
-            skillRt.anchorMin = skillRt.anchorMax = new Vector2(0f, 0f);
-            skillRt.pivot = new Vector2(0f, 0f);
-            skillRt.anchoredPosition = new Vector2(24f, 36f);
-            skillRt.sizeDelta = new Vector2(3 * 104f + 2 * 18f, 104f);
-            var row = skillBar.AddComponent<HorizontalLayoutGroup>();
-            row.spacing = 18f;
-            row.childAlignment = TextAnchor.MiddleLeft;
+            skillRt.anchorMin = skillRt.anchorMax = new Vector2(0f, 0.5f);
+            skillRt.pivot = new Vector2(0f, 0.5f);
+            skillRt.anchoredPosition = new Vector2(24f, 40f);
+            skillRt.sizeDelta = new Vector2(104f, 3 * 104f + 2 * 34f);
+            var row = skillBar.AddComponent<VerticalLayoutGroup>();
+            row.spacing = 34f; // room for the key label under each slot
+            row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = row.childControlHeight = false;
             row.childForceExpandWidth = row.childForceExpandHeight = false;
 
@@ -649,7 +664,7 @@ namespace Elevator.EditorTools
             root.transform.SetParent(canvas, false);
             var rootRt = (RectTransform)root.transform;
             rootRt.anchorMin = rootRt.anchorMax = rootRt.pivot = Vector2.zero;
-            rootRt.anchoredPosition = new Vector2(24f, 166f);
+            rootRt.anchoredPosition = new Vector2(24f, 36f);
             rootRt.sizeDelta = new Vector2(480f, 60f);
 
             Image glow = CreateImage(root.transform, "Glow", glowSprite, new Color(1f, 0.2f, 0.1f, 0f), false);

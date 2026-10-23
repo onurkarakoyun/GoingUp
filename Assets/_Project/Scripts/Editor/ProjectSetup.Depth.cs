@@ -305,11 +305,11 @@ namespace Elevator.EditorTools
         private static Sprite ShadowSprite() =>
             PaintSprite("Shadow_Soft", new IconCanvas(64, 64), PaintShadowDisc, new Vector2(0.5f, 0.5f), 64f);
 
-        /// <summary>Top-right: banked scrap (kept on death).</summary>
+        /// <summary>Bottom-right (Hades-style resources): banked scrap (kept on death).</summary>
         private static void BuildScrapCounter(Transform hud, Sprite uiSprite, Color panelColor, Color amber)
         {
             Image panel = CreateImage(hud, "Scrap_Panel", uiSprite, panelColor, false);
-            Anchor(panel.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -124f), new Vector2(230f, 58f));
+            Anchor(panel.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 36f), new Vector2(230f, 58f));
             Image icon = CreateImage(panel.transform, "Icon", null, Color.white, false);
             icon.type = Image.Type.Simple;
             icon.sprite = PaintSprite("Scrap_Bit", new IconCanvas(32, 32), PaintScrapBit, new Vector2(0.5f, 0.5f), 80f);

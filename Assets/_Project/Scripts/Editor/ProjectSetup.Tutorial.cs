@@ -269,7 +269,6 @@ namespace Elevator.EditorTools
 
             BuildHud(ui, f.A);
             MinimapHUD minimap = BuildMapHud(ui, map, f.A, out EscapeTimerHUD _);
-            AddMinimapExpander(minimap, f.A);
             BuildPolishUi(ui, f.A, withSummary: false);
             BuildEventSystem(systems);
 

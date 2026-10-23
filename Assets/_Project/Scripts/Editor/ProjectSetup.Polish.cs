@@ -405,58 +405,16 @@ namespace Elevator.EditorTools
             return t;
         }
 
-        /// <summary>Weapon panel, item toast, pause menu and run summary for a gameplay scene.</summary>
+        /// <summary>Floor clock, scrap counter, item toast, pause menu and run summary for a gameplay scene.</summary>
         private static void BuildPolishUi(Transform ui, Assets a, bool withSummary)
         {
             Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             var amber = new Color(1f, 0.8f, 0.45f);
             var panelColor = new Color(0.06f, 0.05f, 0.05f, 0.78f);
 
-            // ---------------- HUD canvas: weapon + toast
+            // ---------------- HUD canvas: clock, scrap + toast
             Canvas hud = NewOverlayCanvas(ui, "Polish_HUD_Canvas", 4, false);
 
-            Image weaponPanel = CreateImage(hud.transform, "Weapon_Panel", uiSprite, panelColor, false);
-            Anchor(weaponPanel.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 36f), new Vector2(320f, 112f)); // bottom-right
-            Image iconFrame = CreateImage(weaponPanel.transform, "IconFrame", uiSprite, new Color(0.14f, 0.12f, 0.1f, 1f), false);
-            Anchor(iconFrame.rectTransform, new Vector2(0f, 0.5f), new Vector2(12f, 0f), new Vector2(88f, 88f));
-            iconFrame.rectTransform.pivot = new Vector2(0f, 0.5f);
-            iconFrame.rectTransform.anchoredPosition = new Vector2(12f, 0f);
-            Image weaponIcon = CreateImage(iconFrame.transform, "Icon", null, Color.white, false);
-            Stretch(weaponIcon.rectTransform, 10f);
-            weaponIcon.type = Image.Type.Simple;
-            weaponIcon.preserveAspect = true;
-            TextMeshProUGUI weaponName = CreateUiText(weaponPanel.transform, "Name", "Sword", 28f, amber);
-            weaponName.alignment = TextAlignmentOptions.Left;
-            weaponName.fontStyle = FontStyles.Bold;
-            Anchor(weaponName.rectTransform, new Vector2(0f, 1f), new Vector2(112f, -14f), new Vector2(200f, 36f));
-            weaponName.rectTransform.pivot = new Vector2(0f, 1f);
-            weaponName.rectTransform.anchoredPosition = new Vector2(112f, -14f);
-
-            var pips = new Image[4];
-            for (int i = 0; i < 4; i++)
-            {
-                pips[i] = CreateImage(weaponPanel.transform, $"Pip_{i}", GetCircleSprite(), new Color(0.25f, 0.22f, 0.2f), false);
-                pips[i].type = Image.Type.Simple;
-                RectTransform prt = pips[i].rectTransform;
-                prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0f, 0f);
-                prt.anchoredPosition = new Vector2(114f + i * 34f, 20f);
-                prt.sizeDelta = new Vector2(24f, 24f);
-            }
-            Image reloadBack = CreateImage(weaponPanel.transform, "Reload", uiSprite, new Color(0.15f, 0.13f, 0.12f), false);
-            RectTransform rrt = reloadBack.rectTransform;
-            rrt.anchorMin = rrt.anchorMax = rrt.pivot = new Vector2(0f, 0f);
-            rrt.anchoredPosition = new Vector2(114f, 22f);
-            rrt.sizeDelta = new Vector2(180f, 18f);
-            Image reloadFill = CreateImage(reloadBack.transform, "Fill", GetWhiteSprite(), new Color(0.45f, 0.85f, 1f), true);
-            Stretch(reloadFill.rectTransform, 3f);
-            reloadBack.gameObject.SetActive(false);
-
-            var weaponHud = weaponPanel.gameObject.AddComponent<WeaponHUD>();
-            Set(weaponHud, "channel", a.WeaponHud);
-            Set(weaponHud, "icon", weaponIcon);
-            Set(weaponHud, "nameLabel", weaponName);
-            SetArray(weaponHud, "pips", pips);
-            Set(weaponHud, "reloadFill", reloadFill);
 
             // Floor clock (top-right)
             Image clock = CreateImage(hud.transform, "FloorTimer", uiSprite, panelColor, false);
@@ -676,23 +634,6 @@ namespace Elevator.EditorTools
             Set(panel, "statsValues", values);
             Set(panel, "itemRow", (RectTransform)row.transform);
             Set(panel, "continueButton", cont);
-        }
-
-        /// <summary>Tab: full-screen map. Adds a backdrop under the minimap panel on its canvas.</summary>
-        private static void AddMinimapExpander(MinimapHUD minimap, Assets a)
-        {
-            var panel = (RectTransform)minimap.transform;
-            Transform canvas = panel.parent;
-            Image backdrop = CreateImage(canvas, "MapBackdrop", null, new Color(0f, 0f, 0f, 0.75f), false);
-            Stretch(backdrop.rectTransform, 0f);
-            backdrop.transform.SetSiblingIndex(panel.GetSiblingIndex()); // right under the map
-            var group = backdrop.gameObject.AddComponent<CanvasGroup>();
-            group.alpha = 0f;
-            group.blocksRaycasts = false;
-            var expander = canvas.gameObject.AddComponent<MinimapExpander>();
-            Set(expander, "input", a.InputReader);
-            Set(expander, "mapPanel", panel);
-            Set(expander, "backdrop", group);
         }
 
         // =============================================================== shared wiring helpers

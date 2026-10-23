@@ -404,7 +404,6 @@ namespace Elevator.EditorTools
             BuildBossBar(ui, f.BossHealth);
             BuildSkillRewardModal(ui, f.A);
             MinimapHUD minimap = BuildMapHud(ui, map, f.A, out EscapeTimerHUD timer);
-            AddMinimapExpander(minimap, f.A);
             BuildPolishUi(ui, f.A, withSummary: true);
             BuildEventSystem(systems);
 
@@ -852,11 +851,11 @@ namespace Elevator.EditorTools
             Stretch(alarm.rectTransform, 0f);
             alarm.raycastTarget = false;
 
-            // Minimap panel (left, under the item list)
+            // Minimap panel (bottom-left, above the health bar)
             Image panel = CreateImage(canvasGo.transform, "Minimap_Panel", uiSprite, new Color(0.04f, 0.035f, 0.035f, 0.78f), false);
             RectTransform prt = panel.rectTransform;
-            prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0f, 1f);
-            prt.anchoredPosition = new Vector2(24f, -420f);
+            prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0f, 0f);
+            prt.anchoredPosition = new Vector2(24f, 116f);
             prt.sizeDelta = new Vector2(9 * 30f + 20f, 5 * 22f + 20f);
             var containerGo = new GameObject("Cells", typeof(RectTransform));
             containerGo.transform.SetParent(panel.transform, false);

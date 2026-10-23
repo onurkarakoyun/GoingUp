@@ -39,8 +39,8 @@ namespace Elevator.EditorTools
                 Down = Body("Player_Down", PaintDown),
                 Up = Body("Player_Up", PaintUp),
                 Side = Body("Player_Side", PaintSide),
-                // 1 unit long blade sprite, pivot at the grip.
-                Sword = ProjectSetup.PaintSprite("Player_Sword", new PCanvas(128, 32), PaintSword, new Vector2(0.1f, 0.5f), 128f),
+                // 1 unit long blade sprite, pivot at the middle of the grip (where the hand holds it).
+                Sword = ProjectSetup.PaintSprite("Player_Sword", new PCanvas(128, 32), PaintSword, new Vector2(0.165f, 0.5f), 128f),
                 // Crescent with outer radius 1 unit (scaled to the strike range at runtime).
                 Slash = ProjectSetup.PaintSprite("Player_Slash", new PCanvas(256, 256), PaintSlash, new Vector2(0.5f, 0.5f), 128f),
                 // Streak 1 unit long from the pivot forward.
