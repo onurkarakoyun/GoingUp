@@ -4,15 +4,16 @@ using UnityEngine;
 
 namespace Elevator.Hub
 {
-    /// <summary>Hoverable panel plate (background). Clicks do nothing; buttons sit on top of it.</summary>
+    /// <summary>Hoverable panel area (wall panel, close-up plate or the backdrop around it).</summary>
     [RequireComponent(typeof(Collider2D))]
     public sealed class ElevatorPanelSurface : MonoBehaviour, IWorldClickable
     {
         public event Action<bool> HoverChanged;
+        public event Action Clicked;
 
         public bool IsInteractable => true;
         public void OnPointerEnter() => HoverChanged?.Invoke(true);
         public void OnPointerExit() => HoverChanged?.Invoke(false);
-        public void OnPointerClick() { }
+        public void OnPointerClick() => Clicked?.Invoke();
     }
 }

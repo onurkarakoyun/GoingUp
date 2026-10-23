@@ -13,8 +13,15 @@ namespace Elevator.Core.Interaction
 
         public static bool IsLocked => Locks.Count > 0;
 
+        /// <summary>When set, only clickables under this transform react (an open close-up view).</summary>
+        public static Transform ModalRoot { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Locks.Clear();
+        private static void ResetStatics()
+        {
+            Locks.Clear();
+            ModalRoot = null;
+        }
 
         public static void Lock(object owner)
         {

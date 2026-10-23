@@ -4,12 +4,12 @@ using UnityEngine;
 namespace Elevator.Hub
 {
     /// <summary>
-    /// Hover highlight for in-world sprites: fades silhouette copies (drawn slightly larger,
+    /// Hover highlight for in-world sprites and meshes: fades silhouette copies (drawn slightly larger,
     /// behind the sprite) in and out, with a soft pulse while shown.
     /// </summary>
     public sealed class WorldHoverOutline : MonoBehaviour
     {
-        [SerializeField] private SpriteRenderer[] outlines = new SpriteRenderer[0];
+        [SerializeField] private Renderer[] outlines = new Renderer[0];
         [SerializeField] private Color color = new Color(1f, 0.72f, 0.28f, 1f);
         [SerializeField, Min(0f)] private float fadeSeconds = 0.12f;
         [SerializeField, Range(0f, 1f)] private float pulseMin = 0.55f;
@@ -53,7 +53,7 @@ namespace Elevator.Hub
             // Color goes through the material (_Color): sprite vertex color is not reliable
             // for custom sprite shaders in URP 2D.
             var c = new Color(color.r, color.g, color.b, color.a * a);
-            foreach (SpriteRenderer r in outlines)
+            foreach (Renderer r in outlines)
             {
                 if (r == null) continue;
                 r.enabled = a > 0.001f;

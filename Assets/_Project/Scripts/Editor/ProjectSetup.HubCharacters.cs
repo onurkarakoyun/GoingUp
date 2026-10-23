@@ -106,7 +106,7 @@ namespace Elevator.EditorTools
             return sr;
         }
 
-        private static void SetOutlines(WorldHoverOutline outline, params SpriteRenderer[] renderers)
+        private static void SetOutlines(WorldHoverOutline outline, params Renderer[] renderers)
         {
             var so = new SerializedObject(outline);
             SerializedProperty arr = so.FindProperty("outlines");

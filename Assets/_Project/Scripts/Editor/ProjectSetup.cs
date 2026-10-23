@@ -604,7 +604,7 @@ namespace Elevator.EditorTools
                 });
         }
 
-        private static void CreateFace(Transform parent, string name, string texturePath, RectInt px, int order,
+        private static MeshRenderer CreateFace(Transform parent, string name, string texturePath, RectInt px, int order,
                                        Func<float, float, Vector3> surface)
         {
             const int n = 24;
@@ -661,6 +661,7 @@ namespace Elevator.EditorTools
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = GetUnlitMaterial("Mat_" + name, tex);
             mr.sortingOrder = order;
+            return mr;
         }
 
         private static MirrorPortal BuildMirror(Transform cabin)
@@ -747,10 +748,56 @@ namespace Elevator.EditorTools
 
             var panelGo = new GameObject("ElevatorPanel");
             panelGo.transform.SetParent(cabin, false);
-            Transform face = MapOntoLeftWall(panelGo.transform, panelWidth, panelHeight,
-                (1003f - 716f) / 488f, (1063f - 716f) / 488f, (404f - 372f) / 336f, (666f - 372f) / 336f);
-
             Sprite plateSprite = LoadSprite("Assets/Assets/panel.png");
+
+            // ---- On the wall: the plate drawn in the left wall's perspective (same mapping as the
+            // wall art), clickable; the outline is a slightly larger silhouette of the same plate.
+            float u0 = (1003f - 716f) / 488f, u1 = (1063f - 716f) / 488f, v0 = (404f - 372f) / 336f, v1 = (666f - 372f) / 336f;
+            Texture2D plateTex = plateSprite.texture;
+            var platePx = new RectInt((plateTex.width - 390) / 2, (plateTex.height - 1414) / 2, 390, 1414);
+            Func<float, float, Vector3> WallRect(float pad) => (s, t) =>
+                LeftWallArtPoint(Mathf.Lerp(u0 - pad, u1 + pad, s), Mathf.Lerp(v1 + pad * 0.5f, v0 - pad * 0.5f, t));
+            MeshRenderer wallPlate = CreateFace(panelGo.transform, "Panel_Wall", AssetDatabase.GetAssetPath(plateTex), platePx, -98, WallRect(0f));
+            MeshRenderer wallGlow = CreateFace(panelGo.transform, "Panel_Wall_Outline", AssetDatabase.GetAssetPath(plateTex), platePx, -99, WallRect(0.025f));
+            var glowMat = new Material(GetSilhouetteMaterial()) { mainTexture = plateTex, name = "Mat_PanelWallOutline" };
+            string glowPath = $"{Generated}/Mat_PanelWallOutline.mat";
+            AssetDatabase.DeleteAsset(glowPath);
+            AssetDatabase.CreateAsset(glowMat, glowPath);
+            wallGlow.sharedMaterial = glowMat;
+            wallGlow.enabled = false;
+
+            var wallHit = new GameObject("Wall_Surface") { layer = LayerMask.NameToLayer(InteractableLayer) };
+            wallHit.transform.SetParent(panelGo.transform, false);
+            wallHit.AddComponent<PolygonCollider2D>().points = new[]
+            {
+                ProjectToScreen(LeftWallArtPoint(u0, v1)), ProjectToScreen(LeftWallArtPoint(u1, v1)),
+                ProjectToScreen(LeftWallArtPoint(u1, v0)), ProjectToScreen(LeftWallArtPoint(u0, v0))
+            };
+            var wallSurface = wallHit.AddComponent<ElevatorPanelSurface>();
+            var wallOutline = wallHit.AddComponent<WorldHoverOutline>();
+            SetOutlines(wallOutline, wallGlow);
+
+            // ---- Close-up: the flat panel with the real buttons, over a dark backdrop. Clicking the
+            // backdrop (anywhere off the plate) closes it. A sorting group lifts it above the cabin.
+            var closeUp = new GameObject("CloseUp");
+            closeUp.transform.SetParent(panelGo.transform, false);
+            closeUp.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 500;
+            var backdropGo = new GameObject("Backdrop") { layer = LayerMask.NameToLayer(InteractableLayer) };
+            backdropGo.transform.SetParent(closeUp.transform, false);
+            Vector2 px1 = GetWhiteSprite().bounds.size;
+            backdropGo.transform.localScale = new Vector3(60f / px1.x, 30f / px1.y, 1f);
+            var backdropSr = backdropGo.AddComponent<SpriteRenderer>();
+            backdropSr.sprite = GetWhiteSprite();
+            backdropSr.sharedMaterial = GetUnlitMaterial("Mat_Backdrop", GetWhiteSprite().texture); // plain alpha blend (Mat_Particle is additive)
+            backdropSr.color = new Color(0f, 0f, 0f, 0.85f);
+            backdropSr.sortingOrder = -10;
+            backdropGo.AddComponent<BoxCollider2D>(); // sized from the sprite
+            var backdrop = backdropGo.AddComponent<ElevatorPanelSurface>();
+            // Plate sits on the left of the screen (camera half-width ~8.9); ElevatorPanel tweens it in from the wall.
+            var content = new GameObject("Content").transform;
+            content.SetParent(closeUp.transform, false);
+            content.localPosition = new Vector3(-5.6f, 0f, 0f);
+            Transform face = content;
             var plate = new GameObject("Plate");
             plate.transform.SetParent(face, false);
             plate.transform.localScale = Vector3.one * scale;
@@ -825,6 +872,11 @@ namespace Elevator.EditorTools
             Set(panel, "display", display);
             Set(panel, "surface", surface);
             Set(panel, "outline", panelOutline);
+            Set(panel, "wallSurface", wallSurface);
+            Set(panel, "wallOutline", wallOutline);
+            Set(panel, "closeUp", closeUp);
+            Set(panel, "backdrop", backdrop);
+            Set(panel, "content", content);
             var so = new SerializedObject(panel);
             SerializedProperty list = so.FindProperty("buttons");
             list.arraySize = buttons.Count;

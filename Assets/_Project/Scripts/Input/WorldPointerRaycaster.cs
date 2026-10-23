@@ -59,6 +59,8 @@ namespace Elevator.Input
             {
                 var clickable = _hits[i].GetComponentInParent<IWorldClickable>();
                 if (clickable == null) continue;
+                Transform modal = WorldInteraction.ModalRoot;
+                if (modal != null && !_hits[i].transform.IsChildOf(modal)) continue;
                 // Overlapping targets (a button on a panel): the smallest collider wins.
                 Vector3 size = _hits[i].bounds.size;
                 float area = size.x * size.y;
