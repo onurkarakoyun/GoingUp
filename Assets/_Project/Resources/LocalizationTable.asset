@@ -1741,3 +1741,58 @@ MonoBehaviour:
       olur. E\u015Fyalar\u0131n etiketlerine bak."
     DefaultEn: Two items of the same kind do strange things together. Check the tags
       on what you pick up.
+  - Key: ui.tab.inventory
+    Tr: Envanter
+    En: Inventory
+    DefaultTr: Envanter
+    DefaultEn: Inventory
+  - Key: ui.tab.weapon
+    Tr: Silah
+    En: Weapon
+    DefaultTr: Silah
+    DefaultEn: Weapon
+  - Key: ui.tab.skills
+    Tr: Yetenekler
+    En: Skills
+    DefaultTr: Yetenekler
+    DefaultEn: Skills
+  - Key: ui.tab.items
+    Tr: "E\u015Fyalar"
+    En: Items
+    DefaultTr: "E\u015Fyalar"
+    DefaultEn: Items
+  - Key: ui.tab.stats
+    Tr: "\u0130statistikler"
+    En: Stats
+    DefaultTr: "\u0130statistikler"
+    DefaultEn: Stats
+  - Key: ui.tab.bonuses
+    Tr: Bonuslar
+    En: Bonuses
+    DefaultTr: Bonuslar
+    DefaultEn: Bonuses
+  - Key: ui.stat.maxhp
+    Tr: Maks. Can
+    En: Max HP
+    DefaultTr: Maks. Can
+    DefaultEn: Max HP
+  - Key: ui.stat.damage
+    Tr: Hasar
+    En: Damage
+    DefaultTr: Hasar
+    DefaultEn: Damage
+  - Key: ui.stat.atkspeed
+    Tr: "Sald\u0131r\u0131 H\u0131z\u0131"
+    En: Attack Speed
+    DefaultTr: "Sald\u0131r\u0131 H\u0131z\u0131"
+    DefaultEn: Attack Speed
+  - Key: ui.stat.movespeed
+    Tr: "Hareket H\u0131z\u0131"
+    En: Move Speed
+    DefaultTr: "Hareket H\u0131z\u0131"
+    DefaultEn: Move Speed
+  - Key: ui.stat.defense
+    Tr: "Dokunulmazl\u0131k"
+    En: I-Frames
+    DefaultTr: "Dokunulmazl\u0131k"
+    DefaultEn: I-Frames

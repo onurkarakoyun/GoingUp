@@ -431,7 +431,7 @@ namespace Elevator.EditorTools
 
             // Item toast (above the health bar)
             Image toast = CreateImage(hud.transform, "Item_Toast", uiSprite, new Color(0.05f, 0.045f, 0.04f, 0.88f), false);
-            Anchor(toast.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(700f, 104f));
+            Anchor(toast.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(700f, 104f)); // clear of the health bar
             toast.gameObject.AddComponent<CanvasGroup>();
             Image toastIcon = CreateImage(toast.transform, "Icon", null, Color.white, false);
             toastIcon.type = Image.Type.Simple;

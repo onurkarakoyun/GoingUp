@@ -233,6 +233,17 @@ namespace Elevator.EditorTools
 
             // ---------------------------------------------------------- synergies / tags / scrap
             ("ui.synergies", "SİNERJİLER", "SYNERGIES"),
+            ("ui.tab.inventory", "Envanter", "Inventory"),
+            ("ui.tab.weapon", "Silah", "Weapon"),
+            ("ui.tab.skills", "Yetenekler", "Skills"),
+            ("ui.tab.items", "Eşyalar", "Items"),
+            ("ui.tab.stats", "İstatistikler", "Stats"),
+            ("ui.tab.bonuses", "Bonuslar", "Bonuses"),
+            ("ui.stat.maxhp", "Maks. Can", "Max HP"),
+            ("ui.stat.damage", "Hasar", "Damage"),
+            ("ui.stat.atkspeed", "Saldırı Hızı", "Attack Speed"),
+            ("ui.stat.movespeed", "Hareket Hızı", "Move Speed"),
+            ("ui.stat.defense", "Dokunulmazlık", "I-Frames"),
             ("ui.synergy_unlocked", "SİNERJİ", "SYNERGY"),
             ("tag.electric", "Elektrik", "Electric"),
             ("tag.metal", "Metal", "Metal"),

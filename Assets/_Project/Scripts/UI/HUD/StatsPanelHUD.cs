@@ -1,4 +1,5 @@
 using System.Text;
+using Elevator.Combat;
 using Elevator.Core.Localization;
 using Elevator.Items;
 using TMPro;
@@ -6,35 +7,55 @@ using UnityEngine;
 
 namespace Elevator.UI
 {
-    /// <summary>Right-side breakdown: summed item bonuses and current stat values.</summary>
+    /// <summary>Tab stats panel (Megabonk-style): stat names left, values in a right column, then bonuses.</summary>
     public sealed class StatsPanelHUD : MonoBehaviour
     {
         [SerializeField] private StatsChangedChannelSO statsChanged;
+        [SerializeField] private HealthChangedChannelSO playerHealth;
         [SerializeField] private TMP_Text text;
         [SerializeField] private Color positiveColor = new Color(0.45f, 1f, 0.5f);
         [SerializeField] private Color negativeColor = new Color(1f, 0.4f, 0.35f);
         [SerializeField] private Color headerColor = new Color(1f, 0.8f, 0.45f);
 
-        private readonly StringBuilder _sb = new StringBuilder(256);
+        private readonly StringBuilder _sb = new StringBuilder(512);
+        private StatSnapshot _last;
+        private float _maxHp;
 
         private void OnEnable()
         {
             if (statsChanged != null) statsChanged.Raised += Render;
+            if (playerHealth != null) playerHealth.Raised += OnHealth;
         }
 
         private void OnDisable()
         {
             if (statsChanged != null) statsChanged.Raised -= Render;
+            if (playerHealth != null) playerHealth.Raised -= OnHealth;
+        }
+
+        private void OnHealth(HealthChangedArgs args)
+        {
+            if (Mathf.Approximately(args.Max, _maxHp)) return;
+            _maxHp = args.Max;
+            if (_last != null) Render(_last);
         }
 
         private void Render(StatSnapshot s)
         {
+            _last = s;
             string pos = ColorUtility.ToHtmlStringRGB(positiveColor);
             string neg = ColorUtility.ToHtmlStringRGB(negativeColor);
             string head = ColorUtility.ToHtmlStringRGB(headerColor);
 
             _sb.Clear();
-            _sb.Append("<color=#").Append(head).Append("><b>BONUSES</b></color>\n");
+            if (_maxHp > 0f) AppendStat(Loc.Get("ui.stat.maxhp", "Max HP"), Mathf.CeilToInt(_maxHp).ToString(), 0f, 0f, pos, neg);
+            AppendStat(Loc.Get("ui.stat.damage", "Damage"), "x" + s.Final(StatType.AttackDamage).ToString("0.00"), s.Base(StatType.AttackDamage), s.Final(StatType.AttackDamage), pos, neg);
+            AppendStat(Loc.Get("ui.stat.atkspeed", "Attack Speed"), s.Final(StatType.AttackRate).ToString("0.0") + "/s", s.Base(StatType.AttackRate), s.Final(StatType.AttackRate), pos, neg);
+            AppendStat(Loc.Get("ui.stat.movespeed", "Move Speed"), s.Final(StatType.MoveSpeed).ToString("0.0"), s.Base(StatType.MoveSpeed), s.Final(StatType.MoveSpeed), pos, neg);
+            // Defense = i-frame length: longer is better.
+            AppendStat(Loc.Get("ui.stat.defense", "I-Frames"), s.Final(StatType.DefenseInvulnerability).ToString("0.00") + "s", s.Base(StatType.DefenseInvulnerability), s.Final(StatType.DefenseInvulnerability), pos, neg);
+
+            _sb.Append("\n<color=#").Append(head).Append("><b>").Append(Loc.Get("ui.tab.bonuses", "Bonuses")).Append("</b></color>\n");
             bool any = false;
             for (int i = 0; i < StatTypeInfo.Count; i++)
             {
@@ -52,7 +73,7 @@ namespace Elevator.UI
                     any = true;
                 }
             }
-            if (!any) _sb.Append("<color=#888888>none</color>\n");
+            if (!any) _sb.Append("<color=#888888>-</color>\n");
 
             if (s.Synergies.Count > 0)
             {
@@ -64,13 +85,6 @@ namespace Elevator.UI
                 }
             }
 
-            _sb.Append("\n<color=#").Append(head).Append("><b>STATS</b></color>\n");
-            AppendStat("Speed", s.Final(StatType.MoveSpeed).ToString("0.0"), s.Base(StatType.MoveSpeed), s.Final(StatType.MoveSpeed), pos, neg);
-            AppendStat("Damage", "x" + s.Final(StatType.AttackDamage).ToString("0.00"), s.Base(StatType.AttackDamage), s.Final(StatType.AttackDamage), pos, neg);
-            AppendStat("Atk Speed", s.Final(StatType.AttackRate).ToString("0.0") + "/s", s.Base(StatType.AttackRate), s.Final(StatType.AttackRate), pos, neg);
-            // Defense = i-frame length: longer is better.
-            AppendStat("Defense", s.Final(StatType.DefenseInvulnerability).ToString("0.00") + "s", s.Base(StatType.DefenseInvulnerability), s.Final(StatType.DefenseInvulnerability), pos, neg);
-
             text.text = _sb.ToString();
         }
 
@@ -81,7 +95,7 @@ namespace Elevator.UI
 
         private void AppendStat(string label, string value, float baseValue, float finalValue, string pos, string neg)
         {
-            _sb.Append(label).Append(": ");
+            _sb.Append(label).Append("<pos=68%>");   // values line up in one column
             if (Mathf.Approximately(baseValue, finalValue)) _sb.Append(value);
             else _sb.Append("<color=#").Append(finalValue > baseValue ? pos : neg).Append('>').Append(value).Append("</color>");
             _sb.Append('\n');

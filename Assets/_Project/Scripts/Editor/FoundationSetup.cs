@@ -567,74 +567,23 @@ namespace Elevator.EditorTools
             var panelColor = new Color(0.06f, 0.05f, 0.05f, 0.72f);
             var amber = new Color(1f, 0.8f, 0.45f);
 
-            // ---------------- Top-left: collected items ----------------
-            // Tab overlay (Megabonk-style): backdrop + items + stats, hidden until Tab is held.
-            Image tabBackdrop = CreateImage(canvasGo.transform, "Tab_Backdrop", null, new Color(0f, 0f, 0f, 0.7f), false);
-            Stretch(tabBackdrop.rectTransform, 0f);
-            RectTransform left = CreatePanel(canvasGo.transform, "Left_Items", uiSprite, panelColor,
-                new Vector2(0.5f, 0.5f), new Vector2(-170f, 0f), new Vector2(290f, 420f));
-            CreateHeader(left, "ITEMS", amber);
-            var gridGo = new GameObject("Grid", typeof(RectTransform));
-            gridGo.transform.SetParent(left, false);
-            var gridRt = (RectTransform)gridGo.transform;
-            gridRt.anchorMin = new Vector2(0f, 0f);
-            gridRt.anchorMax = new Vector2(1f, 1f);
-            gridRt.offsetMin = new Vector2(12f, 12f);
-            gridRt.offsetMax = new Vector2(-12f, -46f);
-            var grid = gridGo.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(76f, 76f);
-            grid.spacing = new Vector2(8f, 10f);
-            grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
-            grid.childAlignment = TextAnchor.UpperLeft;
-            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = 3;
-            var items = left.gameObject.AddComponent<ItemListHUD>();
-            Set(items, "statsChanged", a.StatsChanged);
-            Set(items, "itemCollected", a.ItemCollected);
-            Set(items, "container", gridRt);
-            Set(items, "frameSprite", uiSprite);
+            // ---------------- Tab overlay (Megabonk-style): inventory + stats, hidden until Tab ----------------
+            BuildTabOverlay(canvasGo.transform, a, uiSprite);
 
-            // ---------------- Right: stats & bonuses ----------------
-            RectTransform right = CreatePanel(canvasGo.transform, "Right_Stats", uiSprite, panelColor,
-                new Vector2(0.5f, 0.5f), new Vector2(175f, 0f), new Vector2(300f, 420f));
-            var statsTextGo = new GameObject("StatsText", typeof(RectTransform));
-            statsTextGo.transform.SetParent(right, false);
-            var statsText = statsTextGo.AddComponent<TextMeshProUGUI>();
-            FontSetup.UseBody(statsText);
-            statsText.fontSize = 24f;
-            statsText.alignment = TextAlignmentOptions.TopLeft;
-            statsText.richText = true;
-            statsText.color = new Color(0.92f, 0.9f, 0.86f);
-            statsText.raycastTarget = false;
-            statsText.text = "BONUSES\nnone";
-            Stretch(statsText.rectTransform, 18f);
-            var statsHud = right.gameObject.AddComponent<StatsPanelHUD>();
-            Set(statsHud, "statsChanged", a.StatsChanged);
-            Set(statsHud, "text", statsText);
-
-            var tab = canvasGo.AddComponent<TabOverlayHUD>();
-            Set(tab, "input", a.InputReader);
-            ProjectSetup.SetArray(tab, "groups", new[]
-            {
-                tabBackdrop.gameObject.AddComponent<CanvasGroup>(),
-                left.gameObject.AddComponent<CanvasGroup>(),
-                right.gameObject.AddComponent<CanvasGroup>()
-            });
-
-            // ---------------- Bottom-left: health bar (heart + framed bar) ----------------
+            // ---------------- Bottom-left: health bar (Hades-style) ----------------
             BuildHealthBar(canvasGo.transform, a, amber);
 
             // ---------------- Bottom-left: skill bar ----------------
             var skillBar = new GameObject("SkillBar", typeof(RectTransform));
             skillBar.transform.SetParent(canvasGo.transform, false);
             var skillRt = (RectTransform)skillBar.transform;
-            skillRt.anchorMin = skillRt.anchorMax = new Vector2(0f, 0.5f);
-            skillRt.pivot = new Vector2(0f, 0.5f);
-            skillRt.anchoredPosition = new Vector2(24f, 40f);
-            skillRt.sizeDelta = new Vector2(104f, 3 * 104f + 2 * 34f);
+            skillRt.anchorMin = skillRt.anchorMax = new Vector2(0f, 1f);
+            skillRt.pivot = new Vector2(0f, 1f);
+            skillRt.anchoredPosition = new Vector2(20f, -20f);
+            skillRt.sizeDelta = new Vector2(120f, 3 * 120f);
             var row = skillBar.AddComponent<VerticalLayoutGroup>();
-            row.spacing = 34f; // room for the key label under each slot
-            row.childAlignment = TextAnchor.MiddleCenter;
+            row.spacing = -6f; // diamonds tuck into each other like Hades' boon column
+            row.childAlignment = TextAnchor.UpperCenter;
             row.childControlWidth = row.childControlHeight = false;
             row.childForceExpandWidth = row.childForceExpandHeight = false;
 
@@ -650,14 +599,13 @@ namespace Elevator.EditorTools
         }
 
         /// <summary>
-        /// Heart + framed bar: dark rim and amber edge, chip, fill with a shine strip, HP ticks,
+        /// Long framed bar with the HP numbers to its right: dark rim and amber edge, chip, fill with a shine strip, HP ticks,
         /// a gleam that sweeps across (clipped by a mask) and a soft glow behind for heal / low HP.
         /// Plain white sprites for every filled image, so the ends stay square.
         /// </summary>
         private static void BuildHealthBar(Transform canvas, Assets a, Color amber)
         {
             Sprite white = WhiteUiSprite();
-            Sprite heartSprite = ProjectSetup.PaintSprite("Hud_Heart", new ProjectSetup.IconCanvas(64, 64), PaintHeart, new Vector2(0.5f, 0.5f), 64f);
             Sprite glowSprite = ProjectSetup.PaintSprite("Hud_SoftGlow", new ProjectSetup.IconCanvas(64, 64), PaintSoftGlow, new Vector2(0.5f, 0.5f), 64f);
 
             var root = new GameObject("HealthBar", typeof(RectTransform));
@@ -665,7 +613,7 @@ namespace Elevator.EditorTools
             var rootRt = (RectTransform)root.transform;
             rootRt.anchorMin = rootRt.anchorMax = rootRt.pivot = Vector2.zero;
             rootRt.anchoredPosition = new Vector2(24f, 36f);
-            rootRt.sizeDelta = new Vector2(480f, 60f);
+            rootRt.sizeDelta = new Vector2(720f, 40f); // Hades-style: long thin bar, numbers to its right
 
             Image glow = CreateImage(root.transform, "Glow", glowSprite, new Color(1f, 0.2f, 0.1f, 0f), false);
             glow.type = Image.Type.Simple;
@@ -677,8 +625,8 @@ namespace Elevator.EditorTools
             var barRt = (RectTransform)bar.transform;
             barRt.anchorMin = barRt.anchorMax = new Vector2(0f, 0.5f);
             barRt.pivot = new Vector2(0f, 0.5f);
-            barRt.anchoredPosition = new Vector2(52f, 0f);
-            barRt.sizeDelta = new Vector2(420f, 30f);
+            barRt.anchoredPosition = new Vector2(0f, 0f);
+            barRt.sizeDelta = new Vector2(560f, 20f);
 
             Image outer = CreateImage(bar.transform, "Outer", white, new Color(0.03f, 0.02f, 0.02f, 0.95f), false);
             Stretch(outer.rectTransform, -5f);
@@ -717,23 +665,17 @@ namespace Elevator.EditorTools
             labelGo.transform.SetParent(bar.transform, false);
             var label = labelGo.AddComponent<TextMeshProUGUI>();
             label.text = "100 / 100";
-            label.fontSize = 22f;
-            label.alignment = TextAlignmentOptions.Center;
+            label.fontSize = 30f;
+            label.alignment = TextAlignmentOptions.Left;
             label.color = new Color(1f, 0.96f, 0.9f);
             label.outlineWidth = 0.22f;
             label.outlineColor = new Color32(30, 5, 5, 255);
             label.raycastTarget = false;
-            Stretch(label.rectTransform, 0f);
-
-            // Heart (overlaps the left end of the bar)
-            Image heart = CreateImage(root.transform, "Heart", heartSprite, Color.white, false);
-            heart.type = Image.Type.Simple;
-            heart.preserveAspect = true;
-            RectTransform hrt = heart.rectTransform;
-            hrt.anchorMin = hrt.anchorMax = hrt.pivot = new Vector2(0f, 0.5f);
-            hrt.pivot = new Vector2(0.5f, 0.5f);
-            hrt.anchoredPosition = new Vector2(34f, 0f);
-            hrt.sizeDelta = new Vector2(64f, 64f);
+            RectTransform lrt = label.rectTransform;
+            lrt.anchorMin = lrt.anchorMax = new Vector2(1f, 0.5f);
+            lrt.pivot = new Vector2(0f, 0.5f);
+            lrt.anchoredPosition = new Vector2(22f, 0f);
+            lrt.sizeDelta = new Vector2(160f, 40f);
 
             var hud = root.AddComponent<HealthBarHUD>();
             Set(hud, "channel", a.PlayerHealthChanged);
@@ -742,7 +684,6 @@ namespace Elevator.EditorTools
             Set(hud, "chip", chip);
             Set(hud, "label", label);
             Set(hud, "shakeTarget", rootRt);
-            Set(hud, "heart", hrt);
             Set(hud, "glow", glow);
             Set(hud, "gleam", gleam.rectTransform);
             Set(hud, "ticksRoot", (RectTransform)ticks.transform);
@@ -751,25 +692,6 @@ namespace Elevator.EditorTools
         private static Sprite WhiteUiSprite() =>
             ProjectSetup.PaintSprite("Hud_White", new ProjectSetup.IconCanvas(8, 8),
                 c => { for (int i = 0; i < c.Px.Length; i++) c.Px[i] = Color.white; }, new Vector2(0.5f, 0.5f), 8f);
-
-        private static void PaintHeart(ProjectSetup.IconCanvas c)
-        {
-            var dark = new Color(0.25f, 0.02f, 0.04f);
-            var red = new Color(0.86f, 0.12f, 0.15f);
-            // outline
-            c.Circle(22, 40, 15, dark);
-            c.Circle(42, 40, 15, dark);
-            c.Line(9, 36, 32, 8, 12, dark);
-            c.Line(55, 36, 32, 8, 12, dark);
-            // body
-            c.Circle(22, 40, 12, red);
-            c.Circle(42, 40, 12, red);
-            c.Line(12, 37, 32, 12, 8, red);
-            c.Line(52, 37, 32, 12, 8, red);
-            c.Box(18, 26, 46, 42, 4, red);
-            // highlight
-            c.Circle(19, 44, 4.5f, new Color(1f, 0.6f, 0.55f));
-        }
 
         private static void PaintSoftGlow(ProjectSetup.IconCanvas c)
         {
@@ -781,6 +703,118 @@ namespace Elevator.EditorTools
                 float a = Mathf.Clamp01(1f - d);
                 c.Px[y * c.W + x] = new Color(1f, 1f, 1f, a * a);
             }
+        }
+
+        /// <summary>
+        /// Hold-Tab overlay like Megabonk: an "Inventory" panel (weapon, skills, items with counts)
+        /// and a "Stats" panel (name/value column), over a dark backdrop.
+        /// </summary>
+        private static void BuildTabOverlay(Transform canvas, Assets a, Sprite uiSprite)
+        {
+            var slate = new Color(0.15f, 0.19f, 0.2f, 0.96f);
+            var band = new Color(0.24f, 0.31f, 0.32f, 1f);
+            var titleColor = new Color(0.93f, 0.95f, 0.92f);
+
+            Image backdrop = CreateImage(canvas, "Tab_Backdrop", null, new Color(0f, 0f, 0f, 0.6f), false);
+            Stretch(backdrop.rectTransform, 0f);
+
+            RectTransform Panel(string name, string titleKey, string title, float x, float width)
+            {
+                RectTransform panel = CreatePanel(canvas, name, uiSprite, slate, new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(width, 620f));
+                Image head = CreateImage(panel, "TitleBand", null, band, false);
+                RectTransform hrt = head.rectTransform;
+                hrt.anchorMin = new Vector2(0f, 1f);
+                hrt.anchorMax = new Vector2(1f, 1f);
+                hrt.pivot = new Vector2(0.5f, 1f);
+                hrt.offsetMin = new Vector2(10f, -58f);
+                hrt.offsetMax = new Vector2(-10f, -10f);
+                TextMeshProUGUI t = CreateLabel(head.transform, "Title", 30f, TextAlignmentOptions.Left, titleColor);
+                t.text = title;
+                t.fontStyle = FontStyles.Bold;
+                Stretch(t.rectTransform, 0f);
+                t.rectTransform.offsetMin = new Vector2(14f, 0f);
+                AddLocalization(t, titleKey);
+                return panel;
+            }
+
+            // ---- Inventory: sections stack top to bottom, each grid grows with its content.
+            RectTransform inv = Panel("Tab_Inventory", "ui.tab.inventory", "Inventory", -250f, 480f);
+            var content = new GameObject("Sections", typeof(RectTransform));
+            content.transform.SetParent(inv, false);
+            var crt = (RectTransform)content.transform;
+            crt.anchorMin = Vector2.zero;
+            crt.anchorMax = Vector2.one;
+            crt.offsetMin = new Vector2(22f, 18f);
+            crt.offsetMax = new Vector2(-22f, -70f);
+            var column = content.AddComponent<VerticalLayoutGroup>();
+            column.spacing = 6f;
+            column.childControlWidth = true;
+            column.childControlHeight = true;
+            column.childForceExpandWidth = true;
+            column.childForceExpandHeight = false;
+
+            RectTransform Section(string key, string label)
+            {
+                TextMeshProUGUI head = CreateLabel(content.transform, label + "_Label", 26f, TextAlignmentOptions.Left, titleColor);
+                head.text = label;
+                head.fontStyle = FontStyles.Bold;
+                head.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f;
+                AddLocalization(head, key);
+                var gridGo = new GameObject(label + "_Grid", typeof(RectTransform));
+                gridGo.transform.SetParent(content.transform, false);
+                var grid = gridGo.AddComponent<GridLayoutGroup>();
+                grid.cellSize = new Vector2(64f, 64f);
+                grid.spacing = new Vector2(8f, 8f);
+                grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+                grid.constraintCount = 6;
+                gridGo.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+                return (RectTransform)gridGo.transform;
+            }
+            RectTransform weapons = Section("ui.tab.weapon", "Weapon");
+            RectTransform skills = Section("ui.tab.skills", "Skills");
+            RectTransform items = Section("ui.tab.items", "Items");
+
+            var list = inv.gameObject.AddComponent<ItemListHUD>();
+            Set(list, "statsChanged", a.StatsChanged);
+            Set(list, "itemCollected", a.ItemCollected);
+            Set(list, "weaponChannel", a.WeaponHud);
+            Set(list, "loadout", a.SkillLoadout);
+            Set(list, "container", items);
+            Set(list, "weaponContainer", weapons);
+            Set(list, "skillContainer", skills);
+            Set(list, "frameSprite", uiSprite);
+
+            // ---- Stats: names left, values in a column (StatsPanelHUD uses <pos>).
+            RectTransform stats = Panel("Tab_Stats", "ui.tab.stats", "Stats", 225f, 400f);
+            TextMeshProUGUI statsText = CreateLabel(stats, "StatsText", 23f, TextAlignmentOptions.TopLeft, new Color(0.92f, 0.92f, 0.88f));
+            FontSetup.UseBody(statsText);
+            statsText.richText = true;
+            statsText.lineSpacing = 4f;
+            RectTransform srt = statsText.rectTransform;
+            srt.anchorMin = Vector2.zero;
+            srt.anchorMax = Vector2.one;
+            srt.offsetMin = new Vector2(26f, 18f);
+            srt.offsetMax = new Vector2(-26f, -72f);
+            var statsHud = stats.gameObject.AddComponent<StatsPanelHUD>();
+            Set(statsHud, "statsChanged", a.StatsChanged);
+            Set(statsHud, "playerHealth", a.PlayerHealthChanged);
+            Set(statsHud, "text", statsText);
+
+            var tab = canvas.gameObject.AddComponent<TabOverlayHUD>();
+            Set(tab, "input", a.InputReader);
+            ProjectSetup.SetArray(tab, "groups", new[]
+            {
+                backdrop.gameObject.AddComponent<CanvasGroup>(),
+                inv.gameObject.AddComponent<CanvasGroup>(),
+                stats.gameObject.AddComponent<CanvasGroup>()
+            });
+        }
+
+        private static void AddLocalization(TMP_Text text, string key)
+        {
+            var loc = text.gameObject.AddComponent<LocalizedText>();
+            Set(loc, "key", key);
+            Set(loc, "fallback", text.text);
         }
 
         private static RectTransform CreatePanel(Transform parent, string name, Sprite sprite, Color color,
@@ -800,45 +834,28 @@ namespace Elevator.EditorTools
             return rt;
         }
 
-        private static void CreateHeader(RectTransform panel, string text, Color color)
-        {
-            var go = new GameObject("Header", typeof(RectTransform));
-            go.transform.SetParent(panel, false);
-            var rt = (RectTransform)go.transform;
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.anchoredPosition = new Vector2(0f, -8f);
-            rt.sizeDelta = new Vector2(0f, 32f);
-            var tmp = go.AddComponent<TextMeshProUGUI>();
-            tmp.text = text;
-            tmp.fontSize = 22f;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = color;
-            tmp.raycastTarget = false;
-        }
-
         private static SkillSlotView CreateSkillSlot(Transform parent, int index, Sprite frameSprite, Sprite round, Color amber)
         {
             var go = new GameObject($"Slot_{index}", typeof(RectTransform));
             go.transform.SetParent(parent, false);
-            ((RectTransform)go.transform).sizeDelta = new Vector2(104f, 104f);
+            ((RectTransform)go.transform).sizeDelta = new Vector2(120f, 120f);
 
-            Image frame = CreateImage(go.transform, "Frame", frameSprite, amber, false);
+            // Hades-style diamond: frame, back and cooldown wipe sit in a square turned 45 degrees;
+            // the icon stays upright on top.
+            var diamond = new GameObject("Diamond", typeof(RectTransform));
+            diamond.transform.SetParent(go.transform, false);
+            var drt = (RectTransform)diamond.transform;
+            drt.anchorMin = drt.anchorMax = drt.pivot = new Vector2(0.5f, 0.5f);
+            drt.sizeDelta = new Vector2(84f, 84f); // diagonal ~119 fits the 120 slot
+            drt.localRotation = Quaternion.Euler(0f, 0f, 45f);
+
+            Image frame = CreateImage(diamond.transform, "Frame", frameSprite, amber, false);
             Stretch(frame.rectTransform, 0f);
-            Image back = CreateImage(go.transform, "Back", frameSprite, new Color(0.07f, 0.06f, 0.06f, 0.95f), false);
+            Image back = CreateImage(diamond.transform, "Back", frameSprite, new Color(0.07f, 0.06f, 0.06f, 0.95f), false);
             Stretch(back.rectTransform, 4f);
 
-            var iconGo = new GameObject("Icon", typeof(RectTransform));
-            iconGo.transform.SetParent(go.transform, false);
-            var icon = iconGo.AddComponent<Image>();
-            icon.preserveAspect = true;
-            icon.raycastTarget = false;
-            Stretch(icon.rectTransform, 12f);
-
             var fillGo = new GameObject("Cooldown", typeof(RectTransform));
-            fillGo.transform.SetParent(go.transform, false);
+            fillGo.transform.SetParent(diamond.transform, false);
             var fill = fillGo.AddComponent<Image>();
             fill.sprite = frameSprite; // square radial wipe over the whole slot
             fill.color = new Color(0f, 0f, 0f, 0.75f);
@@ -850,16 +867,23 @@ namespace Elevator.EditorTools
             fill.raycastTarget = false;
             Stretch(fill.rectTransform, 4f);
 
+            var iconGo = new GameObject("Icon", typeof(RectTransform));
+            iconGo.transform.SetParent(go.transform, false);
+            var icon = iconGo.AddComponent<Image>();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            Stretch(icon.rectTransform, 26f);
+
             TextMeshProUGUI seconds = CreateLabel(go.transform, "Seconds", 36f, TextAlignmentOptions.Center, Color.white);
             Stretch(seconds.rectTransform, 0f);
 
             TextMeshProUGUI key = CreateLabel(go.transform, "Key", 18f, TextAlignmentOptions.Center, amber);
             var keyRt = key.rectTransform;
-            keyRt.anchorMin = new Vector2(0f, 0f);
-            keyRt.anchorMax = new Vector2(1f, 0f);
-            keyRt.pivot = new Vector2(0.5f, 1f);
-            keyRt.anchoredPosition = new Vector2(0f, -2f);
-            keyRt.sizeDelta = new Vector2(0f, 24f);
+            keyRt.anchorMin = keyRt.anchorMax = new Vector2(1f, 0.5f); // beside the diamond, like Hades' "+1"
+            keyRt.pivot = new Vector2(0f, 0.5f);
+            keyRt.anchoredPosition = new Vector2(-6f, 0f);
+            keyRt.sizeDelta = new Vector2(60f, 24f);
+            key.alignment = TextAlignmentOptions.Left;
             key.fontStyle = FontStyles.Bold;
 
             var view = go.AddComponent<SkillSlotView>();

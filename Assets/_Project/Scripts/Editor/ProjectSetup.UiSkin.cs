@@ -124,7 +124,11 @@ namespace Elevator.EditorTools
                     }
 
                     foreach (var view in root.GetComponentsInChildren<Elevator.UI.SkillSlotView>(true))
-                        if (view.transform.Find(SkinChild) == null && slot != null) { AddSkinOverlay((RectTransform)view.transform, slot, 2.2f, new Vector2(6f, 6f)); count++; }
+                    {
+                        // Diamond slots: frame the turned square, not the upright slot box.
+                        var target = (RectTransform)(view.transform.Find("Diamond") ?? view.transform);
+                        if (target.Find(SkinChild) == null && slot != null) { AddSkinOverlay(target, slot, 2.6f, new Vector2(5f, 5f)); count++; }
+                    }
 
                     foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
                         if (t.name == "Bar" && t.parent != null && t.parent.name == "HealthBar" && t.Find(SkinChild) == null && bar != null)
