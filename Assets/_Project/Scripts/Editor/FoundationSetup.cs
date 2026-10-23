@@ -613,7 +613,7 @@ namespace Elevator.EditorTools
             var rootRt = (RectTransform)root.transform;
             rootRt.anchorMin = rootRt.anchorMax = rootRt.pivot = Vector2.zero;
             rootRt.anchoredPosition = new Vector2(24f, 36f);
-            rootRt.sizeDelta = new Vector2(720f, 40f); // Hades-style: long thin bar, numbers to its right
+            rootRt.sizeDelta = new Vector2(540f, 40f); // Hades-style: thin bar, numbers to its right
 
             Image glow = CreateImage(root.transform, "Glow", glowSprite, new Color(1f, 0.2f, 0.1f, 0f), false);
             glow.type = Image.Type.Simple;
@@ -626,7 +626,7 @@ namespace Elevator.EditorTools
             barRt.anchorMin = barRt.anchorMax = new Vector2(0f, 0.5f);
             barRt.pivot = new Vector2(0f, 0.5f);
             barRt.anchoredPosition = new Vector2(0f, 0f);
-            barRt.sizeDelta = new Vector2(560f, 20f);
+            barRt.sizeDelta = new Vector2(380f, 20f);
 
             Image outer = CreateImage(bar.transform, "Outer", white, new Color(0.03f, 0.02f, 0.02f, 0.95f), false);
             Stretch(outer.rectTransform, -5f);
@@ -711,16 +711,16 @@ namespace Elevator.EditorTools
         /// </summary>
         private static void BuildTabOverlay(Transform canvas, Assets a, Sprite uiSprite)
         {
-            var slate = new Color(0.15f, 0.19f, 0.2f, 0.96f);
-            var band = new Color(0.24f, 0.31f, 0.32f, 1f);
-            var titleColor = new Color(0.93f, 0.95f, 0.92f);
+            var panelColor = new Color(0.06f, 0.05f, 0.05f, 0.92f);
+            var band = new Color(0.16f, 0.11f, 0.08f, 1f);
+            var titleColor = new Color(1f, 0.8f, 0.45f);
 
             Image backdrop = CreateImage(canvas, "Tab_Backdrop", null, new Color(0f, 0f, 0f, 0.6f), false);
             Stretch(backdrop.rectTransform, 0f);
 
             RectTransform Panel(string name, string titleKey, string title, float x, float width)
             {
-                RectTransform panel = CreatePanel(canvas, name, uiSprite, slate, new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(width, 620f));
+                RectTransform panel = CreatePanel(canvas, name, uiSprite, panelColor, new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(width, 620f));
                 Image head = CreateImage(panel, "TitleBand", null, band, false);
                 RectTransform hrt = head.rectTransform;
                 hrt.anchorMin = new Vector2(0f, 1f);
@@ -755,7 +755,7 @@ namespace Elevator.EditorTools
 
             RectTransform Section(string key, string label)
             {
-                TextMeshProUGUI head = CreateLabel(content.transform, label + "_Label", 26f, TextAlignmentOptions.Left, titleColor);
+                TextMeshProUGUI head = CreateLabel(content.transform, label + "_Label", 26f, TextAlignmentOptions.Left, new Color(0.92f, 0.86f, 0.74f));
                 head.text = label;
                 head.fontStyle = FontStyles.Bold;
                 head.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f;

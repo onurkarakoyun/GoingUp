@@ -41,6 +41,7 @@ namespace Elevator.UI
             view.KeyLabel.text = SkillData.KeyLabel((SkillSlot)i);
             view.Icon.sprite = skill != null ? skill.Icon : null;
             view.Icon.color = skill != null ? Color.white : emptyIconColor;
+            view.Icon.enabled = view.Icon.sprite != null; // a sprite-less Image draws a plain square
             view.CooldownFill.fillAmount = 0f;
             if (view.SecondsLabel != null) view.SecondsLabel.text = string.Empty;
         }
