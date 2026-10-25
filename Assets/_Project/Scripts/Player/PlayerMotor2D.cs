@@ -10,7 +10,7 @@ namespace Elevator.Player
     /// the damped feel while keeping physics collisions and knockback for free.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    public sealed class PlayerMotor2D : MonoBehaviour, IKnockbackReceiver
+    public sealed class PlayerMotor2D : MonoBehaviour, IKnockbackReceiver, IStunnable
     {
         [SerializeField] private InputReaderSO input;
         [SerializeField] private PlayerStatsSO stats;
@@ -21,6 +21,12 @@ namespace Elevator.Player
         private float _dashUntil;
         private Vector2 _dashVelocity;
         private bool _canMove = true;
+        private float _stunnedUntil;
+
+        /// <summary>Held in place (grabbed): no walking; dashes and attacks still work.</summary>
+        public bool IsStunned => Time.time < _stunnedUntil;
+
+        public void Stun(float seconds) => _stunnedUntil = Mathf.Max(_stunnedUntil, Time.time + seconds);
 
         public Vector2 Velocity => _rb.linearVelocity;
         public Vector2 LastMoveDirection { get; private set; } = Vector2.down;
@@ -72,7 +78,7 @@ namespace Elevator.Player
                 return;
             }
 
-            Vector2 desired = _canMove ? input.Move * MoveSpeed * MoveSpeedScale : Vector2.zero;
+            Vector2 desired = _canMove && !IsStunned ? input.Move * MoveSpeed * MoveSpeedScale : Vector2.zero;
             if (desired.sqrMagnitude > 0.0001f) LastMoveDirection = desired.normalized;
 
             bool recovering = Time.time < _controlLockedUntil;

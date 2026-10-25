@@ -20,6 +20,10 @@ MonoBehaviour:
   RecoverSeconds: 0.8
   WallStunSeconds: 1.4
   TelegraphColor: {r: 1, g: 0.35, b: 0.25, a: 1}
+  BalloonSprite: {fileID: 0}
+  BalloonOffset: {x: 0.32, y: 0.42}
+  BalloonRestScale: 0.35
+  BalloonFullScale: 1
   WallImpactShake: {fileID: 11400000, guid: f93beabd8c24b1b47905d75e2061d5de, type: 2}
   WallImpactShakeRequest:
     Duration: 0.15

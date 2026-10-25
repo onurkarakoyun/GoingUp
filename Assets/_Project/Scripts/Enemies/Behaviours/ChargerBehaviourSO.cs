@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Elevator.Combat;
 using Elevator.Core.Events;
 using UnityEngine;
 
@@ -23,6 +24,14 @@ namespace Elevator.Enemies
         [Min(0f)] public float WallStunSeconds = 1.4f;
         public Color TelegraphColor = new Color(1f, 0.35f, 0.25f);
 
+        [Header("Balloon (optional, Blingo)")]
+        [Tooltip("Tail balloon: inflates while charging, pops on hitting the player or a wall.")]
+        public Sprite BalloonSprite;
+        [Tooltip("Local to the body sprite.")]
+        public Vector2 BalloonOffset = new Vector2(0.32f, 0.42f);
+        [Min(0.01f)] public float BalloonRestScale = 0.35f;
+        [Min(0.01f)] public float BalloonFullScale = 1f;
+
         [Header("Feedback")]
         public CameraShakeChannelSO WallImpactShake;
         public CameraShakeRequest WallImpactShakeRequest = new CameraShakeRequest(0.15f, 0.2f);
@@ -38,11 +47,53 @@ namespace Elevator.Enemies
             private Phase _phase = Phase.Stalk;
             private float _phaseEnds;
             private Vector2 _dashDirection;
+            private Transform _balloon;
 
             public Runtime(ChargerBehaviourSO cfg, EnemyBase owner)
             {
                 _cfg = cfg;
                 _owner = owner;
+                if (cfg.BalloonSprite != null && owner.Body != null) CreateBalloon();
+            }
+
+            private void CreateBalloon()
+            {
+                var go = new GameObject("Balloon");
+                go.transform.SetParent(_owner.Body.transform, false);
+                go.transform.localPosition = _cfg.BalloonOffset;
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = _cfg.BalloonSprite;
+                sr.sortingLayerID = _owner.Body.sortingLayerID;
+                sr.sortingOrder = _owner.Body.sortingOrder - 1;
+                _balloon = go.transform;
+                _balloon.localScale = Vector3.one * _cfg.BalloonRestScale;
+            }
+
+            private void Inflate(float seconds)
+            {
+                if (_balloon == null) return;
+                _balloon.DOKill();
+                _balloon.gameObject.SetActive(true);
+                _balloon.DOScale(_cfg.BalloonFullScale, seconds).SetEase(Ease.OutQuad).SetLink(_balloon.gameObject);
+            }
+
+            // Pop: a quick over-stretch, gone, then a fresh small balloon grows back while it recovers.
+            private void Pop()
+            {
+                if (_balloon == null) return;
+                _balloon.DOKill();
+                DOTween.Sequence().SetLink(_balloon.gameObject)
+                    .Append(_balloon.DOScale(_cfg.BalloonFullScale * 1.35f, 0.05f))
+                    .Append(_balloon.DOScale(0f, 0.05f))
+                    .AppendInterval(Mathf.Max(0.2f, _cfg.RecoverSeconds))
+                    .Append(_balloon.DOScale(_cfg.BalloonRestScale, 0.35f).SetEase(Ease.OutBack));
+            }
+
+            private void Deflate()
+            {
+                if (_balloon == null) return;
+                _balloon.DOKill();
+                _balloon.DOScale(_cfg.BalloonRestScale, 0.3f).SetLink(_balloon.gameObject);
             }
 
             public void Tick(float dt)
@@ -67,7 +118,7 @@ namespace Elevator.Enemies
                         break;
 
                     case Phase.Dash:
-                        if (Time.time >= _phaseEnds) EndDash(Phase.Recover, _cfg.RecoverSeconds);
+                        if (Time.time >= _phaseEnds) { EndDash(Phase.Recover, _cfg.RecoverSeconds); Deflate(); }
                         break;
 
                     case Phase.Recover:
@@ -82,6 +133,7 @@ namespace Elevator.Enemies
                 _phase = Phase.Telegraph;
                 _phaseEnds = Time.time + _cfg.TelegraphSeconds;
                 _dashDirection = (targetPosition - _owner.Motor.Position).normalized;
+                Inflate(_cfg.TelegraphSeconds);
 
                 SpriteRenderer body = _owner.Body;
                 if (body == null) return;
@@ -112,6 +164,7 @@ namespace Elevator.Enemies
             {
                 _phase = Phase.Recover;
                 _phaseEnds = Time.time;
+                Deflate();
             }
 
             public void OnCollision(Collision2D collision)
@@ -119,9 +172,20 @@ namespace Elevator.Enemies
                 if (_phase != Phase.Dash) return;
 
                 bool hitWall = (_owner.Motor.ObstacleMask.value & (1 << collision.gameObject.layer)) != 0;
-                if (!hitWall) return;
+                if (!hitWall)
+                {
+                    // Ramming the player ends the charge too (the balloon goes with it).
+                    var hit = collision.collider.GetComponentInParent<IDamageable>();
+                    if (_balloon != null && hit != null && hit.Faction == Faction.Player)
+                    {
+                        EndDash(Phase.Recover, _cfg.RecoverSeconds);
+                        Pop();
+                    }
+                    return;
+                }
 
                 EndDash(Phase.Recover, 0f);
+                Pop();
                 _owner.Stun(_cfg.WallStunSeconds);
                 if (_cfg.WallImpactShake != null) _cfg.WallImpactShake.Raise(_cfg.WallImpactShakeRequest);
             }

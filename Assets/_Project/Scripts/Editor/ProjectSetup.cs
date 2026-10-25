@@ -86,6 +86,7 @@ namespace Elevator.EditorTools
             CreateSkillAssets();
             CreateFloor01Assets();
             CreateFloor01MapAssets();
+            CreateCircusEnemies();
             CreateTutorialAssets();
             ApplyItemTags();
             ConfigureEnemyRewards();
