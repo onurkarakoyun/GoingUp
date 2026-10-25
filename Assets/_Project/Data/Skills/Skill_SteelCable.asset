@@ -18,6 +18,7 @@ MonoBehaviour:
     it into a wall deals bonus damage.
   Slot: 2
   Cooldown: 4
+  MinFloor: 0
   Range: 7
   CastRadius: 0.25
   HitMask:

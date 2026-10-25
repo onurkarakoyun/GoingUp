@@ -2,6 +2,19 @@ using UnityEngine;
 
 namespace Elevator.Items
 {
+    /// <summary>Non-stat passive effects an item can carry (handled by PlayerItemEffects / the weapon).</summary>
+    [System.Flags]
+    public enum ItemEffect
+    {
+        None = 0,
+        /// <summary>Ranged weapons fire two extra side shots per stack.</summary>
+        ExtraProjectiles = 1 << 0,
+        /// <summary>Enemies drop double scrap (per stack).</summary>
+        DoubleRewards = 1 << 1,
+        /// <summary>Taking damage turns you invisible for a moment (recharges).</summary>
+        VanishOnHit = 1 << 2
+    }
+
     /// <summary>
     /// Passive run-buff item. Only stat modifiers for now; event-driven effects
     /// (e.g. Broken Watch time slow) plug in later as separate effect assets.
@@ -18,5 +31,7 @@ namespace Elevator.Items
         public StatModifier[] Modifiers = new StatModifier[0];
         [Tooltip("Families this item belongs to. Two items of a family unlock that family's synergy.")]
         public ItemTag Tags;
+        [Tooltip("Passive effects beyond stats.")]
+        public ItemEffect Effects;
     }
 }

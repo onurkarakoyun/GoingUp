@@ -286,6 +286,7 @@ namespace Elevator.EditorTools
 
             var effects = player.AddComponent<PlayerSynergyEffects>();
             Set(effects, "enemyDied", a.EnemyDied);
+            player.AddComponent<PlayerItemEffects>(); // Golden Ticket, Vanishing Act
         }
 
         private static SpriteRenderer AddShadow(Transform parent, Vector3 localPos, Vector3 localScale, int order)

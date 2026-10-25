@@ -18,6 +18,7 @@ MonoBehaviour:
     enemy aggro for 2s.
   Slot: 0
   Cooldown: 2.5
+  MinFloor: 0
   DashSpeed: 16
   DashDuration: 0.16
   InvulnerabilitySeconds: 0.3

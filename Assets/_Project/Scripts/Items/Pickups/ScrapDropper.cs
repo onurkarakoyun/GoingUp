@@ -22,6 +22,9 @@ namespace Elevator.Items
         private Health _health;
         private IScrapSource _source;
 
+        /// <summary>Run-wide multiplier from items (Golden Ticket); the player sets it, 1 otherwise.</summary>
+        public static float RunMultiplier { get; set; } = 1f;
+
         private void Awake()
         {
             _health = GetComponent<Health>();
@@ -35,7 +38,7 @@ namespace Elevator.Items
         {
             if (pickupPrefab == null || _source == null) return;
             if (runState != null && (!runState.HasActiveRun || runState.Data.CurrentFloor <= 0)) return;
-            float mult = upgrades != null ? upgrades.ScrapMultiplier : 1f;
+            float mult = (upgrades != null ? upgrades.ScrapMultiplier : 1f) * RunMultiplier;
             int total = Mathf.RoundToInt(_source.ScrapReward * mult);
             if (total <= 0) return;
 

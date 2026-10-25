@@ -28,6 +28,11 @@ namespace Elevator.Player
 
         public void Stun(float seconds) => _stunnedUntil = Mathf.Max(_stunnedUntil, Time.time + seconds);
 
+        private float _ignoreSlowUntil;
+
+        /// <summary>Keep full real-time speed through slow motion for a while (Slow Time skill).</summary>
+        public void IgnoreSlowMotionFor(float realSeconds) => _ignoreSlowUntil = Time.unscaledTime + realSeconds;
+
         public Vector2 Velocity => _rb.linearVelocity;
         public Vector2 LastMoveDirection { get; private set; } = Vector2.down;
         public bool IsDashing => Time.time < _dashUntil;
@@ -79,6 +84,7 @@ namespace Elevator.Player
             }
 
             Vector2 desired = _canMove && !IsStunned ? input.Move * MoveSpeed * MoveSpeedScale : Vector2.zero;
+            if (Time.unscaledTime < _ignoreSlowUntil && Time.timeScale > 0.05f) desired /= Time.timeScale;
             if (desired.sqrMagnitude > 0.0001f) LastMoveDirection = desired.normalized;
 
             bool recovering = Time.time < _controlLockedUntil;

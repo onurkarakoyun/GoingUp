@@ -20,6 +20,8 @@ namespace Elevator.UI
         [Header("Data")]
         [SerializeField] private VoidEventChannelSO openTrigger;
         [SerializeField] private SkillPoolSO pool;
+        [Tooltip("Current floor gates strong skills (SkillData.MinFloor).")]
+        [SerializeField] private Elevator.Core.Save.RunStateSO runState;
         [SerializeField] private SkillLoadoutStateSO loadout;
         [SerializeField] private InputReaderSO input;
         [SerializeField, Min(0f)] private float openDelay = 1.2f;
@@ -83,7 +85,8 @@ namespace Elevator.UI
                 if (s != null) equipped.Add(s);
             }
 
-            List<SkillData> offer = pool.Draw(cards.Length, equipped);
+            int floor = runState != null && runState.HasActiveRun ? runState.Data.CurrentFloor : int.MaxValue;
+            List<SkillData> offer = pool.Draw(cards.Length, equipped, floor);
             for (int i = 0; i < cards.Length; i++)
             {
                 SkillData skill = i < offer.Count ? offer[i] : null;

@@ -17,6 +17,7 @@ MonoBehaviour:
   Description: Stuns every enemy within 3m for 2.5s.
   Slot: 1
   Cooldown: 6
+  MinFloor: 0
   Radius: 3
   StunSeconds: 2.5
   TargetMask:

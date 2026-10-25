@@ -88,6 +88,7 @@ namespace Elevator.EditorTools
             CreateFloor01MapAssets();
             CreateCircusEnemies();
             CreateFloor02Assets();
+            CreateAbilityAssets();
             CreateTutorialAssets();
             ApplyItemTags();
             ConfigureEnemyRewards();
@@ -1580,6 +1581,7 @@ namespace Elevator.EditorTools
             var modal = modalGo.AddComponent<SkillRewardModal>();
             Set(modal, "openTrigger", a.SkillRewardRequested);
             Set(modal, "pool", Load<SkillPoolSO>(DataSkills + "/SkillPool.asset"));
+            Set(modal, "runState", a.RunState);
             Set(modal, "loadout", a.SkillLoadout);
             Set(modal, "input", a.InputReader);
             Set(modal, "skipButton", skip);

@@ -46,6 +46,17 @@ namespace Elevator.Player
 
         public bool Has(SynergySpecial special) => _snapshot != null && _snapshot.Has(special);
 
+        /// <summary>How many collected items carry <paramref name="effect"/>.</summary>
+        public int CountEffect(ItemEffect effect)
+        {
+            int n = 0;
+            foreach (ItemData item in _items)
+            {
+                if (item != null && (item.Effects & effect) != 0) n++;
+            }
+            return n;
+        }
+
         private void Awake()
         {
             _iFrames = GetComponent<InvulnerabilityWindow>();

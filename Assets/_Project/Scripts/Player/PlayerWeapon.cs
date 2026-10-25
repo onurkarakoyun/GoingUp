@@ -256,6 +256,13 @@ namespace Elevator.Player
                 if (Time.time >= _nextShot && launcher != null)
                 {
                     launcher.Fire(direction, DamageMultiplier);
+                    // Juggler's Gloves: two extra side shots per stack, fanning wider each stack.
+                    int extra = _statManager != null ? _statManager.CountEffect(ItemEffect.ExtraProjectiles) : 0;
+                    for (int k = 1; k <= extra; k++)
+                    {
+                        launcher.Fire(Quaternion.Euler(0f, 0f, 12f * k) * direction, DamageMultiplier * 0.6f);
+                        launcher.Fire(Quaternion.Euler(0f, 0f, -12f * k) * direction, DamageMultiplier * 0.6f);
+                    }
                     shootSound.Play();
                     float rate = _weapon.ShotsPerSecond * AttackRate / Mathf.Max(0.1f, stats.AttackRate);
                     _nextShot = Time.time + 1f / Mathf.Max(0.1f, rate);

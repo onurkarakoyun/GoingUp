@@ -35,6 +35,26 @@ namespace Elevator.Combat
         public bool IsActive => _active;
 
         /// <summary>Removes the projectile now (e.g. cut by a sword).</summary>
+        public GameObject Owner => _owner;
+
+        /// <summary>
+        /// Sends the shot back (reflect shield), now hurting its old side: straight at its shooter
+        /// when it is still around, else the way it came. Lifetime restarts so it can get there.
+        /// </summary>
+        public void Reflect(Faction newFaction, GameObject newOwner)
+        {
+            if (!_active) return;
+            GameObject shooter = _owner;
+            _faction = newFaction;
+            _owner = newOwner;
+            _direction = shooter != null && shooter.activeInHierarchy
+                ? ((Vector2)(shooter.transform.position - transform.position)).normalized
+                : -_direction;
+            if (_data != null) _despawnAt = Time.time + _data.Lifetime;
+            _rb.linearVelocity = _direction * (_data != null ? _data.Speed : _rb.linearVelocity.magnitude);
+            if (alignToDirection) transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg);
+        }
+
         public void Cancel() => Despawn();
 
         public void Launch(ProjectileDataSO data, Vector2 position, Vector2 direction, Faction faction,

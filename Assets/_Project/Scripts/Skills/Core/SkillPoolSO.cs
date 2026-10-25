@@ -9,14 +9,17 @@ namespace Elevator.Skills
     {
         public List<SkillData> Skills = new List<SkillData>();
 
-        /// <summary>Up to <paramref name="count"/> distinct random skills, skipping excluded ones when possible.</summary>
-        public List<SkillData> Draw(int count, ICollection<SkillData> exclude)
+        /// <summary>
+        /// Up to <paramref name="count"/> distinct random skills, skipping excluded ones when possible.
+        /// Skills whose MinFloor is above <paramref name="floor"/> are never offered.
+        /// </summary>
+        public List<SkillData> Draw(int count, ICollection<SkillData> exclude, int floor = int.MaxValue)
         {
             var preferred = new List<SkillData>();
             var fallback = new List<SkillData>();
             foreach (SkillData s in Skills)
             {
-                if (s == null) continue;
+                if (s == null || s.MinFloor > floor) continue;
                 if (exclude != null && exclude.Contains(s)) fallback.Add(s);
                 else preferred.Add(s);
             }

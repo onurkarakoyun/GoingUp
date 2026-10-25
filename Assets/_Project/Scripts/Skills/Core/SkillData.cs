@@ -17,6 +17,8 @@ namespace Elevator.Skills
         [Header("Rules")]
         public SkillSlot Slot = SkillSlot.Mobility;
         [Min(0f)] public float Cooldown = 3f;
+        [Tooltip("Only offered as a reward from this floor on (strong skills come later). 0 = always.")]
+        [Min(0)] public int MinFloor;
 
         /// <summary>Performs the skill. Returns true if the cooldown should start.</summary>
         public abstract bool Execute(GameObject caster);

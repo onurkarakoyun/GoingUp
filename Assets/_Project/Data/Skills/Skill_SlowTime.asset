@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7325354df4a7d9049afbacceb3327dfc, type: 3}
+  m_Name: Skill_SlowTime
+  m_EditorClassIdentifier: Elevator.Skills::Elevator.Skills.SlowTimeSkill
+  SkillName: Stopwatch
+  Icon: {fileID: 21300000, guid: bd7ba7d4d8359cd4b9b207b193995bc2, type: 3}
+  Description: The world slows to a crawl for 3s. You keep moving at full speed.
+  Slot: 1
+  Cooldown: 14
+  MinFloor: 0
+  TimeScale: 0.4
+  Seconds: 3
