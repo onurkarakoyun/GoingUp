@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 166c45c6cb3c4914ba6c84510d139d4d, type: 3}
+  m_Name: Enemy_MiniBoss_Circus
+  m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.EnemyDefinitionSO
+  Id: miniboss_circus
+  Sprite: {fileID: 21300000, guid: a1f1401841d0b2549b7e575bbc742f7d, type: 3}
+  Frames:
+  - {fileID: 21300000, guid: a1f1401841d0b2549b7e575bbc742f7d, type: 3}
+  FrameRate: 8
+  Tint: {r: 1, g: 1, b: 1, a: 1}
+  Scale: 2.8
+  ColliderRadius: 0.5
+  MaxHealth: 480
+  MoveSpeed: 2.4
+  Acceleration: 20
+  KnockbackResistance: 0.9
+  ContactDamage: 18
+  ContactKnockback: 12
+  ProjectilePrefab: {fileID: 8413768970842422929, guid: 4a396f60e6de76b478f37bbc286661d9, type: 3}
+  ProjectileData: {fileID: 11400000, guid: c84b01bb6f557e045891aafe2680a61a, type: 2}
+  Behaviour: {fileID: 11400000, guid: 4181cb3f85925e04a8fc998c6e76ceb8, type: 2}
+  CanBeElite: 0
+  ScrapDrop: {x: 14, y: 20}

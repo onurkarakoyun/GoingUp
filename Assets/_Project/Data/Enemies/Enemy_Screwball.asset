@@ -30,4 +30,4 @@ MonoBehaviour:
   ProjectileData: {fileID: 0}
   Behaviour: {fileID: 11400000, guid: 443fd803f7cb9714ca768c97b15748a3, type: 2}
   CanBeElite: 1
-  ScrapDrop: {x: 0, y: 1}
+  ScrapDrop: {x: 1, y: 3}

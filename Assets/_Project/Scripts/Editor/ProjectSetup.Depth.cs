@@ -239,7 +239,11 @@ namespace Elevator.EditorTools
                     "shooter" => new Vector2Int(0, 2),
                     "charger" => new Vector2Int(1, 2),
                     "turret" => new Vector2Int(1, 2),
+                    "blingo" => new Vector2Int(1, 2),
+                    "screwball" => new Vector2Int(1, 3),
+                    "bigshot" => new Vector2Int(1, 2),
                     "endboss_f1" => new Vector2Int(35, 45),
+                    "endboss_circus" => new Vector2Int(40, 50),
                     _ when boss => new Vector2Int(14, 20),
                     _ when dummy => Vector2Int.zero,
                     _ => new Vector2Int(0, 1)

@@ -36,7 +36,9 @@ namespace Elevator.Enemies
         [Min(0.05f)] public float CorkSize = 0.3f;
         [Tooltip("Floor marker; falls back to the enemy's shadow sprite.")]
         public Sprite MarkerSprite;
-        public Color MarkerColor = new Color(1f, 0.25f, 0.15f, 0.45f);
+        public Color MarkerColor = new Color(1f, 0.2f, 0.1f, 0.6f);
+        [Tooltip("Unlit, so the marker reads in dark rooms.")]
+        public Material MarkerMaterial;
         public CameraShakeChannelSO ImpactShake;
         public CameraShakeRequest ImpactShakeRequest = new CameraShakeRequest(0.08f, 0.12f);
 
@@ -109,6 +111,7 @@ namespace Elevator.Enemies
                 int layer = _owner.Body != null ? _owner.Body.sortingLayerID : 0;
                 SpriteRenderer marker = Spawn("CorkMarker", _cfg.MarkerSprite != null ? _cfg.MarkerSprite : _owner.Shadow != null ? _owner.Shadow.sprite : null,
                                               _cfg.MarkerColor, layer, order - 2);
+                if (_cfg.MarkerMaterial != null) marker.sharedMaterial = _cfg.MarkerMaterial;
                 marker.transform.position = landing;
                 Vector3 full = new Vector3(_cfg.ImpactRadius * 2f, _cfg.ImpactRadius * 1.1f, 1f);
                 if (marker.sprite != null) full = new Vector3(full.x / marker.sprite.bounds.size.x, full.y / marker.sprite.bounds.size.y, 1f);

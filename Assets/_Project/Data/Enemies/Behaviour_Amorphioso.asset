@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7989ce1812548024f8005fbbc919f62e, type: 3}
+  m_Name: Behaviour_Amorphioso
+  m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.AmorphiosoBehaviourSO
+  IntroDelay: 1.5
+  ChaseSpeedScale: 0.4
+  RecoverSeconds: 0.5
+  ShowOffSeconds: 2.2
+  ShowOffDamageScale: 2
+  ShowOffColor: {r: 1, g: 0.9, b: 0.55, a: 1}
+  Slams: 1
+  SlamTelegraph: 0.75
+  SlamRadius: 1.7
+  SlamDamage: 22
+  SlamKnockback: 12
+  SlamRingBullets: 12
+  SlamMarkerColor: {r: 1, g: 0.2, b: 0.1, a: 0.6}
+  SinkSeconds: 0.45
+  HuntSeconds: 1.4
+  PuddleSpeed: 4.5
+  RiseTelegraph: 0.55
+  RiseRadius: 1.4
+  RiseDamage: 20
+  RiseKnockback: 14
+  RiseRingBullets: 16
+  PuddleColor: {r: 1, g: 0.97, b: 0.82, a: 1}
+  EnrageHealthFraction: 0.5
+  EnrageExtraSlams: 1
+  EnrageShowOffScale: 0.6
+  MarkerSprite: {fileID: 2685109006289814994, guid: 209a1118d9f0bea4aa87f7db7c5716e2, type: 3}
+  MarkerMaterial: {fileID: 2100000, guid: 2acbc34b05bb1b1438bc948bae163134, type: 2}
+  CameraShake: {fileID: 11400000, guid: f93beabd8c24b1b47905d75e2061d5de, type: 2}
+  SlamShake:
+    Duration: 0.3
+    Strength: 0.35
+    Vibrato: 20
+    Kick: {x: 0, y: 0}
