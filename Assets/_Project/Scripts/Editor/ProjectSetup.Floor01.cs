@@ -78,14 +78,63 @@ namespace Elevator.EditorTools
 
         private static Vector2 CellCenter(Vector2Int cell) => new Vector2(cell.x * RoomW, -cell.y * RoomH);
 
+        /// <summary>Everything that differs between floors; the map and scene builders are shared.</summary>
+        private sealed class FloorSpec
+        {
+            public string MapAsset;
+            public string ScenePath;
+            public string ElevatorLabel;
+            public (int x, int y, MapRoomKind kind, MapRoomContent content, string console, int tier)[] Rooms;
+            public (Vector2Int hidden, Vector2Int from)[] Cracks;
+            public (Vector2Int room, Vector2Int onlyFrom) ChallengeEntrance;
+            /// <summary>Hidden rooms that hold an item (the others hold health).</summary>
+            public Vector2Int[] ItemRooms;
+            /// <summary>Console-room stream table prefix; the tier (1..3) is appended.</summary>
+            public string RoomTablePrefix;
+            public string EscapeTable;
+            public System.Func<int, List<Wave>> Arena;
+            public System.Func<List<Wave>> Challenge;
+            public System.Func<Vector2Int, int, bool> Hazard;
+            /// <summary>Mini-boss definition and spawn position for a mini-boss cell (room centre given).</summary>
+            public System.Func<Vector2Int, Vector2, (string def, Vector2 pos)> MiniBoss;
+            public string EndBossDef, EndBossLabel, EndBossKey;
+            /// <summary>Repair part the end-boss room drops (installs the next floor's button).</summary>
+            public string RepairItemId;
+        }
+
+        private static FloorSpec Floor1Spec => new FloorSpec
+        {
+            MapAsset = "FloorMap_F1",
+            ScenePath = ScenesDir + "/Floor_01.unity",
+            ElevatorLabel = "1",
+            Rooms = Floor1Rooms,
+            Cracks = Floor1Cracks,
+            ChallengeEntrance = Floor1ChallengeEntrance,
+            ItemRooms = new[] { new Vector2Int(1, 1), new Vector2Int(6, 0) },
+            RoomTablePrefix = "SpawnTable_F1_Room",
+            EscapeTable = "SpawnTable_F1_Escape",
+            Arena = ArenaWaves,
+            Challenge = ChallengeWaves,
+            Hazard = (cell, tier) => tier == 3 || cell == new Vector2Int(5, 0),
+            // West wing: the Weeping Warden. East wing: the Shatterling (placed at the room centre;
+            // it measures its left/right edges from there).
+            MiniBoss = (cell, c) => cell.x <= 3 ? ("Enemy_MiniBoss_F1", c + new Vector2(3f, 0f)) : ("Enemy_MiniBoss_Shatter", c),
+            EndBossDef = "Enemy_EndBoss_F1",
+            EndBossLabel = "THE FOREMAN",
+            EndBossKey = "room.endboss",
+            RepairItemId = "repair_button_floor2"
+        };
+
         // =============================================================== data
 
-        private static FloorMapSO CreateFloor01Map()
+        private static FloorMapSO CreateFloor01Map() => CreateFloorMap(Floor1Spec);
+
+        private static FloorMapSO CreateFloorMap(FloorSpec spec)
         {
             EnsureFolder(DataMap);
-            var map = GetOrCreate<FloorMapSO>(DataMap, "FloorMap_F1");
+            var map = GetOrCreate<FloorMapSO>(DataMap, spec.MapAsset);
             map.Rooms = new List<MapRoom>();
-            foreach (var r in Floor1Rooms)
+            foreach (var r in spec.Rooms)
             {
                 map.Rooms.Add(new MapRoom
                 {
@@ -108,11 +157,11 @@ namespace Elevator.EditorTools
                     MapRoom b = map.Find(a.Cell + d);
                     if (b == null) continue;
                     if (a.Kind == MapRoomKind.Hidden || b.Kind == MapRoomKind.Hidden) continue;
-                    if (IsChallengeBlocked(a.Cell, b.Cell)) continue;
+                    if (IsChallengeBlocked(a.Cell, b.Cell, spec.ChallengeEntrance)) continue;
                     map.Links.Add(new MapLink { A = a.Cell, B = b.Cell, Type = MapLinkType.Door });
                 }
             }
-            foreach (var c in Floor1Cracks)
+            foreach (var c in spec.Cracks)
             {
                 map.Links.Add(new MapLink { A = c.from, B = c.hidden, Type = MapLinkType.CrackedWall });
             }
@@ -120,9 +169,9 @@ namespace Elevator.EditorTools
             return map;
         }
 
-        private static bool IsChallengeBlocked(Vector2Int a, Vector2Int b)
+        private static bool IsChallengeBlocked(Vector2Int a, Vector2Int b, (Vector2Int room, Vector2Int onlyFrom) entrance)
         {
-            var (room, onlyFrom) = Floor1ChallengeEntrance;
+            var (room, onlyFrom) = entrance;
             if (a == room) return b != onlyFrom;
             if (b == room) return a != onlyFrom;
             return false;
@@ -215,9 +264,11 @@ namespace Elevator.EditorTools
 
         // =============================================================== scene
 
-        private static string BuildFloor01Scene()
+        private static string BuildFloor01Scene() => BuildFloorScene(Floor1Spec);
+
+        private static string BuildFloorScene(FloorSpec spec)
         {
-            string path = ScenesDir + "/Floor_01.unity";
+            string path = spec.ScenePath;
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
 
@@ -230,7 +281,7 @@ namespace Elevator.EditorTools
                 BossHealth = Load<HealthChangedChannelSO>(DataEvents + "/BossHealthChanged.asset"),
                 WireMaterial = GetUnlitMaterial("Mat_Particle", GetWhiteSprite().texture)
             };
-            FloorMapSO map = Load<FloorMapSO>(DataMap + "/FloorMap_F1.asset");
+            FloorMapSO map = Load<FloorMapSO>($"{DataMap}/{spec.MapAsset}.asset");
 
             Transform systems = new GameObject("--- Systems").transform;
             Transform roomsRoot = new GameObject("--- Rooms").transform;
@@ -281,7 +332,7 @@ namespace Elevator.EditorTools
             EnemyBase endBoss = null;
             foreach (MapRoom r in map.Rooms)
             {
-                var info = System.Array.Find(Floor1Rooms, t => t.x == r.Cell.x && t.y == r.Cell.y);
+                var info = System.Array.Find(spec.Rooms, t => t.x == r.Cell.x && t.y == r.Cell.y);
                 Vector2 c = CellCenter(r.Cell);
                 RoomType type = ToRoomType(r);
                 RoomController room = CreateRoom(roomsRoot, r.Id, c, type, f, new List<Side>(openSides[r.Cell]).ToArray());
@@ -301,7 +352,7 @@ namespace Elevator.EditorTools
                     case MapRoomKind.Start:
                         startCenter = c;
                         // The first room IS the elevator: the cabin interior, doors open toward the floor.
-                        BuildElevatorInterior(room.transform, c, new List<Side>(openSides[r.Cell])[0], "1");
+                        BuildElevatorInterior(room.transform, c, new List<Side>(openSides[r.Cell])[0], spec.ElevatorLabel);
                         break;
 
                     case MapRoomKind.Normal:
@@ -311,13 +362,13 @@ namespace Elevator.EditorTools
                             Vector2 pos = c + new Vector2(0f, -0.4f);
                             // Pool: the room picks a console at runtime (least used on the floor / in the run).
                             console = BuildConsoleSlot(room.transform, pos, f);
-                            streamer = CreateRoomSpawner(room.transform, c, $"SpawnTable_F1_Room{Mathf.Clamp(info.tier, 1, 3)}", f);
+                            streamer = CreateRoomSpawner(room.transform, c, $"{spec.RoomTablePrefix}{Mathf.Clamp(info.tier, 1, 3)}", f);
                         }
                         else
                         {
-                            waves = CreateWaveSpawner(room.transform, c, ArenaWaves(info.tier), f);
+                            waves = CreateWaveSpawner(room.transform, c, spec.Arena(info.tier), f);
                         }
-                        if (info.tier == 3 || r.Cell == new Vector2Int(5, 0))
+                        if (spec.Hazard(r.Cell, info.tier))
                         {
                             CreateHazardStrip(room.transform, c + new Vector2(-4.5f, -1.5f), new Vector2(1.2f, 4f));
                             CreateHazardStrip(room.transform, c + new Vector2(4.5f, -1.5f), new Vector2(1.2f, 4f));
@@ -325,7 +376,7 @@ namespace Elevator.EditorTools
                         break;
 
                     case MapRoomKind.Hidden:
-                        BuildHiddenReward(room.transform, c, r.Cell, f);
+                        BuildHiddenReward(room.transform, c, System.Array.IndexOf(spec.ItemRooms, r.Cell) >= 0, f);
                         break;
 
                     case MapRoomKind.Upgrade:
@@ -338,32 +389,29 @@ namespace Elevator.EditorTools
 
                     case MapRoomKind.Challenge:
                         AddLocalizedLabel(room.transform, "CHALLENGE", "room.challenge", c + new Vector2(0f, 3.8f));
-                        waves = CreateWaveSpawner(room.transform, c, ChallengeWaves(), f);
+                        waves = CreateWaveSpawner(room.transform, c, spec.Challenge(), f);
                         reveal.Add(BuildRewardItem(room.transform, c, f));
                         break;
 
                     case MapRoomKind.MiniBoss:
                         AddLocalizedLabel(room.transform, "MINI-BOSS", "room.miniboss", c + new Vector2(0f, 4f));
-                        // West wing: the Weeping Warden. East wing: the Shatterling (placed at the
-                        // room centre; it measures its left/right edges from there).
-                        boss = r.Cell.x <= 3
-                            ? SpawnBoss(scene, room.transform, c + new Vector2(3f, 0f), "Enemy_MiniBoss_F1", f)
-                            : SpawnBoss(scene, room.transform, c, "Enemy_MiniBoss_Shatter", f);
+                        var (miniDef, miniPos) = spec.MiniBoss(r.Cell, c);
+                        boss = SpawnBoss(scene, room.transform, miniPos, miniDef, f);
                         break;
 
                     case MapRoomKind.EndBoss:
-                        AddLocalizedLabel(room.transform, "THE FOREMAN", "room.endboss", c + new Vector2(0f, 4f));
-                        boss = SpawnBoss(scene, room.transform, c, "Enemy_EndBoss_F1", f);
+                        AddLocalizedLabel(room.transform, spec.EndBossLabel, spec.EndBossKey, c + new Vector2(0f, 4f));
+                        boss = SpawnBoss(scene, room.transform, c, spec.EndBossDef, f);
                         endBoss = boss;
                         EndBossSeal seal = BuildSeal(room.transform, c, f);
                         Set(room, "seal", seal);
-                        reveal.Add(BuildProgressionPickup(room.transform, c + new Vector2(0f, 2.6f), f));
+                        reveal.Add(BuildProgressionPickup(room.transform, c + new Vector2(0f, 2.6f), spec.RepairItemId, f));
                         break;
                 }
 
                 // Every normal room can be infested during the escape.
                 ContinuousSpawner escape = r.Kind == MapRoomKind.Normal || r.Kind == MapRoomKind.Upgrade || r.Kind == MapRoomKind.Weapon
-                    ? CreateRoomSpawner(room.transform, c, "SpawnTable_F1_Escape", f, "EscapeSpawner") : null;
+                    ? CreateRoomSpawner(room.transform, c, spec.EscapeTable, f, "EscapeSpawner") : null;
 
                 var so = new SerializedObject(room);
                 SerializedProperty doorList = so.FindProperty("doors");
@@ -711,10 +759,9 @@ namespace Elevator.EditorTools
             holder.AddComponent<ChoiceGroup>();
         }
 
-        private static void BuildHiddenReward(Transform room, Vector2 c, Vector2Int cell, FloorAssets f)
+        private static void BuildHiddenReward(Transform room, Vector2 c, bool itemRoom, FloorAssets f)
         {
             AddLocalizedLabel(room, "SECRET", "room.hidden", c + new Vector2(0f, 3.8f));
-            bool itemRoom = cell == new Vector2Int(1, 1) || cell == new Vector2Int(6, 0);
             if (itemRoom)
             {
                 var holder = new GameObject("SecretItem");
@@ -789,7 +836,7 @@ namespace Elevator.EditorTools
             return seal;
         }
 
-        private static GameObject BuildProgressionPickup(Transform room, Vector2 position, FloorAssets f)
+        private static GameObject BuildProgressionPickup(Transform room, Vector2 position, string repairItemId, FloorAssets f)
         {
             var go = new GameObject("ProgressionItem_RepairPlate");
             go.transform.SetParent(room, false);
@@ -814,7 +861,7 @@ namespace Elevator.EditorTools
             FitSprite(sr, 1f, 1f);
 
             var pickup = go.AddComponent<ProgressionPickup>();
-            Set(pickup, "repairItemId", "repair_button_floor2");
+            Set(pickup, "repairItemId", repairItemId);
             Set(pickup, "runState", f.A.RunState);
             Set(pickup, "escapeTriggered", f.A.EscapeTriggered);
             Set(pickup, "visual", visual.transform);

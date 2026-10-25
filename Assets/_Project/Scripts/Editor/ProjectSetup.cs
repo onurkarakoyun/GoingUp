@@ -87,6 +87,7 @@ namespace Elevator.EditorTools
             CreateFloor01Assets();
             CreateFloor01MapAssets();
             CreateCircusEnemies();
+            CreateFloor02Assets();
             CreateTutorialAssets();
             ApplyItemTags();
             ConfigureEnemyRewards();
@@ -111,6 +112,7 @@ namespace Elevator.EditorTools
             string sandbox = Scene("Sandbox_Player", CreateSandboxScene);
             string hub = Scene("ElevatorHub", BuildHubScene);
             string floor01 = Scene("Floor_01", BuildFloor01Scene);
+            string floor02 = Scene("Floor_02", BuildFloor02Scene);
             string practice = Scene("Floor_M1_Practice", BuildPracticeScene);
             string mainMenu = Scene("MainMenu", BuildMainMenuScene);
             string tutorial = Scene(TutorialScene, BuildTutorialScene);
@@ -121,12 +123,13 @@ namespace Elevator.EditorTools
                 new EditorBuildSettingsScene(mainMenu, true),
                 new EditorBuildSettingsScene(hub, true),
                 new EditorBuildSettingsScene(floor01, true),
+                new EditorBuildSettingsScene(floor02, true),
                 new EditorBuildSettingsScene(practice, true),
                 new EditorBuildSettingsScene(tutorial, true),
                 new EditorBuildSettingsScene(sandbox, true)
             };
 
-            ApplyUiSkin(new[] { mainMenu, hub, floor01, practice, tutorial, sandbox });
+            ApplyUiSkin(new[] { mainMenu, hub, floor01, floor02, practice, tutorial, sandbox });
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(bootstrap, OpenSceneMode.Single);
             Debug.Log(rebuildScenes ? "[Elevator] Build All complete. Open Bootstrap and press Play."

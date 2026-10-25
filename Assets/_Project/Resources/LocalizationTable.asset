@@ -1796,3 +1796,8 @@ MonoBehaviour:
     En: I-Frames
     DefaultTr: "Dokunulmazl\u0131k"
     DefaultEn: I-Frames
+  - Key: room.endboss.circus
+    Tr: AMORPHIOSO
+    En: AMORPHIOSO
+    DefaultTr: AMORPHIOSO
+    DefaultEn: AMORPHIOSO

@@ -119,6 +119,7 @@ namespace Elevator.EditorTools
             ("room.challenge", "MEYDAN OKUMA", "CHALLENGE"),
             ("room.miniboss", "MİNİ BOSS", "MINI-BOSS"),
             ("room.endboss", "USTABAŞI", "THE FOREMAN"),
+            ("room.endboss.circus", "AMORPHIOSO", "AMORPHIOSO"),
             ("room.upgrade", "YÜKSELTME: BİRİNİ SEÇ", "UPGRADE: CHOOSE ONE"),
             ("room.weapon", "CEPHANELİK: SİLAHINI DEĞİŞTİR", "ARMORY: SWAP YOUR WEAPON"),
             ("room.hidden", "GİZLİ", "SECRET"),
