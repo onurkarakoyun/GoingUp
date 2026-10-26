@@ -21,7 +21,7 @@ MonoBehaviour:
   WallStunSeconds: 1.6
   TelegraphColor: {r: 1, g: 0.35, b: 0.25, a: 1}
   BalloonSprite: {fileID: 21300000, guid: 6acbbc51007a83340a7a7729bd5ec978, type: 3}
-  BalloonOffset: {x: 0.2295337, y: 0.171875}
+  BalloonOffset: {x: 0.23444825, y: 0.171875}
   BalloonRestScale: 0.45
   BalloonFullScale: 1.25
   WallImpactShake: {fileID: 11400000, guid: f93beabd8c24b1b47905d75e2061d5de, type: 2}

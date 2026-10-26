@@ -20,7 +20,8 @@
         "Elevator.Rooms",
         "Elevator.MiniGames",
         "Elevator.Menu",
-        "Elevator.Audio"
+        "Elevator.Audio",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [
         "Editor"

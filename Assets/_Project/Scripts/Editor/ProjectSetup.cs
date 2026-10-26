@@ -131,6 +131,7 @@ namespace Elevator.EditorTools
             };
 
             ApplyUiSkin(new[] { mainMenu, hub, floor01, floor02, practice, tutorial, sandbox });
+            ApplyPostFx(new[] { mainMenu, hub, floor01, floor02, practice, tutorial, sandbox });
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(bootstrap, OpenSceneMode.Single);
             Debug.Log(rebuildScenes ? "[Elevator] Build All complete. Open Bootstrap and press Play."
@@ -1147,10 +1148,13 @@ namespace Elevator.EditorTools
 
             var bars = new GameObject("Bars");
             bars.transform.SetParent(go.transform, false);
-            bars.transform.localScale = new Vector3(size.x, size.y, 1f);
             var sr = bars.AddComponent<SpriteRenderer>();
-            sr.sprite = GetWhiteSprite();
-            sr.color = new Color(0.55f, 0.12f, 0.1f, 0.95f);
+            // Iron gate with a red lock lamp; bars run across the doorway.
+            sr.sprite = horizontal
+                ? PaintSprite("Door_Gate_H", new IconCanvas(192, 96), c => PaintGate(c, false), new Vector2(0.5f, 0.5f), 192f)
+                : PaintSprite("Door_Gate_V", new IconCanvas(96, 192), c => PaintGate(c, true), new Vector2(0.5f, 0.5f), 192f);
+            Vector2 spriteSize = sr.sprite.bounds.size;
+            bars.transform.localScale = new Vector3(size.x / spriteSize.x, size.y / spriteSize.y, 1f);
             sr.sortingOrder = -40;
 
             var door = go.AddComponent<RoomDoor>();
@@ -1159,6 +1163,41 @@ namespace Elevator.EditorTools
             Set(door, "barsRenderer", sr);
             AudioSetup.SetCue(door, "moveSound", SoundId.GrateDoor);
             return door;
+        }
+
+        /// <summary>Locked-door gate: dark backing, iron frame and bars, red lock lamp in the middle.</summary>
+        private static void PaintGate(IconCanvas c, bool barsHorizontal)
+        {
+            var ink = new Color(0.06f, 0.045f, 0.04f);
+            var iron = new Color(0.27f, 0.24f, 0.22f);
+            var ironLight = new Color(0.46f, 0.42f, 0.38f);
+            float w = c.W, h = c.H;
+            c.Fill(IconCanvas.BoxSdf(2, 2, w - 2, h - 2, 4), new Color(0.05f, 0.035f, 0.03f, 0.6f));
+            if (!barsHorizontal)
+            {
+                for (float x = 16; x <= w - 16; x += 20)
+                {
+                    c.Inked(IconCanvas.BoxSdf(x - 4, 8, x + 4, h - 8, 3), iron, 2.5f, ink);
+                    c.Fill(IconCanvas.LineSdf(x - 1.5f, 12, x - 1.5f, h - 12, 2), ironLight);
+                }
+                c.Inked(IconCanvas.BoxSdf(4, 4, w - 4, 16, 4), iron, 3f, ink);
+                c.Inked(IconCanvas.BoxSdf(4, h - 16, w - 4, h - 4, 4), iron, 3f, ink);
+            }
+            else
+            {
+                for (float y = 16; y <= h - 16; y += 20)
+                {
+                    c.Inked(IconCanvas.BoxSdf(8, y - 4, w - 8, y + 4, 3), iron, 2.5f, ink);
+                    c.Fill(IconCanvas.LineSdf(12, y + 1.5f, w - 12, y + 1.5f, 2), ironLight);
+                }
+                c.Inked(IconCanvas.BoxSdf(4, 4, 16, h - 4, 4), iron, 3f, ink);
+                c.Inked(IconCanvas.BoxSdf(w - 16, 4, w - 4, h - 4, 4), iron, 3f, ink);
+            }
+            float cx = w / 2f, cy = h / 2f;
+            c.Inked(IconCanvas.BoxSdf(cx - 15, cy - 13, cx + 15, cy + 13, 4), new Color(0.16f, 0.13f, 0.12f), 3f, ink);
+            c.Fill(IconCanvas.CircleSdf(cx, cy, 12), new Color(1f, 0.25f, 0.15f, 0.35f));
+            c.Inked(IconCanvas.CircleSdf(cx, cy, 6.5f), new Color(1f, 0.28f, 0.16f), 2f, ink);
+            c.Fill(IconCanvas.CircleSdf(cx - 2, cy + 2, 2.2f), new Color(1f, 0.85f, 0.7f));
         }
 
         private static void AddRoomLabel(Transform parent, string text, Vector2 position)
@@ -1989,7 +2028,13 @@ namespace Elevator.EditorTools
 
             Transform wall = new GameObject("Background_Wall").transform;
             wall.SetParent(world, false);
-            Quad("Wall", wall, Vector2.zero, new Vector2(20f, 12f), Rust, -100);
+            // Four wall pieces around the opening, drawn over the cabin view so it only shows through it.
+            float oL = shaft.x - opening.x / 2f, oR = shaft.x + opening.x / 2f;
+            float oB = shaft.y - opening.y / 2f, oT = shaft.y + opening.y / 2f;
+            Quad("Wall_Left", wall, new Vector2((oL - 14f) / 2f, 0f), new Vector2(oL + 14f, 20f), Rust, -70);
+            Quad("Wall_Right", wall, new Vector2((oR + 14f) / 2f, 0f), new Vector2(14f - oR, 20f), Rust, -70);
+            Quad("Wall_Top", wall, new Vector2(shaft.x, (oT + 10f) / 2f), new Vector2(opening.x + 0.02f, 10f - oT), Rust, -70);
+            Quad("Wall_Bottom", wall, new Vector2(shaft.x, (oB - 10f) / 2f), new Vector2(opening.x + 0.02f, oB + 10f), Rust, -70);
             var rng = new System.Random(7);
             for (int i = 0; i < 26; i++)
             {
@@ -1997,17 +2042,17 @@ namespace Elevator.EditorTools
                 float y = (float)(rng.NextDouble() * 10 - 5);
                 if (Mathf.Abs(x - shaft.x) < 2.7f && Mathf.Abs(y - shaft.y) < 4.3f) continue;
                 float shade = 0.06f + (float)rng.NextDouble() * 0.05f;
-                Quad($"Brick_{i}", wall, new Vector2(x, y), new Vector2(0.9f, 0.4f), new Color(shade * 1.5f, shade, shade * 0.8f), -99);
+                Quad($"Brick_{i}", wall, new Vector2(x, y), new Vector2(0.9f, 0.4f), new Color(shade * 1.5f, shade, shade * 0.8f), -69);
             }
             for (int i = 0; i < 4; i++)
             {
-                var cable = Quad($"Cable_{i}", wall, new Vector2(2f + i * 0.9f, 4.6f - i * 0.12f), new Vector2(6f, 0.05f), new Color(0.05f, 0.04f, 0.04f), -98);
+                var cable = Quad($"Cable_{i}", wall, new Vector2(2f + i * 0.9f, 4.6f - i * 0.12f), new Vector2(6f, 0.05f), new Color(0.05f, 0.04f, 0.04f), -68);
                 cable.transform.localRotation = Quaternion.Euler(0f, 0f, -4f + i * 3f);
             }
 
             // ---------------- shaft back (static, behind the cabin)
-            Quad("Shaft_Back", world, shaft, opening, new Color(0.03f, 0.025f, 0.02f), -95);
-            for (int i = 0; i < 2; i++) Quad($"Shaft_Cable_{i}", world, shaft + new Vector2(-0.6f + i * 1.2f, 0f), new Vector2(0.05f, opening.y), new Color(0.12f, 0.1f, 0.08f), -94);
+            Quad("Shaft_Back", world, shaft, opening, new Color(0.03f, 0.025f, 0.02f), -130);
+            for (int i = 0; i < 2; i++) Quad($"Shaft_Cable_{i}", world, shaft + new Vector2(-0.6f + i * 1.2f, 0f), new Vector2(0.05f, opening.y), new Color(0.12f, 0.1f, 0.08f), -129);
 
             // Mask: cabin and doors are only visible inside the opening.
             var maskGo = new GameObject("Shaft_Mask");
@@ -2028,29 +2073,33 @@ namespace Elevator.EditorTools
                 cabinParts.Add(sr);
                 return sr;
             }
-            CabinQuad("Back_Wall", cabin, Vector2.zero, new Vector2(4.3f, 7.3f), new Color(0.17f, 0.12f, 0.09f), -90);
-            CabinQuad("Side_Shade_L", cabin, new Vector2(-1.9f, 0f), new Vector2(0.5f, 7.3f), new Color(0.1f, 0.07f, 0.05f), -89);
-            CabinQuad("Side_Shade_R", cabin, new Vector2(1.9f, 0f), new Vector2(0.5f, 7.3f), new Color(0.1f, 0.07f, 0.05f), -89);
-            CabinQuad("Floor", cabin, new Vector2(0f, -3.35f), new Vector2(4.3f, 0.6f), new Color(0.23f, 0.16f, 0.11f), -88);
-            CabinQuad("Handrail", cabin, new Vector2(0f, -0.4f), new Vector2(3.6f, 0.08f), new Color(0.35f, 0.3f, 0.26f), -87);
+            // The hub's own cabin art (perspective walls, lamp) and the operator, scaled into the shaft.
+            const float viewScale = 0.72f;
+            var view = new GameObject("Hub_View").transform;
+            view.SetParent(cabin, false);
+            view.localScale = Vector3.one * viewScale;
+            var viewOffset = new Vector2(0.7f, 0f); // operator fully inside the opening
+            view.localPosition = viewOffset;
+            BuildCabinWalls(view);
+            Sprite operatorSprite = PaintSprite("Hub_Operator", new IconCanvas(256, 512), PaintOperator, new Vector2(0.5f, 0f));
+            Vector3 opFeet3D = new Vector3(-0.62f, 0f, 2.05f);
+            PlacePerson(view, "Operator", operatorSprite, opFeet3D, -78);
+            Vector2 V(Vector3 p3) => ProjectToScreen(p3) * viewScale + viewOffset;
+            Vector2 opFeet = V(new Vector3(opFeet3D.x, -BoxHalfHeight, opFeet3D.z));
+            Vector2 wallCentre = V(new Vector3(0f, 0.15f, FarZ));
+            Sprite disc = GetSoftDiscSprite();
 
-            // Mirror (turquoise, cracked) + its light
+            // Mirror glow (front wall centre): a faint turquoise light that dies on QUIT.
             var mirror = new GameObject("Mirror_Glow");
             mirror.transform.SetParent(cabin, false);
-            mirror.transform.localPosition = new Vector2(-0.95f, 1.0f);
-            CabinQuad("Mirror_Frame", mirror.transform, Vector2.zero, new Vector2(1.3f, 1.7f), new Color(0.42f, 0.34f, 0.22f), -86);
-            SpriteRenderer mirrorGlass = CabinQuad("Mirror_Glass", mirror.transform, Vector2.zero, new Vector2(1.1f, 1.5f), Turquoise, -85);
-            for (int i = 0; i < 3; i++)
-            {
-                SpriteRenderer crack = CabinQuad($"Crack_{i}", mirror.transform, new Vector2(-0.1f + i * 0.12f, 0.1f - i * 0.15f), new Vector2(0.03f, 0.7f - i * 0.15f), new Color(0.05f, 0.2f, 0.2f), -84);
-                crack.transform.localRotation = Quaternion.Euler(0f, 0f, 25f - i * 30f);
-            }
+            mirror.transform.localPosition = wallCentre;
+            SpriteRenderer mirrorGlass = CabinQuad("Mirror_Haze", mirror.transform, Vector2.zero, new Vector2(2.4f, 1.6f), new Color(Turquoise.r, Turquoise.g, Turquoise.b, 0.12f), -77, disc);
             var mirrorLightGo = new GameObject("Mirror_Light");
             mirrorLightGo.transform.SetParent(mirror.transform, false);
             var mirrorLight = mirrorLightGo.AddComponent<UnityEngine.Rendering.Universal.Light2D>();
             mirrorLight.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Point;
             mirrorLight.color = Turquoise;
-            mirrorLight.intensity = 1.6f;
+            mirrorLight.intensity = 1.1f;
             mirrorLight.pointLightOuterRadius = 2.4f;
             mirrorLight.pointLightInnerRadius = 0.2f;
             var mirrorMl = mirror.AddComponent<MenuLight>();
@@ -2058,50 +2107,35 @@ namespace Elevator.EditorTools
             Set(mirrorMl, "light2D", mirrorLight);
             Set(mirrorMl, "idleFlickerAmount", 0.12f);
 
-            // Cage light (amber) + its light
+            // Ceiling lamp glow (the lamp itself is in the ceiling art).
             var cage = new GameObject("Cage_Light");
             cage.transform.SetParent(cabin, false);
-            cage.transform.localPosition = new Vector2(0.2f, 2.9f);
-            CabinQuad("Cord", cage.transform, new Vector2(0f, 0.45f), new Vector2(0.04f, 0.6f), new Color(0.1f, 0.08f, 0.06f), -84);
-            SpriteRenderer bulb = CabinQuad("Bulb", cage.transform, Vector2.zero, new Vector2(0.38f, 0.48f), Amber * 1.3f, -83, circle);
-            for (int i = 0; i < 3; i++) CabinQuad($"Cage_Bar_{i}", cage.transform, new Vector2(-0.14f + i * 0.14f, 0f), new Vector2(0.03f, 0.5f), new Color(0.2f, 0.15f, 0.1f), -82);
+            cage.transform.localPosition = new Vector2(viewOffset.x, opening.y / 2f - 0.55f);
+            SpriteRenderer bulb = CabinQuad("Lamp_Glow", cage.transform, Vector2.zero, new Vector2(1.1f, 0.8f), new Color(Amber.r, Amber.g, Amber.b, 0.22f), -76, disc);
             var cageLightGo = new GameObject("Cage_Light_2D");
             cageLightGo.transform.SetParent(cage.transform, false);
             var cageLight = cageLightGo.AddComponent<UnityEngine.Rendering.Universal.Light2D>();
             cageLight.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Point;
             cageLight.color = Amber;
-            cageLight.intensity = 1.8f;
+            cageLight.intensity = 1.5f;
             cageLight.pointLightOuterRadius = 5f;
             cageLight.pointLightInnerRadius = 0.3f;
             var cageMl = cage.AddComponent<MenuLight>();
             Set(cageMl, "glowSprite", bulb);
             Set(cageMl, "light2D", cageLight);
 
-            // Small floor panel next to the operator (camera zoom target with the mirror)
-            CabinQuad("Floor_Panel", cabin, new Vector2(-1.75f, 0.35f), new Vector2(0.3f, 0.7f), new Color(0.3f, 0.25f, 0.2f), -86);
+            // Camera zoom target on PLAY: the mirror.
             var zoom = new GameObject("Zoom_Target");
             zoom.transform.SetParent(cabin, false);
-            zoom.transform.localPosition = new Vector2(-1.2f, 0.75f);
+            zoom.transform.localPosition = wallCentre;
 
-            // Operator silhouette + lever
-            var op = new GameObject("Operator_Root");
-            op.transform.SetParent(cabin, false);
-            op.transform.localPosition = new Vector2(0.95f, -0.6f);
-            var opColor = new Color(0.07f, 0.055f, 0.05f);
-            CabinQuad("Legs", op.transform, new Vector2(0f, -1.8f), new Vector2(0.75f, 1.6f), opColor, -80);
-            CabinQuad("Torso", op.transform, new Vector2(0f, -0.2f), new Vector2(1.05f, 1.9f), opColor * 1.3f, -80);
-            CabinQuad("Head", op.transform, new Vector2(0f, 1.05f), new Vector2(0.55f, 0.65f), opColor * 1.6f, -79, circle);
-            CabinQuad("Cap", op.transform, new Vector2(0f, 1.35f), new Vector2(0.75f, 0.22f), opColor, -78);
-            CabinQuad("Cap_Brim", op.transform, new Vector2(-0.12f, 1.24f), new Vector2(0.55f, 0.07f), opColor * 0.7f, -78);
-            SpriteRenderer arm = CabinQuad("Arm", op.transform, new Vector2(-0.55f, -0.35f), new Vector2(0.22f, 1.1f), opColor * 1.2f, -79);
-            arm.transform.localRotation = Quaternion.Euler(0f, 0f, -35f);
-
+            // Operator's control lever, beside him (he pulls it on PLAY / CONTINUE).
             var leverPivot = new GameObject("Operator_Arm_Lever");
-            leverPivot.transform.SetParent(op.transform, false);
-            leverPivot.transform.localPosition = new Vector2(-0.95f, -2.45f);
-            CabinQuad("Lever_Base", op.transform, new Vector2(-0.95f, -2.55f), new Vector2(0.35f, 0.2f), new Color(0.3f, 0.25f, 0.2f), -79);
-            CabinQuad("Lever_Stick", leverPivot.transform, new Vector2(0f, 0.75f), new Vector2(0.08f, 1.5f), new Color(0.45f, 0.42f, 0.4f), -78);
-            CabinQuad("Lever_Knob", leverPivot.transform, new Vector2(0f, 1.5f), new Vector2(0.2f, 0.2f), new Color(0.6f, 0.15f, 0.12f), -77, circle);
+            leverPivot.transform.SetParent(cabin, false);
+            leverPivot.transform.localPosition = opFeet + new Vector2(0.62f, 0.05f);
+            CabinQuad("Lever_Base", cabin, opFeet + new Vector2(0.62f, -0.02f), new Vector2(0.32f, 0.16f), new Color(0.3f, 0.25f, 0.2f), -75);
+            CabinQuad("Lever_Stick", leverPivot.transform, new Vector2(0f, 0.5f), new Vector2(0.06f, 1f), new Color(0.45f, 0.42f, 0.4f), -74);
+            CabinQuad("Lever_Knob", leverPivot.transform, new Vector2(0f, 1f), new Vector2(0.17f, 0.17f), new Color(0.6f, 0.15f, 0.12f), -73, circle);
 
             // ---------------- grate doors (in front of the cabin, masked to the opening)
             Transform Door(string name, float x)
