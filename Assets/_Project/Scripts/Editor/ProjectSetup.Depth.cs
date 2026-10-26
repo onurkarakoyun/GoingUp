@@ -174,18 +174,23 @@ namespace Elevator.EditorTools
                 u.Costs = costs;
                 return u;
             }
-            MetaUpgradeSO hull = Up("reinforced_hull", MetaUpgradeKind.MaxHealth, new[] { 20, 45, 80 });
+            MetaUpgradeSO hull = Up("reinforced_hull", MetaUpgradeKind.MaxHealth, new[] { 20, 45, 80, 120, 170 });
             hull.HealthPerLevel = 10f;
-            MetaUpgradeSO blade = Up("whetstone", MetaUpgradeKind.Stat, new[] { 30, 60, 100 });
+            MetaUpgradeSO blade = Up("whetstone", MetaUpgradeKind.Stat, new[] { 30, 60, 100, 150 });
             blade.StatPerLevel = new StatModifier(StatType.AttackDamage, ModifierType.Percentage, 8f);
             MetaUpgradeSO pulley = Up("greased_pulley", MetaUpgradeKind.Stat, new[] { 25, 50, 90 });
             pulley.StatPerLevel = new StatModifier(StatType.MoveSpeed, ModifierType.Percentage, 5f);
-            MetaUpgradeSO magnet = Up("scrap_sense", MetaUpgradeKind.ScrapGain, new[] { 40, 90 });
+            MetaUpgradeSO coil = Up("coil_spring", MetaUpgradeKind.Stat, new[] { 30, 65, 110 });
+            coil.StatPerLevel = new StatModifier(StatType.AttackRate, ModifierType.Percentage, 6f);
+            MetaUpgradeSO absorber = Up("shock_absorber", MetaUpgradeKind.Stat, new[] { 25, 55, 95 });
+            absorber.StatPerLevel = new StatModifier(StatType.DefenseInvulnerability, ModifierType.Percentage, 10f);
+            MetaUpgradeSO magnet = Up("scrap_sense", MetaUpgradeKind.ScrapGain, new[] { 40, 90, 150 });
             magnet.ScrapPercentPerLevel = 25f;
-            foreach (var u in new[] { hull, blade, pulley, magnet }) EditorUtility.SetDirty(u);
+            var all = new[] { hull, blade, pulley, coil, absorber, magnet };
+            foreach (var u in all) EditorUtility.SetDirty(u);
 
             MetaUpgradeDatabaseSO db = MetaDb;
-            db.Upgrades = new List<MetaUpgradeSO> { hull, blade, pulley, magnet };
+            db.Upgrades = new List<MetaUpgradeSO>(all);
             EditorUtility.SetDirty(db);
         }
 

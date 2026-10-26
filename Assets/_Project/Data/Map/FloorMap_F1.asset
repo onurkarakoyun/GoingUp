@@ -88,10 +88,10 @@ MonoBehaviour:
     Kind: 3
     Content: 0
     Console: 
-  - Id: MiniBoss_8_2
+  - Id: Normal_8_2
     Cell: {x: 8, y: 2}
-    Kind: 3
-    Content: 0
+    Kind: 1
+    Content: 1
     Console: 
   - Id: EndBoss_7_1
     Cell: {x: 7, y: 1}

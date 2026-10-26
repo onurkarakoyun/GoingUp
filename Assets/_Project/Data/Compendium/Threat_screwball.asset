@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a612209c8b4e7748a9e57117018c9d3, type: 3}
-  m_Name: Threat_shooter
+  m_Name: Threat_screwball
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.ThreatInfoSO
-  Id: shooter
-  Icon: {fileID: 21300000, guid: 951c7561acdeefc468f33ad3733181f5, type: 3}
+  Id: screwball
+  Icon: {fileID: 21300000, guid: 6ae6a86f809d3f34f92f382b603e9daf, type: 3}
   IconTint: {r: 1, g: 1, b: 1, a: 1}
   Tier: 0
-  Definition: {fileID: 11400000, guid: c15e55f1ab3d62d409674dfb1bf0c482, type: 2}
+  Definition: {fileID: 11400000, guid: d0f4e7976a1ad39449db8239b9fb264b, type: 2}
   Redacted: 0

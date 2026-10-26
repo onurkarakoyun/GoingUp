@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.MetaUpgradeSO
   Id: whetstone
   Kind: 1
-  Costs: 1e0000003c00000064000000
+  Costs: 1e0000003c0000006400000096000000
   HealthPerLevel: 10
   StatPerLevel:
     Stat: 1

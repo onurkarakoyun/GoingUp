@@ -39,6 +39,15 @@ namespace Elevator.Core.Save
             PlayerPrefs.Save();
         }
 
+        /// <summary>Back to a fresh install: no scrap, every listed upgrade at level 0.</summary>
+        public static void ResetAll(System.Collections.Generic.IEnumerable<string> upgradeIds)
+        {
+            PlayerPrefs.DeleteKey(ScrapKey);
+            foreach (string id in upgradeIds) PlayerPrefs.DeleteKey(LevelPrefix + id);
+            PlayerPrefs.Save();
+            ScrapChanged?.Invoke(0);
+        }
+
         private static void SetScrap(int value)
         {
             PlayerPrefs.SetInt(ScrapKey, Mathf.Max(0, value));

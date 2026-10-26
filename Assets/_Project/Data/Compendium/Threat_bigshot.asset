@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a612209c8b4e7748a9e57117018c9d3, type: 3}
-  m_Name: Threat_charger
+  m_Name: Threat_bigshot
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.ThreatInfoSO
-  Id: charger
-  Icon: {fileID: 21300000, guid: 97c62b6cf9ec9354c8a31f21a79859fe, type: 3}
-  IconTint: {r: 1, g: 0.9125, b: 0.85, a: 1}
+  Id: bigshot
+  Icon: {fileID: 21300000, guid: a67483a5b11990b4083501a4e9cc4ebe, type: 3}
+  IconTint: {r: 1, g: 1, b: 1, a: 1}
   Tier: 0
-  Definition: {fileID: 11400000, guid: eca6267df29f7d24c97808aba0a0f895, type: 2}
+  Definition: {fileID: 11400000, guid: e3091d54e19c3034290f9f26b363ed17, type: 2}
   Redacted: 0

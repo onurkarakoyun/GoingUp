@@ -89,6 +89,7 @@ namespace Elevator.EditorTools
             CreateCircusEnemies();
             CreateFloor02Assets();
             CreateAbilityAssets();
+            UpgradeVfxPrefabs();
             CreateTutorialAssets();
             ApplyItemTags();
             ConfigureEnemyRewards();
@@ -194,15 +195,8 @@ namespace Elevator.EditorTools
             EditorUtility.SetDirty(charger);
             var turret = GetOrCreate<TurretBehaviourSO>(DataEnemies, "Behaviour_Turret");
 
-            // Definitions
-            Define("Enemy_Chaser", "chaser", "Assets/Sprites/enemy_chaser.png", Color.white, 1f, 0.35f,
-                   hp: 25f, speed: 3.2f, accel: 25f, resist: 0f, contact: 10f, knock: 7f, chaser, null, null);
-            Define("Enemy_Shooter", "shooter", "Assets/Sprites/enemy_crying_mask.png", Color.white, 1f, 0.38f,
-                   hp: 30f, speed: 2.2f, accel: 18f, resist: 0f, contact: 10f, knock: 6f, shooter, shotPrefab, shotData);
-            Define("Enemy_Charger", "charger", "Assets/Sprites/enemy_floating_heart.png", new Color(1f, 0.65f, 0.4f), 1.25f, 0.4f,
-                   hp: 45f, speed: 2.5f, accel: 20f, resist: 0.6f, contact: 20f, knock: 12f, charger, null, null);
-            Define("Enemy_Turret", "turret", "Assets/Sprites/icon_skull.png", new Color(0.8f, 0.85f, 1f), 1.3f, 0.4f,
-                   hp: 50f, speed: 0f, accel: 0f, resist: 1f, contact: 10f, knock: 6f, turret, shotPrefab, shotData);
+            // Enemy definitions: the circus roster (ProjectSetup.Circus). The old chaser / shooter /
+            // charger / turret are gone; their behaviour assets stay for the training dummies.
 
             // Generic enemy prefab
             string path = PrefabsEnemies + "/Enemy.prefab";
@@ -260,16 +254,6 @@ namespace Elevator.EditorTools
                 Object.DestroyImmediate(go);
             }
 
-            // Spawn table
-            var table = GetOrCreate<SpawnTableSO>(DataEnemies, "SpawnTable_Floor01");
-            table.Entries = new List<SpawnEntry>
-            {
-                new SpawnEntry { Enemy = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Chaser.asset"), Weight = 4f },
-                new SpawnEntry { Enemy = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Shooter.asset"), Weight = 2f },
-                new SpawnEntry { Enemy = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Charger.asset"), Weight = 1.5f }
-            };
-            table.MaxAlive = 6;
-            EditorUtility.SetDirty(table);
         }
 
         private static void Define(string asset, string id, string sprite, Color tint, float scale, float radius,
@@ -1011,22 +995,8 @@ namespace Elevator.EditorTools
             };
             EditorUtility.SetDirty(pool);
 
-            // Per-room spawn tables
-            var chaser = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Chaser.asset");
-            var shooter = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Shooter.asset");
-            var charger = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Charger.asset");
-            DefineTable("SpawnTable_F1_Room1", 4, new Vector2(1.6f, 2.6f), (chaser, 1f));
-            DefineTable("SpawnTable_F1_Room2", 4, new Vector2(1.8f, 2.8f), (shooter, 2f), (chaser, 1f));
-            DefineTable("SpawnTable_F1_Room3", 4, new Vector2(1.8f, 2.8f), (chaser, 2f), (charger, 1f));
+            // Per-room spawn tables: CreateCircusEnemies (they need the circus definitions).
 
-            // Mini-boss
-            var bossBehaviour = GetOrCreate<MiniBossBehaviourSO>(DataEnemies, "Behaviour_MiniBoss");
-            bossBehaviour.CameraShake = Load<CameraShakeChannelSO>(DataEvents + "/CameraShake.asset");
-            EditorUtility.SetDirty(bossBehaviour);
-            Define("Enemy_MiniBoss_F1", "miniboss_f1", "Assets/Sprites/enemy_crying_mask.png", new Color(1f, 0.55f, 0.55f), 2.6f, 0.42f,
-                   hp: 600f, speed: 2.2f, accel: 20f, resist: 0.9f, contact: 20f, knock: 12f, bossBehaviour,
-                   Load<GameObject>(PrefabsDir + "/EnemyShot.prefab").GetComponent<Projectile>(),
-                   Load<ProjectileDataSO>(DataCombat + "/EnemyShotData.asset"));
         }
 
         private static void DefineTable(string name, int maxAlive, Vector2 interval, params (EnemyDefinitionSO def, float weight)[] entries)

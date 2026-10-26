@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efaf4c41633b61349a8255e18869273b, type: 3}
+  m_Name: Behaviour_TutorialLobber
+  m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.LobberBehaviourSO
+  MinRange: 4
+  MaxRange: 7.5
+  StrafeSpeedScale: 0.45
+  StrafeSwitchSeconds: 1.8
+  FireInterval: 2.8
+  WindUp: 0.45
+  FlightSeconds: 1.05
+  ArcHeight: 3.5
+  ImpactRadius: 0.85
+  ImpactDamage: 8
+  ImpactKnockback: 6
+  LeadSeconds: 0.25
+  CorkSprite: {fileID: 6988135925287203172, guid: f51012fadf505534b89868b64ec9d0da, type: 3}
+  CorkColor: {r: 0.78, g: 0.52, b: 0.3, a: 1}
+  CorkSize: 0.3
+  MarkerSprite: {fileID: 2685109006289814994, guid: 209a1118d9f0bea4aa87f7db7c5716e2, type: 3}
+  MarkerColor: {r: 1, g: 0.2, b: 0.1, a: 0.6}
+  MarkerMaterial: {fileID: 2100000, guid: 2acbc34b05bb1b1438bc948bae163134, type: 2}
+  ImpactShake: {fileID: 11400000, guid: f93beabd8c24b1b47905d75e2061d5de, type: 2}
+  ImpactShakeRequest:
+    Duration: 0.08
+    Strength: 0.12
+    Vibrato: 20
+    Kick: {x: 0, y: 0}

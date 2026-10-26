@@ -53,11 +53,18 @@ namespace Elevator.EditorTools
             Define("Enemy_TutorialDummy", "tutorial_dummy", "Assets/Sprites/enemy_chaser.png", new Color(0.62f, 0.7f, 0.82f), 1.1f, 0.38f,
                    hp: 45f, speed: 0f, accel: 0f, resist: 1f, contact: 0f, knock: 0f,
                    Load<ChaserBehaviourSO>(DataEnemies + "/Behaviour_Chaser.asset"), null, null);
-            Define("Enemy_TutorialTurret", "tutorial_turret", "Assets/Sprites/icon_skull.png", new Color(0.75f, 0.85f, 1f), 1.3f, 0.4f,
-                   hp: 90f, speed: 0f, accel: 0f, resist: 1f, contact: 0f, knock: 0f,
-                   Load<TurretBehaviourSO>(DataEnemies + "/Behaviour_Turret.asset"), shot, shotData);
-            var chaser = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Chaser.asset");
-            DefineTable("SpawnTable_Tutorial", 2, new Vector2(2.5f, 4f), (chaser, 1f));
+            // Dodging lesson: a Bigshot that never walks lobs telegraphed corks at you.
+            var tutorialLob = GetOrCreate<LobberBehaviourSO>(DataEnemies, "Behaviour_TutorialLobber");
+            EditorUtility.CopySerialized(Load<LobberBehaviourSO>(DataEnemies + "/Behaviour_Lobber.asset"), tutorialLob);
+            tutorialLob.name = "Behaviour_TutorialLobber";
+            tutorialLob.ImpactDamage = 8f;
+            tutorialLob.FireInterval = 2.8f;
+            EditorUtility.SetDirty(tutorialLob);
+            Define("Enemy_TutorialTurret", "bigshot", "Assets/Sprites/enemy_chaser.png", Color.white, 1.4f, 0.36f,
+                   hp: 90f, speed: 0f, accel: 0f, resist: 1f, contact: 0f, knock: 0f, tutorialLob, null, null);
+            Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_TutorialTurret.asset").Id = "tutorial_turret";
+            var blingo = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset");
+            DefineTable("SpawnTable_Tutorial", 2, new Vector2(2.5f, 4f), (blingo, 1f));
         }
 
         private static FloorMapSO CreateTutorialMap()
@@ -103,8 +110,8 @@ namespace Elevator.EditorTools
             FloorMapSO map = CreateTutorialMap();
             var dummy = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_TutorialDummy.asset");
             var turret = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_TutorialTurret.asset");
-            var chaser = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Chaser.asset");
-            var shooter = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Shooter.asset");
+            var chaser = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset");
+            var shooter = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset");
 
             Transform systems = new GameObject("--- Systems").transform;
             Transform roomsRoot = new GameObject("--- Rooms").transform;

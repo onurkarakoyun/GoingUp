@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.MetaUpgradeSO
   Id: scrap_sense
   Kind: 2
-  Costs: 280000005a000000
+  Costs: 280000005a00000096000000
   HealthPerLevel: 10
   StatPerLevel:
     Stat: 0

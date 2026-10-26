@@ -13,24 +13,21 @@ MonoBehaviour:
   m_Name: Enemy_TutorialTurret
   m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.EnemyDefinitionSO
   Id: tutorial_turret
-  Sprite: {fileID: 21300000, guid: 715980a906ce5aa46aa7595b3e0fa88c, type: 3}
+  Sprite: {fileID: 21300000, guid: a67483a5b11990b4083501a4e9cc4ebe, type: 3}
   Frames:
-  - {fileID: 21300000, guid: 715980a906ce5aa46aa7595b3e0fa88c, type: 3}
-  - {fileID: 21300000, guid: 4a4b0834d8b0e2c419f8f4e14f4b1bb8, type: 3}
-  - {fileID: 21300000, guid: f0218b5e34193774398496c126588561, type: 3}
-  - {fileID: 21300000, guid: 505c7cebc231871448be23847d41c299, type: 3}
+  - {fileID: 21300000, guid: a67483a5b11990b4083501a4e9cc4ebe, type: 3}
   FrameRate: 8
-  Tint: {r: 0.9375, g: 0.9625, b: 1, a: 1}
-  Scale: 1.3
-  ColliderRadius: 0.4
+  Tint: {r: 1, g: 1, b: 1, a: 1}
+  Scale: 1.4
+  ColliderRadius: 0.36
   MaxHealth: 90
   MoveSpeed: 0
   Acceleration: 0
   KnockbackResistance: 1
   ContactDamage: 0
   ContactKnockback: 0
-  ProjectilePrefab: {fileID: 8413768970842422929, guid: 4a396f60e6de76b478f37bbc286661d9, type: 3}
-  ProjectileData: {fileID: 11400000, guid: c84b01bb6f557e045891aafe2680a61a, type: 2}
-  Behaviour: {fileID: 11400000, guid: 3e0ddbfdf27585f49ad16ac7e804aa37, type: 2}
+  ProjectilePrefab: {fileID: 0}
+  ProjectileData: {fileID: 0}
+  Behaviour: {fileID: 11400000, guid: 0baef1a454b4b7a4c86156aedd55e192, type: 2}
   CanBeElite: 1
   ScrapDrop: {x: 0, y: 1}

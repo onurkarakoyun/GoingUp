@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a612209c8b4e7748a9e57117018c9d3, type: 3}
-  m_Name: Threat_turret
+  m_Name: Threat_blingo
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.ThreatInfoSO
-  Id: turret
-  Icon: {fileID: 21300000, guid: 42a971401b065884786649a102416826, type: 3}
-  IconTint: {r: 0.95, g: 0.9625, b: 1, a: 1}
+  Id: blingo
+  Icon: {fileID: 21300000, guid: be1abcd14a4d6e647ade7a00c58f140c, type: 3}
+  IconTint: {r: 1, g: 1, b: 1, a: 1}
   Tier: 0
-  Definition: {fileID: 11400000, guid: 13445d30c4fd02f4b859cefe3a901aaf, type: 2}
+  Definition: {fileID: 11400000, guid: 89d7816d13cc22d4fb2774ef5c0d4233, type: 2}
   Redacted: 0

@@ -48,8 +48,7 @@ namespace Elevator.Skills
         private void Update()
         {
             if (Time.time >= _endsAt) { Destroy(gameObject); return; }
-            var filter = new ContactFilter2D { useTriggers = true };
-            filter.NoFilter();
+            ContactFilter2D filter = ContactFilter2D.noFilter; // projectiles are triggers
             int n = Physics2D.OverlapCircle(transform.position, _radius, filter, Hits);
             for (int i = 0; i < n; i++)
             {

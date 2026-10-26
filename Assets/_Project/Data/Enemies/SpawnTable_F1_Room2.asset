@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: SpawnTable_F1_Room2
   m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.SpawnTableSO
   Entries:
-  - Enemy: {fileID: 11400000, guid: c15e55f1ab3d62d409674dfb1bf0c482, type: 2}
+  - Enemy: {fileID: 11400000, guid: e3091d54e19c3034290f9f26b363ed17, type: 2}
     Weight: 2
-  - Enemy: {fileID: 11400000, guid: efdd5198459888b4fa54b979a34702ab, type: 2}
-    Weight: 1
+  - Enemy: {fileID: 11400000, guid: 89d7816d13cc22d4fb2774ef5c0d4233, type: 2}
+    Weight: 1.5
   MaxAlive: 3
   InitialDelay: 0.8
   IntervalRange: {x: 2.6, y: 3.6}

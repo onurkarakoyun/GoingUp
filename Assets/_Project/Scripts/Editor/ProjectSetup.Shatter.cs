@@ -146,7 +146,7 @@ namespace Elevator.EditorTools
             SetArray(game, "lamps", lamps);
             Set(game, "railHalfWidth", 1.7f);
             Set(game, "enemyPrefab", f.EnemyPrefab);
-            Set(game, "shooter", Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Shooter.asset"));
+            Set(game, "shooter", Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset"));
             Set(game, "targets", f.A.TargetRegistry);
             SetArray(game, "spawnPoints", points);
             FinishConsole(root, game, "bullet_lock", light, new MiniGamePart[0], f);

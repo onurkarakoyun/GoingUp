@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: SpawnTable_F1_Escape
   m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.SpawnTableSO
   Entries:
-  - Enemy: {fileID: 11400000, guid: efdd5198459888b4fa54b979a34702ab, type: 2}
+  - Enemy: {fileID: 11400000, guid: 89d7816d13cc22d4fb2774ef5c0d4233, type: 2}
     Weight: 3
-  - Enemy: {fileID: 11400000, guid: eca6267df29f7d24c97808aba0a0f895, type: 2}
+  - Enemy: {fileID: 11400000, guid: e3091d54e19c3034290f9f26b363ed17, type: 2}
     Weight: 1
   MaxAlive: 4
   InitialDelay: 0.4

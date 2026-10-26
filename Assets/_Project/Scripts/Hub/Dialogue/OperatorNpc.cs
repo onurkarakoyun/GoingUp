@@ -23,6 +23,12 @@ namespace Elevator.Hub
         [SerializeField] private Transform body;
         [SerializeField] private WorldHoverOutline outline;
         [SerializeField] private MetaUpgradeDatabaseSO upgrades;
+
+        [Header("Patch-up (heal for scrap, during a run)")]
+        [SerializeField] private RunStateSO runState;
+        [SerializeField, Min(0)] private int healCost = 15;
+        [Tooltip("Share of max health restored per purchase.")]
+        [SerializeField, Range(0.05f, 1f)] private float healFraction = 0.5f;
         [SerializeField, Min(0f)] private float greetDelay = 1.1f;
 
         private bool _riding;
@@ -115,6 +121,12 @@ namespace Elevator.Hub
                 options.Add(string.Format(Loc.Get(script.OptionFloorFormat, "{0}"), FloorName(button.Floor)));
                 actions.Add(() => GoTo(button));
             }
+            if (CanHeal)
+            {
+                options.Add(string.Format(Loc.Get("op.heal.option", "Patch me up (+{0}% health) - {1} scrap"),
+                                          Mathf.RoundToInt(healFraction * 100f), healCost));
+                actions.Add(Heal);
+            }
             if (upgrades != null && upgrades.Upgrades.Count > 0)
             {
                 options.Add(string.Format(Loc.Get(script.OptionRepair, "Repair the cabin ({0} scrap)"), MetaProgress.Scrap));
@@ -170,6 +182,25 @@ namespace Elevator.Hub
             string key = lineKeyOverride ?? (script.RepairIntro.Length > 0 ? Pick(script.RepairIntro) : "...");
             string text = string.Format(Loc.Get(key, key), MetaProgress.Scrap);
             dialogue.Ask(Speaker, portrait, text, options, i => actions[i]());
+        }
+
+        // Only mid-run and only when hurt: the next floor spawns the player with this health.
+        private bool CanHeal => runState != null && runState.HasActiveRun && runState.Data.MaxHealth > 0f
+                                && runState.Data.CurrentHealth < runState.Data.MaxHealth;
+
+        private void Heal()
+        {
+            if (!MetaProgress.TrySpend(healCost))
+            {
+                dialogue.Say(Speaker, portrait, Loc.Get("op.heal.poor", "No scrap, no bandages. Come back with more."), AskWhere);
+                return;
+            }
+            RunSaveData d = runState.Data;
+            d.CurrentHealth = Mathf.Min(d.MaxHealth, d.CurrentHealth + d.MaxHealth * healFraction);
+            Bob();
+            string line = string.Format(Loc.Get("op.heal.done", "There. Good as new. Mostly. ({0}/{1})"),
+                                        Mathf.RoundToInt(d.CurrentHealth), Mathf.RoundToInt(d.MaxHealth));
+            dialogue.Say(Speaker, portrait, line, AskWhere);
         }
 
         private void Buy(MetaUpgradeSO upgrade)

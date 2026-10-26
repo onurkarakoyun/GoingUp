@@ -70,13 +70,11 @@ namespace Elevator.EditorTools
             // Threats
             db.Threats = new List<ThreatInfoSO>
             {
-                Threat("chaser", ThreatTier.Enemy, "Enemy_Chaser"),
-                Threat("shooter", ThreatTier.Enemy, "Enemy_Shooter"),
-                Threat("charger", ThreatTier.Enemy, "Enemy_Charger"),
-                Threat("turret", ThreatTier.Enemy, "Enemy_Turret"),
-                Threat("miniboss_f1", ThreatTier.MiniBoss, "Enemy_MiniBoss_F1"),
-                Threat("miniboss_shatter", ThreatTier.MiniBoss, "Enemy_MiniBoss_Shatter"),
-                Threat("endboss_f1", ThreatTier.FloorBoss, "Enemy_EndBoss_F1"),
+                Threat("blingo", ThreatTier.Enemy, "Enemy_Blingo"),
+                Threat("screwball", ThreatTier.Enemy, "Enemy_Screwball"),
+                Threat("bigshot", ThreatTier.Enemy, "Enemy_Bigshot"),
+                Threat("miniboss_circus", ThreatTier.MiniBoss, "Enemy_MiniBoss_Circus"),
+                Threat("endboss_circus", ThreatTier.FloorBoss, "Enemy_EndBoss_Circus"),
                 Threat("final_operator", ThreatTier.FinalBoss, null, PaintIcon("Icon_Threat_Operator", PaintOperatorSilhouette))
             };
 

@@ -71,6 +71,7 @@ namespace Elevator.EditorTools
             Set(npc, "body", operatorGo.transform);
             Set(npc, "outline", outline);
             Set(npc, "upgrades", MetaDb);
+            Set(npc, "runState", a.RunState);
         }
 
         private static DialogueBox BuildDialogueBox(Transform ui, Assets a)

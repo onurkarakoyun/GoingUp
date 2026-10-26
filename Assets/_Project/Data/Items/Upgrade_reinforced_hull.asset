@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.MetaUpgradeSO
   Id: reinforced_hull
   Kind: 0
-  Costs: 140000002d00000050000000
+  Costs: 140000002d0000005000000078000000aa000000
   HealthPerLevel: 10
   StatPerLevel:
     Stat: 0

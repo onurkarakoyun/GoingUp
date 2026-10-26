@@ -51,7 +51,7 @@ namespace Elevator.EditorTools
             (8, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
 
             (3, 2, MapRoomKind.MiniBoss, MapRoomContent.None, null, 0),
-            (8, 2, MapRoomKind.MiniBoss, MapRoomContent.None, null, 0),
+            (8, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 3), // 6.jpeg: second mini-boss crossed out
             (7, 1, MapRoomKind.EndBoss, MapRoomContent.None, null, 0),
             (3, 0, MapRoomKind.Upgrade, MapRoomContent.None, null, 0),
             (4, 3, MapRoomKind.Weapon, MapRoomContent.None, null, 0),
@@ -113,15 +113,13 @@ namespace Elevator.EditorTools
             ItemRooms = new[] { new Vector2Int(1, 1), new Vector2Int(6, 0) },
             RoomTablePrefix = "SpawnTable_F1_Room",
             EscapeTable = "SpawnTable_F1_Escape",
-            Arena = ArenaWaves,
-            Challenge = ChallengeWaves,
+            Arena = CircusArenaWaves,
+            Challenge = CircusChallengeWaves,
             Hazard = (cell, tier) => tier == 3 || cell == new Vector2Int(5, 0),
-            // West wing: the Weeping Warden. East wing: the Shatterling (placed at the room centre;
-            // it measures its left/right edges from there).
-            MiniBoss = (cell, c) => cell.x <= 3 ? ("Enemy_MiniBoss_F1", c + new Vector2(3f, 0f)) : ("Enemy_MiniBoss_Shatter", c),
-            EndBossDef = "Enemy_EndBoss_F1",
-            EndBossLabel = "THE FOREMAN",
-            EndBossKey = "room.endboss",
+            MiniBoss = (cell, c) => ("Enemy_MiniBoss_Circus", c + new Vector2(3f, 0f)),
+            EndBossDef = "Enemy_EndBoss_Circus",
+            EndBossLabel = "AMORPHIOSO",
+            EndBossKey = "room.endboss.circus",
             RepairItemId = "repair_button_floor2"
         };
 
@@ -180,79 +178,7 @@ namespace Elevator.EditorTools
         /// <summary>Second mini-boss, end boss, wave/escape tables, new items.</summary>
         private static void CreateFloor01MapAssets()
         {
-            var shake = Load<CameraShakeChannelSO>(DataEvents + "/CameraShake.asset");
-            var shot = Load<GameObject>(PrefabsDir + "/EnemyShot.prefab").GetComponent<Projectile>();
-            var shotData = Load<ProjectileDataSO>(DataCombat + "/EnemyShotData.asset");
-            var enemyPrefab = Load<GameObject>(PrefabsEnemies + "/Enemy.prefab").GetComponent<EnemyBase>();
-
-            // Mini-boss 2: the Rust Heart. Faster, harder charges, fewer bullets.
-            var b2 = GetOrCreate<MiniBossBehaviourSO>(DataEnemies, "Behaviour_MiniBoss2");
-            b2.IntroDelay = 1f;
-            b2.TelegraphSeconds = 0.6f;
-            b2.DashSpeed = 16f;
-            b2.MaxDashSeconds = 0.8f;
-            b2.WallStunSeconds = 1.1f;
-            b2.RingsPerBurst = 2;
-            b2.BulletsPerRing = 10;
-            b2.RingInterval = 0.5f;
-            b2.RecoverSeconds = 0.7f;
-            b2.ChaseSpeedScale = 0.7f;
-            b2.TelegraphColor = new Color(1f, 0.6f, 0.2f);
-            b2.CameraShake = shake;
-            EditorUtility.SetDirty(b2);
-            Define("Enemy_MiniBoss_F1B", "miniboss_f1b", "Assets/Sprites/enemy_floating_heart.png", new Color(0.8f, 0.4f, 0.32f), 2.8f, 0.42f,
-                   hp: 520f, speed: 2.6f, accel: 22f, resist: 0.9f, contact: 20f, knock: 12f, b2, shot, shotData);
-
-            // End boss: the Foreman.
-            var eb = GetOrCreate<EndBossBehaviourSO>(DataEnemies, "Behaviour_EndBoss");
-            eb.MinionPrefab = enemyPrefab;
-            eb.MinionDefinition = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Chaser.asset");
-            eb.CameraShake = shake;
-            EditorUtility.SetDirty(eb);
-            Define("Enemy_EndBoss_F1", "endboss_f1", "Assets/Sprites/icon_skull.png", new Color(0.75f, 0.2f, 0.22f), 3.6f, 0.4f,
-                   hp: 1400f, speed: 2f, accel: 18f, resist: 1f, contact: 25f, knock: 14f, eb, shot, shotData);
-
-            CreateShatterBossAssets();
-
-            var chaser = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Chaser.asset");
-            var charger = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Charger.asset");
-            DefineTable("SpawnTable_F1_Escape", 5, new Vector2(0.8f, 1.4f), (chaser, 3f), (charger, 1f));
-            var escape = Load<SpawnTableSO>(DataEnemies + "/SpawnTable_F1_Escape.asset");
-            escape.InitialDelay = 0.4f;
-            escape.TelegraphSeconds = 0.5f;
-            EditorUtility.SetDirty(escape);
-
             CreateExtraItems();
-        }
-
-        private static List<Wave> ArenaWaves(int tier)
-        {
-            var chaser = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Chaser.asset");
-            var shooter = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Shooter.asset");
-            var charger = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Charger.asset");
-            switch (tier)
-            {
-                case 1:
-                    return new List<Wave> { MakeWave(0.6f, (chaser, 4)) };
-                case 2:
-                    return new List<Wave> { MakeWave(0.6f, (chaser, 3), (shooter, 2)) };
-                default:
-                    return new List<Wave> { MakeWave(0.6f, (charger, 2), (shooter, 2), (chaser, 2)) };
-            }
-        }
-
-        private static List<Wave> ChallengeWaves()
-        {
-            var chaser = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Chaser.asset");
-            var shooter = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Shooter.asset");
-            var charger = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Charger.asset");
-            var turret = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Turret.asset");
-            return new List<Wave>
-            {
-                MakeWave(0.8f, (chaser, 5)),
-                MakeWave(1.2f, (shooter, 3), (charger, 2)),
-                MakeWave(1.4f, (turret, 2), (charger, 2), (shooter, 2), (chaser, 3))
-            };
         }
 
         private static Wave MakeWave(float delay, params (EnemyDefinitionSO def, int count)[] entries)
@@ -403,7 +329,8 @@ namespace Elevator.EditorTools
                         AddLocalizedLabel(room.transform, spec.EndBossLabel, spec.EndBossKey, c + new Vector2(0f, 4f));
                         boss = SpawnBoss(scene, room.transform, c, spec.EndBossDef, f);
                         endBoss = boss;
-                        EndBossSeal seal = BuildSeal(room.transform, c, f);
+                        // One lamp per mini-boss on this floor; the seal opens when all are lit.
+                        EndBossSeal seal = BuildSeal(room.transform, c, map.Rooms.FindAll(m => m.Kind == MapRoomKind.MiniBoss).Count, f);
                         Set(room, "seal", seal);
                         reveal.Add(BuildProgressionPickup(room.transform, c + new Vector2(0f, 2.6f), spec.RepairItemId, f));
                         break;
@@ -793,7 +720,7 @@ namespace Elevator.EditorTools
             return holder;
         }
 
-        private static EndBossSeal BuildSeal(Transform room, Vector2 c, FloorAssets f)
+        private static EndBossSeal BuildSeal(Transform room, Vector2 c, int lampCount, FloorAssets f)
         {
             var go = new GameObject("EndBossSeal");
             go.transform.SetParent(room, false);
@@ -813,12 +740,15 @@ namespace Elevator.EditorTools
             coreSr.color = new Color(0.25f, 0.03f, 0.05f, 0.85f);
             coreSr.sortingOrder = -59;
 
-            var lamps = new SpriteRenderer[2];
-            for (int i = 0; i < 2; i++)
+            lampCount = Mathf.Max(1, lampCount);
+            var lamps = new SpriteRenderer[lampCount];
+            for (int i = 0; i < lampCount; i++)
             {
                 var lamp = new GameObject($"Lamp_{i}");
                 lamp.transform.SetParent(go.transform, false);
-                lamp.transform.localPosition = new Vector3(i == 0 ? -2.6f : 2.6f, 0f, 0f);
+                // Spread along the seal's width; a single lamp sits on top.
+                float x = lampCount == 1 ? 0f : Mathf.Lerp(-2.6f, 2.6f, i / (float)(lampCount - 1));
+                lamp.transform.localPosition = new Vector3(x, lampCount == 1 ? 2.2f : 0f, 0f);
                 lamp.transform.localScale = Vector3.one * 0.7f;
                 var sr = lamp.AddComponent<SpriteRenderer>();
                 sr.sprite = GetCircleSprite();

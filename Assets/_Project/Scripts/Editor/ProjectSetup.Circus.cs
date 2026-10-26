@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Elevator.Combat;
 using Elevator.Core.Events;
 using Elevator.Enemies;
@@ -122,6 +123,63 @@ namespace Elevator.EditorTools
             EditorUtility.SetDirty(amor);
             Define("Enemy_EndBoss_Circus", "endboss_circus", baseSprite, Color.white, 3.6f, 0.45f,
                    hp: 1500f, speed: 1.8f, accel: 16f, resist: 1f, contact: 22f, knock: 14f, amor, shot, shotData);
+
+            // Room stream tables (console rooms) and the escape rush, by tier.
+            var blingoDef = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset");
+            var screwDef = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Screwball.asset");
+            var bigshotDef = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset");
+            DefineTable("SpawnTable_F1_Room1", 4, new Vector2(1.6f, 2.6f), (blingoDef, 2f), (bigshotDef, 1f));
+            DefineTable("SpawnTable_F1_Room2", 4, new Vector2(1.8f, 2.8f), (bigshotDef, 2f), (blingoDef, 1.5f));
+            DefineTable("SpawnTable_F1_Room3", 5, new Vector2(1.6f, 2.6f), (blingoDef, 2f), (bigshotDef, 1.5f), (screwDef, 0.6f));
+            DefineTable("SpawnTable_F1_Escape", 5, new Vector2(0.8f, 1.4f), (blingoDef, 3f), (bigshotDef, 1f));
+            var escape = Load<SpawnTableSO>(DataEnemies + "/SpawnTable_F1_Escape.asset");
+            escape.InitialDelay = 0.4f;
+            escape.TelegraphSeconds = 0.5f;
+            EditorUtility.SetDirty(escape);
+
+            // The first-generation roster is retired: remove its assets so nothing can pick them up.
+            foreach (string old in new[] { "Enemy_Chaser", "Enemy_Shooter", "Enemy_Charger", "Enemy_Turret",
+                                           "Enemy_MiniBoss_F1", "Enemy_MiniBoss_F1B", "Enemy_MiniBoss_Shatter", "Enemy_EndBoss_F1",
+                                           "SpawnTable_Floor01", "SpawnTable_F2_Room1", "SpawnTable_F2_Room2", "SpawnTable_F2_Room3",
+                                           "SpawnTable_F2_Escape", "Threat_chaser", "Threat_shooter", "Threat_charger", "Threat_turret",
+                                           "Threat_miniboss_f1", "Threat_miniboss_shatter", "Threat_endboss_f1" })
+            {
+                AssetDatabase.DeleteAsset($"{DataEnemies}/{old}.asset");
+                AssetDatabase.DeleteAsset($"{DataCompendium}/{old}.asset");
+            }
+        }
+
+        private static List<Wave> CircusArenaWaves(int tier)
+        {
+            var blingo = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset");
+            var screw = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Screwball.asset");
+            var bigshot = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset");
+            switch (tier)
+            {
+                case 1:
+                    return new List<Wave> { MakeWave(0.6f, (blingo, 2), (bigshot, 1)) };
+                case 2:
+                    return new List<Wave> { MakeWave(0.6f, (blingo, 2), (bigshot, 2), (screw, 1)) };
+                default:
+                    return new List<Wave>
+                    {
+                        MakeWave(0.6f, (screw, 2), (bigshot, 2)),
+                        MakeWave(1f, (blingo, 3), (bigshot, 1))
+                    };
+            }
+        }
+
+        private static List<Wave> CircusChallengeWaves()
+        {
+            var blingo = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset");
+            var screw = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Screwball.asset");
+            var bigshot = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset");
+            return new List<Wave>
+            {
+                MakeWave(0.8f, (blingo, 5)),
+                MakeWave(1.2f, (bigshot, 3), (screw, 2)),
+                MakeWave(1.4f, (screw, 2), (bigshot, 3), (blingo, 4))
+            };
         }
     }
 }

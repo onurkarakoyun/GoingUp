@@ -31,6 +31,13 @@ namespace Elevator.Core.Save
         public static int LastFloor => PlayerPrefs.GetInt(FloorKey, 0);
         public static TripOutcome PendingOutcome => (TripOutcome)PlayerPrefs.GetInt(OutcomeKey, 0);
 
+        /// <summary>Forget deaths, escapes, hub visits and the last trip (progress reset).</summary>
+        public static void ResetAll()
+        {
+            foreach (string k in new[] { DeathsKey, EscapesKey, VisitsKey, OutcomeKey, FloorKey }) PlayerPrefs.DeleteKey(k);
+            PlayerPrefs.Save();
+        }
+
         public static void RecordDeath(int floor) => Record(TripOutcome.Died, DeathsKey, floor);
         public static void RecordEscape(int floor) => Record(TripOutcome.Escaped, EscapesKey, floor);
 

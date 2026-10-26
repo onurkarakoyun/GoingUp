@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SpawnTable_Tutorial
   m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.SpawnTableSO
   Entries:
-  - Enemy: {fileID: 11400000, guid: efdd5198459888b4fa54b979a34702ab, type: 2}
+  - Enemy: {fileID: 11400000, guid: 89d7816d13cc22d4fb2774ef5c0d4233, type: 2}
     Weight: 1
   MaxAlive: 2
   InitialDelay: 0.8
