@@ -13,7 +13,8 @@ using Object = UnityEngine.Object;
 namespace Elevator.EditorTools
 {
     /// <summary>
-    /// Cut-out rig of the elevator operator, built from Art/AI/Operator (T-pose parts + Operator_Rig.json),
+    /// Cut-out rig of the elevator operator, built from Art/AI/Operator (parts + Operator_Rig.json; body from
+    /// a T-pose drawing so raised arms uncover a full torso, arms from a matching arms-down drawing),
     /// with its Animator clips (Idle, Talk, Wave, Pull). Part names: L/R are screen left/right.
     /// </summary>
     public static partial class ProjectSetup
@@ -26,7 +27,7 @@ namespace Elevator.EditorTools
         [Serializable] private sealed class RigFile { public float pixelsPerUnit; public int[] feet; public RigPart[] parts; }
 
         // Rest pose (T-pose -> arms down) and bone paths under the rig root.
-        private const float ArmDown = 84f, ForearmDown = 4f;
+        private const float ArmDown = 0f, ForearmDown = 0f; // parts are drawn arms-down
         private static readonly string[] OperatorBones =
         {
             "Legs", "Legs/Torso", "Legs/Torso/Head",
@@ -144,7 +145,7 @@ namespace Elevator.EditorTools
                 z["Legs/Torso/Head"] = fast * 2.5f - s * 1.5f;
                 // Screen-left hand gestures outward and back; the other arm shifts a little.
                 z["Legs/Torso/UpperArmL"] = ArmDown - 12f - s * 6f;
-                z["Legs/Torso/UpperArmL/ForearmL"] = -20f - fast * 10f;
+                z["Legs/Torso/UpperArmL/ForearmL"] = -24f - fast * 10f;
                 z["Legs/Torso/UpperArmR"] = -ArmDown + 6f + s * 3f;
                 z["Legs/Torso/UpperArmR/ForearmR"] = -ForearmDown;
             });
@@ -157,8 +158,8 @@ namespace Elevator.EditorTools
                 z["Legs/Torso/Head"] = -5f * up;
                 z["Legs/Torso/UpperArmL"] = ArmDown;
                 z["Legs/Torso/UpperArmL/ForearmL"] = ForearmDown;
-                z["Legs/Torso/UpperArmR"] = Mathf.Lerp(-ArmDown, 62f, up);
-                z["Legs/Torso/UpperArmR/ForearmR"] = Mathf.Lerp(-ForearmDown, 45f, up) + wag * 22f;
+                z["Legs/Torso/UpperArmR"] = Mathf.Lerp(-ArmDown, 146f, up);
+                z["Legs/Torso/UpperArmR/ForearmR"] = Mathf.Lerp(-ForearmDown, 49f, up) + wag * 22f;
             });
 
             // Reaches right for the lever, yanks it down, settles.
@@ -167,15 +168,15 @@ namespace Elevator.EditorTools
                 float reach = Ease01(t / 0.25f);
                 float yank = Ease01((t - 0.3f) / 0.2f);
                 float back = Ease01((t - 0.75f) / 0.35f);
-                float arm = Mathf.Lerp(-ArmDown, -38f, reach);
-                arm = Mathf.Lerp(arm, -68f, yank);
+                float arm = Mathf.Lerp(-ArmDown, 12f, reach);
+                arm = Mathf.Lerp(arm, 22f, yank);
                 arm = Mathf.Lerp(arm, -ArmDown, back);
                 z["Legs/Torso"] = Mathf.Lerp(0f, -4f, reach) * (1f - back) - 2f * yank * (1f - back);
                 z["Legs/Torso/Head"] = 3f * yank * (1f - back);
                 z["Legs/Torso/UpperArmL"] = ArmDown - 4f * reach * (1f - back);
                 z["Legs/Torso/UpperArmL/ForearmL"] = ForearmDown;
                 z["Legs/Torso/UpperArmR"] = arm;
-                z["Legs/Torso/UpperArmR/ForearmR"] = Mathf.Lerp(-ForearmDown, 12f, reach * (1f - back));
+                z["Legs/Torso/UpperArmR/ForearmR"] = Mathf.Lerp(-ForearmDown, 10f, reach * (1f - back));
             });
 
             string path = OperatorAnimDir + "/Operator.controller";

@@ -2105,10 +2105,10 @@ namespace Elevator.EditorTools
             // Operator's control lever, beside him (he pulls it on PLAY / CONTINUE).
             var leverPivot = new GameObject("Operator_Arm_Lever");
             leverPivot.transform.SetParent(cabin, false);
-            leverPivot.transform.localPosition = opFeet + new Vector2(0.5f, 0.05f);
-            CabinQuad("Lever_Base", cabin, opFeet + new Vector2(0.5f, -0.02f), new Vector2(0.32f, 0.16f), new Color(0.3f, 0.25f, 0.2f), -75);
-            CabinQuad("Lever_Stick", leverPivot.transform, new Vector2(0f, 0.5f), new Vector2(0.06f, 1f), new Color(0.45f, 0.42f, 0.4f), -74);
-            CabinQuad("Lever_Knob", leverPivot.transform, new Vector2(0f, 1f), new Vector2(0.17f, 0.17f), new Color(0.6f, 0.15f, 0.12f), -73, circle);
+            leverPivot.transform.localPosition = opFeet + new Vector2(0.82f, 0.05f);
+            CabinQuad("Lever_Base", cabin, opFeet + new Vector2(0.82f, -0.02f), new Vector2(0.32f, 0.16f), new Color(0.3f, 0.25f, 0.2f), -75);
+            CabinQuad("Lever_Stick", leverPivot.transform, new Vector2(0f, 0.68f), new Vector2(0.06f, 1.36f), new Color(0.45f, 0.42f, 0.4f), -74);
+            CabinQuad("Lever_Knob", leverPivot.transform, new Vector2(0f, 1.36f), new Vector2(0.17f, 0.17f), new Color(0.6f, 0.15f, 0.12f), -73, circle);
 
             // ---------------- grate doors (in front of the cabin, masked to the opening)
             Transform Door(string name, float x)
