@@ -2585,3 +2585,8 @@ MonoBehaviour:
     En: "NEXT  \xB7  SPACE"
     DefaultTr: "DEVAM  \xB7  BO\u015ELUK"
     DefaultEn: "NEXT  \xB7  SPACE"
+  - Key: ui.slots.delete
+    Tr: "S\u0130L"
+    En: DELETE
+    DefaultTr: "S\u0130L"
+    DefaultEn: DELETE

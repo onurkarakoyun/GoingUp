@@ -572,7 +572,8 @@ namespace Elevator.EditorTools
             wall.transform.SetParent(go.transform, false);
             var wallSr = wall.AddComponent<SpriteRenderer>();
             wallSr.sprite = LoadSprite("Assets/Sprites/dungeon_wall.png");
-            wallSr.color = new Color(1f, 0.93f, 0.85f);
+            // Darkened to sit in the painted room walls: a slightly odd patch is the hint.
+            wallSr.color = new Color(0.52f, 0.4f, 0.32f);
             wallSr.sortingOrder = -40;
             FitSprite(wallSr, size.x, size.y);
 

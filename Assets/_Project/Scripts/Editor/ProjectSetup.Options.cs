@@ -249,7 +249,7 @@ namespace Elevator.EditorTools
                 details.alignment = TextAlignmentOptions.TopLeft;
                 details.textWrappingMode = TextWrappingModes.Normal;
                 details.raycastTarget = false;
-                Anchor(details.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(cw - 50f, ch - 190f));
+                Anchor(details.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(cw - 50f, ch - 240f));
                 details.gameObject.AddComponent<ContentSizeFitter>().enabled = false; // keep its size: no autosize pass
 
                 var empty = new GameObject("Empty", typeof(RectTransform));
@@ -259,7 +259,14 @@ namespace Elevator.EditorTools
                 Stretch(emptyText.rectTransform, 20f);
                 emptyText.raycastTarget = false;
 
-                cards[i] = new SaveSlotPanel.SlotCard { Button = button, FilledRoot = filled, EmptyRoot = empty, Details = details, Root = crt };
+                Button del = CreateUiButton(cardGo.transform, "Delete", "DELETE", uiSprite, new Color(0.38f, 0.1f, 0.08f));
+                Anchor((RectTransform)del.transform, new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(150f, 40f));
+                TextMeshProUGUI delLabel = del.GetComponentInChildren<TextMeshProUGUI>();
+                delLabel.fontSize = 20f;
+                delLabel.color = new Color(1f, 0.8f, 0.7f);
+                Localize(delLabel, "ui.slots.delete");
+
+                cards[i] = new SaveSlotPanel.SlotCard { Button = button, FilledRoot = filled, EmptyRoot = empty, Details = details, Root = crt, DeleteButton = del };
             }
             TextMeshProUGUI note = LocText(p, "Note", "ui.slots.note", "Progress saves automatically whenever you return to the elevator.", 20f, new Color(0.6f, 0.56f, 0.5f));
             FontSetup.UseBody(note);
@@ -306,6 +313,7 @@ namespace Elevator.EditorTools
                 e.FindPropertyRelative("EmptyRoot").objectReferenceValue = cards[i].EmptyRoot;
                 e.FindPropertyRelative("Details").objectReferenceValue = cards[i].Details;
                 e.FindPropertyRelative("Root").objectReferenceValue = cards[i].Root;
+                e.FindPropertyRelative("DeleteButton").objectReferenceValue = cards[i].DeleteButton;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             Set(panel, "backButton", back);

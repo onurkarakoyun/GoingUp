@@ -2178,11 +2178,6 @@ namespace Elevator.EditorTools
                 var go = new GameObject(name, typeof(RectTransform));
                 go.transform.SetParent(panel, false);
                 Anchor((RectTransform)go.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(430f, 104f));
-                // Soft amber glow behind the plaque (flickers on hover): a sibling drawn first.
-                Image glow = CreateImage(panel, name + "_Glow", GetSoftDiscSprite(), new Color(1f, 0.7f, 0.35f, 0f), false);
-                Anchor(glow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y + 30f), new Vector2(560f, 170f));
-                glow.raycastTarget = false;
-                go.transform.SetAsLastSibling();
                 var plate = go.AddComponent<Image>();
                 if (buttonPlate != null)
                 {
@@ -2212,7 +2207,6 @@ namespace Elevator.EditorTools
 
                 var view = go.AddComponent<MenuButtonView>();
                 Set(view, "plate", plate);
-                Set(view, "lampGlow", glow);
                 Set(view, "label", label);
                 AudioSetup.SetCue(view, "hoverSound", SoundId.UiHover);
                 AudioSetup.SetCue(view, "pressSound", SoundId.UiClick);

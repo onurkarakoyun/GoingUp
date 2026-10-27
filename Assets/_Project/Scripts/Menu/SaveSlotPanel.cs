@@ -24,6 +24,7 @@ namespace Elevator.Menu
             public GameObject EmptyRoot;
             public TMP_Text Details;
             public RectTransform Root;
+            public Button DeleteButton;
         }
 
         [SerializeField] private RectTransform plate;
@@ -45,6 +46,7 @@ namespace Elevator.Menu
         private CanvasGroup _group;
         private int _pending = -1;
         private bool _confirmWipe;
+        private bool _deleteOnly; // popup opened from the card's delete button
 
         /// <summary>slot, isNewGame. The panel is already closing.</summary>
         public event Action<int, bool> SlotChosen;
@@ -59,6 +61,7 @@ namespace Elevator.Menu
             {
                 int slot = i;
                 if (cards[i]?.Button != null) cards[i].Button.onClick.AddListener(() => OnCard(slot));
+                if (cards[i]?.DeleteButton != null) cards[i].DeleteButton.onClick.AddListener(() => OnDelete(slot));
             }
             if (backButton != null) backButton.onClick.AddListener(() => { clickSound.Play(); BackRequested?.Invoke(); });
             if (continueButton != null) continueButton.onClick.AddListener(OnContinue);
@@ -115,6 +118,7 @@ namespace Elevator.Menu
                 if (c.FilledRoot != null) c.FilledRoot.SetActive(info.Exists);
                 if (c.EmptyRoot != null) c.EmptyRoot.SetActive(!info.Exists);
                 if (c.Details != null && info.Exists) c.Details.text = Describe(info);
+                if (c.DeleteButton != null) c.DeleteButton.gameObject.SetActive(info.Exists);
             }
         }
 
@@ -141,6 +145,17 @@ namespace Elevator.Menu
             }
             _pending = slot;
             _confirmWipe = false;
+            _deleteOnly = false;
+            ShowPopup(true);
+        }
+
+        private void OnDelete(int slot)
+        {
+            clickSound.Play();
+            if (!SaveSlots.Exists(slot)) return;
+            _pending = slot;
+            _confirmWipe = true;
+            _deleteOnly = true;
             ShowPopup(true);
         }
 
@@ -149,7 +164,8 @@ namespace Elevator.Menu
             clickSound.Play();
             if (_confirmWipe)
             {
-                // "Keep it" on the wipe confirmation: back to the first question.
+                // "Keep it": back to the first question (or just close when only deleting).
+                if (_deleteOnly) { ShowPopup(false); return; }
                 _confirmWipe = false;
                 FillPopup();
                 return;
@@ -167,6 +183,12 @@ namespace Elevator.Menu
                 return;
             }
             SaveSlots.Delete(_pending);
+            if (_deleteOnly)
+            {
+                ShowPopup(false);
+                Refresh();
+                return;
+            }
             Choose(_pending, true);
         }
 
@@ -186,7 +208,11 @@ namespace Elevator.Menu
             popup.interactable = popup.blocksRaycasts = on;
             if (instant) popup.alpha = on ? 1f : 0f;
             else DOTween.To(() => popup.alpha, a => popup.alpha = a, on ? 1f : 0f, 0.15f).SetUpdate(true).SetTarget(popup).SetLink(gameObject);
-            foreach (SlotCard c in cards) if (c?.Button != null) c.Button.interactable = !on;
+            foreach (SlotCard c in cards)
+            {
+                if (c?.Button != null) c.Button.interactable = !on;
+                if (c?.DeleteButton != null) c.DeleteButton.interactable = !on;
+            }
             if (backButton != null) backButton.interactable = !on;
         }
 

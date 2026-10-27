@@ -100,6 +100,7 @@ namespace Elevator.EditorTools
             ("ui.slots.wipe.body", "Bu yuvadaki her şey silinecek: hurda, yükseltmeler, geçmiş. Emin misin?", "Everything in this slot will be lost: scrap, upgrades, history. Sure?"),
             ("ui.slots.wipe.no", "VAZGEÇ", "KEEP IT"),
             ("ui.slots.wipe.yes", "EVET, SİL", "YES, WIPE IT"),
+            ("ui.slots.delete", "SİL", "DELETE"),
             ("ui.cutscene.hint", "Boşluk: ileri   ·   Esc basılı tut: geç", "Space: next   ·   hold Esc: skip"),
             ("cutscene.intro.1", "Şehrin üstünde yükselen eski bir otel var. İçeri girenlerin hiçbiri geri dönmedi.", "An old hotel towers over the city. No one who went in ever came back."),
             ("cutscene.intro.2", "Ama kayıp birini arıyordun. Ve bütün izler bu kapıda bitiyordu.", "But you were looking for someone. And every trail ended at this door."),

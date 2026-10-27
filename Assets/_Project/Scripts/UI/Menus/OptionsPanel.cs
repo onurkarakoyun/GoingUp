@@ -88,6 +88,17 @@ namespace Elevator.UI
             if (musicSlider != null) musicSlider.onValueChanged.AddListener(v => GameSettings.MusicVolume = v);
             if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(v => GameSettings.SfxVolume = v);
             foreach (RebindRow r in rebindRows) if (r != null) r.Init(input, clickSound);
+            if (input != null) input.BindingsChanged += RefreshRows; // a swap moves another row's key too
+        }
+
+        private void OnDestroy()
+        {
+            if (input != null) input.BindingsChanged -= RefreshRows;
+        }
+
+        private void RefreshRows()
+        {
+            foreach (RebindRow r in rebindRows) if (r != null) r.Refresh();
         }
 
         private void Bind(Button b, Action action)

@@ -67,6 +67,7 @@ namespace Elevator.UI
             Listening = true;
             keyLabel.text = Loc.Get("ui.controls.press", "Press a key...");
             bool wasEnabled = a.enabled;
+            string oldPath = a.bindings[index].effectivePath;
             a.Disable();
             _op = a.PerformInteractiveRebinding(index)
                 .WithControlsExcluding("<Mouse>/position")
@@ -74,9 +75,32 @@ namespace Elevator.UI
                 .WithControlsExcluding("<Gamepad>")
                 .WithCancelingThrough("<Keyboard>/escape")
                 .OnMatchWaitForAnother(0.08f)
-                .OnComplete(op => Finish(a, wasEnabled, true))
+                .OnComplete(op => { SwapConflicts(a, index, oldPath); Finish(a, wasEnabled, true); })
                 .OnCancel(op => Finish(a, wasEnabled, false))
                 .Start();
+        }
+
+        /// <summary>
+        /// The new key was already used by another action: that action takes this one's old key,
+        /// so two controls never share a key by accident (Interact + Utility share E on purpose
+        /// by default, and keep doing so until one of them is rebound).
+        /// </summary>
+        private static void SwapConflicts(InputAction changed, int index, string oldPath)
+        {
+            string newPath = changed.bindings[index].effectivePath;
+            if (string.IsNullOrEmpty(newPath) || newPath == oldPath || changed.actionMap == null) return;
+            foreach (InputAction other in changed.actionMap.actions)
+            {
+                for (int i = 0; i < other.bindings.Count; i++)
+                {
+                    if (other == changed && i == index) continue;
+                    if (other.bindings[i].isComposite || other.bindings[i].effectivePath != newPath) continue;
+                    bool en = other.enabled;
+                    if (en) other.Disable();
+                    other.ApplyBindingOverride(i, oldPath);
+                    if (en) other.Enable();
+                }
+            }
         }
 
         private void Finish(InputAction a, bool wasEnabled, bool changed)

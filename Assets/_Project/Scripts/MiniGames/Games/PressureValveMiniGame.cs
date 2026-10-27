@@ -21,6 +21,9 @@ namespace Elevator.MiniGames
         [SerializeField] private float startZoneWidth = 0.5f;
         [SerializeField] private float zoneShrink = 0.1f;
         [SerializeField] private int requiredHits = 4;
+        [Tooltip("Speed-up per banked hit; a miss gives the speed back with the progress.")]
+        [SerializeField] private float speedUpPerHit = 1.12f;
+        [SerializeField] private float maxSpeedScale = 1.4f;
         [SerializeField] private Color pipOff = new Color(0.25f, 0.25f, 0.25f);
         [SerializeField] private Color pipOn = new Color(0.3f, 1f, 0.4f);
 
@@ -67,18 +70,22 @@ namespace Elevator.MiniGames
                     return;
                 }
                 _zoneWidth = Mathf.Max(0.2f, _zoneWidth - zoneShrink);
-                _speed *= 1.15f;
+                UpdateSpeed();
                 PlaceZone();
             }
             else
             {
-                _hits = Mathf.Max(0, _hits - 1); // a miss costs one hit of progress
+                _hits = Mathf.Max(0, _hits - 1); // a miss costs one hit of progress...
                 _zoneWidth = Mathf.Min(startZoneWidth, _zoneWidth + zoneShrink);
+                UpdateSpeed(); // ...and the needle slows back down with it, so it never runs away
                 PlaceZone();
                 RefreshPips();
                 Mistake();
             }
         }
+
+        // Speed follows the banked hits (capped), not the number of tries.
+        private void UpdateSpeed() => _speed = needleSpeed * Mathf.Min(maxSpeedScale, Mathf.Pow(speedUpPerHit, _hits));
 
         private void PlaceZone()
         {
