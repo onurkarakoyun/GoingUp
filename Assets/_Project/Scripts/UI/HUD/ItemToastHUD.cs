@@ -119,6 +119,7 @@ namespace Elevator.UI
             if (description != null) description.text = e.Description;
 
             var rt = (RectTransform)transform;
+            FitToText(rt);
             Vector2 home = _home;
             _group.DOKill();
             rt.anchoredPosition = home + new Vector2(0f, -30f);
@@ -130,5 +131,26 @@ namespace Elevator.UI
                 .SetTarget(_group).SetLink(gameObject)
                 .OnComplete(ShowNext);
         }
+
+        // Grow the card (upward) so long descriptions never spill out.
+        private void FitToText(RectTransform card)
+        {
+            if (description == null) return;
+            if (_baseHeight <= 0f) { _baseHeight = card.sizeDelta.y; _descBaseHeight = description.rectTransform.sizeDelta.y; }
+            if (description.enableAutoSizing)
+            {
+                // The card grows instead; keep the text at its designed size.
+                description.enableAutoSizing = false;
+                description.fontSize = description.fontSizeMax;
+                description.overflowMode = TMPro.TextOverflowModes.Overflow;
+            }
+            RectTransform d = description.rectTransform;
+            float need = description.GetPreferredValues(description.text, d.rect.width, 0f).y;
+            float extra = Mathf.Max(0f, need + 8f - _descBaseHeight);
+            d.sizeDelta = new Vector2(d.sizeDelta.x, _descBaseHeight + extra);
+            card.sizeDelta = new Vector2(card.sizeDelta.x, _baseHeight + extra);
+        }
+
+        private float _baseHeight, _descBaseHeight;
     }
 }

@@ -21,7 +21,10 @@ namespace Elevator.Items
     {
         public const int Count = 4;
 
-        public static string DisplayName(StatType stat)
+        /// <summary>Stat name in the current language.</summary>
+        public static string DisplayName(StatType stat) => Elevator.Core.Localization.Loc.Get("stat." + stat, EnglishName(stat));
+
+        private static string EnglishName(StatType stat)
         {
             switch (stat)
             {

@@ -25,12 +25,19 @@ namespace Elevator.UI
         {
             if (statsChanged != null) statsChanged.Raised += Render;
             if (playerHealth != null) playerHealth.Raised += OnHealth;
+            Loc.LanguageChanged += OnLanguage;
+        }
+
+        private void OnLanguage()
+        {
+            if (_last != null) Render(_last);
         }
 
         private void OnDisable()
         {
             if (statsChanged != null) statsChanged.Raised -= Render;
             if (playerHealth != null) playerHealth.Raised -= OnHealth;
+            Loc.LanguageChanged -= OnLanguage;
         }
 
         private void OnHealth(HealthChangedArgs args)

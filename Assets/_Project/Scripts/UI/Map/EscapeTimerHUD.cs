@@ -30,11 +30,18 @@ namespace Elevator.UI
         private void OnEnable()
         {
             if (timeLeft != null) timeLeft.Raised += OnTime;
+            Loc.LanguageChanged += RefreshTitle;
+        }
+
+        private void RefreshTitle()
+        {
+            if (titleText != null) titleText.text = Loc.Get("ui.escape.title", "GET TO THE ELEVATOR!");
         }
 
         private void OnDisable()
         {
             if (timeLeft != null) timeLeft.Raised -= OnTime;
+            Loc.LanguageChanged -= RefreshTitle;
         }
 
         private void OnTime(float seconds)

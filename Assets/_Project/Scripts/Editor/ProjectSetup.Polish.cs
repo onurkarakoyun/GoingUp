@@ -418,11 +418,11 @@ namespace Elevator.EditorTools
 
             // Floor clock (top-right)
             Image clock = CreateImage(hud.transform, "FloorTimer", uiSprite, panelColor, false);
-            Anchor(clock.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(230f, 92f));
+            Anchor(clock.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(250f, 104f));
             TextMeshProUGUI clockTitle = LocText(clock.transform, "Title", "ui.timer", "TIME", 22f, amber);
-            Anchor(clockTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(220f, 28f));
+            Anchor(clockTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(210f, 28f));
             TextMeshProUGUI clockTime = CreateUiText(clock.transform, "Time", "00:00", 44f, new Color(0.95f, 0.9f, 0.82f));
-            Anchor(clockTime.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(220f, 52f));
+            Anchor(clockTime.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(210f, 54f));
             var timer = clock.gameObject.AddComponent<FloorTimerHUD>();
             Set(timer, "timeText", clockTime);
             Set(timer, "playerDied", a.PlayerDied);

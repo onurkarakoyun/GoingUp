@@ -23,6 +23,10 @@ namespace Elevator.UI
         [SerializeField] private SoundCue doorSlam;
         [Tooltip("Colours darker than this close the doors instead of fading.")]
         [SerializeField, Range(0f, 1f)] private float doorMaxBrightness = 0.25f;
+        [Tooltip("Door timings (the flow's fade duration is too quick for heavy doors).")]
+        [SerializeField, Min(0.1f)] private float doorCloseSeconds = 1f;
+        [SerializeField, Min(0f)] private float doorHoldSeconds = 0.25f;
+        [SerializeField, Min(0.1f)] private float doorOpenSeconds = 1.1f;
 
         private CanvasGroup _group;
         private Tween _tween;
@@ -57,9 +61,10 @@ namespace Elevator.UI
                 overlay.color = new Color(color.r, color.g, color.b, 0f);
                 _group.alpha = 1f;
                 _tween = DOTween.Sequence()
-                    .Append(DOTween.To(() => DoorAmount, SetDoors, 1f, duration * 0.85f).SetEase(Ease.InCubic))
+                    .Append(DOTween.To(() => DoorAmount, SetDoors, 1f, Mathf.Max(duration, doorCloseSeconds)).SetEase(Ease.InQuad))
                     .AppendCallback(() => doorSlam.Play())
-                    .Append(DOTween.To(() => overlay.color.a, a => overlay.color = new Color(color.r, color.g, color.b, a), 1f, duration * 0.15f))
+                    .Append(DOTween.To(() => overlay.color.a, a => overlay.color = new Color(color.r, color.g, color.b, a), 1f, 0.1f))
+                    .AppendInterval(doorHoldSeconds)
                     .SetUpdate(true).SetLink(gameObject);
                 return _tween.AwaitCompletion();
             }
@@ -77,8 +82,9 @@ namespace Elevator.UI
                 _doorsClosed = false;
                 Color c = overlay.color;
                 _tween = DOTween.Sequence()
-                    .Append(DOTween.To(() => overlay.color.a, a => overlay.color = new Color(c.r, c.g, c.b, a), 0f, duration * 0.2f))
-                    .Append(DOTween.To(() => DoorAmount, SetDoors, 0f, duration).SetEase(Ease.OutCubic))
+                    .AppendInterval(doorHoldSeconds)
+                    .Append(DOTween.To(() => overlay.color.a, a => overlay.color = new Color(c.r, c.g, c.b, a), 0f, 0.1f))
+                    .Append(DOTween.To(() => DoorAmount, SetDoors, 0f, Mathf.Max(duration, doorOpenSeconds)).SetEase(Ease.InOutSine))
                     .AppendCallback(() => _group.alpha = 0f)
                     .SetUpdate(true).SetLink(gameObject);
                 return _tween.AwaitCompletion();

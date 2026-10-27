@@ -1972,3 +1972,166 @@ MonoBehaviour:
     En: BACKSTAGE
     DefaultTr: "KUL\u0130SLER"
     DefaultEn: BACKSTAGE
+  - Key: ui.reward.title
+    Tr: "ASANS\xD6R SANA YEN\u0130 B\u0130R YETENEK SUNUYOR"
+    En: THE ELEVATOR OFFERS A NEW SKILL
+    DefaultTr: "ASANS\xD6R SANA YEN\u0130 B\u0130R YETENEK SUNUYOR"
+    DefaultEn: THE ELEVATOR OFFERS A NEW SKILL
+  - Key: ui.reward.subtitle
+    Tr: "Birini se\xE7. Her yetenek kendi tu\u015Funu kullan\u0131r."
+    En: Choose one. Each skill uses its own key slot.
+    DefaultTr: "Birini se\xE7. Her yetenek kendi tu\u015Funu kullan\u0131r."
+    DefaultEn: Choose one. Each skill uses its own key slot.
+  - Key: ui.reward.skip
+    Tr: Mevcut yeteneklerimi koru
+    En: Keep current skills
+    DefaultTr: Mevcut yeteneklerimi koru
+    DefaultEn: Keep current skills
+  - Key: ui.reward.replace
+    Tr: "De\u011Fi\u015Ftir"
+    En: Replace
+    DefaultTr: "De\u011Fi\u015Ftir"
+    DefaultEn: Replace
+  - Key: ui.reward.back
+    Tr: Geri
+    En: Back
+    DefaultTr: Geri
+    DefaultEn: Back
+  - Key: ui.reward.confirm
+    Tr: "[{2}] tu\u015Fundaki {0} yerine {1} gelsin mi?"
+    En: Replace {0} with {1} on [{2}]?
+    DefaultTr: "[{2}] tu\u015Fundaki {0} yerine {1} gelsin mi?"
+    DefaultEn: Replace {0} with {1} on [{2}]?
+  - Key: ui.reward.equipped
+    Tr: "Zaten tak\u0131l\u0131"
+    En: Already equipped
+    DefaultTr: "Zaten tak\u0131l\u0131"
+    DefaultEn: Already equipped
+  - Key: ui.reward.replaces
+    Tr: "Yerine ge\xE7er: {0}"
+    En: 'Replaces: {0}'
+    DefaultTr: "Yerine ge\xE7er: {0}"
+    DefaultEn: 'Replaces: {0}'
+  - Key: ui.reward.empty
+    Tr: "Bo\u015F yuva"
+    En: Empty slot
+    DefaultTr: "Bo\u015F yuva"
+    DefaultEn: Empty slot
+  - Key: skill.Skill_BellLure.name
+    Tr: "Pirin\xE7 \xC7an"
+    En: Brass Bell
+    DefaultTr: "Pirin\xE7 \xC7an"
+    DefaultEn: Brass Bell
+  - Key: skill.Skill_BellLure.desc
+    Tr: "\xD6n\xFCne \xE7alan bir \xE7an f\u0131rlat. D\xFC\u015Fmanlar 3,5 sn boyunca
+      seni de\u011Fil sesi kovalar."
+    En: Toss a ringing bell ahead. Enemies chase the noise instead of you for 3.5s.
+    DefaultTr: "\xD6n\xFCne \xE7alan bir \xE7an f\u0131rlat. D\xFC\u015Fmanlar 3,5
+      sn boyunca seni de\u011Fil sesi kovalar."
+    DefaultEn: Toss a ringing bell ahead. Enemies chase the noise instead of you
+      for 3.5s.
+  - Key: skill.Skill_IceNova.name
+    Tr: "Buz Patlamas\u0131"
+    En: Ice Nova
+    DefaultTr: "Buz Patlamas\u0131"
+    DefaultEn: Ice Nova
+  - Key: skill.Skill_IceNova.desc
+    Tr: "Etraf\u0131nda bir buz patlamas\u0131. \u0130lk vuru\u015F d\xFC\u015Fmanlar\u0131
+      dondurur; donmu\u015F d\xFC\u015Fmana tekrar vurursan a\u011F\u0131r hasarla
+      parampar\xE7a olur."
+    En: Frost burst around you. The first hit freezes enemies solid; hit a frozen
+      enemy again to shatter it for heavy damage.
+    DefaultTr: "Etraf\u0131nda bir buz patlamas\u0131. \u0130lk vuru\u015F d\xFC\u015Fmanlar\u0131
+      dondurur; donmu\u015F d\xFC\u015Fmana tekrar vurursan a\u011F\u0131r hasarla
+      parampar\xE7a olur."
+    DefaultEn: Frost burst around you. The first hit freezes enemies solid; hit a
+      frozen enemy again to shatter it for heavy damage.
+  - Key: skill.Skill_ReflectShield.name
+    Tr: Ayna Kalkan
+    En: Mirror Shield
+    DefaultTr: Ayna Kalkan
+    DefaultEn: Mirror Shield
+  - Key: skill.Skill_ReflectShield.desc
+    Tr: "2,5 sn boyunca sana ula\u015Fan d\xFC\u015Fman mermileri do\u011Frudan ate\u015F
+      edene geri d\xF6ner."
+    En: For 2.5s, enemy bullets that reach you are sent straight back at their shooters.
+    DefaultTr: "2,5 sn boyunca sana ula\u015Fan d\xFC\u015Fman mermileri do\u011Frudan
+      ate\u015F edene geri d\xF6ner."
+    DefaultEn: For 2.5s, enemy bullets that reach you are sent straight back at their
+      shooters.
+  - Key: skill.Skill_SlowTime.name
+    Tr: Kronometre
+    En: Stopwatch
+    DefaultTr: Kronometre
+    DefaultEn: Stopwatch
+  - Key: skill.Skill_SlowTime.desc
+    Tr: "D\xFCnya 3 sn boyunca a\u011F\u0131r \xE7ekime girer. Sen tam h\u0131zda
+      hareket etmeye devam edersin."
+    En: The world slows to a crawl for 3s. You keep moving at full speed.
+    DefaultTr: "D\xFCnya 3 sn boyunca a\u011F\u0131r \xE7ekime girer. Sen tam h\u0131zda
+      hareket etmeye devam edersin."
+    DefaultEn: The world slows to a crawl for 3s. You keep moving at full speed.
+  - Key: skill.Skill_SnapTrap.name
+    Tr: Kapan
+    En: Snap Trap
+    DefaultTr: Kapan
+    DefaultEn: Snap Trap
+  - Key: skill.Skill_SnapTrap.desc
+    Tr: "Aya\u011F\u0131n\u0131n dibine bir kapan b\u0131rak (en fazla 2). \xDCst\xFCne
+      basan ilk d\xFC\u015Fman yakalan\u0131r: 2,5 sn sersemler ve hasar al\u0131r."
+    En: 'Drop a trap at your feet (up to 2). The first enemy to step on it is caught:
+      stunned for 2.5s and hurt.'
+    DefaultTr: "Aya\u011F\u0131n\u0131n dibine bir kapan b\u0131rak (en fazla 2).
+      \xDCst\xFCne basan ilk d\xFC\u015Fman yakalan\u0131r: 2,5 sn sersemler ve hasar
+      al\u0131r."
+    DefaultEn: 'Drop a trap at your feet (up to 2). The first enemy to step on it
+      is caught: stunned for 2.5s and hurt.'
+  - Key: item.golden_ticket.name
+    Tr: "Alt\u0131n Bilet"
+    En: Golden Ticket
+    DefaultTr: "Alt\u0131n Bilet"
+    DefaultEn: Golden Ticket
+  - Key: item.golden_ticket.desc
+    Tr: "D\xFC\u015Fmanlar iki kat hurda d\xFC\u015F\xFCr\xFCr."
+    En: Enemies drop double scrap.
+    DefaultTr: "D\xFC\u015Fmanlar iki kat hurda d\xFC\u015F\xFCr\xFCr."
+    DefaultEn: Enemies drop double scrap.
+  - Key: item.jugglers_gloves.name
+    Tr: Hokkabaz Eldivenleri
+    En: Juggler's Gloves
+    DefaultTr: Hokkabaz Eldivenleri
+    DefaultEn: Juggler's Gloves
+  - Key: item.jugglers_gloves.desc
+    Tr: "Menzilli silahlar iki ekstra yan at\u0131\u015F yapar."
+    En: Ranged weapons fire two extra side shots.
+    DefaultTr: "Menzilli silahlar iki ekstra yan at\u0131\u015F yapar."
+    DefaultEn: Ranged weapons fire two extra side shots.
+  - Key: item.vanishing_act.name
+    Tr: "Kaybolma Numaras\u0131"
+    En: Vanishing Act
+    DefaultTr: "Kaybolma Numaras\u0131"
+    DefaultEn: Vanishing Act
+  - Key: item.vanishing_act.desc
+    Tr: "Hasar al\u0131nca 3 sn g\xF6r\xFCnmez olursun ve d\xFC\u015Fmanlar seni
+      kaybeder. 12 sn'de dolar."
+    En: When you get hit, you vanish for 3s and enemies lose track of you. Recharges
+      in 12s.
+    DefaultTr: "Hasar al\u0131nca 3 sn g\xF6r\xFCnmez olursun ve d\xFC\u015Fmanlar
+      seni kaybeder. 12 sn'de dolar."
+    DefaultEn: When you get hit, you vanish for 3s and enemies lose track of you.
+      Recharges in 12s.
+  - Key: threat.practice_dummy.name
+    Tr: Antrenman Mankeni
+    En: Practice Dummy
+    DefaultTr: Antrenman Mankeni
+    DefaultEn: Practice Dummy
+  - Key: threat.tutorial_dummy.name
+    Tr: Saman Manken
+    En: Straw Dummy
+    DefaultTr: Saman Manken
+    DefaultEn: Straw Dummy
+  - Key: threat.tutorial_turret.name
+    Tr: "E\u011Fitim Top\xE7usu"
+    En: Training Gunner
+    DefaultTr: "E\u011Fitim Top\xE7usu"
+    DefaultEn: Training Gunner

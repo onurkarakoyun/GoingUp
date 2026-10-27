@@ -136,6 +136,7 @@ namespace Elevator.EditorTools
                             AddSkinOverlay((RectTransform)t, bar, 2.5f, new Vector2(13f, 14f)); count++;
                         }
                 }
+                count += MakeTextsFlexible(scene);
                 if (count > 0)
                 {
                     EditorSceneManager.MarkSceneDirty(scene);
@@ -170,6 +171,30 @@ namespace Elevator.EditorTools
             img.pixelsPerUnitMultiplier = ppuMultiplier;
             img.raycastTarget = false;
             go.AddComponent<LayoutElement>().ignoreLayout = true;
+        }
+
+        /// <summary>
+        /// Every UI label shrinks to fit its box instead of spilling out (long Turkish words, item
+        /// descriptions, the clock). Max = the designed size, so nothing grows; only overflow shrinks.
+        /// </summary>
+        private static int MakeTextsFlexible(UnityEngine.SceneManagement.Scene scene)
+        {
+            int n = 0;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            foreach (TMPro.TextMeshProUGUI t in root.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))
+            {
+                if (t.enableAutoSizing) continue;
+                // Texts that drive their own box (content size fitters, scroll views) already grow.
+                if (t.GetComponent<ContentSizeFitter>() != null || t.GetComponentInParent<ContentSizeFitter>(true) != null) continue;
+                float size = t.fontSize;
+                t.enableAutoSizing = true;
+                t.fontSizeMax = size;
+                t.fontSizeMin = Mathf.Max(10f, size * 0.5f);
+                if (t.overflowMode == TMPro.TextOverflowModes.Overflow || t.overflowMode == TMPro.TextOverflowModes.Ellipsis)
+                    t.overflowMode = t.font != null && t.font.HasCharacter('\u2026', true, true) ? TMPro.TextOverflowModes.Ellipsis : TMPro.TextOverflowModes.Overflow;
+                n++;
+            }
+            return n;
         }
     }
 }

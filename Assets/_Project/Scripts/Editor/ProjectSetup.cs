@@ -1406,8 +1406,26 @@ namespace Elevator.EditorTools
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = new Color(1f, 0.8f, 0.45f);
-            tmp.rectTransform.sizeDelta = new Vector2(4f, 0.6f);
+            tmp.rectTransform.sizeDelta = new Vector2(Mathf.Max(4f, size.x + 1f), 0.6f);
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMax = 3f;
+            tmp.fontSizeMin = 1.6f;
             tmp.sortingOrder = 5;
+            string key = name switch
+            {
+                "Console_Wires" => "minigame.wire_match.name",
+                "Console_Valve" => "minigame.pressure_valve.name",
+                "Console_Memory" => "minigame.memory_relay.name",
+                "Console_Fuses" => "minigame.fuse_panel.name",
+                "Console_Pipes" => "minigame.pipe_flow.name",
+                "Console_BulletLock" => "minigame.bullet_lock.name",
+                _ => null
+            };
+            if (key != null)
+            {
+                Localize(tmp, key);
+                Set(label.GetComponent<LocalizedText>(), "upperCase", true);
+            }
             return root;
         }
 
@@ -1608,8 +1626,10 @@ namespace Elevator.EditorTools
             dim.color = new Color(0f, 0f, 0f, 0.78f);
 
             TextMeshProUGUI title = CreateUiText(modalGo.transform, "Title", "THE ELEVATOR OFFERS A NEW SKILL", 44f, amber);
+            Localize(title, "ui.reward.title");
             Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(1400f, 70f));
             TextMeshProUGUI subtitle = CreateUiText(modalGo.transform, "Subtitle", "Choose one. Each skill uses its own key slot.", 26f, new Color(0.85f, 0.82f, 0.78f));
+            Localize(subtitle, "ui.reward.subtitle");
             Anchor(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(1400f, 40f));
 
             var cardsRoot = new GameObject("Cards", typeof(RectTransform));
@@ -1625,6 +1645,7 @@ namespace Elevator.EditorTools
             for (int i = 0; i < 3; i++) cards[i] = CreateSkillCard(cardsRoot.transform, i, uiSprite, amber);
 
             Button skip = CreateUiButton(modalGo.transform, "SkipButton", "Keep current skills", uiSprite, new Color(0.25f, 0.22f, 0.2f));
+            Localize(skip.GetComponentInChildren<TextMeshProUGUI>(), "ui.reward.skip");
             Anchor((RectTransform)skip.transform, new Vector2(0.5f, 0f), new Vector2(0f, 228f), new Vector2(380f, 64f));
 
             // Replace confirmation
@@ -1643,8 +1664,10 @@ namespace Elevator.EditorTools
             TextMeshProUGUI confirmText = CreateUiText(box.transform, "Text", "Replace X with Y?", 34f, Color.white);
             Anchor(confirmText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(820f, 140f));
             Button yes = CreateUiButton(box.transform, "ConfirmButton", "Replace", uiSprite, new Color(0.55f, 0.15f, 0.1f));
+            Localize(yes.GetComponentInChildren<TextMeshProUGUI>(), "ui.reward.replace");
             Anchor((RectTransform)yes.transform, new Vector2(0.5f, 0f), new Vector2(-150f, 50f), new Vector2(260f, 64f));
             Button back = CreateUiButton(box.transform, "BackButton", "Back", uiSprite, new Color(0.25f, 0.22f, 0.2f));
+            Localize(back.GetComponentInChildren<TextMeshProUGUI>(), "ui.reward.back");
             Anchor((RectTransform)back.transform, new Vector2(0.5f, 0f), new Vector2(150f, 50f), new Vector2(260f, 64f));
             confirm.SetActive(false);
 
@@ -1700,6 +1723,7 @@ namespace Elevator.EditorTools
             TextMeshProUGUI slot = CreateUiText(go.transform, "Slot", "[Q]", 26f, amber);
             Anchor(slot.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -232f), new Vector2(330f, 36f));
             TextMeshProUGUI desc = CreateUiText(go.transform, "Description", "", 21f, new Color(0.85f, 0.82f, 0.78f));
+            FontSetup.UseBody(desc); // readable body font for the rules text
             FontSetup.UseBody(desc);
             Anchor(desc.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(310f, 120f));
             desc.alignment = TextAlignmentOptions.Top;

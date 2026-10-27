@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using Elevator.Core.Events;
+using Elevator.Core.Localization;
 using Elevator.Core.Timing;
 using Elevator.Input;
 using Elevator.Skills;
@@ -125,7 +126,8 @@ namespace Elevator.UI
             if (current != null && current != skill)
             {
                 _pending = skill;
-                confirmText.text = $"Replace <color=#FF7766>{current.SkillName}</color> with <color=#77FF88>{skill.SkillName}</color> on [{SkillData.KeyLabel(skill.Slot)}]?";
+                confirmText.text = string.Format(Loc.Get("ui.reward.confirm", "Replace {0} with {1} on [{2}]?"),
+                    $"<color=#FF7766>{SkillCardView.Name(current)}</color>", $"<color=#77FF88>{SkillCardView.Name(skill)}</color>", SkillData.KeyLabel(skill.Slot));
                 confirmPanel.SetActive(true);
                 return;
             }
