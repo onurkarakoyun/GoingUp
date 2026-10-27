@@ -5,6 +5,7 @@ using Elevator.Combat;
 using Elevator.Core.Audio;
 using Elevator.Core.Events;
 using Elevator.Core.GameFlow;
+using Elevator.Core.Puppets;
 using Elevator.Enemies;
 using Elevator.Hub;
 using Elevator.Input;
@@ -82,6 +83,7 @@ namespace Elevator.EditorTools
             CreateDepthAssets();
             CreateEnemyAssetsAndPrefabs();
             CreateHubAssets();
+            CreateOperatorRigPrefab();
             CreateItemAssets();
             CreateSkillAssets();
             CreateFloor01Assets();
@@ -2054,7 +2056,7 @@ namespace Elevator.EditorTools
             BuildCabinWalls(view);
             Sprite operatorSprite = PaintSprite("Hub_Operator", new IconCanvas(256, 512), PaintOperator, new Vector2(0.5f, 0f));
             Vector3 opFeet3D = new Vector3(-0.62f, 0f, 2.05f);
-            PlacePerson(view, "Operator", operatorSprite, opFeet3D, -78);
+            OperatorPuppet operatorPuppet = AttachOperatorRig(PlacePerson(view, "Operator", operatorSprite, opFeet3D, -78));
             Vector2 V(Vector3 p3) => ProjectToScreen(p3) * viewScale + viewOffset;
             Vector2 opFeet = V(new Vector3(opFeet3D.x, -BoxHalfHeight, opFeet3D.z));
             Vector2 wallCentre = V(new Vector3(0f, 0.15f, FarZ));
@@ -2103,8 +2105,8 @@ namespace Elevator.EditorTools
             // Operator's control lever, beside him (he pulls it on PLAY / CONTINUE).
             var leverPivot = new GameObject("Operator_Arm_Lever");
             leverPivot.transform.SetParent(cabin, false);
-            leverPivot.transform.localPosition = opFeet + new Vector2(0.62f, 0.05f);
-            CabinQuad("Lever_Base", cabin, opFeet + new Vector2(0.62f, -0.02f), new Vector2(0.32f, 0.16f), new Color(0.3f, 0.25f, 0.2f), -75);
+            leverPivot.transform.localPosition = opFeet + new Vector2(0.5f, 0.05f);
+            CabinQuad("Lever_Base", cabin, opFeet + new Vector2(0.5f, -0.02f), new Vector2(0.32f, 0.16f), new Color(0.3f, 0.25f, 0.2f), -75);
             CabinQuad("Lever_Stick", leverPivot.transform, new Vector2(0f, 0.5f), new Vector2(0.06f, 1f), new Color(0.45f, 0.42f, 0.4f), -74);
             CabinQuad("Lever_Knob", leverPivot.transform, new Vector2(0f, 1f), new Vector2(0.17f, 0.17f), new Color(0.6f, 0.15f, 0.12f), -73, circle);
 
@@ -2352,6 +2354,7 @@ namespace Elevator.EditorTools
             Set(controller, "rightGrateDoor", rightDoor);
             Set(controller, "elevatorCabinRoot", cabin);
             Set(controller, "operatorLever", leverPivot.transform);
+            Set(controller, "operatorPuppet", operatorPuppet);
             Set(controller, "cageLight", cageMl);
             Set(controller, "mirrorGlow", mirrorMl);
             Set(controller, "zoomTarget", zoom.transform);

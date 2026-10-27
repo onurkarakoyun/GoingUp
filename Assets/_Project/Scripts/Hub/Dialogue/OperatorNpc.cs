@@ -32,6 +32,7 @@ namespace Elevator.Hub
         [SerializeField, Min(0f)] private float greetDelay = 1.1f;
 
         private bool _riding;
+        private Elevator.Core.Puppets.OperatorPuppet _puppet;
         private int _tipIndex;
 
         public bool IsInteractable => !_riding && dialogue != null && !dialogue.IsOpen;
@@ -41,6 +42,7 @@ namespace Elevator.Hub
         private void Awake()
         {
             if (body == null) body = transform;
+            _puppet = GetComponentInChildren<Elevator.Core.Puppets.OperatorPuppet>();
             _tipIndex = UnityEngine.Random.Range(0, 100);
         }
 
@@ -70,6 +72,7 @@ namespace Elevator.Hub
 
             await Awaitable.WaitForSecondsAsync(greetDelay);
             if (this == null || _riding) return;
+            if (_puppet != null) _puppet.Wave();
             if (firstVisit || outcome == TripOutcome.Escaped || outcome == TripOutcome.Trained) SayAll(lines, 0, null);
             else SayAll(new[] { lines[UnityEngine.Random.Range(0, lines.Length)] }, 0, null);
         }
@@ -265,6 +268,7 @@ namespace Elevator.Hub
 
         private void Bob()
         {
+            if (_puppet != null) _puppet.TalkFor(1.8f);
             if (body == null) return;
             DOTween.Kill(this, complete: true); // only our talk bob; the idle breathing keeps running
             body.DOPunchPosition(new Vector3(0f, 0.035f, 0f), 0.28f, 4, 0.5f).SetId(this).SetLink(gameObject);

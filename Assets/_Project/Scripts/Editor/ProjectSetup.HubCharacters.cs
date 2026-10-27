@@ -130,6 +130,7 @@ namespace Elevator.EditorTools
             // Operator stands by the panel wall, the player in front of the mirror, slightly right.
             GameObject op = PlacePerson(root, "Operator", operatorSprite, new Vector3(-0.62f, 0f, 2.05f), 20);
             PlacePerson(root, "Player", playerSprite, new Vector3(0.52f, 0f, 1.78f), 21);
+            AttachOperatorRig(op);
             return op;
         }
 

@@ -59,6 +59,8 @@ namespace Elevator.Menu
         [SerializeField] private float doorIdleOffset = 1.6f;
         [SerializeField] private Transform elevatorCabinRoot;
         [SerializeField] private Transform operatorLever;
+        [Tooltip("Optional rigged operator: waves on open, pulls the lever with the buttons.")]
+        [SerializeField] private Elevator.Core.Puppets.OperatorPuppet operatorPuppet;
         [SerializeField] private MenuLight cageLight;
         [SerializeField] private MenuLight mirrorGlow;
         [SerializeField] private Transform zoomTarget;
@@ -117,6 +119,7 @@ namespace Elevator.Menu
         {
             Elevator.Core.Timing.GameTime.ResetAll();
             RefreshAvailability();
+            if (operatorPuppet != null) DOVirtual.DelayedCall(1.2f, operatorPuppet.Wave).SetLink(gameObject);
         }
 
         private void RefreshAvailability()
@@ -146,6 +149,8 @@ namespace Elevator.Menu
             Vector3 focus = zoomTarget != null ? zoomTarget.position : elevatorCabinRoot.position;
             Sequence s = DOTween.Sequence().SetLink(gameObject);
             s.Append(playButton.PlayPress());
+            s.AppendCallback(PullLever);
+            s.AppendInterval(LeverReach);
             s.Append(RotateLever(-25f, 0.3f));
             s.AppendCallback(dingSound.Play);
             s.AppendCallback(grateDoorSound.Play);
@@ -168,6 +173,8 @@ namespace Elevator.Menu
 
             Sequence s = DOTween.Sequence().SetLink(gameObject);
             s.Append(continueButton.PlayPress());
+            s.AppendCallback(PullLever);
+            s.AppendInterval(LeverReach);
             s.Append(RotateLever(25f, 0.3f));
             s.AppendCallback(grateDoorSound.Play);
             s.Append(leftGrateDoor.DOMoveX(_leftClosed.x, 0.35f).SetEase(Ease.InQuad));
@@ -270,6 +277,8 @@ namespace Elevator.Menu
 
             Sequence s = DOTween.Sequence().SetLink(gameObject);
             s.Append(quitButton.PlayPress());
+            s.AppendCallback(PullLever);
+            s.AppendInterval(LeverReach);
             s.Append(RotateLever(-60f, 0.35f));
             s.AppendCallback(grateDoorSound.Play);
             s.Append(leftGrateDoor.DOMoveX(_leftClosed.x, 0.18f).SetEase(Ease.InQuart));
@@ -334,6 +343,14 @@ namespace Elevator.Menu
             if (blackout != null) blackout.color = new Color(0f, 0f, 0f, 0f);
             _busy = false;
             RefreshAvailability();
+        }
+
+        // The operator's hand reaches the lever this long after the pull starts.
+        private float LeverReach => operatorPuppet != null ? 0.28f : 0f;
+
+        private void PullLever()
+        {
+            if (operatorPuppet != null) operatorPuppet.PullLever();
         }
 
         private Tween RotateLever(float degrees, float duration)
