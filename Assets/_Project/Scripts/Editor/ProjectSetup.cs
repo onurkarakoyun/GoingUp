@@ -476,7 +476,8 @@ namespace Elevator.EditorTools
             new Vector2(Focal * p.x / p.z, Focal * p.y / p.z + ScreenOffsetY);
 
         // Hub framing: close on the cabin, people cut at the waist, the floor panel at the left edge.
-        private static readonly Vector2 HubCamCenter = new Vector2(0f, 1.9f);
+        private static readonly Vector2 HubCamCenter = new Vector2(0f, 1.55f);
+        private const float HubPeopleScale = 1.2f, HubPeopleDrop = -0.9f;
         private const float HubCamOrtho = 2.7f;
 
         private static string BuildHubScene()
