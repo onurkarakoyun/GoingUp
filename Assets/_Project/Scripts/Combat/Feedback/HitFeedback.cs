@@ -82,6 +82,8 @@ namespace Elevator.Combat
             }).SetLink(gameObject);
         }
 
+        private static float SafeScale(float v) => Mathf.Abs(v) < 0.2f ? (v < 0f ? -0.2f : 0.2f) : v;
+
         private void Punch(Vector2 direction)
         {
             punchTarget.DOKill(complete: true);
@@ -92,7 +94,9 @@ namespace Elevator.Combat
             {
                 // Punch works in the parent's local space: undo the parent scale so the jolt is in world units.
                 Vector3 s = punchTarget.parent != null ? punchTarget.parent.lossyScale : Vector3.one;
-                Vector3 kick = new Vector3(direction.x / Mathf.Max(0.01f, s.x), direction.y / Mathf.Max(0.01f, s.y), 0f) * recoilDistance;
+                // Signed: a mirrored parent (flipped enemy rig) has negative x scale; clamping that to 0.01
+                // used to blow the jolt up 100x and shake the body left-right on every hit.
+                Vector3 kick = new Vector3(direction.x / SafeScale(s.x), direction.y / SafeScale(s.y), 0f) * recoilDistance;
                 punchTarget.DOPunchPosition(kick, punchDuration * 0.9f, 4, 0.4f).SetLink(gameObject);
             }
         }

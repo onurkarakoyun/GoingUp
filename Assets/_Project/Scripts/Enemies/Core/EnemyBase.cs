@@ -45,6 +45,7 @@ namespace Elevator.Enemies
         private Transform _rig;
         private float _facing = 1f;
         private float _flip = 1f;
+        private float _turnTimer;
         private float _walkPhase;
 
         public EnemyDefinitionSO Definition => definition;
@@ -197,19 +198,32 @@ namespace Elevator.Enemies
         private void Juice(float dt)
         {
             if (_rig == null) return;
-            Vector2 v = _motor.Velocity;
+            // Intent, not physics: knockback would otherwise flip and shake the body on every hit.
+            Vector2 v = _motor.IntendedVelocity;
             float speed01 = Mathf.Clamp01(v.magnitude / Mathf.Max(0.5f, definition.MoveSpeed));
             _walkPhase += dt * Mathf.Lerp(0f, 11f, speed01);
             float t = Time.time + _animOffset;
             float hop = Mathf.Abs(Mathf.Sin(_walkPhase)) * 0.12f * speed01;
             float lean = Mathf.Sin(_walkPhase) * 7f * speed01;
             float breathe = Mathf.Sin(t * 2.4f) * 0.035f * (1f - speed01 * 0.7f);
-            if (definition.FlipWithMovement && Mathf.Abs(v.x) > 0.3f) _facing = v.x > 0f ? -1f : 1f;
+            if (definition.FlipWithMovement) UpdateFacing(v, dt);
             _flip = Mathf.MoveTowards(_flip, _facing, dt * 10f);
             _rig.localPosition = new Vector3(0f, hop, 0f);
             _rig.localRotation = Quaternion.Euler(0f, 0f, lean);
             float x = Mathf.Abs(_flip) < 0.05f ? 0.05f * Mathf.Sign(_facing) : _flip;
             _rig.localScale = new Vector3(x * (1f - breathe), 1f + breathe, 1f);
+        }
+
+        // Face the target (or the way it means to walk); a new side must hold briefly before turning.
+        private void UpdateFacing(Vector2 intent, float dt)
+        {
+            float want = _facing;
+            Transform target = Target;
+            float dx = target != null ? target.position.x - transform.position.x : intent.x;
+            if (Mathf.Abs(dx) > (target != null ? 0.4f : 0.3f)) want = dx > 0f ? -1f : 1f; // art faces left
+            if (want == _facing) { _turnTimer = 0f; return; }
+            _turnTimer += dt;
+            if (_turnTimer >= 0.15f) { _facing = want; _turnTimer = 0f; }
         }
 
         private void Animate()

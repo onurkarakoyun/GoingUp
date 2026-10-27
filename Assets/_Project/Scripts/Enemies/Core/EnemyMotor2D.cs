@@ -30,6 +30,8 @@ namespace Elevator.Enemies
         public LayerMask ObstacleMask => obstacleMask;
         public Vector2 Position => Body.position;
         public Vector2 Velocity => Body.linearVelocity;
+        /// <summary>Where the brain wants to go (ignores knockback and pushes).</summary>
+        public Vector2 IntendedVelocity => _dashing ? _dashVelocity : _desiredVelocity;
 
         // Lazy: brains may be created before this component's Awake has run.
         private Rigidbody2D Body => _rb != null ? _rb : (_rb = GetComponent<Rigidbody2D>());
