@@ -47,6 +47,7 @@ namespace Elevator.Core.Audio
         MusicMenu = 110,
         MusicExplore = 111,
         MusicCombat = 112,
-        MusicBoss = 113
+        MusicBoss = 113,
+        MusicDeath = 114
     }
 }

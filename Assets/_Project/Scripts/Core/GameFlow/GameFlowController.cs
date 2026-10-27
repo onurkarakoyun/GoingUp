@@ -31,8 +31,15 @@ namespace Elevator.Core.GameFlow
         [SerializeField] private VoidEventChannelSO playerDied;
         [Tooltip("Pause menu: back to the main menu (the save is kept).")]
         [SerializeField] private VoidEventChannelSO homeRequested;
+        [Tooltip("Pause BACK TO ELEVATOR / practice exit door: leave the floor for the hub (the run is abandoned).")]
+        [SerializeField] private VoidEventChannelSO elevatorRequested;
         [Tooltip("Run summary CONTINUE: stop waiting on the end-of-run screen.")]
         [SerializeField] private VoidEventChannelSO runEndContinue;
+
+        [Header("Story")]
+        [Tooltip("Played (once per slot) between the fade-out and the hub after the first floor-1 escape.")]
+        [SerializeField] private MonoBehaviour cutscenePlayer;
+        [SerializeField] private ScriptableObject escapeCutscene;
 
         [Header("Broadcast Channels (raised)")]
         [SerializeField] private GameStateChannelSO gameStateChanged;
@@ -63,6 +70,7 @@ namespace Elevator.Core.GameFlow
             Subscribe(finalBossDefeated, OnFinalBossDefeated);
             Subscribe(playerDied, OnPlayerDied);
             Subscribe(homeRequested, OnHomeRequested);
+            Subscribe(elevatorRequested, OnElevatorRequested);
             Subscribe(runEndContinue, OnRunEndContinue);
         }
 
@@ -76,6 +84,7 @@ namespace Elevator.Core.GameFlow
             Unsubscribe(finalBossDefeated, OnFinalBossDefeated);
             Unsubscribe(playerDied, OnPlayerDied);
             Unsubscribe(homeRequested, OnHomeRequested);
+            Unsubscribe(elevatorRequested, OnElevatorRequested);
             Unsubscribe(runEndContinue, OnRunEndContinue);
         }
 
@@ -140,9 +149,10 @@ namespace Elevator.Core.GameFlow
             {
                 runState.Data.HighestClearedFloor = Mathf.Max(runState.Data.HighestClearedFloor, runState.Data.CurrentFloor);
             }
+            bool firstFloor = runState.HasActiveRun && CurrentFloorNumber == 1;
             if (runState.HasActiveRun) RunHistory.RecordEscape(CurrentFloorNumber);
             else RunHistory.RecordTutorial(); // pre-run floors (tutorial) end at an elevator too
-            _ = TransitionAsync(new HubState(_context), config.DefaultFadeColor);
+            _ = TransitionAsync(new HubState(_context), config.DefaultFadeColor, firstFloor ? PlayEscapeCutscene : null);
         }
 
         private void OnFinalBossDefeated()
@@ -158,6 +168,21 @@ namespace Elevator.Core.GameFlow
             _ = GoHomeAsync();
         }
 
+        private void OnElevatorRequested()
+        {
+            if (_busy) return;
+            if (CurrentState != GameState.Floor && CurrentState != GameState.Escape) return;
+            RunHistory.RecordReturn(CurrentFloorNumber);
+            if (runState.HasActiveRun)
+            {
+                // Walking out mid-floor ends the run; scrap is banked already, items are lost.
+                saveService.Delete();
+                runState.Clear();
+            }
+            Timing.GameTime.ResetAll();
+            _ = TransitionAsync(new HubState(_context), config.DefaultFadeColor);
+        }
+
         private void OnRunEndContinue() => _endContinue = true;
 
         private void OnPlayerDied()
@@ -169,13 +194,14 @@ namespace Elevator.Core.GameFlow
 
         // ---------- Transitions ----------
 
-        private async Awaitable TransitionAsync(IGameState next, Color fadeColor)
+        private async Awaitable TransitionAsync(IGameState next, Color fadeColor, System.Func<Awaitable> whileDark = null)
         {
             if (_busy) return;
             _busy = true;
             try
             {
                 if (fader != null) await fader.FadeOutAsync(fadeColor, config.FadeDuration);
+                if (whileDark != null) await whileDark();
                 await _machine.ChangeStateAsync(next);
                 if (fader != null) await fader.FadeInAsync(config.FadeDuration);
             }
@@ -208,6 +234,12 @@ namespace Elevator.Core.GameFlow
             }
             Timing.GameTime.ResetAll();
             await GoHomeAsync();
+        }
+
+        /// <summary>The cutscene player lives in UI (not referenced by Core), so it is reached through this interface.</summary>
+        private async Awaitable PlayEscapeCutscene()
+        {
+            if (cutscenePlayer is ICutscenePlayer player && escapeCutscene != null) await player.PlayIfNew(escapeCutscene);
         }
 
         private void OnStateChanged(GameState state)

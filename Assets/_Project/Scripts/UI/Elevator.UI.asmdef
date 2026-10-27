@@ -8,7 +8,8 @@
         "UnityEngine.UI",
         "Elevator.Items",
         "Elevator.Skills",
-        "Elevator.Input"
+        "Elevator.Input",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

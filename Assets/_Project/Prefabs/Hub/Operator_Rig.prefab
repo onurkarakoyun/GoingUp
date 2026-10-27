@@ -726,6 +726,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Elevator.Core::Elevator.Core.Puppets.OperatorPuppet
   animator: {fileID: 5475212706896600753}
+  sheet: {fileID: 0}
   head: {fileID: 7614997448221699777}
   headOpen: {fileID: 21300000, guid: 8fee4bc57d474e84290d189c768448ad, type: 3}
   headBlink: {fileID: 21300000, guid: 92d430ec71cc2b845af6ff6e7a90d951, type: 3}

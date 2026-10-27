@@ -1,4 +1,5 @@
 using System;
+using Elevator.Core.Interaction;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,6 +14,7 @@ namespace Elevator.Input
     public sealed class InputReaderSO : ScriptableObject
     {
         private const string GameplayMap = "Gameplay";
+        private const string BindingsKey = "input.bindings";
 
         [SerializeField] private InputActionAsset actions;
 
@@ -26,6 +28,14 @@ namespace Elevator.Input
         private InputAction _skillUtility;
         private InputAction _pause;
         private InputAction _map;
+        private InputAction _mapZoom;
+        private InputAction _interact;
+
+        /// <summary>The action asset (settings rebinding screen).</summary>
+        public InputActionAsset Actions => actions;
+
+        /// <summary>Raised after a binding changed or was reset.</summary>
+        public event Action BindingsChanged;
 
         /// <summary>WASD / left stick, already normalised to max length 1.</summary>
         public Vector2 Move => _move != null ? Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f) : Vector2.zero;
@@ -41,6 +51,12 @@ namespace Elevator.Input
 
         /// <summary>True while the full map key (Tab / Select) is held.</summary>
         public bool MapHeld => _map != null && _map.IsPressed();
+
+        /// <summary>True while the big-map key (Caps Lock) is held.</summary>
+        public bool MapZoomHeld => _mapZoom != null && _mapZoom.IsPressed();
+
+        /// <summary>Interact (E) pressed with nothing focused nearby.</summary>
+        public event Action InteractPressed;
 
         public event Action<SkillSlot> SkillPressed;
         public event Action PausePressed;
@@ -65,6 +81,7 @@ namespace Elevator.Input
             _skillUtility.performed -= OnSkillUtility;
             _pause.performed -= OnPause;
             _fire.started -= OnFireStarted;
+            if (_interact != null) _interact.performed -= OnInteract;
 
             _gameplay.Disable();
             _gameplay = null;
@@ -93,17 +110,101 @@ namespace Elevator.Input
             _skillUtility = _gameplay.FindAction("SkillUtility", true);
             _pause = _gameplay.FindAction("Pause", true);
             _map = _gameplay.FindAction("Map", false);
+            _mapZoom = _gameplay.FindAction("MapZoom", false);
+            _interact = _gameplay.FindAction("Interact", false);
+            LoadBindings();
 
             _skillMobility.performed += OnSkillMobility;
             _skillControl.performed += OnSkillControl;
             _skillUtility.performed += OnSkillUtility;
             _pause.performed += OnPause;
             _fire.started += OnFireStarted;
+            if (_interact != null) _interact.performed += OnInteract;
         }
 
         private void OnSkillMobility(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Mobility);
         private void OnSkillControl(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Control);
-        private void OnSkillUtility(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Utility);
+        private void OnSkillUtility(InputAction.CallbackContext _)
+        {
+            // Same key as Interact by default: standing at a shop, E buys instead of casting.
+            if (InteractFocus.HasFocus && SharesKeyWithInteract(_skillUtility)) return;
+            SkillPressed?.Invoke(SkillSlot.Utility);
+        }
+
+        private void OnInteract(InputAction.CallbackContext _)
+        {
+            if (!InteractFocus.TryInteract()) InteractPressed?.Invoke();
+        }
+
+        private bool SharesKeyWithInteract(InputAction action)
+        {
+            if (_interact == null || action == null) return false;
+            foreach (InputBinding a in action.bindings)
+                foreach (InputBinding b in _interact.bindings)
+                    if (!string.IsNullOrEmpty(a.effectivePath) && a.effectivePath == b.effectivePath) return true;
+            return false;
+        }
+
+        // ------------------------------------------------------------------ rebinding
+
+        /// <summary>Keyboard/mouse binding label of an action (first non-composite binding), e.g. "E".</summary>
+        public string KeyLabel(string actionName)
+        {
+            EnsureInitialized();
+            InputAction a = _gameplay?.FindAction(actionName, false);
+            if (a == null) return actionName;
+            int i = KeyboardBindingIndex(a);
+            return i >= 0 ? a.GetBindingDisplayString(i, InputBinding.DisplayStringOptions.DontIncludeInteractions).ToUpperInvariant() : "-";
+        }
+
+        /// <summary>Index of the first keyboard/mouse binding (skips composites and gamepad).</summary>
+        public static int KeyboardBindingIndex(InputAction a)
+        {
+            for (int i = 0; i < a.bindings.Count; i++)
+            {
+                InputBinding b = a.bindings[i];
+                if (b.isComposite || b.isPartOfComposite) continue;
+                string p = b.effectivePath ?? "";
+                if (p.StartsWith("<Keyboard>") || p.StartsWith("<Mouse>")) return i;
+            }
+            return -1;
+        }
+
+        public void SaveBindings()
+        {
+            if (actions == null) return;
+            PlayerPrefs.SetString(BindingsKey, actions.SaveBindingOverridesAsJson());
+            PlayerPrefs.Save();
+            PublishLabels();
+            BindingsChanged?.Invoke();
+        }
+
+        public void ResetBindings()
+        {
+            if (actions == null) return;
+            actions.RemoveAllBindingOverrides();
+            PlayerPrefs.DeleteKey(BindingsKey);
+            PublishLabels();
+            BindingsChanged?.Invoke();
+        }
+
+        private void LoadBindings()
+        {
+            string json = PlayerPrefs.GetString(BindingsKey, "");
+            if (!string.IsNullOrEmpty(json))
+            {
+                try { actions.LoadBindingOverridesFromJson(json); }
+                catch (Exception e) { Debug.LogWarning($"[Input] Bad saved bindings, using defaults: {e.Message}"); }
+            }
+            PublishLabels();
+        }
+
+        private void PublishLabels()
+        {
+            if (_gameplay == null) return;
+            foreach (InputAction a in _gameplay.actions) KeyHints.Set(a.name, KeyLabel(a.name));
+            KeyHints.NotifyChanged();
+        }
         private void OnPause(InputAction.CallbackContext _) => PausePressed?.Invoke();
         private void OnFireStarted(InputAction.CallbackContext _) => PrimaryClicked?.Invoke();
     }

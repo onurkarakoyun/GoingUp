@@ -436,6 +436,11 @@ namespace Elevator.EditorTools
             Set(flow, "finalBossDefeated", a.FinalBossDefeated);
             Set(flow, "playerDied", a.PlayerDied);
             Set(flow, "homeRequested", a.HomeRequested);
+            Set(flow, "elevatorRequested", a.ElevatorRequested);
+            var storyRoot = new GameObject("Story").transform;
+            Set(flow, "cutscenePlayer", BuildCutscenePlayer(storyRoot));
+            CreateCutscenes();
+            Set(flow, "escapeCutscene", Load<CutsceneSO>(DataCutscenes + "/Cutscene_Escape1.asset"));
             Set(flow, "runEndContinue", a.RunEndContinue);
             Set(flow, "gameStateChanged", a.GameStateChanged);
 
@@ -532,7 +537,7 @@ namespace Elevator.EditorTools
 
             // Esc pause menu (settings / main menu) in the hub too.
             Transform hubUi = new GameObject("--- UI").transform;
-            BuildPauseMenu(hubUi, a, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"), new Color(1f, 0.8f, 0.45f));
+            BuildPauseMenu(hubUi, a, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"), new Color(1f, 0.8f, 0.45f), elevatorButton: false);
             BuildOperatorDialogue(hubUi, operatorGo, panel, a);
             BuildEventSystem(systems);
 
@@ -1563,35 +1568,71 @@ namespace Elevator.EditorTools
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
+            // Curse-of-the-Dead-Gods style: one long, thin blood-red line across the top with an emblem
+            // on the left end, the name small above it.
             var bar = new GameObject("BossBar", typeof(RectTransform));
             bar.transform.SetParent(canvasGo.transform, false);
             var rt = (RectTransform)bar.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
             rt.pivot = new Vector2(0.5f, 1f);
-            rt.anchoredPosition = new Vector2(0f, -56f);
-            rt.sizeDelta = new Vector2(820f, 30f);
+            rt.anchoredPosition = new Vector2(30f, -46f);
+            rt.sizeDelta = new Vector2(1180f, 14f);
             bar.AddComponent<CanvasGroup>();
+            Sprite white = GetWhiteSprite();
 
-            Image bg = CreateImage(bar.transform, "Background", uiSprite, new Color(0.05f, 0.03f, 0.03f, 0.92f), false);
+            Image shadow = CreateImage(bar.transform, "Shadow", white, new Color(0f, 0f, 0f, 0.55f), false);
+            Stretch(shadow.rectTransform, -4f);
+            Image bg = CreateImage(bar.transform, "Background", white, new Color(0.12f, 0.02f, 0.02f, 0.95f), false);
             Stretch(bg.rectTransform, 0f);
-            Image chip = CreateImage(bar.transform, "Chip", uiSprite, new Color(1f, 0.9f, 0.75f), true);
-            Stretch(chip.rectTransform, 4f);
-            Image fill = CreateImage(bar.transform, "Fill", uiSprite, new Color(0.6f, 0.05f, 0.1f), true);
-            Stretch(fill.rectTransform, 4f);
+            Image chip = CreateImage(bar.transform, "Chip", white, new Color(1f, 0.85f, 0.7f), true);
+            chip.type = Image.Type.Filled;
+            chip.fillMethod = Image.FillMethod.Horizontal;
+            Stretch(chip.rectTransform, 2f);
+            Image fill = CreateImage(bar.transform, "Fill", white, new Color(0.72f, 0.06f, 0.07f), true);
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            Stretch(fill.rectTransform, 2f);
+            Image shine = CreateImage(fill.transform, "Shine", white, new Color(1f, 0.45f, 0.4f, 0.55f), false);
+            shine.rectTransform.anchorMin = new Vector2(0f, 1f);
+            shine.rectTransform.anchorMax = new Vector2(1f, 1f);
+            shine.rectTransform.pivot = new Vector2(0.5f, 1f);
+            shine.rectTransform.sizeDelta = new Vector2(0f, 2f);
+            shine.rectTransform.anchoredPosition = Vector2.zero;
+            for (int i = 1; i < 4; i++)
+            {
+                Image notch = CreateImage(bar.transform, $"Notch_{i}", white, new Color(0f, 0f, 0f, 0.6f), false);
+                notch.rectTransform.anchorMin = notch.rectTransform.anchorMax = new Vector2(i / 4f, 0.5f);
+                notch.rectTransform.sizeDelta = new Vector2(2f, 14f);
+            }
+            Image rule = CreateImage(bar.transform, "GoldRule", white, new Color(0.75f, 0.5f, 0.2f, 0.7f), false);
+            rule.rectTransform.anchorMin = new Vector2(0f, 0f);
+            rule.rectTransform.anchorMax = new Vector2(1f, 0f);
+            rule.rectTransform.pivot = new Vector2(0.5f, 1f);
+            rule.rectTransform.sizeDelta = new Vector2(0f, 1f);
+            rule.rectTransform.anchoredPosition = new Vector2(0f, -4f);
+
+            Sprite emblemSprite = LoadAiSprite("UI/Boss_Emblem", 1f, new Vector2(0.5f, 0.5f));
+            Image emblem = CreateImage(bar.transform, "Emblem", emblemSprite != null ? emblemSprite : GetCircleSprite(),
+                                       emblemSprite != null ? Color.white : new Color(0.7f, 0.08f, 0.06f), false);
+            emblem.preserveAspect = true;
+            emblem.rectTransform.anchorMin = emblem.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            emblem.rectTransform.sizeDelta = new Vector2(64f, 64f);
+            emblem.rectTransform.anchoredPosition = new Vector2(-30f, 0f);
 
             var nameGo = new GameObject("Name", typeof(RectTransform));
             nameGo.transform.SetParent(bar.transform, false);
             var nameRt = (RectTransform)nameGo.transform;
             nameRt.anchorMin = new Vector2(0f, 1f);
             nameRt.anchorMax = new Vector2(1f, 1f);
-            nameRt.pivot = new Vector2(0.5f, 0f);
-            nameRt.anchoredPosition = new Vector2(0f, 4f);
-            nameRt.sizeDelta = new Vector2(0f, 34f);
+            nameRt.pivot = new Vector2(0f, 0f);
+            nameRt.anchoredPosition = new Vector2(14f, 4f);
+            nameRt.sizeDelta = new Vector2(0f, 30f);
             var name = nameGo.AddComponent<TextMeshProUGUI>();
-            name.fontSize = 26f;
+            name.fontSize = 22f;
             name.fontStyle = FontStyles.Bold;
-            name.alignment = TextAlignmentOptions.Center;
-            name.color = new Color(1f, 0.8f, 0.45f);
+            name.characterSpacing = 6f;
+            name.alignment = TextAlignmentOptions.BottomLeft;
+            name.color = new Color(1f, 0.82f, 0.7f);
             name.raycastTarget = false;
 
             var hud = bar.AddComponent<BossHealthBarHUD>();
@@ -1918,6 +1959,7 @@ namespace Elevator.EditorTools
             AddGlobalLight(environment);
             CreateRock(environment, new Vector2(8f, -4f));
             CreateRock(environment, new Vector2(-8f, -4.2f));
+            BuildReturnDoor(environment, new Vector2(-7f, 4.9f), a);
 
             var sign = new GameObject("Sign");
             sign.transform.SetParent(environment, false);
@@ -2061,7 +2103,7 @@ namespace Elevator.EditorTools
             globalGo.transform.SetParent(systems, false);
             var global = globalGo.AddComponent<UnityEngine.Rendering.Universal.Light2D>();
             global.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Global;
-            global.intensity = 0.55f;
+            global.intensity = 0.8f;
             global.color = new Color(0.9f, 0.85f, 0.8f);
 
             SpriteRenderer Quad(string name, Transform parent, Vector2 pos, Vector2 size, Color color, int order, Sprite sprite = null)
@@ -2077,169 +2119,9 @@ namespace Elevator.EditorTools
                 return sr;
             }
 
-            // ---------------- background wall (static)
-            var shaft = new Vector2(3.7f, -0.35f);
-            var opening = new Vector2(4.4f, 7.4f);
-
-            Transform wall = new GameObject("Background_Wall").transform;
-            wall.SetParent(world, false);
-            // Four wall pieces around the opening, drawn over the cabin view so it only shows through it.
-            float oL = shaft.x - opening.x / 2f, oR = shaft.x + opening.x / 2f;
-            float oB = shaft.y - opening.y / 2f, oT = shaft.y + opening.y / 2f;
-            Quad("Wall_Left", wall, new Vector2((oL - 14f) / 2f, 0f), new Vector2(oL + 14f, 20f), Rust, -70);
-            Quad("Wall_Right", wall, new Vector2((oR + 14f) / 2f, 0f), new Vector2(14f - oR, 20f), Rust, -70);
-            Quad("Wall_Top", wall, new Vector2(shaft.x, (oT + 10f) / 2f), new Vector2(opening.x + 0.02f, 10f - oT), Rust, -70);
-            Quad("Wall_Bottom", wall, new Vector2(shaft.x, (oB - 10f) / 2f), new Vector2(opening.x + 0.02f, oB + 10f), Rust, -70);
-            var rng = new System.Random(7);
-            for (int i = 0; i < 26; i++)
-            {
-                float x = (float)(rng.NextDouble() * 9.5 - 0.5);
-                float y = (float)(rng.NextDouble() * 10 - 5);
-                if (Mathf.Abs(x - shaft.x) < 2.7f && Mathf.Abs(y - shaft.y) < 4.3f) continue;
-                float shade = 0.06f + (float)rng.NextDouble() * 0.05f;
-                Quad($"Brick_{i}", wall, new Vector2(x, y), new Vector2(0.9f, 0.4f), new Color(shade * 1.5f, shade, shade * 0.8f), -69);
-            }
-            for (int i = 0; i < 4; i++)
-            {
-                var cable = Quad($"Cable_{i}", wall, new Vector2(2f + i * 0.9f, 4.6f - i * 0.12f), new Vector2(6f, 0.05f), new Color(0.05f, 0.04f, 0.04f), -68);
-                cable.transform.localRotation = Quaternion.Euler(0f, 0f, -4f + i * 3f);
-            }
-
-            // ---------------- shaft back (static, behind the cabin)
-            Quad("Shaft_Back", world, shaft, opening, new Color(0.03f, 0.025f, 0.02f), -130);
-            for (int i = 0; i < 2; i++) Quad($"Shaft_Cable_{i}", world, shaft + new Vector2(-0.6f + i * 1.2f, 0f), new Vector2(0.05f, opening.y), new Color(0.12f, 0.1f, 0.08f), -129);
-
-            // Mask: cabin and doors are only visible inside the opening.
-            var maskGo = new GameObject("Shaft_Mask");
-            maskGo.transform.SetParent(world, false);
-            maskGo.transform.localPosition = shaft;
-            maskGo.transform.localScale = new Vector3(opening.x, opening.y, 1f);
-            maskGo.AddComponent<SpriteMask>().sprite = white;
-
-            // ---------------- cabin group (moves on CONTINUE)
-            var cabin = new GameObject("Elevator_Cabin_Root").transform;
-            cabin.SetParent(world, false);
-            cabin.localPosition = shaft;
-            var cabinParts = new List<SpriteRenderer>();
-            SpriteRenderer CabinQuad(string name, Transform parent, Vector2 pos, Vector2 size, Color c, int order, Sprite sprite = null)
-            {
-                SpriteRenderer sr = Quad(name, parent, pos, size, c, order, sprite);
-                sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-                cabinParts.Add(sr);
-                return sr;
-            }
-            // The hub's own cabin art (perspective walls, lamp) and the operator, scaled into the shaft.
-            const float viewScale = 0.72f;
-            var view = new GameObject("Hub_View").transform;
-            view.SetParent(cabin, false);
-            view.localScale = Vector3.one * viewScale;
-            var viewOffset = new Vector2(0.7f, 0f); // operator fully inside the opening
-            view.localPosition = viewOffset;
-            BuildCabinWalls(view);
-            Sprite operatorSprite = PaintSprite("Hub_Operator", new IconCanvas(256, 512), PaintOperator, new Vector2(0.5f, 0f));
-            Vector3 opFeet3D = new Vector3(-0.62f, 0f, 2.05f);
-            OperatorPuppet operatorPuppet = AttachOperatorRig(PlacePerson(view, "Operator", operatorSprite, opFeet3D, -78));
-            Vector2 V(Vector3 p3) => ProjectToScreen(p3) * viewScale + viewOffset;
-            Vector2 opFeet = V(new Vector3(opFeet3D.x, -BoxHalfHeight, opFeet3D.z));
-            Vector2 wallCentre = V(new Vector3(0f, 0.15f, FarZ));
-            Sprite disc = GetSoftDiscSprite();
-
-            // Mirror glow (front wall centre): a faint turquoise light that dies on QUIT.
-            var mirror = new GameObject("Mirror_Glow");
-            mirror.transform.SetParent(cabin, false);
-            mirror.transform.localPosition = wallCentre;
-            SpriteRenderer mirrorGlass = CabinQuad("Mirror_Haze", mirror.transform, Vector2.zero, new Vector2(2.4f, 1.6f), new Color(Turquoise.r, Turquoise.g, Turquoise.b, 0.12f), -77, disc);
-            var mirrorLightGo = new GameObject("Mirror_Light");
-            mirrorLightGo.transform.SetParent(mirror.transform, false);
-            var mirrorLight = mirrorLightGo.AddComponent<UnityEngine.Rendering.Universal.Light2D>();
-            mirrorLight.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Point;
-            mirrorLight.color = Turquoise;
-            mirrorLight.intensity = 1.1f;
-            mirrorLight.pointLightOuterRadius = 2.4f;
-            mirrorLight.pointLightInnerRadius = 0.2f;
-            var mirrorMl = mirror.AddComponent<MenuLight>();
-            Set(mirrorMl, "glowSprite", mirrorGlass);
-            Set(mirrorMl, "light2D", mirrorLight);
-            Set(mirrorMl, "idleFlickerAmount", 0.12f);
-
-            // Ceiling lamp glow (the lamp itself is in the ceiling art).
-            var cage = new GameObject("Cage_Light");
-            cage.transform.SetParent(cabin, false);
-            cage.transform.localPosition = new Vector2(viewOffset.x, opening.y / 2f - 0.55f);
-            SpriteRenderer bulb = CabinQuad("Lamp_Glow", cage.transform, Vector2.zero, new Vector2(1.1f, 0.8f), new Color(Amber.r, Amber.g, Amber.b, 0.22f), -76, disc);
-            var cageLightGo = new GameObject("Cage_Light_2D");
-            cageLightGo.transform.SetParent(cage.transform, false);
-            var cageLight = cageLightGo.AddComponent<UnityEngine.Rendering.Universal.Light2D>();
-            cageLight.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Point;
-            cageLight.color = Amber;
-            cageLight.intensity = 1.5f;
-            cageLight.pointLightOuterRadius = 5f;
-            cageLight.pointLightInnerRadius = 0.3f;
-            var cageMl = cage.AddComponent<MenuLight>();
-            Set(cageMl, "glowSprite", bulb);
-            Set(cageMl, "light2D", cageLight);
-
-            // Camera zoom target on PLAY: the mirror.
-            var zoom = new GameObject("Zoom_Target");
-            zoom.transform.SetParent(cabin, false);
-            zoom.transform.localPosition = wallCentre;
-
-            // Operator's control lever, beside him (he pulls it on PLAY / CONTINUE).
-            var leverPivot = new GameObject("Operator_Arm_Lever");
-            leverPivot.transform.SetParent(cabin, false);
-            leverPivot.transform.localPosition = opFeet + new Vector2(0.82f, 0.05f);
-            CabinQuad("Lever_Base", cabin, opFeet + new Vector2(0.82f, -0.02f), new Vector2(0.32f, 0.16f), new Color(0.3f, 0.25f, 0.2f), -75);
-            CabinQuad("Lever_Stick", leverPivot.transform, new Vector2(0f, 0.68f), new Vector2(0.06f, 1.36f), new Color(0.45f, 0.42f, 0.4f), -74);
-            CabinQuad("Lever_Knob", leverPivot.transform, new Vector2(0f, 1.36f), new Vector2(0.17f, 0.17f), new Color(0.6f, 0.15f, 0.12f), -73, circle);
-
-            // ---------------- grate doors (in front of the cabin, masked to the opening)
-            Transform Door(string name, float x)
-            {
-                var root = new GameObject(name).transform;
-                root.SetParent(world, false);
-                root.localPosition = new Vector2(x, shaft.y);
-                var metal = new Color(0.27f, 0.2f, 0.15f);
-                for (int i = 0; i < 6; i++)
-                {
-                    SpriteRenderer bar = Quad($"Bar_{i}", root, new Vector2(-0.95f + i * 0.38f, 0f), new Vector2(0.07f, opening.y), metal, -60);
-                    bar.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-                }
-                foreach (float y in new[] { -3.5f, 0f, 3.5f })
-                {
-                    SpriteRenderer rail = Quad($"Rail_{y}", root, new Vector2(0f, y), new Vector2(2.2f, 0.12f), metal * 1.2f, -59);
-                    rail.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-                }
-                for (int i = 0; i < 5; i++)
-                {
-                    SpriteRenderer diag = Quad($"Diag_{i}", root, new Vector2(-0.76f + i * 0.38f, 1.75f), new Vector2(0.04f, 3.5f), metal * 0.8f, -61);
-                    diag.transform.localRotation = Quaternion.Euler(0f, 0f, i % 2 == 0 ? 12f : -12f);
-                    diag.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-                }
-                return root;
-            }
-            Transform leftDoor = Door("Left_Grate_Door", shaft.x - opening.x / 4f);
-            Transform rightDoor = Door("Right_Grate_Door", shaft.x + opening.x / 4f);
-
-            // ---------------- outer frame (static, in front of everything in the shaft)
-            Transform frame = new GameObject("Outer_Wall_Frame").transform;
-            frame.SetParent(world, false);
-            var frameColor = new Color(0.36f, 0.24f, 0.15f);
-            const float ft = 0.4f;
-            Quad("Frame_Top", frame, shaft + new Vector2(0f, opening.y / 2f + ft / 2f), new Vector2(opening.x + ft * 2f, ft), frameColor, -50);
-            Quad("Frame_Bottom", frame, shaft + new Vector2(0f, -opening.y / 2f - ft / 2f), new Vector2(opening.x + ft * 2f, ft), frameColor, -50);
-            Quad("Frame_Left", frame, shaft + new Vector2(-opening.x / 2f - ft / 2f, 0f), new Vector2(ft, opening.y), frameColor, -50);
-            Quad("Frame_Right", frame, shaft + new Vector2(opening.x / 2f + ft / 2f, 0f), new Vector2(ft, opening.y), frameColor, -50);
-            // floor indicator (half dial + needle)
-            var dialCenter = shaft + new Vector2(0f, opening.y / 2f + 0.85f);
-            Quad("Indicator_Dial", frame, dialCenter, new Vector2(1.3f, 1.3f), new Color(0.3f, 0.22f, 0.14f), -51, circle);
-            Quad("Indicator_Face", frame, dialCenter, new Vector2(1.05f, 1.05f), new Color(0.75f, 0.66f, 0.48f), -50, circle);
-            SpriteRenderer needle = Quad("Indicator_Needle", frame, dialCenter + new Vector2(0.12f, 0.18f), new Vector2(0.05f, 0.45f), new Color(0.15f, 0.08f, 0.05f), -49);
-            needle.transform.localRotation = Quaternion.Euler(0f, 0f, -35f);
-            // call button box on the left wall
-            var callBox = shaft + new Vector2(-opening.x / 2f - 1.1f, 0.1f);
-            Quad("Call_Box", frame, callBox, new Vector2(0.5f, 0.85f), new Color(0.32f, 0.25f, 0.17f), -50);
-            Quad("Call_Up", frame, callBox + new Vector2(0f, 0.17f), new Vector2(0.2f, 0.2f), new Color(0.8f, 0.6f, 0.3f), -49, circle);
-            Quad("Call_Down", frame, callBox + new Vector2(0f, -0.17f), new Vector2(0.2f, 0.2f), new Color(0.8f, 0.6f, 0.3f), -49, circle);
+            // ---------------- the elevator (painted entrance + operator + gate, all sprite sheets)
+            MenuWorld menuWorld = BuildMenuElevator(world, new Vector2(3.9f, 0f));
+            if (menuWorld == null) throw new System.Exception("[Elevator] Menu art missing (Art/AI/Menu/Elevator_Idle0.png).");
 
             // ---------------- UI
             var canvasGo = new GameObject("Menu_Canvas");
@@ -2290,108 +2172,59 @@ namespace Elevator.EditorTools
             title.outlineWidth = 0.18f;
             title.outlineColor = new Color32(60, 20, 5, 255);
 
+            Sprite buttonPlate = LoadAiSprite("UI/Menu_Button", 1f, new Vector2(0.5f, 0.5f));
             MenuButtonView MakeButton(string name, string text, string key, float y)
             {
                 var go = new GameObject(name, typeof(RectTransform));
                 go.transform.SetParent(panel, false);
-                Anchor((RectTransform)go.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(420f, 100f));
+                Anchor((RectTransform)go.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(430f, 104f));
+                // Soft amber glow behind the plaque (flickers on hover): a sibling drawn first.
+                Image glow = CreateImage(panel, name + "_Glow", GetSoftDiscSprite(), new Color(1f, 0.7f, 0.35f, 0f), false);
+                Anchor(glow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y + 30f), new Vector2(560f, 170f));
+                glow.raycastTarget = false;
+                go.transform.SetAsLastSibling();
                 var plate = go.AddComponent<Image>();
-                plate.sprite = uiSprite; plate.type = Image.Type.Sliced; plate.color = new Color(0.4f, 0.28f, 0.18f);
+                if (buttonPlate != null)
+                {
+                    plate.sprite = buttonPlate;
+                    plate.type = Image.Type.Simple;
+                    plate.preserveAspect = false;
+                }
+                else
+                {
+                    plate.sprite = uiSprite; plate.type = Image.Type.Sliced; plate.color = new Color(0.4f, 0.28f, 0.18f);
+                }
                 var button = go.AddComponent<Button>();
                 button.targetGraphic = plate;
                 var colors = button.colors;
-                colors.normalColor = Color.white; colors.highlightedColor = new Color(1.1f, 1.05f, 1f);
-                colors.pressedColor = new Color(0.8f, 0.75f, 0.7f); colors.disabledColor = new Color(0.55f, 0.55f, 0.55f);
+                colors.normalColor = Color.white; colors.highlightedColor = Color.white;
+                colors.pressedColor = new Color(0.85f, 0.8f, 0.75f); colors.disabledColor = new Color(0.6f, 0.6f, 0.6f);
                 button.colors = colors;
-                Image inner = CreateImage(go.transform, "Inner", uiSprite, new Color(0.2f, 0.16f, 0.13f), false);
-                Stretch(inner.rectTransform, 8f);
-                inner.raycastTarget = false;
-                AddRivets((RectTransform)go.transform, knob, 12f, new Color(0.55f, 0.42f, 0.3f));
 
-                Image glow = CreateImage(go.transform, "Lamp_Glow", knob, new Color(WarningRed.r, WarningRed.g, WarningRed.b, 0.25f), false);
-                Anchor(glow.rectTransform, new Vector2(0f, 0.5f), new Vector2(56f, 0f), new Vector2(64f, 64f));
-                glow.raycastTarget = false;
-                Image lamp = CreateImage(go.transform, "Lamp", knob, WarningRed, false);
-                Anchor(lamp.rectTransform, new Vector2(0f, 0.5f), new Vector2(56f, 0f), new Vector2(30f, 30f));
-                lamp.raycastTarget = false;
-
-                TextMeshProUGUI label = CreateUiText(go.transform, "Label", text, 44f, new Color(0.86f, 0.78f, 0.66f));
+                TextMeshProUGUI label = CreateUiText(go.transform, "Label", text, 42f, new Color(0.86f, 0.78f, 0.66f));
                 Stretch(label.rectTransform, 0f);
-                label.rectTransform.offsetMin = new Vector2(70f, 0f);
+                label.rectTransform.offsetMin = new Vector2(40f, 8f);
+                label.rectTransform.offsetMax = new Vector2(-40f, -8f);
                 label.fontStyle = FontStyles.Bold;
+                label.outlineWidth = 0.15f;
+                label.outlineColor = new Color32(30, 15, 5, 255);
                 Localize(label, key);
 
                 var view = go.AddComponent<MenuButtonView>();
-                Set(view, "lamp", lamp);
+                Set(view, "plate", plate);
                 Set(view, "lampGlow", glow);
                 Set(view, "label", label);
                 AudioSetup.SetCue(view, "hoverSound", SoundId.UiHover);
                 AudioSetup.SetCue(view, "pressSound", SoundId.UiClick);
                 return view;
             }
-            MenuButtonView play = MakeButton("Button_Play", "PLAY", "ui.menu.play", -228f);
-            MenuButtonView cont = MakeButton("Button_Continue", "CONTINUE", "ui.menu.continue", -358f);
-            MenuButtonView archive = MakeButton("Button_Archive", "ARCHIVE", "ui.menu.archive", -488f);
-            MenuButtonView settings = MakeButton("Button_Settings", "SETTINGS", "ui.menu.settings", -618f);
-            MenuButtonView quit = MakeButton("Button_Quit", "QUIT", "ui.menu.quit", -748f);
+            MenuButtonView play = MakeButton("Button_Play", "PLAY", "ui.menu.play", -260f);
+            MenuButtonView archive = MakeButton("Button_Archive", "ARCHIVE", "ui.menu.archive", -400f);
+            MenuButtonView settings = MakeButton("Button_Settings", "OPTIONS", "ui.menu.options", -540f);
+            MenuButtonView quit = MakeButton("Button_Quit", "QUIT", "ui.menu.quit", -680f);
 
-            // Settings plate (drops in on chains)
-            var plateGo = new GameObject("Settings_Plate", typeof(RectTransform));
-            plateGo.transform.SetParent(canvasGo.transform, false);
-            var plate = (RectTransform)plateGo.transform;
-            plate.anchorMin = plate.anchorMax = new Vector2(0f, 1f);
-            plate.pivot = new Vector2(0.5f, 1f);
-            plate.sizeDelta = new Vector2(640f, 640f);
-            var plateImg = plateGo.AddComponent<Image>();
-            plateImg.sprite = uiSprite; plateImg.type = Image.Type.Sliced; plateImg.color = new Color(0.42f, 0.29f, 0.18f);
-            Image plateInner = CreateImage(plate, "Inner", uiSprite, new Color(0.15f, 0.12f, 0.1f), false);
-            Stretch(plateInner.rectTransform, 14f);
-            AddRivets(plate, knob, 22f, new Color(0.55f, 0.42f, 0.3f));
-            for (int i = 0; i < 2; i++)
-            {
-                Image chain = CreateImage(plate, $"Chain_{i}", uiSprite, new Color(0.35f, 0.33f, 0.3f), false);
-                Anchor(chain.rectTransform, new Vector2(i == 0 ? 0.15f : 0.85f, 1f), Vector2.zero, new Vector2(12f, 900f));
-                chain.rectTransform.pivot = new Vector2(0.5f, 0f);
-                chain.rectTransform.anchoredPosition = Vector2.zero;
-                chain.transform.SetAsFirstSibling();
-            }
-            TextMeshProUGUI settingsTitle = CreateUiText(plate, "Title", "MAINTENANCE PANEL", 40f, Amber);
-            Anchor(settingsTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(560f, 60f));
-            settingsTitle.fontStyle = FontStyles.Bold;
-            Localize(settingsTitle, "ui.settings.title");
-
-            var res = new DefaultControls.Resources { standard = uiSprite, background = bgSprite, knob = knob };
-            Slider MakeSlider(string label, string key, float y)
-            {
-                TextMeshProUGUI l = CreateUiText(plate, label + "_Label", label, 28f, new Color(0.86f, 0.78f, 0.66f));
-                Localize(l, key);
-                Anchor(l.rectTransform, new Vector2(0.5f, 1f), new Vector2(-170f, y), new Vector2(220f, 40f));
-                l.alignment = TextAlignmentOptions.MidlineLeft;
-                GameObject sliderGo = DefaultControls.CreateSlider(res);
-                sliderGo.name = label + "_Slider";
-                sliderGo.transform.SetParent(plate, false);
-                Anchor((RectTransform)sliderGo.transform, new Vector2(0.5f, 1f), new Vector2(100f, y), new Vector2(320f, 26f));
-                var slider = sliderGo.GetComponent<Slider>();
-                sliderGo.transform.Find("Background").GetComponent<Image>().color = new Color(0.08f, 0.06f, 0.05f);
-                sliderGo.transform.Find("Fill Area/Fill").GetComponent<Image>().color = Amber;
-                sliderGo.transform.Find("Handle Slide Area/Handle").GetComponent<Image>().color = new Color(0.7f, 0.68f, 0.65f);
-                return slider;
-            }
-            Slider master = MakeSlider("MASTER", "ui.settings.master", -140f);
-            Slider music = MakeSlider("MUSIC", "ui.settings.music", -210f);
-            Slider sfx = MakeSlider("SFX", "ui.settings.sfx", -280f);
-
-            TextMeshProUGUI langLabel = CreateUiText(plate, "Language_Label", "LANGUAGE", 28f, new Color(0.86f, 0.78f, 0.66f));
-            Anchor(langLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(-170f, -370f), new Vector2(220f, 40f));
-            langLabel.alignment = TextAlignmentOptions.MidlineLeft;
-            Localize(langLabel, "ui.settings.language");
-            Button tr = CreateUiButton(plate, "Language_TR", "TR", uiSprite, new Color(0.25f, 0.2f, 0.17f));
-            Anchor((RectTransform)tr.transform, new Vector2(0.5f, 1f), new Vector2(30f, -370f), new Vector2(120f, 56f));
-            Button en = CreateUiButton(plate, "Language_EN", "EN", uiSprite, new Color(0.25f, 0.2f, 0.17f));
-            Anchor((RectTransform)en.transform, new Vector2(0.5f, 1f), new Vector2(170f, -370f), new Vector2(120f, 56f));
-            Button back = CreateUiButton(plate, "Back_Button", "BACK", uiSprite, new Color(0.45f, 0.14f, 0.12f));
-            Anchor((RectTransform)back.transform, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(260f, 70f));
-            Localize(back.GetComponentInChildren<TMP_Text>(), "ui.common.back");
+            OptionsPanel optionsPanel = BuildOptionsPanel(canvasGo.transform, a, uiSprite);
+            SaveSlotPanel slotPanel = BuildSaveSlotPanel(canvasGo.transform, uiSprite);
 
             // Archive / Compendium (field manual)
             var archivePanel = BuildArchivePanel(canvasGo.transform,
@@ -2405,6 +2238,7 @@ namespace Elevator.EditorTools
             black.color = new Color(0f, 0f, 0f, 0f);
             black.raycastTarget = false;
 
+            CutscenePlayer cutscene = BuildCutscenePlayer(ui);
             BuildEventSystem(systems);
             AudioSetup.AddSceneAmbience(systems, SoundId.MusicMenu);
 
@@ -2412,7 +2246,6 @@ namespace Elevator.EditorTools
             var controller = new GameObject("MainMenuController").AddComponent<MainMenuController>();
             controller.transform.SetParent(systems, false);
             Set(controller, "playButton", play);
-            Set(controller, "continueButton", cont);
             Set(controller, "archiveButton", archive);
             Set(controller, "compendium", archivePanel);
             Set(controller, "settingsButton", settings);
@@ -2420,29 +2253,20 @@ namespace Elevator.EditorTools
             Set(controller, "controlPanel", panel);
             Set(controller, "controlPanelGroup", panelGroup);
             Set(controller, "blackout", black);
-            Set(controller, "settingsPlate", plate);
-            var ctrlSo = new SerializedObject(controller);
-            ctrlSo.FindProperty("settingsHiddenPos").vector2Value = new Vector2(500f, 760f);
-            ctrlSo.FindProperty("settingsShownPos").vector2Value = new Vector2(500f, -150f);
-            ctrlSo.ApplyModifiedPropertiesWithoutUndo();
-            Set(controller, "masterSlider", master);
-            Set(controller, "musicSlider", music);
-            Set(controller, "sfxSlider", sfx);
-            Set(controller, "languageTr", tr);
-            Set(controller, "languageEn", en);
-            Set(controller, "backButton", back);
+            Set(controller, "options", optionsPanel);
+            Set(controller, "saveSlots", slotPanel);
+            Set(controller, "cutscenePlayer", cutscene);
+            Set(controller, "introCutscene", CreateCutscenes());
             Set(controller, "menuCamera", cam);
-            Set(controller, "leftGrateDoor", leftDoor);
-            Set(controller, "rightGrateDoor", rightDoor);
-            Set(controller, "elevatorCabinRoot", cabin);
-            Set(controller, "operatorLever", leverPivot.transform);
-            Set(controller, "operatorPuppet", operatorPuppet);
-            Set(controller, "cageLight", cageMl);
-            Set(controller, "mirrorGlow", mirrorMl);
-            Set(controller, "zoomTarget", zoom.transform);
+            Set(controller, "elevatorAnim", menuWorld.Elevator);
+            Set(controller, "gateAnim", menuWorld.Gate);
+            Set(controller, "elevatorCabinRoot", menuWorld.Root);
+            Set(controller, "operatorPuppet", menuWorld.Operator);
+            Set(controller, "cageLight", menuWorld.CageLight);
+            Set(controller, "mirrorGlow", menuWorld.MirrorGlow);
+            Set(controller, "zoomTarget", menuWorld.ZoomTarget);
             Set(controller, "saveService", a.SaveService);
             Set(controller, "playRequested", Load<VoidEventChannelSO>(DataEvents + "/HubRequested.asset"));
-            Set(controller, "continueRequested", a.StartRunRequested);
             AudioSetup.SetCue(controller, "uiClickSound", SoundId.UiClick);
             AudioSetup.SetCue(controller, "dingSound", SoundId.ElevatorDing);
             AudioSetup.SetCue(controller, "grateDoorSound", SoundId.GrateDoor);

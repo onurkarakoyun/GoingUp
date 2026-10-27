@@ -195,6 +195,7 @@ namespace Elevator.Menu.Compendium
             detailIcon.sprite = e.Icon;
             detailIcon.color = e.Icon != null ? e.IconTint : new Color(0f, 0f, 0f, 0f);
             detailIcon.preserveAspect = true;
+            CompendiumCardView.Tilt(detailIcon.rectTransform, e.IconAngle);
             detailTitle.text = e.Title();
             detailBadge.text = e.Badge();
             detailStats.text = e.Details();

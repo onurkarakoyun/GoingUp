@@ -27,9 +27,9 @@ namespace Elevator.Skills
         {
             switch (slot)
             {
-                case SkillSlot.Mobility: return "SPACE";
-                case SkillSlot.Control: return "Q";
-                case SkillSlot.Utility: return "E";
+                case SkillSlot.Mobility: return Elevator.Core.Interaction.KeyHints.Get("SkillMobility", "SPACE");
+                case SkillSlot.Control: return Elevator.Core.Interaction.KeyHints.Get("SkillControl", "Q");
+                case SkillSlot.Utility: return Elevator.Core.Interaction.KeyHints.Get("SkillUtility", "E");
                 default: return slot.ToString();
             }
         }

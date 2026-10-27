@@ -21,6 +21,12 @@ namespace Elevator.Enemies
         [SerializeField] private CircleCollider2D bodyCollider;
         [SerializeField] private ProjectileLauncher launcher;
         [SerializeField] private ContactDamageDealer contactDamage;
+
+        /// <summary>Behaviours call this when a non-dash attack should hurt on touch.</summary>
+        public void ArmContact(float seconds)
+        {
+            if (contactDamage != null) contactDamage.Arm(seconds);
+        }
         [SerializeField] private SpriteRenderer shadow;
         [Tooltip("Burst played when a spawner brings this enemy in (smoke + confetti).")]
         [SerializeField] private GameObject spawnVfx;
@@ -166,7 +172,11 @@ namespace Elevator.Enemies
 
             _health.Initialize(def.MaxHealth, def.MaxHealth);
             _motor.Configure(def.MoveSpeed, def.Acceleration, def.KnockbackResistance, def.ColliderRadius * def.Scale);
-            if (contactDamage != null) contactDamage.Configure(Faction.Enemy, def.ContactDamage, def.ContactKnockback);
+            if (contactDamage != null)
+            {
+                contactDamage.Configure(Faction.Enemy, def.ContactDamage, def.ContactKnockback);
+                contactDamage.RequiresArming = true; // bodies only hurt mid-attack (dashes, lunges)
+            }
             if (launcher != null && def.ProjectilePrefab != null)
             {
                 launcher.Configure(def.ProjectilePrefab, def.ProjectileData, Faction.Enemy);
@@ -195,6 +205,7 @@ namespace Elevator.Enemies
                 return;
             }
             _behaviour?.Tick(Time.deltaTime);
+            if (_motor.IsDashing && contactDamage != null) contactDamage.Arm(0.08f);
             Animate();
             Juice(Time.deltaTime);
         }

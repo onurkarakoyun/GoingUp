@@ -21,7 +21,7 @@ namespace Elevator.Save
             MissingMemberHandling = MissingMemberHandling.Ignore
         };
 
-        private string FilePath => Path.Combine(Application.persistentDataPath, fileName);
+        private string FilePath => Path.Combine(Application.persistentDataPath, Elevator.Core.Save.SaveSlots.FileName(fileName));
 
         public override bool HasSave => File.Exists(FilePath);
 

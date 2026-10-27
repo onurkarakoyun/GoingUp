@@ -26,6 +26,12 @@ namespace Elevator.UI
             if (loadout == null) return;
             loadout.SlotChanged += RefreshSlot;
             loadout.SkillCast += OnCast;
+            Elevator.Core.Interaction.KeyHints.Changed += RefreshAll;
+            RefreshAll();
+        }
+
+        private void RefreshAll()
+        {
             for (int i = 0; i < slots.Length; i++) RefreshSlot(i);
         }
 
@@ -34,6 +40,7 @@ namespace Elevator.UI
             if (loadout == null) return;
             loadout.SlotChanged -= RefreshSlot;
             loadout.SkillCast -= OnCast;
+            Elevator.Core.Interaction.KeyHints.Changed -= RefreshAll;
         }
 
         private void RefreshSlot(int i)

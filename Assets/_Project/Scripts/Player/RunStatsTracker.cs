@@ -17,6 +17,7 @@ namespace Elevator.Player
         [SerializeField] private VoidEventChannelSO enemyDied;
         [SerializeField] private RunSummaryChannelSO summaryChannel;
         [SerializeField] private FloatEventChannelSO escapeTimeLeft;
+        [SerializeField] private DamageNumberChannelSO damageNumbers;
 
         private Health _health;
         private PlayerStatManager _stats;
@@ -25,6 +26,9 @@ namespace Elevator.Player
         private float _seconds;
         private string _lastHitBy = "";
         private float _escapeLeft = -1f;
+        private float _taken, _highest, _healed;
+        private int _scrap, _rooms;
+        private readonly System.Collections.Generic.Dictionary<string, float> _damageBy = new System.Collections.Generic.Dictionary<string, float>();
 
         private void Awake()
         {
@@ -48,6 +52,9 @@ namespace Elevator.Player
             _health.Died += OnDied;
             if (enemyDied != null) enemyDied.Raised += OnEnemyDied;
             if (escapeTimeLeft != null) escapeTimeLeft.Raised += OnEscapeTime;
+            if (damageNumbers != null) damageNumbers.Raised += OnNumber;
+            FeelEvents.ScrapCollected += OnScrap;
+            FeelEvents.RoomCleared += OnRoomCleared;
         }
 
         private void OnDisable()
@@ -56,7 +63,22 @@ namespace Elevator.Player
             _health.Died -= OnDied;
             if (enemyDied != null) enemyDied.Raised -= OnEnemyDied;
             if (escapeTimeLeft != null) escapeTimeLeft.Raised -= OnEscapeTime;
+            if (damageNumbers != null) damageNumbers.Raised -= OnNumber;
+            FeelEvents.ScrapCollected -= OnScrap;
+            FeelEvents.RoomCleared -= OnRoomCleared;
         }
+
+        private void OnNumber(DamageNumberEvent e)
+        {
+            if (e.TargetFaction == Faction.Player)
+            {
+                if (e.IsHeal) _healed += e.Amount;
+            }
+            else if (!e.IsHeal) _highest = Mathf.Max(_highest, e.Amount);
+        }
+
+        private void OnScrap(Vector3 _, int amount) => _scrap += amount;
+        private void OnRoomCleared(Vector3 _) => _rooms++;
 
         private void Update()
         {
@@ -78,6 +100,18 @@ namespace Elevator.Player
             if (info.Source == null) return;
             string n = info.Source.name.Replace("(Clone)", "").Trim();
             _lastHitBy = n.StartsWith("Enemy_") ? n.Substring(6) : n;
+            _taken += applied;
+            _damageBy.TryGetValue(_lastHitBy, out float sum);
+            _damageBy[_lastHitBy] = sum + applied;
+        }
+
+        /// <summary>Rooms that lock (and so can be cleared) in this scene, for the progress bar.</summary>
+        private static int CountRooms()
+        {
+            int n = 0;
+            foreach (MonoBehaviour m in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                if (m.GetType().Name == "RoomClearFeedback") n++;
+            return n;
         }
 
         private void OnDied()
@@ -90,8 +124,15 @@ namespace Elevator.Player
                 Seconds = _seconds,
                 Kills = _kills,
                 WeaponId = _weapon != null && _weapon.Weapon != null ? _weapon.Weapon.Id : "",
-                Cause = _escapeLeft == 0f ? "escape" : _lastHitBy
+                Cause = _escapeLeft == 0f ? "escape" : _lastHitBy,
+                DamageTaken = _taken,
+                HighestHit = _highest,
+                Healed = _healed,
+                ScrapCollected = _scrap,
+                RoomsCleared = _rooms,
+                RoomsTotal = CountRooms()
             };
+            if (_damageBy.TryGetValue(s.Cause, out float nem)) s.NemesisDamage = nem;
             if (_stats != null) foreach (var item in _stats.Items) if (item != null) s.ItemIds.Add(item.Id);
             summaryChannel.Raise(s);
         }

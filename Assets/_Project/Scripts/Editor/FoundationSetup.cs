@@ -112,6 +112,7 @@ namespace Elevator.EditorTools
             public WeaponHudChannelSO WeaponHud;
             public Elevator.Core.GameFlow.RunSummaryChannelSO RunSummary;
             public VoidEventChannelSO HomeRequested;
+            public VoidEventChannelSO ElevatorRequested;
             public VoidEventChannelSO RunEndContinue;
         }
 
@@ -149,6 +150,7 @@ namespace Elevator.EditorTools
                 WeaponHud = GetOrCreate<WeaponHudChannelSO>(DataEvents, "WeaponHud"),
                 RunSummary = GetOrCreate<Elevator.Core.GameFlow.RunSummaryChannelSO>(DataEvents, "RunSummary"),
                 HomeRequested = GetOrCreate<VoidEventChannelSO>(DataEvents, "HomeRequested"),
+                ElevatorRequested = GetOrCreate<VoidEventChannelSO>(DataEvents, "ElevatorRequested"),
                 RunEndContinue = GetOrCreate<VoidEventChannelSO>(DataEvents, "RunEndContinue")
             };
 
@@ -431,6 +433,11 @@ namespace Elevator.EditorTools
             ProjectSetup.SetArray(look, "walkDown", art.WalkDown);
             ProjectSetup.SetArray(look, "walkUp", art.WalkUp);
             ProjectSetup.SetArray(look, "walkSide", art.WalkSide);
+            ProjectSetup.SetArray(look, "idleDown", art.IdleDown);
+            ProjectSetup.SetArray(look, "idleUp", art.IdleUp);
+            ProjectSetup.SetArray(look, "idleSide", art.IdleSide);
+            Set(look, "weaponPivot", weaponPivot);
+            Set(look, "weaponHolder", holder);
             Set(look, "sword", sword);
             Set(look, "motor", motor);
 
@@ -450,6 +457,7 @@ namespace Elevator.EditorTools
             Set(stats, "enemyDied", a.EnemyDied);
             Set(stats, "summaryChannel", a.RunSummary);
             Set(stats, "escapeTimeLeft", a.EscapeTimeLeft);
+            Set(stats, "damageNumbers", a.DamageNumbers);
 
             var cheats = player.AddComponent<DebugCheats>();
             Set(cheats, "weapon", sword);

@@ -24,6 +24,8 @@ namespace Elevator.Menu.Compendium
     {
         public Sprite Icon;
         public Color IconTint = Color.white;
+        /// <summary>Icon tilt in degrees (weapons lean to the upper right).</summary>
+        public float IconAngle;
         public Func<string> Title;
         public Func<string> Badge;
         public Func<string> Details;
@@ -94,6 +96,7 @@ namespace Elevator.Menu.Compendium
             return new CompendiumEntry
             {
                 Icon = w.Icon != null ? w.Icon : w.HeldSprite,
+                IconAngle = 45f,
                 Title = () => Loc.Get(k + ".name", w.DisplayName),
                 Badge = () => Loc.Get("ui.archive.badge.weapon"),
                 Details = () =>

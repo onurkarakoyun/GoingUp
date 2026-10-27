@@ -41,6 +41,7 @@ namespace Elevator.Menu.Compendium
             icon.sprite = entry.Icon;
             icon.color = entry.Icon != null ? entry.IconTint : new Color(0f, 0f, 0f, 0f);
             icon.preserveAspect = true;
+            Tilt(icon.rectTransform, entry.IconAngle);
             RefreshText();
             SetSelected(false);
         }
@@ -70,6 +71,13 @@ namespace Elevator.Menu.Compendium
         {
             if (_selected) return;
             outline.color = outlineIdle;
+        }
+
+        /// <summary>Lean an icon: a long horizontal sprite tilted 45 degrees spans less of the box, so it grows a little.</summary>
+        internal static void Tilt(RectTransform rt, float angle)
+        {
+            rt.localRotation = Quaternion.Euler(0f, 0f, angle);
+            rt.localScale = Vector3.one * (Mathf.Approximately(angle, 0f) ? 1f : 1.25f);
         }
     }
 }

@@ -30,6 +30,8 @@ namespace Elevator.UI
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button menuButton;
+        [Tooltip("Floors only: abandon the floor and ride back to the hub.")]
+        [SerializeField] private Button elevatorButton;
 
         [Header("Settings Page")]
         [SerializeField] private Slider masterSlider;
@@ -38,10 +40,13 @@ namespace Elevator.UI
         [SerializeField] private Button languageButton;
         [SerializeField] private TMP_Text languageLabel;
         [SerializeField] private Button backButton;
+        [Tooltip("Hades-style options (settings / controls / languages / credits). Replaces the small settings page when set.")]
+        [SerializeField] private OptionsPanel options;
 
         [Header("Flow")]
         [Tooltip("Raised to go back to the main menu (GameFlow listens).")]
         [SerializeField] private VoidEventChannelSO homeRequested;
+        [SerializeField] private VoidEventChannelSO elevatorRequested;
         [SerializeField] private string mainMenuScene = "MainMenu";
         [SerializeField] private SoundCue openSound;
         [SerializeField] private SoundCue clickSound;
@@ -58,9 +63,11 @@ namespace Elevator.UI
             if (plate != null) _plateRest = plate.anchoredPosition;
             SetVisible(false, instant: true);
             if (resumeButton != null) resumeButton.onClick.AddListener(() => { clickSound.Play(); Close(); });
-            if (settingsButton != null) settingsButton.onClick.AddListener(() => { clickSound.Play(); ShowSettings(true); });
+            if (settingsButton != null) settingsButton.onClick.AddListener(() => { clickSound.Play(); OpenSettings(); });
+            if (options != null) options.Closed += () => { if (_open && plate != null) plate.gameObject.SetActive(true); };
             if (backButton != null) backButton.onClick.AddListener(() => { clickSound.Play(); ShowSettings(false); });
             if (menuButton != null) menuButton.onClick.AddListener(GoToMenu);
+            if (elevatorButton != null) elevatorButton.onClick.AddListener(GoToElevator);
             if (languageButton != null) languageButton.onClick.AddListener(ToggleLanguage);
             Bind(masterSlider, GameSettings.MasterVolume, v => GameSettings.MasterVolume = v);
             Bind(musicSlider, GameSettings.MusicVolume, v => GameSettings.MusicVolume = v);
@@ -94,8 +101,20 @@ namespace Elevator.UI
             }
         }
 
+        private void OpenSettings()
+        {
+            if (options == null)
+            {
+                ShowSettings(true);
+                return;
+            }
+            if (plate != null) plate.gameObject.SetActive(false);
+            options.Open();
+        }
+
         private void Toggle()
         {
+            if (options != null && (options.IsOpen || options.ClosedFrame == Time.frameCount)) return; // options handle their own Esc
             if (_open)
             {
                 if (settingsPage != null && settingsPage.activeSelf) ShowSettings(false);
@@ -121,6 +140,8 @@ namespace Elevator.UI
             if (!_open) return;
             _open = false;
             GameTime.Resume(this);
+            if (options != null && options.IsOpen) options.Close();
+            if (plate != null) plate.gameObject.SetActive(true);
             SetVisible(false, instant: false);
         }
 
@@ -148,6 +169,15 @@ namespace Elevator.UI
             Close();
             GameTime.ResetAll();
             if (homeRequested != null && homeRequested.HasListeners) homeRequested.Raise();
+            else SceneManager.LoadScene(mainMenuScene);
+        }
+
+        private void GoToElevator()
+        {
+            clickSound.Play();
+            Close();
+            GameTime.ResetAll();
+            if (elevatorRequested != null && elevatorRequested.HasListeners) elevatorRequested.Raise();
             else SceneManager.LoadScene(mainMenuScene);
         }
 

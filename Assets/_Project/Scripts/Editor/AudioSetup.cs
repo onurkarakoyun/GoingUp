@@ -21,6 +21,7 @@ namespace Elevator.EditorTools
             (SoundId.MusicExplore, "Music_Explore", 0.6f),
             (SoundId.MusicCombat, "Music_Combat", 0.6f),
             (SoundId.MusicBoss, "Music_Boss", 0.65f),
+            (SoundId.MusicDeath, "Music_Death", 0.7f),
         };
 
         internal sealed class AudioAssets

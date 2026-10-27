@@ -19,11 +19,11 @@ namespace Elevator.Core.Save
     /// </summary>
     public static class RunHistory
     {
-        private const string DeathsKey = "history.deaths";
-        private const string EscapesKey = "history.escapes";
-        private const string VisitsKey = "history.hubVisits";
-        private const string OutcomeKey = "history.lastOutcome";
-        private const string FloorKey = "history.lastFloor";
+        private static string DeathsKey => SaveSlots.Key("history.deaths");
+        private static string EscapesKey => SaveSlots.Key("history.escapes");
+        private static string VisitsKey => SaveSlots.Key("history.hubVisits");
+        private static string OutcomeKey => SaveSlots.Key("history.lastOutcome");
+        private static string FloorKey => SaveSlots.Key("history.lastFloor");
 
         public static int Deaths => PlayerPrefs.GetInt(DeathsKey, 0);
         public static int Escapes => PlayerPrefs.GetInt(EscapesKey, 0);

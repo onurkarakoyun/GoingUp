@@ -113,7 +113,12 @@ namespace Elevator.EditorTools
                         if (img.GetComponentInParent<Button>(true) != null) continue;
                         if (img.transform.parent != null && img.transform.parent.Find(SkinChild) != null) continue;
                         Rect r = rt.rect;
-                        if (n == "IconFrame")
+                        if (n == "Minimap_Panel")
+                        {
+                            // Thin brass rim: the full ornate frame swallowed the small map.
+                            AddSkinOverlay(rt, frame, 7f, new Vector2(4f, 4f)); count++;
+                        }
+                        else if (n == "IconFrame")
                         {
                             AddSkinOverlay(rt, slot, 2.2f, new Vector2(6f, 6f)); count++;
                         }

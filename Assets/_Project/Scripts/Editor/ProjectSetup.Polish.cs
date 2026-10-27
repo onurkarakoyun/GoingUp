@@ -465,7 +465,7 @@ namespace Elevator.EditorTools
             if (withSummary) BuildRunSummary(ui, a, uiSprite, amber);
         }
 
-        private static void BuildPauseMenu(Transform ui, Assets a, Sprite uiSprite, Color amber)
+        private static void BuildPauseMenu(Transform ui, Assets a, Sprite uiSprite, Color amber, bool elevatorButton = true)
         {
             Canvas canvas = NewOverlayCanvas(ui, "Pause_Canvas", 80, true);
             var rootGo = new GameObject("PauseMenu", typeof(RectTransform));
@@ -500,9 +500,12 @@ namespace Elevator.EditorTools
             var mainPage = new GameObject("Main", typeof(RectTransform));
             mainPage.transform.SetParent(card.transform, false);
             Stretch((RectTransform)mainPage.transform, 0f);
-            Button resume = MakeButton(mainPage.transform, "Resume", "ui.pause.resume", "RESUME", -150f);
-            Button settings = MakeButton(mainPage.transform, "Settings", "ui.pause.settings", "SETTINGS", -240f);
-            Button menu = MakeButton(mainPage.transform, "MainMenu", "ui.pause.menu", "MAIN MENU", -330f);
+            float y = -150f;
+            Button resume = MakeButton(mainPage.transform, "Resume", "ui.pause.resume", "RESUME", y);
+            Button elevator = null;
+            if (elevatorButton) elevator = MakeButton(mainPage.transform, "Elevator", "ui.pause.elevator", "BACK TO ELEVATOR", y -= 90f);
+            Button settings = MakeButton(mainPage.transform, "Settings", "ui.pause.settings", "SETTINGS", y -= 90f);
+            Button menu = MakeButton(mainPage.transform, "MainMenu", "ui.pause.menu", "MAIN MENU", y -= 90f);
             TextMeshProUGUI hint = LocText(mainPage.transform, "Hint", "ui.pause.hint", "Esc: resume  ·  Tab: map", 22f, new Color(0.7f, 0.66f, 0.6f));
             Anchor(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(500f, 34f));
 
@@ -545,6 +548,9 @@ namespace Elevator.EditorTools
             Set(pause, "languageLabel", languageLabel);
             Set(pause, "backButton", back);
             Set(pause, "homeRequested", a.HomeRequested);
+            Set(pause, "elevatorRequested", a.ElevatorRequested);
+            Set(pause, "options", BuildOptionsPanel(canvas.transform, a, uiSprite));
+            if (elevator != null) Set(pause, "elevatorButton", elevator);
             AudioSetup.SetCue(pause, "openSound", SoundId.UiPause);
             AudioSetup.SetCue(pause, "clickSound", SoundId.UiClick);
         }
@@ -592,49 +598,207 @@ namespace Elevator.EditorTools
             Stretch((RectTransform)rootGo.transform, 0f);
             rootGo.AddComponent<CanvasGroup>();
             Image dim = rootGo.AddComponent<Image>();
-            dim.color = new Color(0.05f, 0f, 0f, 0.86f);
+            dim.color = new Color(0.16f, 0.015f, 0.015f, 0.93f);
+            Image glow = CreateImage(rootGo.transform, "BloodGlow", GetSoftDiscSprite(), new Color(0.75f, 0.05f, 0.04f, 0.45f), false);
+            Anchor(glow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 80f), new Vector2(2200f, 900f));
+            glow.raycastTarget = false;
 
-            TextMeshProUGUI title = CreateUiText(rootGo.transform, "Title", "YOU DIED", 96f, new Color(0.95f, 0.3f, 0.25f));
+            Color red = new Color(0.95f, 0.22f, 0.18f);
+            Color text = new Color(0.92f, 0.86f, 0.8f);
+            Color muted = new Color(0.72f, 0.62f, 0.58f);
+            Color cardColor = new Color(0.09f, 0.03f, 0.03f, 0.92f);
+
+            // ---- header
+            Image ornament = CreateImage(rootGo.transform, "HeaderOrnament", uiSprite, new Color(0.3f, 0.04f, 0.04f, 0.95f), false);
+            ornament.type = Image.Type.Sliced;
+            Anchor(ornament.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(980f, 110f));
+            ornament.raycastTarget = false;
+            Sprite banner = LoadAiSprite("UI/Death_Banner", 1f, new Vector2(0.5f, 0.5f));
+            if (banner != null)
+            {
+                ornament.sprite = banner;
+                ornament.type = Image.Type.Simple;
+                ornament.color = Color.white;
+                ornament.preserveAspect = true;
+                ornament.rectTransform.sizeDelta = new Vector2(1300f, 190f);
+                ornament.rectTransform.anchoredPosition = new Vector2(0f, -10f);
+            }
+            TextMeshProUGUI title = CreateUiText(rootGo.transform, "Title", "DEFEAT", 80f, new Color(1f, 0.9f, 0.85f));
             title.fontStyle = FontStyles.Bold;
-            Anchor(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 300f), new Vector2(1200f, 130f));
+            title.characterSpacing = 18f;
+            title.outlineWidth = 0.2f;
+            title.outlineColor = new Color32(70, 5, 5, 255);
+            Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -55f), new Vector2(900f, 100f));
+            title.gameObject.AddComponent<ContentSizeFitter>().enabled = false;
 
-            TextMeshProUGUI labels = CreateUiText(rootGo.transform, "Labels", "", 34f, new Color(0.75f, 0.7f, 0.65f));
-            labels.alignment = TextAlignmentOptions.TopRight;
-            labels.lineSpacing = 18f;
-            Anchor(labels.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-170f, 70f), new Vector2(400f, 320f));
-            TextMeshProUGUI values = CreateUiText(rootGo.transform, "Values", "", 34f, new Color(0.98f, 0.95f, 0.9f));
-            values.alignment = TextAlignmentOptions.TopLeft;
-            values.fontStyle = FontStyles.Bold;
-            values.lineSpacing = 18f;
-            Anchor(values.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(250f, 70f), new Vector2(420f, 320f));
+            RectTransform Card(string name, Vector2 pos, Vector2 size)
+            {
+                Image img = CreateImage(rootGo.transform, name, uiSprite, cardColor, false);
+                img.type = Image.Type.Sliced;
+                img.raycastTarget = false;
+                Anchor(img.rectTransform, new Vector2(0.5f, 0.5f), pos, size);
+                return img.rectTransform;
+            }
 
-            TextMeshProUGUI itemsTitle = LocText(rootGo.transform, "ItemsTitle", "ui.summary.items", "ITEMS COLLECTED", 26f, amber);
-            Anchor(itemsTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(600f, 40f));
+            // ---- nemesis (left)
+            RectTransform nem = Card("Nemesis", new Vector2(-620f, -40f), new Vector2(420f, 600f));
+            TextMeshProUGUI nemHead = LocText(nem, "Head", "ui.summary.nemesis", "NEMESIS", 32f, red);
+            nemHead.fontStyle = FontStyles.Bold;
+            nemHead.characterSpacing = 10f;
+            Anchor(nemHead.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(380f, 46f));
+            Image portraitBg = CreateImage(nem, "PortraitBg", GetSoftDiscSprite(), new Color(0.6f, 0.08f, 0.06f, 0.55f), false);
+            Anchor(portraitBg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(340f, 340f));
+            Image portrait = CreateImage(nem, "Portrait", null, Color.white, false);
+            Anchor(portrait.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(280f, 280f));
+            portrait.raycastTarget = false;
+            TextMeshProUGUI nemName = CreateUiText(nem, "Name", "", 34f, text);
+            nemName.fontStyle = FontStyles.Bold;
+            nemName.textWrappingMode = TextWrappingModes.Normal;
+            Anchor(nemName.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(380f, 80f));
+            TextMeshProUGUI nemDmg = CreateUiText(nem, "Damage", "", 26f, muted);
+            FontSetup.UseBody(nemDmg);
+            Anchor(nemDmg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(380f, 44f));
+
+            // ---- run (centre)
+            RectTransform run = Card("Run", new Vector2(0f, -40f), new Vector2(700f, 640f));
+            TextMeshProUGUI runName = CreateUiText(run, "RunName", "", 30f, amber);
+            runName.fontStyle = FontStyles.Bold;
+            Anchor(runName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(640f, 46f));
+            Image runRule = CreateImage(run, "Rule", null, new Color(0.7f, 0.2f, 0.15f, 0.7f), false);
+            Anchor(runRule.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(600f, 3f));
+            Sprite white = GetWhiteSprite();
+            RunSummaryPanel.StatRow Row(string name, float y, bool withBar)
+            {
+                var go = new GameObject(name, typeof(RectTransform));
+                go.transform.SetParent(run, false);
+                Anchor((RectTransform)go.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(600f, 70f));
+                Image strip = go.AddComponent<Image>();
+                strip.color = new Color(0.2f, 0.05f, 0.04f, 0.6f);
+                strip.raycastTarget = false;
+                TextMeshProUGUI l = CreateUiText(go.transform, "Label", "", 28f, text);
+                FontSetup.UseBody(l);
+                l.alignment = TextAlignmentOptions.MidlineLeft;
+                Anchor(l.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, withBar ? 10f : 0f), new Vector2(360f, 44f));
+                l.rectTransform.pivot = new Vector2(0f, 0.5f);
+                TextMeshProUGUI v = CreateUiText(go.transform, "Value", "", 34f, Color.white);
+                v.fontStyle = FontStyles.Bold;
+                v.alignment = TextAlignmentOptions.MidlineRight;
+                Anchor(v.rectTransform, new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(220f, 50f));
+                v.rectTransform.pivot = new Vector2(1f, 0.5f);
+                Image tagImg = CreateImage(go.transform, "Record", uiSprite, new Color(0.85f, 0.65f, 0.2f), false);
+                tagImg.type = Image.Type.Sliced;
+                Anchor(tagImg.rectTransform, new Vector2(1f, 0f), new Vector2(-14f, -14f), new Vector2(170f, 30f));
+                tagImg.rectTransform.pivot = new Vector2(1f, 0f);
+                TextMeshProUGUI tagText = LocText(tagImg.transform, "Text", "ui.summary.record", "New record!", 18f, new Color(0.2f, 0.08f, 0.02f));
+                tagText.fontStyle = FontStyles.Bold;
+                Stretch(tagText.rectTransform, 2f);
+                tagImg.gameObject.SetActive(false);
+                Image barFill = null;
+                if (withBar)
+                {
+                    Image barBg = CreateImage(go.transform, "BarBg", white, new Color(0.05f, 0.01f, 0.01f), false);
+                    Anchor(barBg.rectTransform, new Vector2(0f, 0f), new Vector2(20f, 10f), new Vector2(330f, 8f));
+                    barBg.rectTransform.pivot = new Vector2(0f, 0f);
+                    barFill = CreateImage(barBg.transform, "Fill", white, red, true);
+                    barFill.type = Image.Type.Filled;
+                    barFill.fillMethod = Image.FillMethod.Horizontal;
+                    barFill.fillAmount = 0f;
+                    Stretch(barFill.rectTransform, 0f);
+                }
+                return new RunSummaryPanel.StatRow { Root = (RectTransform)go.transform, Label = l, Value = v, RecordTag = tagImg.gameObject, Bar = barFill };
+            }
+            var progress = Row("Progress", -110f, true);
+            var time = Row("Time", -196f, false);
+            var scrap = Row("Scrap", -282f, false);
+            var kills = Row("Kills", -368f, false);
+            TextMeshProUGUI dots = CreateUiText(run, "Dots", "•   •   •", 26f, new Color(0.7f, 0.25f, 0.2f));
+            Anchor(dots.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -450f), new Vector2(300f, 36f));
+            TextMeshProUGUI itemsTitle = LocText(run, "ItemsTitle", "ui.summary.items", "ITEMS COLLECTED", 22f, muted);
+            Anchor(itemsTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -490f), new Vector2(600f, 34f));
             var row = new GameObject("Items", typeof(RectTransform));
-            row.transform.SetParent(rootGo.transform, false);
-            Anchor((RectTransform)row.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -205f), new Vector2(900f, 56f));
+            row.transform.SetParent(run, false);
+            Anchor((RectTransform)row.transform, new Vector2(0.5f, 1f), new Vector2(0f, -540f), new Vector2(640f, 56f));
             var layout = row.AddComponent<HorizontalLayoutGroup>();
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.spacing = 10f;
             layout.childControlWidth = layout.childControlHeight = false;
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
 
-            Button cont = CreateUiButton(rootGo.transform, "Continue", "CONTINUE", uiSprite, new Color(0.25f, 0.2f, 0.15f));
-            Anchor((RectTransform)cont.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(360f, 80f));
+            // ---- details (right)
+            RectTransform det = Card("Details", new Vector2(620f, -40f), new Vector2(420f, 600f));
+            TextMeshProUGUI detHead = LocText(det, "Head", "ui.summary.details", "DETAILS", 26f, muted);
+            detHead.characterSpacing = 8f;
+            Anchor(detHead.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(380f, 40f));
+            TextMeshProUGUI labels = CreateUiText(det, "Labels", "", 23f, muted);
+            FontSetup.UseBody(labels);
+            labels.alignment = TextAlignmentOptions.TopLeft;
+            labels.lineSpacing = 32f;
+            Anchor(labels.rectTransform, new Vector2(0f, 1f), new Vector2(26f, -90f), new Vector2(260f, 480f));
+            labels.rectTransform.pivot = new Vector2(0f, 1f);
+            TextMeshProUGUI values = CreateUiText(det, "Values", "", 23f, text);
+            values.alignment = TextAlignmentOptions.TopRight;
+            values.fontStyle = FontStyles.Bold;
+            values.lineSpacing = 32f;
+            Anchor(values.rectTransform, new Vector2(1f, 1f), new Vector2(-26f, -90f), new Vector2(160f, 480f));
+            values.rectTransform.pivot = new Vector2(1f, 1f);
+            foreach (TextMeshProUGUI t in new[] { labels, values, nemName }) t.gameObject.AddComponent<ContentSizeFitter>().enabled = false;
+
+            // ---- next
+            Button cont = CreateUiButton(rootGo.transform, "Continue", "NEXT", uiSprite, new Color(0.35f, 0.06f, 0.05f));
+            Anchor((RectTransform)cont.transform, new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(360f, 70f));
             TextMeshProUGUI contLabel = cont.GetComponentInChildren<TextMeshProUGUI>();
-            contLabel.fontSize = 34f;
-            contLabel.color = amber;
-            Localize(contLabel, "ui.summary.continue");
+            contLabel.fontSize = 30f;
+            contLabel.color = new Color(1f, 0.85f, 0.75f);
+            Localize(contLabel, "ui.summary.next");
 
             var panel = rootGo.AddComponent<RunSummaryPanel>();
             Set(panel, "summaryChannel", a.RunSummary);
             Set(panel, "continueChannel", a.RunEndContinue);
             Set(panel, "itemDatabase", a.ItemDatabase);
+            Set(panel, "musicChannel", AudioSetup.AmbienceChannel);
             Set(panel, "title", title);
-            Set(panel, "statsLabel", labels);
-            Set(panel, "statsValues", values);
+            Set(panel, "runName", runName);
+            Set(panel, "headerOrnament", ornament.rectTransform);
+            Set(panel, "nemesisCard", nem);
+            Set(panel, "nemesisPortrait", portrait);
+            Set(panel, "nemesisName", nemName);
+            Set(panel, "nemesisDamage", nemDmg);
+            Set(panel, "centerCard", run);
             Set(panel, "itemRow", (RectTransform)row.transform);
+            Set(panel, "detailCard", det);
+            Set(panel, "detailLabels", labels);
+            Set(panel, "detailValues", values);
             Set(panel, "continueButton", cont);
+            AudioSetup.SetCue(panel, "stampSound", SoundId.Stamp);
+            AudioSetup.SetCue(panel, "tickSound", SoundId.UiHover);
+            var so = new SerializedObject(panel);
+            void SetRow(string field, RunSummaryPanel.StatRow r)
+            {
+                SerializedProperty p = so.FindProperty(field);
+                p.FindPropertyRelative("Root").objectReferenceValue = r.Root;
+                p.FindPropertyRelative("Label").objectReferenceValue = r.Label;
+                p.FindPropertyRelative("Value").objectReferenceValue = r.Value;
+                p.FindPropertyRelative("RecordTag").objectReferenceValue = r.RecordTag;
+                p.FindPropertyRelative("Bar").objectReferenceValue = r.Bar;
+            }
+            SetRow("progressRow", progress);
+            SetRow("timeRow", time);
+            SetRow("scrapRow", scrap);
+            SetRow("killsRow", kills);
+            var defs = new List<Elevator.Enemies.EnemyDefinitionSO>();
+            foreach (string guid in AssetDatabase.FindAssets("t:EnemyDefinitionSO"))
+            {
+                var d = AssetDatabase.LoadAssetAtPath<Elevator.Enemies.EnemyDefinitionSO>(AssetDatabase.GUIDToAssetPath(guid));
+                if (d != null && d.Sprite != null) defs.Add(d);
+            }
+            SerializedProperty arr = so.FindProperty("portraits");
+            arr.arraySize = defs.Count;
+            for (int i = 0; i < defs.Count; i++)
+            {
+                arr.GetArrayElementAtIndex(i).FindPropertyRelative("Id").stringValue = defs[i].Id;
+                arr.GetArrayElementAtIndex(i).FindPropertyRelative("Sprite").objectReferenceValue = defs[i].Sprite;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // =============================================================== shared wiring helpers

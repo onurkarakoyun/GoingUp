@@ -14,6 +14,7 @@ namespace Elevator.EditorTools
             public Sprite Down, Up, Side, Sword, Slash, Thrust;
             public Sprite Spear, Hammer, Daggers, Crossbow, Bolt;
             public Sprite[] WalkDown, WalkUp, WalkSide;
+            public Sprite[] IdleDown, IdleUp, IdleSide;
         }
 
         private static readonly Color Ink = new Color(0.08f, 0.055f, 0.045f);
@@ -54,7 +55,11 @@ namespace Elevator.EditorTools
                 // Hand-drawn walk cycles (Art/AI), empty when there are none.
                 WalkDown = ProjectSetup.LoadAiFrames("Player_Down_Walk", aiHeight, aiPivot),
                 WalkUp = ProjectSetup.LoadAiFrames("Player_Up_Walk", aiHeight, aiPivot),
-                WalkSide = ProjectSetup.LoadAiFrames("Player_Side_Walk", aiHeight, aiPivot)
+                WalkSide = ProjectSetup.LoadAiFrames("Player_Side_Walk", aiHeight, aiPivot),
+                // Breathing idle (frames derived from the still poses, so they match pixel for pixel).
+                IdleDown = ProjectSetup.LoadAiFrames("Player_Down_Idle", aiHeight, aiPivot),
+                IdleUp = ProjectSetup.LoadAiFrames("Player_Up_Idle", aiHeight, aiPivot),
+                IdleSide = ProjectSetup.LoadAiFrames("Player_Side_Idle", aiHeight, aiPivot)
             };
         }
 

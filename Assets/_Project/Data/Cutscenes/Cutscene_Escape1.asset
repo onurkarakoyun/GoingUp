@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87ac699a9a95cd3478f2e0439d32cc8f, type: 3}
+  m_Name: Cutscene_Escape1
+  m_EditorClassIdentifier: Elevator.UI::Elevator.UI.CutsceneSO
+  Id: escape1
+  Panels:
+  - Image: {fileID: 21300000, guid: 420de9680bab82643829c08d2253a43f, type: 3}
+    CaptionKey: cutscene.escape1.1
+    CaptionFallback: 
+    Seconds: 4.5
+    Zoom: {x: 1.1, y: 1}
+    PanFrom: {x: 0.02, y: 0}
+    PanTo: {x: -0.02, y: 0}
+  - Image: {fileID: 21300000, guid: 5487f313d2283b942909979e719d57d8, type: 3}
+    CaptionKey: cutscene.escape1.2
+    CaptionFallback: 
+    Seconds: 4.5
+    Zoom: {x: 1, y: 1.12}
+    PanFrom: {x: 0, y: 0}
+    PanTo: {x: 0, y: 0.02}
+  - Image: {fileID: 21300000, guid: 1b8074193d8906f4baa1e2ac54f8eb07, type: 3}
+    CaptionKey: cutscene.escape1.3
+    CaptionFallback: 
+    Seconds: 4.5
+    Zoom: {x: 1.05, y: 1.15}
+    PanFrom: {x: 0, y: 0.02}
+    PanTo: {x: 0, y: -0.01}
+  OncePerSlot: 1

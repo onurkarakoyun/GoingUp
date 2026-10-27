@@ -1041,10 +1041,10 @@ MonoBehaviour:
     DefaultTr: Dil
     DefaultEn: Language
   - Key: ui.pause.hint
-    Tr: "Esc: devam  \xB7  Tab: harita"
-    En: "Esc: resume  \xB7  Tab: map"
-    DefaultTr: "Esc: devam  \xB7  Tab: harita"
-    DefaultEn: "Esc: resume  \xB7  Tab: map"
+    Tr: "Esc: devam  \xB7  Tab: e\u015Fyalar  \xB7  Caps: harita"
+    En: "Esc: resume  \xB7  Tab: items  \xB7  Caps: map"
+    DefaultTr: "Esc: devam  \xB7  Tab: e\u015Fyalar  \xB7  Caps: harita"
+    DefaultEn: "Esc: resume  \xB7  Tab: items  \xB7  Caps: map"
   - Key: ui.summary.dead
     Tr: "\xD6LD\xDCN"
     En: YOU DIED
@@ -1061,10 +1061,10 @@ MonoBehaviour:
     DefaultTr: Kat
     DefaultEn: Floor
   - Key: ui.summary.time
-    Tr: "S\xFCre"
-    En: Time
-    DefaultTr: "S\xFCre"
-    DefaultEn: Time
+    Tr: "Oynama s\xFCresi"
+    En: Play time
+    DefaultTr: "Oynama s\xFCresi"
+    DefaultEn: Play time
   - Key: ui.summary.kills
     Tr: "\xD6ld\xFCr\xFClen"
     En: Kills
@@ -2185,3 +2185,403 @@ MonoBehaviour:
     En: Restores {0} health.
     DefaultTr: '{0} can yeniler.'
     DefaultEn: Restores {0} health.
+  - Key: ui.menu.options
+    Tr: "SE\xC7ENEKLER"
+    En: OPTIONS
+    DefaultTr: "SE\xC7ENEKLER"
+    DefaultEn: OPTIONS
+  - Key: ui.options.title
+    Tr: "SE\xC7ENEKLER"
+    En: OPTIONS
+    DefaultTr: "SE\xC7ENEKLER"
+    DefaultEn: OPTIONS
+  - Key: ui.options.settings
+    Tr: AYARLAR
+    En: SETTINGS
+    DefaultTr: AYARLAR
+    DefaultEn: SETTINGS
+  - Key: ui.options.controls
+    Tr: KONTROLLER
+    En: CONTROLS
+    DefaultTr: KONTROLLER
+    DefaultEn: CONTROLS
+  - Key: ui.options.languages
+    Tr: "D\u0130LLER"
+    En: LANGUAGES
+    DefaultTr: "D\u0130LLER"
+    DefaultEn: LANGUAGES
+  - Key: ui.options.credits
+    Tr: "EME\u011E\u0130 GE\xC7ENLER"
+    En: CREDITS
+    DefaultTr: "EME\u011E\u0130 GE\xC7ENLER"
+    DefaultEn: CREDITS
+  - Key: ui.controls.up
+    Tr: "Yukar\u0131 y\xFCr\xFC"
+    En: Move up
+    DefaultTr: "Yukar\u0131 y\xFCr\xFC"
+    DefaultEn: Move up
+  - Key: ui.controls.down
+    Tr: "A\u015Fa\u011F\u0131 y\xFCr\xFC"
+    En: Move down
+    DefaultTr: "A\u015Fa\u011F\u0131 y\xFCr\xFC"
+    DefaultEn: Move down
+  - Key: ui.controls.left
+    Tr: "Sola y\xFCr\xFC"
+    En: Move left
+    DefaultTr: "Sola y\xFCr\xFC"
+    DefaultEn: Move left
+  - Key: ui.controls.right
+    Tr: "Sa\u011Fa y\xFCr\xFC"
+    En: Move right
+    DefaultTr: "Sa\u011Fa y\xFCr\xFC"
+    DefaultEn: Move right
+  - Key: ui.controls.attack
+    Tr: "Sald\u0131r\u0131"
+    En: Attack
+    DefaultTr: "Sald\u0131r\u0131"
+    DefaultEn: Attack
+  - Key: ui.controls.mobility
+    Tr: "Hareket yetene\u011Fi"
+    En: Mobility skill
+    DefaultTr: "Hareket yetene\u011Fi"
+    DefaultEn: Mobility skill
+  - Key: ui.controls.control
+    Tr: "Kontrol yetene\u011Fi"
+    En: Control skill
+    DefaultTr: "Kontrol yetene\u011Fi"
+    DefaultEn: Control skill
+  - Key: ui.controls.utility
+    Tr: "Destek yetene\u011Fi"
+    En: Utility skill
+    DefaultTr: "Destek yetene\u011Fi"
+    DefaultEn: Utility skill
+  - Key: ui.controls.interact
+    Tr: "Etkile\u015Fim / sat\u0131n al"
+    En: Interact / buy
+    DefaultTr: "Etkile\u015Fim / sat\u0131n al"
+    DefaultEn: Interact / buy
+  - Key: ui.controls.items
+    Tr: "E\u015Fyalar ve istatistikler (bas\u0131l\u0131 tut)"
+    En: Items & stats (hold)
+    DefaultTr: "E\u015Fyalar ve istatistikler (bas\u0131l\u0131 tut)"
+    DefaultEn: Items & stats (hold)
+  - Key: ui.controls.map
+    Tr: "B\xFCy\xFCk harita (bas\u0131l\u0131 tut)"
+    En: Big map (hold)
+    DefaultTr: "B\xFCy\xFCk harita (bas\u0131l\u0131 tut)"
+    DefaultEn: Big map (hold)
+  - Key: ui.controls.press
+    Tr: "Bir tu\u015Fa bas... (Esc: iptal)"
+    En: 'Press a key... (Esc: cancel)'
+    DefaultTr: "Bir tu\u015Fa bas... (Esc: iptal)"
+    DefaultEn: 'Press a key... (Esc: cancel)'
+  - Key: ui.controls.reset
+    Tr: "VARSAYILANA D\xD6N"
+    En: RESET TO DEFAULTS
+    DefaultTr: "VARSAYILANA D\xD6N"
+    DefaultEn: RESET TO DEFAULTS
+  - Key: ui.credits.body
+    Tr: "<size=130%><color=#D97724>THE ELEVATOR</color></size>\n\nTasar\u0131m ve
+      Geli\u015Ftirme\nThe Elevator ekibi\n\nM\xFCzik ve Ses\nProsed\xFCrel olarak
+      \xFCretildi\n\nG\xF6rseller\nEkip ve yapay zek\xE2 destekli\n\nUnity 6 ile
+      yap\u0131ld\u0131\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
+    En: '<size=130%><color=#D97724>THE ELEVATOR</color></size>
+
+
+      Design & Development
+
+      The
+      Elevator team
+
+
+      Music & Sound
+
+      Procedurally generated
+
+
+      Art
+
+      The
+      team, AI-assisted
+
+
+      Made with Unity 6
+
+
+      Thanks for playing.'
+    DefaultTr: "<size=130%><color=#D97724>THE ELEVATOR</color></size>\n\nTasar\u0131m
+      ve Geli\u015Ftirme\nThe Elevator ekibi\n\nM\xFCzik ve Ses\nProsed\xFCrel olarak
+      \xFCretildi\n\nG\xF6rseller\nEkip ve yapay zek\xE2 destekli\n\nUnity 6 ile
+      yap\u0131ld\u0131\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
+    DefaultEn: '<size=130%><color=#D97724>THE ELEVATOR</color></size>
+
+
+      Design
+      & Development
+
+      The Elevator team
+
+
+      Music & Sound
+
+      Procedurally
+      generated
+
+
+      Art
+
+      The team, AI-assisted
+
+
+      Made with Unity
+      6
+
+
+      Thanks for playing.'
+  - Key: ui.slots.title
+    Tr: OYNA
+    En: PLAY
+    DefaultTr: OYNA
+    DefaultEn: PLAY
+  - Key: ui.slots.subtitle
+    Tr: "Ba\u015Flamak i\xE7in bir kay\u0131t yuvas\u0131 se\xE7"
+    En: Choose a save slot to begin
+    DefaultTr: "Ba\u015Flamak i\xE7in bir kay\u0131t yuvas\u0131 se\xE7"
+    DefaultEn: Choose a save slot to begin
+  - Key: ui.slots.empty
+    Tr: "( BO\u015E KAYIT YUVASI )"
+    En: ( EMPTY SAVE SLOT )
+    DefaultTr: "( BO\u015E KAYIT YUVASI )"
+    DefaultEn: ( EMPTY SAVE SLOT )
+  - Key: ui.slots.note
+    Tr: "\u0130lerleme, asans\xF6re her d\xF6nd\xFC\u011F\xFCnde kendili\u011Finden
+      kaydedilir."
+    En: Progress saves automatically whenever you return to the elevator.
+    DefaultTr: "\u0130lerleme, asans\xF6re her d\xF6nd\xFC\u011F\xFCnde kendili\u011Finden
+      kaydedilir."
+    DefaultEn: Progress saves automatically whenever you return to the elevator.
+  - Key: ui.slots.location
+    Tr: 'KONUM:'
+    En: 'LOCATION:'
+    DefaultTr: 'KONUM:'
+    DefaultEn: 'LOCATION:'
+  - Key: ui.slots.attempts
+    Tr: "KA\xC7I\u015E DENEMES\u0130:"
+    En: 'ESCAPE ATTEMPTS:'
+    DefaultTr: "KA\xC7I\u015E DENEMES\u0130:"
+    DefaultEn: 'ESCAPE ATTEMPTS:'
+  - Key: ui.slots.scrap
+    Tr: 'HURDA:'
+    En: 'SCRAP:'
+    DefaultTr: 'HURDA:'
+    DefaultEn: 'SCRAP:'
+  - Key: ui.slots.last
+    Tr: 'SON OYNAMA:'
+    En: 'LAST PLAYED:'
+    DefaultTr: 'SON OYNAMA:'
+    DefaultEn: 'LAST PLAYED:'
+  - Key: ui.slots.floor
+    Tr: '{0}. Kat'
+    En: Floor {0}
+    DefaultTr: '{0}. Kat'
+    DefaultEn: Floor {0}
+  - Key: ui.slots.hub
+    Tr: "Asans\xF6r"
+    En: The Elevator
+    DefaultTr: "Asans\xF6r"
+    DefaultEn: The Elevator
+  - Key: ui.slots.slot
+    Tr: YUVA {0}
+    En: SLOT {0}
+    DefaultTr: YUVA {0}
+    DefaultEn: SLOT {0}
+  - Key: ui.slots.choice.body
+    Tr: "Kald\u0131\u011F\u0131n yerden devam m\u0131, yoksa ba\u015Ftan m\u0131?"
+    En: Continue where you left off, or start over?
+    DefaultTr: "Kald\u0131\u011F\u0131n yerden devam m\u0131, yoksa ba\u015Ftan m\u0131?"
+    DefaultEn: Continue where you left off, or start over?
+  - Key: ui.slots.continue
+    Tr: DEVAM ET
+    En: CONTINUE
+    DefaultTr: DEVAM ET
+    DefaultEn: CONTINUE
+  - Key: ui.slots.restart
+    Tr: "BA\u015ETAN BA\u015ELA"
+    En: START OVER
+    DefaultTr: "BA\u015ETAN BA\u015ELA"
+    DefaultEn: START OVER
+  - Key: ui.slots.wipe.body
+    Tr: "Bu yuvadaki her \u015Fey silinecek: hurda, y\xFCkseltmeler, ge\xE7mi\u015F.
+      Emin misin?"
+    En: 'Everything in this slot will be lost: scrap, upgrades, history. Sure?'
+    DefaultTr: "Bu yuvadaki her \u015Fey silinecek: hurda, y\xFCkseltmeler, ge\xE7mi\u015F.
+      Emin misin?"
+    DefaultEn: 'Everything in this slot will be lost: scrap, upgrades, history. Sure?'
+  - Key: ui.slots.wipe.no
+    Tr: "VAZGE\xC7"
+    En: KEEP IT
+    DefaultTr: "VAZGE\xC7"
+    DefaultEn: KEEP IT
+  - Key: ui.slots.wipe.yes
+    Tr: "EVET, S\u0130L"
+    En: YES, WIPE IT
+    DefaultTr: "EVET, S\u0130L"
+    DefaultEn: YES, WIPE IT
+  - Key: ui.cutscene.hint
+    Tr: "Bo\u015Fluk: ileri   \xB7   Esc bas\u0131l\u0131 tut: ge\xE7"
+    En: "Space: next   \xB7   hold Esc: skip"
+    DefaultTr: "Bo\u015Fluk: ileri   \xB7   Esc bas\u0131l\u0131 tut: ge\xE7"
+    DefaultEn: "Space: next   \xB7   hold Esc: skip"
+  - Key: cutscene.intro.1
+    Tr: "\u015Eehrin \xFCst\xFCnde y\xFCkselen eski bir otel var. \u0130\xE7eri girenlerin
+      hi\xE7biri geri d\xF6nmedi."
+    En: An old hotel towers over the city. No one who went in ever came back.
+    DefaultTr: "\u015Eehrin \xFCst\xFCnde y\xFCkselen eski bir otel var. \u0130\xE7eri
+      girenlerin hi\xE7biri geri d\xF6nmedi."
+    DefaultEn: An old hotel towers over the city. No one who went in ever came back.
+  - Key: cutscene.intro.2
+    Tr: "Ama kay\u0131p birini ar\u0131yordun. Ve b\xFCt\xFCn izler bu kap\u0131da
+      bitiyordu."
+    En: But you were looking for someone. And every trail ended at this door.
+    DefaultTr: "Ama kay\u0131p birini ar\u0131yordun. Ve b\xFCt\xFCn izler bu kap\u0131da
+      bitiyordu."
+    DefaultEn: But you were looking for someone. And every trail ended at this door.
+  - Key: cutscene.intro.3
+    Tr: "Lobide tek bir \u015Fey \xE7al\u0131\u015F\u0131yordu. Sen yakla\u015F\u0131nca
+      asans\xF6r\xFCn kap\u0131lar\u0131 kendili\u011Finden a\xE7\u0131ld\u0131."
+    En: Only one thing in the lobby still worked. As you came closer, the elevator
+      doors opened by themselves.
+    DefaultTr: "Lobide tek bir \u015Fey \xE7al\u0131\u015F\u0131yordu. Sen yakla\u015F\u0131nca
+      asans\xF6r\xFCn kap\u0131lar\u0131 kendili\u011Finden a\xE7\u0131ld\u0131."
+    DefaultEn: Only one thing in the lobby still worked. As you came closer, the
+      elevator doors opened by themselves.
+  - Key: cutscene.intro.4
+    Tr: "\"Ho\u015F geldin, yolcu. Bu asans\xF6r yukar\u0131 \xE7\u0131kar... ama
+      d\xFC\u011Fmelerin \xE7o\u011Fu bozuk.\""
+    En: '"Welcome, passenger. This elevator goes up... but most of the buttons are
+      broken."'
+    DefaultTr: "\"Ho\u015F geldin, yolcu. Bu asans\xF6r yukar\u0131 \xE7\u0131kar...
+      ama d\xFC\u011Fmelerin \xE7o\u011Fu bozuk.\""
+    DefaultEn: '"Welcome, passenger. This elevator goes up... but most of the buttons
+      are broken."'
+  - Key: cutscene.intro.5
+    Tr: "\"Her kat bir s\u0131nav, her d\xFC\u011Fme bir bedel. Korkma: asans\xF6r
+      seni her zaman geri getirir.\""
+    En: '"Every floor is a trial, every button has a price. Don''t worry: the elevator
+      always brings you back."'
+    DefaultTr: "\"Her kat bir s\u0131nav, her d\xFC\u011Fme bir bedel. Korkma: asans\xF6r
+      seni her zaman geri getirir.\""
+    DefaultEn: '"Every floor is a trial, every button has a price. Don''t worry:
+      the elevator always brings you back."'
+  - Key: cutscene.escape1.1
+    Tr: "Kap\u0131lar kapan\u0131rken son anda i\xE7eri att\u0131n kendini. Arkanda
+      kat, alarmlarla \xE7\u0131\u011Fl\u0131k at\u0131yordu."
+    En: You threw yourself in as the doors slid shut. Behind you, the floor screamed
+      with alarms.
+    DefaultTr: "Kap\u0131lar kapan\u0131rken son anda i\xE7eri att\u0131n kendini.
+      Arkanda kat, alarmlarla \xE7\u0131\u011Fl\u0131k at\u0131yordu."
+    DefaultEn: You threw yourself in as the doors slid shut. Behind you, the floor
+      screamed with alarms.
+  - Key: cutscene.escape1.2
+    Tr: "\u015Eof\xF6r getirdi\u011Fin par\xE7ay\u0131 ald\u0131, panelin i\xE7ine
+      takt\u0131. Bir k\u0131v\u0131lc\u0131m, bir t\u0131k."
+    En: The Operator took the part you brought and fitted it into the panel. A spark.
+      A click.
+    DefaultTr: "\u015Eof\xF6r getirdi\u011Fin par\xE7ay\u0131 ald\u0131, panelin
+      i\xE7ine takt\u0131. Bir k\u0131v\u0131lc\u0131m, bir t\u0131k."
+    DefaultEn: The Operator took the part you brought and fitted it into the panel.
+      A spark. A click.
+  - Key: cutscene.escape1.3
+    Tr: "Yeni bir d\xFC\u011Fme yand\u0131. \"Bir kat daha uyand\u0131,\" dedi. \"Arad\u0131\u011F\u0131n
+      ki\u015Fi daha yukar\u0131da.\""
+    En: A new button lit up. "Another floor wakes," he said. "The one you're looking
+      for is higher up."
+    DefaultTr: "Yeni bir d\xFC\u011Fme yand\u0131. \"Bir kat daha uyand\u0131,\"
+      dedi. \"Arad\u0131\u011F\u0131n ki\u015Fi daha yukar\u0131da.\""
+    DefaultEn: A new button lit up. "Another floor wakes," he said. "The one you're
+      looking for is higher up."
+  - Key: ui.vending.buy
+    Tr: "Sat\u0131n al"
+    En: Buy
+    DefaultTr: "Sat\u0131n al"
+    DefaultEn: Buy
+  - Key: ui.pause.elevator
+    Tr: "ASANS\xD6RE D\xD6N"
+    En: BACK TO ELEVATOR
+    DefaultTr: "ASANS\xD6RE D\xD6N"
+    DefaultEn: BACK TO ELEVATOR
+  - Key: room.exit_door
+    Tr: "ASANS\xD6R"
+    En: ELEVATOR
+    DefaultTr: "ASANS\xD6R"
+    DefaultEn: ELEVATOR
+  - Key: ui.summary.defeat
+    Tr: "YEN\u0130LG\u0130"
+    En: DEFEAT
+    DefaultTr: "YEN\u0130LG\u0130"
+    DefaultEn: DEFEAT
+  - Key: ui.summary.nemesis
+    Tr: "BA\u015E BELASI"
+    En: NEMESIS
+    DefaultTr: "BA\u015E BELASI"
+    DefaultEn: NEMESIS
+  - Key: ui.summary.nemesis.damage
+    Tr: "Verdi\u011Fi hasar"
+    En: Damage dealt
+    DefaultTr: "Verdi\u011Fi hasar"
+    DefaultEn: Damage dealt
+  - Key: ui.summary.progress
+    Tr: "\u0130lerleme"
+    En: Progress
+    DefaultTr: "\u0130lerleme"
+    DefaultEn: Progress
+  - Key: ui.summary.scrap
+    Tr: Toplanan hurda
+    En: Scrap collected
+    DefaultTr: Toplanan hurda
+    DefaultEn: Scrap collected
+  - Key: ui.summary.taken
+    Tr: "Al\u0131nan hasar"
+    En: Damage taken
+    DefaultTr: "Al\u0131nan hasar"
+    DefaultEn: Damage taken
+  - Key: ui.summary.healed
+    Tr: Yenilenen can
+    En: Health restored
+    DefaultTr: Yenilenen can
+    DefaultEn: Health restored
+  - Key: ui.summary.highest
+    Tr: "En y\xFCksek vuru\u015F"
+    En: Highest hit
+    DefaultTr: "En y\xFCksek vuru\u015F"
+    DefaultEn: Highest hit
+  - Key: ui.summary.rooms
+    Tr: Temizlenen oda
+    En: Rooms cleared
+    DefaultTr: Temizlenen oda
+    DefaultEn: Rooms cleared
+  - Key: ui.summary.items_count
+    Tr: "Bulunan e\u015Fya"
+    En: Items found
+    DefaultTr: "Bulunan e\u015Fya"
+    DefaultEn: Items found
+  - Key: ui.summary.deaths
+    Tr: "Toplam \xF6l\xFCm"
+    En: Total deaths
+    DefaultTr: "Toplam \xF6l\xFCm"
+    DefaultEn: Total deaths
+  - Key: ui.summary.record
+    Tr: Yeni rekor!
+    En: New record!
+    DefaultTr: Yeni rekor!
+    DefaultEn: New record!
+  - Key: ui.summary.details
+    Tr: AYRINTILAR
+    En: DETAILS
+    DefaultTr: AYRINTILAR
+    DefaultEn: DETAILS
+  - Key: ui.summary.next
+    Tr: "DEVAM  \xB7  BO\u015ELUK"
+    En: "NEXT  \xB7  SPACE"
+    DefaultTr: "DEVAM  \xB7  BO\u015ELUK"
+    DefaultEn: "NEXT  \xB7  SPACE"

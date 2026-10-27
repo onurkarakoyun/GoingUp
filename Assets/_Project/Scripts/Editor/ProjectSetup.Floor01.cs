@@ -208,6 +208,7 @@ namespace Elevator.EditorTools
                 WireMaterial = GetUnlitMaterial("Mat_Particle", GetWhiteSprite().texture)
             };
             FloorMapSO map = Load<FloorMapSO>($"{DataMap}/{spec.MapAsset}.asset");
+            _roomTheme = "Floor" + spec.ElevatorLabel;
 
             Transform systems = new GameObject("--- Systems").transform;
             Transform roomsRoot = new GameObject("--- Rooms").transform;
@@ -267,6 +268,7 @@ namespace Elevator.EditorTools
                 Set(room, "cell", r.Cell);
                 Set(room, "mapChannel", f.A.MapEvents);
                 TintRoomFloor(room, r.Kind);
+                if (r.Kind != MapRoomKind.Start) ApplyRoomArt(room, openSides[r.Cell], (r.Cell.x * 7 + r.Cell.y * 3) % 3);
 
                 ContinuousSpawner streamer = null;
                 WaveSpawner waves = null;
@@ -381,6 +383,7 @@ namespace Elevator.EditorTools
             BuildBossBar(ui, f.BossHealth);
             BuildSkillRewardModal(ui, f.A);
             MinimapHUD minimap = BuildMapHud(ui, map, f.A, out EscapeTimerHUD timer);
+            AddMinimapExpander(minimap, f.A);
             BuildPolishUi(ui, f.A, withSummary: true);
             BuildJuiceUi(ui, f.A, int.TryParse(spec.ElevatorLabel, out int floorNo) ? floorNo : 0);
             BuildEventSystem(systems);
@@ -393,6 +396,7 @@ namespace Elevator.EditorTools
             raycaster.transform.SetParent(systems, false);
             Set(raycaster, "input", f.A.InputReader);
             BuildVendingDirector(systems, vending);
+            BuildInteractPrompt(ui);
 
             // ---------------- escape
             var escapeGo = new GameObject("EscapeController");

@@ -10,8 +10,9 @@ namespace Elevator.Core.Save
     /// </summary>
     public static class MetaProgress
     {
-        private const string ScrapKey = "meta.scrap";
+        private static string ScrapKey => SaveSlots.Key("meta.scrap");
         private const string LevelPrefix = "meta.upgrade.";
+        private static string LevelKey(string id) => SaveSlots.Key(LevelPrefix + id);
 
         public static int Scrap => PlayerPrefs.GetInt(ScrapKey, 0);
 
@@ -31,11 +32,11 @@ namespace Elevator.Core.Save
             return true;
         }
 
-        public static int Level(string upgradeId) => PlayerPrefs.GetInt(LevelPrefix + upgradeId, 0);
+        public static int Level(string upgradeId) => PlayerPrefs.GetInt(LevelKey(upgradeId), 0);
 
         public static void SetLevel(string upgradeId, int level)
         {
-            PlayerPrefs.SetInt(LevelPrefix + upgradeId, Mathf.Max(0, level));
+            PlayerPrefs.SetInt(LevelKey(upgradeId), Mathf.Max(0, level));
             PlayerPrefs.Save();
         }
 
@@ -43,7 +44,7 @@ namespace Elevator.Core.Save
         public static void ResetAll(System.Collections.Generic.IEnumerable<string> upgradeIds)
         {
             PlayerPrefs.DeleteKey(ScrapKey);
-            foreach (string id in upgradeIds) PlayerPrefs.DeleteKey(LevelPrefix + id);
+            foreach (string id in upgradeIds) PlayerPrefs.DeleteKey(LevelKey(id));
             PlayerPrefs.Save();
             ScrapChanged?.Invoke(0);
         }
