@@ -31,7 +31,7 @@ MonoBehaviour:
   HonkHealFraction: 0.04
   HonkColor: {r: 1, g: 0.85, b: 0.3, a: 0.6}
   HawnkSprite: {fileID: 21300000, guid: 38a33fce9c05c1e4cad180f62e7d3ea2, type: 3}
-  HawnkOffset: {x: 0.857, y: 0.4325}
+  HawnkOffset: {x: 0.858, y: 0.466}
   HawnkHealth: 60
   HawnkHitRadius: 0.35
   EnrageHealthFraction: 0.5

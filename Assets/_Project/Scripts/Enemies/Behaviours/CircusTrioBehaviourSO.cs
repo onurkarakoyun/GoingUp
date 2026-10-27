@@ -41,7 +41,7 @@ namespace Elevator.Enemies
         [Tooltip("Hawnk rides the tail as his own target. Shoot him down to stop the honks (and the heals).")]
         public Sprite HawnkSprite;
         [Tooltip("Centre of Hawnk on the body sprite, as a fraction of its size from the bottom-left.")]
-        public Vector2 HawnkOffset = new Vector2(0.857f, 0.4325f);
+        public Vector2 HawnkOffset = new Vector2(0.858f, 0.466f);
         [Min(1f)] public float HawnkHealth = 60f;
         [Min(0.05f)] public float HawnkHitRadius = 0.35f;
 

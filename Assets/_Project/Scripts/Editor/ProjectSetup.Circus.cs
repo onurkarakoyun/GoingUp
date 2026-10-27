@@ -121,7 +121,7 @@ namespace Elevator.EditorTools
                 ((TextureImporter)AssetImporter.GetAtPath(ArtOverrides + "/Hawnk.png")).GetSourceTextureWidthAndHeight(out int _, out int hh);
                 trio.HawnkSprite = LoadAiSprite("Hawnk", hh / trioSprite.pixelsPerUnit, new Vector2(0.5f, 0.5f));
             }
-            trio.HawnkOffset = new Vector2(0.857f, 0.4325f);
+            trio.HawnkOffset = new Vector2(0.858f, 0.466f);
             trio.HawnkHealth = 60f;
             EditorUtility.SetDirty(trio);
 
@@ -132,9 +132,18 @@ namespace Elevator.EditorTools
             amor.MarkerMaterial = unlit;
             amor.SlamMarkerColor = new Color(1f, 0.2f, 0.1f, 0.6f);
             amor.PuddleColor = new Color(1f, 0.97f, 0.82f, 1f);
+            amor.SecondFormScale = 1.1f;
             EditorUtility.SetDirty(amor);
             Define("Enemy_EndBoss_Circus", "endboss_circus", baseSprite, Color.white, 3.6f, 0.45f,
                    hp: 1500f, speed: 1.8f, accel: 16f, resist: 1f, contact: 22f, knock: 14f, amor, shot, shotData);
+            // Second form art: same canvas height and pivot as the first, so the swap doesn't jump.
+            Sprite amorSprite = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_EndBoss_Circus.asset").Sprite;
+            if (amorSprite != null)
+            {
+                amor.SecondFormSprite = LoadAiSprite("Amorphioso_Phase2", amorSprite.rect.height / amorSprite.pixelsPerUnit,
+                                                     new Vector2(amorSprite.pivot.x / amorSprite.rect.width, amorSprite.pivot.y / amorSprite.rect.height));
+                EditorUtility.SetDirty(amor);
+            }
 
             // Walkers face where they move (art faces left); the box and the blob stay as drawn.
             foreach (string id in new[] { "Enemy_Blingo", "Enemy_Bigshot", "Enemy_MiniBoss_Circus" })

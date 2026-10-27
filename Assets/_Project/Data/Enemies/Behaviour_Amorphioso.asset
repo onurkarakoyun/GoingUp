@@ -35,8 +35,9 @@ MonoBehaviour:
   RiseRingBullets: 16
   PuddleColor: {r: 1, g: 0.97, b: 0.82, a: 1}
   TransformSeconds: 1.6
-  SecondFormScale: 1.2
+  SecondFormScale: 1.1
   SecondFormTint: {r: 0.86, g: 1, b: 0.78, a: 1}
+  SecondFormSprite: {fileID: 21300000, guid: ba7fe5e95570f274c98dad608c8959b7, type: 3}
   TransformRingBullets: 20
   StretchTelegraph: 0.75
   StretchLength: 9

@@ -48,6 +48,8 @@ namespace Elevator.Enemies
         [Min(0f)] public float TransformSeconds = 1.6f;
         [Min(1f)] public float SecondFormScale = 1.2f;
         public Color SecondFormTint = new Color(0.86f, 1f, 0.78f);
+        [Tooltip("Optional art for the second form (swapped in mid-melt). Tint is then left white.")]
+        public Sprite SecondFormSprite;
         [Min(3)] public int TransformRingBullets = 20;
         [Header("Second form: stretch punch")]
         [Min(0f)] public float StretchTelegraph = 0.75f;
@@ -187,12 +189,15 @@ namespace Elevator.Enemies
                 float half = _cfg.TransformSeconds * 0.5f;
                 Vector3 bigger = _baseScale * _cfg.SecondFormScale;
                 BodyT.DOKill();
+                SpriteRenderer body = _owner.Body;
+                Sprite art = _cfg.SecondFormSprite;
                 DOTween.Sequence().SetLink(_owner.gameObject)
                     .Append(BodyT.DOScale(new Vector3(_baseScale.x * 1.5f, _baseScale.y * 0.1f, 1f), half).SetEase(Ease.InBack))
+                    .AppendCallback(() => { if (art != null && body != null) body.sprite = art; })
                     .Append(BodyT.DOScale(bigger, half).SetEase(Ease.OutElastic));
-                SpriteRenderer body = _owner.Body;
-                if (body != null) DOTween.To(() => body.color, c => body.color = c, _cfg.SecondFormTint, _cfg.TransformSeconds).SetTarget(body).SetLink(_owner.gameObject);
-                _tint = _cfg.SecondFormTint;
+                _tint = art != null ? Color.white : _cfg.SecondFormTint;
+                Color tint = _tint;
+                if (body != null) DOTween.To(() => body.color, c => body.color = c, tint, _cfg.TransformSeconds).SetTarget(body).SetLink(_owner.gameObject);
                 _baseScale = bigger;
             }
 

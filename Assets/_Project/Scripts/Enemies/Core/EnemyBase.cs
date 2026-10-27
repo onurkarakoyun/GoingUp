@@ -214,7 +214,7 @@ namespace Elevator.Enemies
 
         private void Animate()
         {
-            if (body == null || definition == null || definition.Frames == null || definition.Frames.Length == 0) return;
+            if (body == null || definition == null || definition.Frames == null || definition.Frames.Length < 2) return; // one frame: nothing to animate (and behaviours may swap the art)
             if (body.sprite == null) return; // behaviour hid the body (e.g. the Shatterling)
             Sprite[] f = definition.Frames;
             body.sprite = f[(int)((Time.time + _animOffset) * definition.FrameRate) % f.Length];
