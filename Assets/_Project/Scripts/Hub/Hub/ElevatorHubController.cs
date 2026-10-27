@@ -46,9 +46,11 @@ namespace Elevator.Hub
                 dingSound.Play();
                 rumbleSound.Play();
                 panel.SetDisplay(floor.Label);
-                if (shaker != null) shaker.Shake();
-
-                await mirror.PlayAsync(floor, hubCamera);
+                // The ride: a long low rumble while the reflection climbs; ding on arrival.
+                if (shaker != null) shaker.Shake(mirror.RideDuration, 0.05f, 14);
+                mirror.Arrived += OnArrived;
+                try { await mirror.PlayAsync(floor, hubCamera); }
+                finally { if (mirror != null) mirror.Arrived -= OnArrived; }
                 if (this == null) return;
 
                 if (enterFloorRequested != null && enterFloorRequested.HasListeners)
@@ -67,6 +69,12 @@ namespace Elevator.Hub
                 Debug.LogException(exception);
                 ResetView();
             }
+        }
+
+        private void OnArrived()
+        {
+            dingSound.Play();
+            if (shaker != null) shaker.Shake(0.25f, 0.1f, 20); // the cabin settles
         }
 
         private void ResetView()

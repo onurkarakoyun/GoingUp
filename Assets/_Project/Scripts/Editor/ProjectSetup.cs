@@ -657,15 +657,22 @@ namespace Elevator.EditorTools
             return mr;
         }
 
+        [Serializable] private sealed class MirrorLayout { public int size; public int[] hole; public int seam; public int[] dial; public int needleLen; public int[] focus; }
+
+        /// <summary>
+        /// The cabin mirror reflects the elevator's own doors (Art/AI/Mirror, see Mirror_Layout.json).
+        /// Layers, back to front: open doorway, floor glow, door panels, frame + wall, dial needle, shaft streaks, haze.
+        /// </summary>
         private static MirrorPortal BuildMirror(Transform cabin)
         {
-            // Glass area of the front wall, measured from the art (normalized inside the face).
-            const float wallHalfW = 3.6f, wallHalfH = 2.49f;
-            float wallTop = ScreenOffsetY + wallHalfH;
-            float xMin = -wallHalfW + 0.13f * wallHalfW * 2f, xMax = -wallHalfW + 0.873f * wallHalfW * 2f;
-            float yTop = wallTop - 0.11f * wallHalfH * 2f, yBottom = wallTop - 0.564f * wallHalfH * 2f;
-            var center = new Vector2((xMin + xMax) * 0.5f, (yTop + yBottom) * 0.5f);
-            var size = new Vector2(xMax - xMin, yTop - yBottom);
+            // Glass of the front-wall art (Hub_Face_Front, 1536x1024), mapped onto the front face.
+            const float texW = 1536f, texH = 1024f;
+            var glassPx = new Rect(512f, 184f, 511f, 494f);
+            Vector2 faceMin = ProjectToScreen(new Vector3(-1f, -BoxHalfHeight, FarZ));
+            Vector2 faceMax = ProjectToScreen(new Vector3(1f, BoxHalfHeight, FarZ));
+            Vector2 Face(float px, float py) => new Vector2(Mathf.Lerp(faceMin.x, faceMax.x, px / texW), Mathf.Lerp(faceMax.y, faceMin.y, py / texH));
+            Vector2 gMin = Face(glassPx.xMin, glassPx.yMax), gMax = Face(glassPx.xMax, glassPx.yMin);
+            Vector2 center = (gMin + gMax) * 0.5f, size = gMax - gMin;
 
             Sprite white = GetWhiteSprite();
             var root = new GameObject("Mirror");
@@ -680,38 +687,79 @@ namespace Elevator.EditorTools
             var reflection = new GameObject("Reflection");
             reflection.transform.SetParent(root.transform, false);
             reflection.AddComponent<MirrorWobble>();
+            var portal = root.AddComponent<MirrorPortal>();
 
-            SpriteRenderer fog = MaskedQuad(reflection.transform, "Fog", white, new Vector2(size.x * 1.1f, size.y * 1.2f), Vector2.zero, -90, Color.black);
-            SpriteRenderer tint = MaskedQuad(reflection.transform, "Tint", white, new Vector2(size.x * 1.1f, size.y * 1.2f), Vector2.zero, -89, Color.white);
+            string layoutPath = ArtOverrides + "/Mirror/Mirror_Layout.json";
+            if (!File.Exists(layoutPath))
+            {
+                Debug.LogWarning("[Elevator] Mirror art missing; the mirror stays plain glass.");
+                return portal;
+            }
+            var lay = JsonUtility.FromJson<MirrorLayout>(File.ReadAllText(layoutPath));
+            float world = Mathf.Max(size.x, size.y) * 1.04f; // the reflection overfills the glass a little
+            float ppu = lay.size / world;
+            Vector2 Local(float px, float py) => new Vector2((px - lay.size * 0.5f) / ppu, (lay.size * 0.5f - py) / ppu);
 
-            const float doorH = 1.6f, doorW = 1.0f;
-            var doorCenter = new Vector2(0f, -size.y * 0.5f + doorH * 0.5f + 0.12f);
-            SpriteRenderer light = MaskedQuad(reflection.transform, "DoorwayLight", white, new Vector2(doorW, doorH), doorCenter, -88, Color.white);
-            SpriteRenderer doorL = MaskedQuad(reflection.transform, "DoorLeft", white, new Vector2(doorW * 0.5f, doorH), doorCenter + new Vector2(-doorW * 0.25f, 0f), -87, new Color(0.07f, 0.05f, 0.05f));
-            SpriteRenderer doorR = MaskedQuad(reflection.transform, "DoorRight", white, new Vector2(doorW * 0.5f, doorH), doorCenter + new Vector2(doorW * 0.25f, 0f), -87, new Color(0.09f, 0.06f, 0.06f));
+            SpriteRenderer Layer(string name, string file, Rect px, Vector2 pivot, int order, Transform parent = null)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(parent != null ? parent : reflection.transform, false);
+                go.transform.localPosition = Local(px.x + px.width * pivot.x, px.y + px.height * (1f - pivot.y));
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = LoadAiSprite("Mirror/" + file, px.height / ppu, pivot);
+                sr.sortingOrder = order;
+                sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+                return sr;
+            }
+            var full = new Rect(0f, 0f, lay.size, lay.size);
+            var hole = new Rect(lay.hole[0], lay.hole[1], lay.hole[2] - lay.hole[0], lay.hole[3] - lay.hole[1]);
+            var c = new Vector2(0.5f, 0.5f);
+            Layer("Backdrop", "Mirror_Backdrop", full, c, -92);
 
-            var frameGo = new GameObject("DoorFrame");
-            frameGo.transform.SetParent(reflection.transform, false);
-            frameGo.transform.localPosition = doorCenter;
-            var frame = frameGo.AddComponent<SpriteRenderer>();
-            frame.sprite = LoadSprite("Assets/Sprites/door_frame.png");
-            frame.sortingOrder = -86;
-            frame.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-            FitSprite(frame, doorW * 1.45f, doorH * 1.2f);
+            Sprite disc = GetSoftDiscSprite();
+            Vector2 discSize = disc.bounds.size;
+            SpriteRenderer glow = MaskedQuad(reflection.transform, "DoorwayGlow", disc,
+                new Vector2(hole.width / ppu * 1.3f / discSize.x, hole.height / ppu * 1.1f / discSize.y), Local(hole.center.x, hole.center.y), -91, Color.white);
+            glow.sharedMaterial = GetUnlitMaterial("Mat_Backdrop", white.texture);
+
+            var leftPx = new Rect(hole.x, hole.y, lay.seam - hole.x, hole.height);
+            var rightPx = new Rect(lay.seam, hole.y, hole.xMax - lay.seam, hole.height);
+            SpriteRenderer doorL = Layer("DoorLeft", "Mirror_DoorL", leftPx, c, -90);
+            SpriteRenderer doorR = Layer("DoorRight", "Mirror_DoorR", rightPx, c, -90);
+            Layer("Frame", "Mirror_Frame", full, c, -89);
+
+            var needlePivot = new Vector2(0.5f, 0.1f);
+            var needlePx = new Rect(lay.dial[0] - 12f, lay.dial[1] - lay.needleLen * 0.9f, 24f, lay.needleLen);
+            SpriteRenderer needle = Layer("DialNeedle", "Mirror_Needle", needlePx, needlePivot, -88);
+
+            // Shaft lights sweeping down the reflection during the ride.
+            var streaks = new List<SpriteRenderer>();
+            for (int i = 0; i < 3; i++)
+            {
+                SpriteRenderer st = MaskedQuad(reflection.transform, "Streak_" + i, disc,
+                    new Vector2(world * 1.6f / discSize.x, world * 0.06f / discSize.y), Vector2.zero, -87, new Color(1f, 0.92f, 0.75f, 0f));
+                st.sharedMaterial = GetUnlitMaterial("Mat_Backdrop", white.texture);
+                streaks.Add(st);
+            }
+            SpriteRenderer haze = MaskedQuad(reflection.transform, "Haze", white, new Vector2(world, world), Vector2.zero, -86, new Color(0.62f, 0.68f, 0.68f, 0.1f));
 
             var focus = new GameObject("FocusPoint");
             focus.transform.SetParent(root.transform, false);
-            focus.transform.localPosition = doorCenter;
+            focus.transform.localPosition = Local(lay.focus[0], lay.focus[1]);
 
-            var portal = root.AddComponent<MirrorPortal>();
-            Set(portal, "fog", fog);
-            Set(portal, "tint", tint);
-            Set(portal, "doorFrame", frame);
             Set(portal, "doorLeft", doorL.transform);
             Set(portal, "doorRight", doorR.transform);
-            Set(portal, "doorwayLight", light);
+            Set(portal, "doorwayGlow", glow);
+            Set(portal, "needle", needle.transform);
+            var so = new SerializedObject(portal);
+            SerializedProperty arr = so.FindProperty("streaks");
+            arr.arraySize = streaks.Count;
+            for (int i = 0; i < streaks.Count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = streaks[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Set(portal, "haze", haze);
             Set(portal, "focusPoint", focus.transform);
-            Set(portal, "doorOpenDistance", doorW * 0.5f);
+            Set(portal, "doorOpenDistance", leftPx.width / ppu * 1.05f);
+            Set(portal, "streakSpan", world * 0.55f);
             return portal;
         }
 
