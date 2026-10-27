@@ -6,6 +6,8 @@
         "Elevator.Combat",
         "Elevator.Enemies",
         "Elevator.MiniGames",
+        "Elevator.Items",
+        "Unity.TextMeshPro",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Universal.2D.Runtime"
     ],

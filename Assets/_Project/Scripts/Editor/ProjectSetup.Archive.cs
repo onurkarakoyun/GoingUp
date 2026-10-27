@@ -439,13 +439,13 @@ namespace Elevator.EditorTools
             TopLeft(rule.rectTransform, new Vector2(40f, -96f), new Vector2(1480f, 4f));
 
             // ---- tabs
-            string[] tabKeys = { "ui.archive.tab.skills", "ui.archive.tab.items", "ui.archive.tab.minigames", "ui.archive.tab.threats" };
-            string[] tabFallback = { "SKILLS", "ITEMS", "MINI-GAMES", "THREATS & BOSSES" };
-            var tabs = new Button[4];
-            for (int i = 0; i < 4; i++)
+            string[] tabKeys = { "ui.archive.tab.skills", "ui.archive.tab.weapons", "ui.archive.tab.items", "ui.archive.tab.minigames", "ui.archive.tab.threats" };
+            string[] tabFallback = { "SKILLS", "WEAPONS", "ITEMS", "MINI-GAMES", "THREATS & BOSSES" };
+            var tabs = new Button[tabKeys.Length];
+            for (int i = 0; i < tabs.Length; i++)
             {
                 Button tab = CreateUiButton(root, $"Tab_{i}", tabFallback[i], uiSprite, new Color(0.25f, 0.2f, 0.17f));
-                TopLeft((RectTransform)tab.transform, new Vector2(40f + i * 374f, -114f), new Vector2(358f, 62f));
+                TopLeft((RectTransform)tab.transform, new Vector2(40f + i * 299f, -114f), new Vector2(287f, 62f));
                 TMP_Text label = tab.GetComponentInChildren<TMP_Text>();
                 label.fontStyle = FontStyles.Bold;
                 label.enableAutoSizing = true;

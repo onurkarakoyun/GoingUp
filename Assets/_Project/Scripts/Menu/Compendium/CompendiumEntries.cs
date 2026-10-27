@@ -13,9 +13,10 @@ namespace Elevator.Menu.Compendium
     public enum CompendiumTab
     {
         Skills = 0,
-        Items = 1,
-        MiniGames = 2,
-        Threats = 3
+        Weapons = 1,
+        Items = 2,
+        MiniGames = 3,
+        Threats = 4
     }
 
     /// <summary>One card + detail page. Text is produced on demand so it follows the language.</summary>
@@ -46,8 +47,10 @@ namespace Elevator.Menu.Compendium
                 case CompendiumTab.Skills:
                     foreach (SkillData s in db.Skills) if (s != null) list.Add(Skill(s));
                     break;
-                case CompendiumTab.Items:
+                case CompendiumTab.Weapons:
                     foreach (WeaponDataSO w in db.Weapons) if (w != null) list.Add(Weapon(w));
+                    break;
+                case CompendiumTab.Items:
                     foreach (ItemData i in db.Items) if (i != null) list.Add(Item(i));
                     foreach (RepairPartInfoSO r in db.RepairParts) if (r != null) list.Add(Repair(r));
                     break;

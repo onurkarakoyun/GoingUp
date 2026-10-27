@@ -2135,3 +2135,53 @@ MonoBehaviour:
     En: Training Gunner
     DefaultTr: "E\u011Fitim Top\xE7usu"
     DefaultEn: Training Gunner
+  - Key: ui.archive.tab.weapons
+    Tr: "S\u0130LAHLAR"
+    En: WEAPONS
+    DefaultTr: "S\u0130LAHLAR"
+    DefaultEn: WEAPONS
+  - Key: ui.vending.title
+    Tr: OTOMAT
+    En: VENDING MACHINE
+    DefaultTr: OTOMAT
+    DefaultEn: VENDING MACHINE
+  - Key: ui.vending.hint
+    Tr: "Birini se\xE7 (tek hak)"
+    En: Pick one (one purchase)
+    DefaultTr: "Birini se\xE7 (tek hak)"
+    DefaultEn: Pick one (one purchase)
+  - Key: ui.vending.locked
+    Tr: "Kullanmak i\xE7in oday\u0131 temizle"
+    En: Clear the room to use
+    DefaultTr: "Kullanmak i\xE7in oday\u0131 temizle"
+    DefaultEn: Clear the room to use
+  - Key: ui.vending.sold
+    Tr: "T\xDCKEND\u0130"
+    En: SOLD OUT
+    DefaultTr: "T\xDCKEND\u0130"
+    DefaultEn: SOLD OUT
+  - Key: ui.vending.closer
+    Tr: "Biraz yakla\u015F"
+    En: Step closer
+    DefaultTr: "Biraz yakla\u015F"
+    DefaultEn: Step closer
+  - Key: ui.vending.poor
+    Tr: Yeterli hurda yok
+    En: Not enough scrap
+    DefaultTr: Yeterli hurda yok
+    DefaultEn: Not enough scrap
+  - Key: ui.vending.scrap
+    Tr: hurda
+    En: scrap
+    DefaultTr: hurda
+    DefaultEn: scrap
+  - Key: ui.vending.heal
+    Tr: Tamir Kiti
+    En: Repair Kit
+    DefaultTr: Tamir Kiti
+    DefaultEn: Repair Kit
+  - Key: ui.vending.heal.desc
+    Tr: '{0} can yeniler.'
+    En: Restores {0} health.
+    DefaultTr: '{0} can yeniler.'
+    DefaultEn: Restores {0} health.

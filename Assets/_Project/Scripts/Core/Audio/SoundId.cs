@@ -37,6 +37,8 @@ namespace Elevator.Core.Audio
         Heartbeat = 75,
         Stamp = 76,
         DoorSlam = 77,
+        VendBuy = 78,
+        VendDeny = 79,
 
         // Ambience
         AmbIndustrialDrone = 100,

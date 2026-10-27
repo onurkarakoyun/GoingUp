@@ -23,8 +23,8 @@ namespace Elevator.Menu.Compendium
         [SerializeField] private Vector2 shownPos = Vector2.zero;
         [SerializeField] private Vector2 hiddenPos = new Vector2(0f, -1150f);
 
-        [Header("Tabs (Skills, Items, Mini-Games, Threats)")]
-        [SerializeField] private Button[] tabButtons = new Button[4];
+        [Header("Tabs (Skills, Weapons, Items, Mini-Games, Threats)")]
+        [SerializeField] private Button[] tabButtons = new Button[5];
         [SerializeField] private Color tabSelected = new Color(0.85f, 0.47f, 0.14f);
         [SerializeField] private Color tabIdle = new Color(0.25f, 0.2f, 0.17f);
 

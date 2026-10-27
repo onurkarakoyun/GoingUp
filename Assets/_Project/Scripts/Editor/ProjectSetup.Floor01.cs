@@ -254,6 +254,7 @@ namespace Elevator.EditorTools
 
             // ---------------- rooms
             var rooms = new List<RoomController>();
+            var vending = new List<VendingMachine>();
             Vector2 startCenter = Vector2.zero;
             EnemyBase endBoss = null;
             foreach (MapRoom r in map.Rooms)
@@ -294,6 +295,7 @@ namespace Elevator.EditorTools
                         {
                             waves = CreateWaveSpawner(room.transform, c, spec.Arena(info.tier), f);
                         }
+                        vending.Add(BuildVendingMachine(room.transform, c, r.Cell, f));
                         if (spec.Hazard(r.Cell, info.tier))
                         {
                             CreateHazardStrip(room.transform, c + new Vector2(-4.5f, -1.5f), new Vector2(1.2f, 4f));
@@ -390,6 +392,7 @@ namespace Elevator.EditorTools
             var raycaster = new GameObject("WorldPointerRaycaster").AddComponent<WorldPointerRaycaster>();
             raycaster.transform.SetParent(systems, false);
             Set(raycaster, "input", f.A.InputReader);
+            BuildVendingDirector(systems, vending);
 
             // ---------------- escape
             var escapeGo = new GameObject("EscapeController");

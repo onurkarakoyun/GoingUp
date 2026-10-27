@@ -55,6 +55,8 @@ namespace Elevator.EditorTools
             new Recipe(SoundId.Heartbeat, "sfx_heartbeat", Heartbeat, 0.7f, 1f, 1f, 0.3f),
             new Recipe(SoundId.Stamp, "sfx_stamp", Stamp, 0.8f),
             new Recipe(SoundId.DoorSlam, "sfx_door_slam", DoorSlam, 0.75f),
+            new Recipe(SoundId.VendBuy, "sfx_vend_buy", VendBuy, 0.8f),
+            new Recipe(SoundId.VendDeny, "sfx_vend_deny", VendDeny, 0.6f),
             new Recipe(SoundId.AmbIndustrialDrone, "amb_industrial_drone", IndustrialDrone, 0.55f, 1f, 1f, 0f)
         };
 
@@ -514,6 +516,32 @@ namespace Elevator.EditorTools
             AddImpact(b, 0f, rng, 0.9f, 400f, 2400f, 0.02f, 0.35f, 6);
             for (int i = 0; i < b.Length; i++) b[i] += Chime(T(i), 233f, 0.6f) * 0.15f + Chime(T(i), 371f, 0.45f) * 0.1f;
             return Finish(b, 0.85f);
+        }
+
+        private static float[] VendBuy()
+        {
+            // Coin rattles in, a bell dings, the product thunks into the tray.
+            var rng = new System.Random(43);
+            float[] b = Buf(0.9f);
+            AddImpact(b, 0f, rng, 0.35f, 2500f, 7000f, 0.005f, 0.04f, 3);
+            AddImpact(b, 0.07f, rng, 0.25f, 2500f, 7000f, 0.005f, 0.04f, 2);
+            for (int i = 0; i < b.Length; i++) b[i] += Chime(T(i) - 0.15f, 1568f, 0.35f) * 0.35f + Chime(T(i) - 0.15f, 2093f, 0.3f) * 0.15f;
+            AddThump(b, 0.42f, 140f, 55f, 0.08f, 0.9f);
+            AddImpact(b, 0.42f, rng, 0.5f, 600f, 2600f, 0.01f, 0.08f, 3);
+            return Finish(b, 0.85f);
+        }
+
+        private static float[] VendDeny()
+        {
+            // Short electric buzz.
+            float[] b = Buf(0.3f);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = T(i);
+                float env = Mathf.Clamp01(t / 0.01f) * Mathf.Clamp01((0.28f - t) / 0.05f);
+                b[i] = (Mathf.Repeat(t * 110f, 1f) * 2f - 1f) * 0.5f * env + Mathf.Sin(t * 220f * 6.2832f) * 0.2f * env;
+            }
+            return Finish(b, 0.7f);
         }
 
         private static float[] ItemPickup()

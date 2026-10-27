@@ -163,6 +163,18 @@ MonoBehaviour:
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
+  - Id: 78
+    Clip: {fileID: 8300000, guid: bae266f5c47a25248a66e5f2e2a41414, type: 3}
+    Volume: 0.8
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.05
+  - Id: 79
+    Clip: {fileID: 8300000, guid: bca1d907a248c1047ae516adb974cfd0, type: 3}
+    Volume: 0.6
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.05
   - Id: 100
     Clip: {fileID: 8300000, guid: 5181cd6889f6a2045a771fc3f3eed8ae, type: 3}
     Volume: 0.55
