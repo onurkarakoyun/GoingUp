@@ -215,7 +215,7 @@ namespace Elevator.EditorTools
             Transform cameras = new GameObject("--- Cameras").transform;
             Transform ui = new GameObject("--- UI").transform;
             AddGlobalLight(systems);
-            AudioSetup.AddSceneAmbience(systems, SoundId.None);
+            AudioSetup.AddFloorMusic(systems);
 
             // ---------------- doors and cracked walls (shared between two rooms)
             Transform linksRoot = new GameObject("Doors").transform;

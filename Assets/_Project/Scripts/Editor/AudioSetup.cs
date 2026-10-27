@@ -13,6 +13,15 @@ namespace Elevator.EditorTools
         internal const string GeneratedAudio = Root + "/Audio/Generated";
         internal const string DataAudio = Root + "/Data/Audio";
         internal const string ResourcesDir = Root + "/Resources";
+        internal const string MusicDir = Root + "/Audio/Music";
+
+        private static readonly (SoundId, string, float)[] Music =
+        {
+            (SoundId.MusicMenu, "Music_Menu", 0.75f),
+            (SoundId.MusicExplore, "Music_Explore", 0.6f),
+            (SoundId.MusicCombat, "Music_Combat", 0.6f),
+            (SoundId.MusicBoss, "Music_Boss", 0.65f),
+        };
 
         internal sealed class AudioAssets
         {
@@ -72,6 +81,18 @@ namespace Elevator.EditorTools
                 if (!custom) entry.Clip = generated;
                 entries.Add(entry);
             }
+            // Music loops (Audio/Music/Music_<Name>.ogg), stereo and streamed.
+            foreach ((SoundId id, string file, float volume) in Music)
+            {
+                string path = $"{MusicDir}/{file}.ogg";
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (clip == null) continue;
+                ConfigureMusicImporter(path);
+                if (!byId.TryGetValue(id, out SoundEntry entry)) entry = new SoundEntry { Id = id, Volume = volume, PitchMin = 1f, PitchMax = 1f };
+                bool custom = entry.Clip != null && !AssetDatabase.GetAssetPath(entry.Clip).StartsWith(MusicDir);
+                if (!custom) entry.Clip = clip;
+                entries.Add(entry);
+            }
             library.Entries = entries;
             EditorUtility.SetDirty(library);
 
@@ -97,6 +118,30 @@ namespace Elevator.EditorTools
             s.quality = 0.7f;
             importer.defaultSampleSettings = s;
             importer.SaveAndReimport();
+        }
+
+        private static void ConfigureMusicImporter(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as AudioImporter;
+            if (importer == null) return;
+            AudioImporterSampleSettings s = importer.defaultSampleSettings;
+            if (!importer.forceToMono && s.loadType == AudioClipLoadType.Streaming) return;
+            importer.forceToMono = false;
+            importer.loadInBackground = true;
+            s.loadType = AudioClipLoadType.Streaming;
+            s.compressionFormat = AudioCompressionFormat.Vorbis;
+            s.quality = 0.7f;
+            importer.defaultSampleSettings = s;
+            importer.SaveAndReimport();
+        }
+
+        /// <summary>Floor soundtrack: explore / combat / boss loops driven by the rooms.</summary>
+        internal static void AddFloorMusic(Transform parent)
+        {
+            var go = new GameObject("Floor_Music");
+            go.transform.SetParent(parent, false);
+            var director = go.AddComponent<Elevator.Rooms.FloorMusicDirector>();
+            Set(director, "musicChannel", AmbienceChannel);
         }
 
         internal static void EnsureFolderPath(string folder)

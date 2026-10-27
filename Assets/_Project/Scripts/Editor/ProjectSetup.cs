@@ -475,6 +475,10 @@ namespace Elevator.EditorTools
         private static Vector2 ProjectToScreen(Vector3 p) =>
             new Vector2(Focal * p.x / p.z, Focal * p.y / p.z + ScreenOffsetY);
 
+        // Hub framing: close on the cabin, people cut at the waist, the floor panel at the left edge.
+        private static readonly Vector2 HubCamCenter = new Vector2(0f, 1.9f);
+        private const float HubCamOrtho = 2.7f;
+
         private static string BuildHubScene()
         {
             string path = ScenesDir + "/ElevatorHub.unity";
@@ -490,10 +494,10 @@ namespace Elevator.EditorTools
 
             // Camera (outside the cabin so the cabin shake reads on screen)
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
-            camGo.transform.position = new Vector3(0f, 0f, -10f);
+            camGo.transform.position = new Vector3(HubCamCenter.x, HubCamCenter.y, -10f);
             var cam = camGo.AddComponent<Camera>();
             cam.orthographic = true;
-            cam.orthographicSize = 5f;
+            cam.orthographicSize = HubCamOrtho;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
             camGo.AddComponent<AudioListener>();
@@ -686,7 +690,6 @@ namespace Elevator.EditorTools
 
             var reflection = new GameObject("Reflection");
             reflection.transform.SetParent(root.transform, false);
-            reflection.AddComponent<MirrorWobble>();
             var portal = root.AddComponent<MirrorPortal>();
 
             string layoutPath = ArtOverrides + "/Mirror/Mirror_Layout.json";
@@ -793,7 +796,8 @@ namespace Elevator.EditorTools
 
             // ---- On the wall: the plate drawn in the left wall's perspective (same mapping as the
             // wall art), clickable; the outline is a slightly larger silhouette of the same plate.
-            float u0 = (1003f - 716f) / 488f, u1 = (1063f - 716f) / 488f, v0 = (404f - 372f) / 336f, v1 = (666f - 372f) / 336f;
+            // Near the front corner of the left wall and raised, so it sits at the edge of the close hub framing.
+            float u0 = 0.86f, u1 = 0.96f, v0 = 0.12f, v1 = 0.68f;
             Texture2D plateTex = plateSprite.texture;
             var platePx = new RectInt((plateTex.width - 390) / 2, (plateTex.height - 1414) / 2, 390, 1414);
             Func<float, float, Vector3> WallRect(float pad) => (s, t) =>
@@ -823,6 +827,9 @@ namespace Elevator.EditorTools
             var closeUp = new GameObject("CloseUp");
             closeUp.transform.SetParent(panelGo.transform, false);
             closeUp.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 500;
+            // Laid out for an ortho-5 camera at the origin; follow the hub framing instead.
+            closeUp.transform.position = new Vector3(HubCamCenter.x, HubCamCenter.y, 0f);
+            closeUp.transform.localScale = Vector3.one * (HubCamOrtho / 5f);
             var backdropGo = new GameObject("Backdrop") { layer = LayerMask.NameToLayer(InteractableLayer) };
             backdropGo.transform.SetParent(closeUp.transform, false);
             Vector2 px1 = GetWhiteSprite().bounds.size;
@@ -2372,7 +2379,7 @@ namespace Elevator.EditorTools
             black.raycastTarget = false;
 
             BuildEventSystem(systems);
-            AudioSetup.AddSceneAmbience(systems, SoundId.AmbIndustrialDrone);
+            AudioSetup.AddSceneAmbience(systems, SoundId.MusicMenu);
 
             // ---------------- controller
             var controller = new GameObject("MainMenuController").AddComponent<MainMenuController>();

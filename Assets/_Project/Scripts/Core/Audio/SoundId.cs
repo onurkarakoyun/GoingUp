@@ -35,6 +35,12 @@ namespace Elevator.Core.Audio
         WallCrack = 74,
 
         // Ambience
-        AmbIndustrialDrone = 100
+        AmbIndustrialDrone = 100,
+
+        // Music (looped through the ambience channel)
+        MusicMenu = 110,
+        MusicExplore = 111,
+        MusicCombat = 112,
+        MusicBoss = 113
     }
 }

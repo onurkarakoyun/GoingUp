@@ -145,3 +145,27 @@ MonoBehaviour:
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0
+  - Id: 110
+    Clip: {fileID: 8300000, guid: 45ae69f9bafc5ca408b8598e17b8240b, type: 3}
+    Volume: 0.75
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.03
+  - Id: 111
+    Clip: {fileID: 8300000, guid: e00312c5004ceb643a078a61048e3f24, type: 3}
+    Volume: 0.6
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.03
+  - Id: 112
+    Clip: {fileID: 8300000, guid: 463d1947c563dde4285cf176754082b0, type: 3}
+    Volume: 0.6
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.03
+  - Id: 113
+    Clip: {fileID: 8300000, guid: ae3261ef11493234fbed7800735f1cff, type: 3}
+    Volume: 0.65
+    PitchMin: 1
+    PitchMax: 1
+    MinInterval: 0.03
