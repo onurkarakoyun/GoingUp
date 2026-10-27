@@ -22,6 +22,8 @@ namespace Elevator.Enemies
         [SerializeField] private ProjectileLauncher launcher;
         [SerializeField] private ContactDamageDealer contactDamage;
         [SerializeField] private SpriteRenderer shadow;
+        [Tooltip("Burst played when a spawner brings this enemy in (smoke + confetti).")]
+        [SerializeField] private GameObject spawnVfx;
 
         [Header("Elites")]
         [SerializeField] private EliteSettingsSO elites;
@@ -46,6 +48,7 @@ namespace Elevator.Enemies
         private float _facing = 1f;
         private float _flip = 1f;
         private float _turnTimer;
+        private float _spawnedAt = -1f;
         private float _walkPhase;
 
         public EnemyDefinitionSO Definition => definition;
@@ -83,6 +86,8 @@ namespace Elevator.Enemies
         {
             targets = targetRegistry;
             Apply(newDefinition);
+            _spawnedAt = Time.time;
+            if (spawnVfx != null) Destroy(Instantiate(spawnVfx, transform.position, Quaternion.identity), 2f);
             if (elites != null && newDefinition.CanBeElite && UnityEngine.Random.value < elites.CurrentChance)
             {
                 MakeElite((EliteTrait)UnityEngine.Random.Range(0, 4));
@@ -211,7 +216,15 @@ namespace Elevator.Enemies
             _rig.localPosition = new Vector3(0f, hop, 0f);
             _rig.localRotation = Quaternion.Euler(0f, 0f, lean);
             float x = Mathf.Abs(_flip) < 0.05f ? 0.05f * Mathf.Sign(_facing) : _flip;
-            _rig.localScale = new Vector3(x * (1f - breathe), 1f + breathe, 1f);
+            // Spawned enemies pop in (overshoot) instead of appearing.
+            float grow = 1f;
+            if (_spawnedAt >= 0f)
+            {
+                float k = Mathf.Clamp01((Time.time - _spawnedAt) / 0.35f);
+                grow = 1f + 2.70158f * Mathf.Pow(k - 1f, 3f) + 1.70158f * Mathf.Pow(k - 1f, 2f); // OutBack
+                if (k >= 1f) _spawnedAt = -1f;
+            }
+            _rig.localScale = new Vector3(x * (1f - breathe), 1f + breathe, 1f) * grow;
         }
 
         // Face the target (or the way it means to walk); a new side must hold briefly before turning.

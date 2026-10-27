@@ -50,6 +50,9 @@ namespace Elevator.Menu
             hoverSound.Play();
             lamp.transform.DOKill();
             lamp.transform.DOScale(1.18f, 0.12f).SetUpdate(true).SetLink(gameObject);
+            transform.DOKill();
+            transform.DOScale(1.04f, 0.12f).SetEase(Ease.OutBack).SetUpdate(true).SetLink(gameObject);
+            Flicker();
         }
 
         public void OnPointerExit(PointerEventData eventData)
@@ -58,6 +61,23 @@ namespace Elevator.Menu
             Refresh(false);
             lamp.transform.DOKill();
             lamp.transform.DOScale(1f, 0.12f).SetUpdate(true).SetLink(gameObject);
+            transform.DOKill();
+            transform.DOScale(1f, 0.12f).SetUpdate(true).SetLink(gameObject);
+        }
+
+        // The old bulb stutters before it catches.
+        private void Flicker()
+        {
+            if (lampGlow == null) return;
+            Color hot = new Color(lampHot.r, lampHot.g, lampHot.b, 0.75f);
+            Color dim = new Color(lampHot.r, lampHot.g, lampHot.b, 0.15f);
+            DOTween.Kill(lampGlow);
+            DOTween.Sequence().SetTarget(lampGlow)
+                .AppendCallback(() => lampGlow.color = dim).AppendInterval(0.04f)
+                .AppendCallback(() => lampGlow.color = hot).AppendInterval(0.05f)
+                .AppendCallback(() => lampGlow.color = dim).AppendInterval(0.03f)
+                .AppendCallback(() => lampGlow.color = hot)
+                .SetUpdate(true).SetLink(gameObject);
         }
 
         /// <summary>Quick bright flash + mechanical press.</summary>

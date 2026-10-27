@@ -92,6 +92,7 @@ namespace Elevator.EditorTools
             CreateFloor02Assets();
             CreateAbilityAssets();
             UpgradeVfxPrefabs();
+            CreateJuiceAssets();
             CreateTutorialAssets();
             ApplyItemTags();
             ConfigureEnemyRewards();
@@ -420,6 +421,7 @@ namespace Elevator.EditorTools
             Stretch(overlay.rectTransform, 0f);
             var fader = canvasGo.AddComponent<ScreenFader>();
             Set(fader, "overlay", overlay);
+            AddFaderDoors(canvasGo, fader);
 
             var flow = new GameObject("GameFlowController").AddComponent<GameFlowController>();
             Set(flow, "config", a.GameFlowConfig);

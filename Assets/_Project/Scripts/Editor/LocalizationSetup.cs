@@ -299,6 +299,10 @@ namespace Elevator.EditorTools
 
             // ---------------------------------------------------------- pause / summary / HUD
             ("ui.pause.title", "DURAKLATILDI", "PAUSED"),
+            ("ui.room.cleared", "TEMİZLENDİ", "CLEARED"),
+            ("ui.floor.title", "KAT {0}", "FLOOR {0}"),
+            ("floor.1.subtitle", "SİRKİN GİRİŞİ", "THE BIG TOP"),
+            ("floor.2.subtitle", "KULİSLER", "BACKSTAGE"),
             ("ui.pause.resume", "DEVAM ET", "RESUME"),
             ("ui.pause.settings", "AYARLAR", "SETTINGS"),
             ("ui.pause.menu", "ANA MENÜ", "MAIN MENU"),

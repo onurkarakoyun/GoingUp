@@ -24,11 +24,14 @@ namespace Elevator.UI
         private bool _visible;
         private Tween _chipTween;
         private string _bossId;
+        private Vector2 _rest;
+        private Tween _intro;
 
         private void Awake()
         {
             _group = GetComponent<CanvasGroup>();
             _group.alpha = 0f;
+            _rest = ((RectTransform)transform).anchoredPosition;
             if (nameLabel != null) nameLabel.text = bossName;
         }
 
@@ -52,6 +55,22 @@ namespace Elevator.UI
             RefreshName();
         }
 
+        // Drops in from the top, the bar fills up like a gauge and the name types itself out.
+        private void PlayIntro(float target)
+        {
+            var rt = (RectTransform)transform;
+            rt.anchoredPosition = _rest + new Vector2(0f, 140f);
+            fill.fillAmount = chip.fillAmount = 0f;
+            int chars = nameLabel != null ? nameLabel.text.Length : 0;
+            if (nameLabel != null) nameLabel.maxVisibleCharacters = 0;
+            _intro = DOTween.Sequence()
+                .Append(DOTween.To(() => rt.anchoredPosition, p => rt.anchoredPosition = p, _rest, 0.55f).SetEase(Ease.OutBack))
+                .Append(DOTween.To(() => fill.fillAmount, v => fill.fillAmount = chip.fillAmount = v, target, 0.9f).SetEase(Ease.OutCubic))
+                .Join(DOTween.To(() => 0, v => { if (nameLabel != null) nameLabel.maxVisibleCharacters = v; }, chars, 0.6f))
+                .AppendCallback(() => { if (nameLabel != null) nameLabel.maxVisibleCharacters = 99999; })
+                .SetUpdate(true).SetLink(gameObject);
+        }
+
         private void RefreshName()
         {
             if (nameLabel == null || string.IsNullOrEmpty(_bossId)) return;
@@ -73,8 +92,11 @@ namespace Elevator.UI
                     _bossId = args.Source.name.StartsWith("Enemy_") ? args.Source.name.Substring(6) : args.Source.name;
                 }
                 RefreshName();
+                PlayIntro(args.Normalized);
+                return;
             }
 
+            _intro?.Complete(); // a hit during the intro snaps it to the end
             fill.fillAmount = args.Normalized;
             _chipTween?.Kill();
             _chipTween = DOTween.To(() => chip.fillAmount, v => chip.fillAmount = v, args.Normalized, 0.35f)

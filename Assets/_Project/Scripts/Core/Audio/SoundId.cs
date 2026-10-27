@@ -9,6 +9,7 @@ namespace Elevator.Core.Audio
         UiHover = 10,
         UiClick = 11,
         UiPause = 16,
+        SkillReady = 17,
         ElevatorDing = 12,
         GrateDoor = 13,
         ElevatorRumble = 14,
@@ -33,6 +34,9 @@ namespace Elevator.Core.Audio
         RoomClear = 72,
         ItemPickup = 73,
         WallCrack = 74,
+        Heartbeat = 75,
+        Stamp = 76,
+        DoorSlam = 77,
 
         // Ambience
         AmbIndustrialDrone = 100,

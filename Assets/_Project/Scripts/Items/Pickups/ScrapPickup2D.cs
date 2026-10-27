@@ -70,6 +70,7 @@ namespace Elevator.Items
         {
             if (_collected) return;
             _collected = true;
+            Elevator.Core.Events.FeelEvents.RaiseScrapCollected(transform.position, _amount);
             MetaProgress.AddScrap(_amount);
             GetComponent<Collider2D>().enabled = false;
             transform.DOKill();

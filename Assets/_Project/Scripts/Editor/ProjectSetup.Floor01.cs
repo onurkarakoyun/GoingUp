@@ -380,6 +380,7 @@ namespace Elevator.EditorTools
             BuildSkillRewardModal(ui, f.A);
             MinimapHUD minimap = BuildMapHud(ui, map, f.A, out EscapeTimerHUD timer);
             BuildPolishUi(ui, f.A, withSummary: true);
+            BuildJuiceUi(ui, f.A, int.TryParse(spec.ElevatorLabel, out int floorNo) ? floorNo : 0);
             BuildEventSystem(systems);
 
             var numbers = new GameObject("DamageNumberSpawner").AddComponent<DamageNumberSpawner>();
@@ -544,6 +545,7 @@ namespace Elevator.EditorTools
             Set(death, "deathHitStop", 0.2f);
             Set(death, "deathSlowSeconds", 0.9f);
             Set(death, "deathPopScale", 1.45f);
+            go.AddComponent<BossHitStop>(); // hit-stop is a boss-only treat
             go.SetActive(false);
             return enemy;
         }

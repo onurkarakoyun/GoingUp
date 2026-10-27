@@ -51,6 +51,9 @@ namespace Elevator.Rooms
             if (!_locked) return;
             _locked = false;
             clearSound.Play();
+            // The last enemy drops in slow motion, then the HUD stamps the room.
+            Elevator.Core.Timing.GameTime.SlowMotion(0.3f, 0.45f);
+            Elevator.Core.Events.FeelEvents.RaiseRoomCleared(room.Bounds.center);
             if (healOnClear > 0f)
             {
                 GameObject player = GameObject.FindGameObjectWithTag("Player");

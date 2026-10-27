@@ -591,6 +591,7 @@ namespace Elevator.EditorTools
             for (int i = 0; i < 3; i++) views[i] = CreateSkillSlot(skillBar.transform, i, uiSprite, knob, amber);
             var skillHud = skillBar.AddComponent<SkillBarHUD>();
             Set(skillHud, "loadout", a.SkillLoadout);
+            AudioSetup.SetCue(skillHud, "readySound", SoundId.SkillReady);
             var skillSo = new SerializedObject(skillHud);
             SerializedProperty slots = skillSo.FindProperty("slots");
             slots.arraySize = 3;

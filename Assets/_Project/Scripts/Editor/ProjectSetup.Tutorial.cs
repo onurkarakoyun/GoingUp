@@ -277,6 +277,7 @@ namespace Elevator.EditorTools
             BuildHud(ui, f.A);
             MinimapHUD minimap = BuildMapHud(ui, map, f.A, out EscapeTimerHUD _);
             BuildPolishUi(ui, f.A, withSummary: false);
+            BuildJuiceUi(ui, f.A, 0);
             BuildEventSystem(systems);
 
             var numbers = new GameObject("DamageNumberSpawner").AddComponent<DamageNumberSpawner>();

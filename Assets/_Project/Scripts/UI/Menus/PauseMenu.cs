@@ -23,6 +23,8 @@ namespace Elevator.UI
         [SerializeField] private InputReaderSO input;
         [SerializeField] private GameObject mainPage;
         [SerializeField] private GameObject settingsPage;
+        [Tooltip("Optional: the plate drops in from the top like a hanging brass sign.")]
+        [SerializeField] private RectTransform plate;
 
         [Header("Main Page")]
         [SerializeField] private Button resumeButton;
@@ -46,12 +48,14 @@ namespace Elevator.UI
 
         private CanvasGroup _group;
         private bool _open;
+        private Vector2 _plateRest;
 
         public bool IsOpen => _open;
 
         private void Awake()
         {
             _group = GetComponent<CanvasGroup>();
+            if (plate != null) _plateRest = plate.anchoredPosition;
             SetVisible(false, instant: true);
             if (resumeButton != null) resumeButton.onClick.AddListener(() => { clickSound.Play(); Close(); });
             if (settingsButton != null) settingsButton.onClick.AddListener(() => { clickSound.Play(); ShowSettings(true); });
@@ -154,6 +158,12 @@ namespace Elevator.UI
             _group.DOKill();
             if (instant) _group.alpha = visible ? 1f : 0f;
             else _group.DOFadeCompat(visible ? 1f : 0f, 0.15f);
+            if (plate == null || instant) return;
+            plate.DOKill();
+            Vector2 up = _plateRest + new Vector2(0f, 700f);
+            if (visible) plate.anchoredPosition = up;
+            DOTween.To(() => plate.anchoredPosition, p => plate.anchoredPosition = p, visible ? _plateRest : up, visible ? 0.45f : 0.2f)
+                .SetEase(visible ? Ease.OutBack : Ease.InQuad).SetUpdate(true).SetTarget(plate).SetLink(gameObject);
         }
     }
 }

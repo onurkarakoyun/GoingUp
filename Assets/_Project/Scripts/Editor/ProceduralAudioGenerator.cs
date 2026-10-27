@@ -51,6 +51,10 @@ namespace Elevator.EditorTools
             new Recipe(SoundId.ItemPickup, "sfx_item_pickup", ItemPickup, 0.7f),
             new Recipe(SoundId.WallCrack, "sfx_wall_crack", WallCrack, 0.75f, 0.9f, 1.1f, 0.06f),
             new Recipe(SoundId.UiPause, "sfx_ui_pause", UiPause, 0.6f),
+            new Recipe(SoundId.SkillReady, "sfx_skill_ready", SkillReady, 0.45f, 0.98f, 1.03f, 0.1f),
+            new Recipe(SoundId.Heartbeat, "sfx_heartbeat", Heartbeat, 0.7f, 1f, 1f, 0.3f),
+            new Recipe(SoundId.Stamp, "sfx_stamp", Stamp, 0.8f),
+            new Recipe(SoundId.DoorSlam, "sfx_door_slam", DoorSlam, 0.75f),
             new Recipe(SoundId.AmbIndustrialDrone, "amb_industrial_drone", IndustrialDrone, 0.55f, 1f, 1f, 0f)
         };
 
@@ -468,6 +472,48 @@ namespace Elevator.EditorTools
                 b[i] += Chime(t - 0.12f, 523f, 0.3f) * 0.45f + Chime(t - 0.26f, 784f, 0.5f) * 0.45f;
             }
             return Finish(b, 0.8f);
+        }
+
+        private static float[] SkillReady()
+        {
+            // Small bright tick + glint.
+            float[] b = Buf(0.35f);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = T(i);
+                b[i] = Chime(t, 1568f, 0.12f) * 0.6f + Chime(t - 0.04f, 2349f, 0.15f) * 0.4f;
+            }
+            return Finish(b, 0.7f);
+        }
+
+        private static float[] Heartbeat()
+        {
+            // Lub-dub: two low muffled thumps.
+            float[] b = Buf(0.6f);
+            AddThump(b, 0f, 70f, 38f, 0.09f, 1f);
+            AddThump(b, 0.17f, 60f, 34f, 0.08f, 0.7f);
+            return Finish(b, 0.9f);
+        }
+
+        private static float[] Stamp()
+        {
+            // Rubber stamp on a desk: dull thud + papery slap.
+            var rng = new System.Random(41);
+            float[] b = Buf(0.5f);
+            AddThump(b, 0f, 110f, 45f, 0.07f, 1f);
+            AddImpact(b, 0f, rng, 0.7f, 900f, 3500f, 0.01f, 0.05f, 3);
+            return Finish(b, 0.85f);
+        }
+
+        private static float[] DoorSlam()
+        {
+            // Two iron panels meeting: clang + boom.
+            var rng = new System.Random(42);
+            float[] b = Buf(1.2f);
+            AddThump(b, 0f, 90f, 40f, 0.18f, 1f);
+            AddImpact(b, 0f, rng, 0.9f, 400f, 2400f, 0.02f, 0.35f, 6);
+            for (int i = 0; i < b.Length; i++) b[i] += Chime(T(i), 233f, 0.6f) * 0.15f + Chime(T(i), 371f, 0.45f) * 0.1f;
+            return Finish(b, 0.85f);
         }
 
         private static float[] ItemPickup()

@@ -1952,3 +1952,23 @@ MonoBehaviour:
       birikintisi seni takip eder, son anda yana ka\xE7."
     DefaultEn: 'He takes double damage while posing: that''s your window. The goo
       puddle follows you; dodge at the last moment.'
+  - Key: ui.room.cleared
+    Tr: "TEM\u0130ZLEND\u0130"
+    En: CLEARED
+    DefaultTr: "TEM\u0130ZLEND\u0130"
+    DefaultEn: CLEARED
+  - Key: ui.floor.title
+    Tr: KAT {0}
+    En: FLOOR {0}
+    DefaultTr: KAT {0}
+    DefaultEn: FLOOR {0}
+  - Key: floor.1.subtitle
+    Tr: "S\u0130RK\u0130N G\u0130R\u0130\u015E\u0130"
+    En: THE BIG TOP
+    DefaultTr: "S\u0130RK\u0130N G\u0130R\u0130\u015E\u0130"
+    DefaultEn: THE BIG TOP
+  - Key: floor.2.subtitle
+    Tr: "KUL\u0130SLER"
+    En: BACKSTAGE
+    DefaultTr: "KUL\u0130SLER"
+    DefaultEn: BACKSTAGE

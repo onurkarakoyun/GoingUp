@@ -5,7 +5,9 @@
         "Elevator.Core",
         "Elevator.Combat",
         "Elevator.Enemies",
-        "Elevator.MiniGames"
+        "Elevator.MiniGames",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

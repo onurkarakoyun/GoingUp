@@ -1,7 +1,9 @@
 using DG.Tweening;
+using Elevator.Core.Audio;
 using Elevator.Input;
 using Elevator.Skills;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Elevator.UI
 {
@@ -14,8 +16,10 @@ namespace Elevator.UI
         [SerializeField] private Color emptyIconColor = new Color(1f, 1f, 1f, 0.12f);
         [SerializeField] private Color readyFrameColor = new Color(1f, 0.82f, 0.45f);
         [SerializeField] private Color coolingFrameColor = new Color(0.35f, 0.32f, 0.3f);
+        [SerializeField] private SoundCue readySound;
 
         private readonly bool[] _wasCooling = new bool[SkillLoadoutStateSO.SlotCount];
+        private readonly float[] _flashUntil = new float[SkillLoadoutStateSO.SlotCount];
 
         private void OnEnable()
         {
@@ -62,11 +66,24 @@ namespace Elevator.UI
                     float remaining = loadout.GetRemaining(i);
                     view.SecondsLabel.text = cooling ? Mathf.CeilToInt(remaining).ToString() : string.Empty;
                 }
-                if (view.Frame != null) view.Frame.color = cooling || loadout.GetSkill(i) == null ? coolingFrameColor : readyFrameColor;
+                bool flashing = _flashUntil[i] > Time.unscaledTime;
+                if (view.Frame != null && !flashing) view.Frame.color = cooling || loadout.GetSkill(i) == null ? coolingFrameColor : readyFrameColor;
 
-                if (_wasCooling[i] && !cooling) Punch(view.transform, 0.15f); // ready again
+                if (_wasCooling[i] && !cooling) Ready(i, view); // ready again
                 _wasCooling[i] = cooling;
             }
+        }
+
+        // Ready: white flash on the frame fading to gold, a bigger pop and a click.
+        private void Ready(int i, SkillSlotView view)
+        {
+            Punch(view.transform, 0.22f);
+            readySound.Play();
+            if (view.Frame == null) return;
+            _flashUntil[i] = Time.unscaledTime + 0.35f;
+            Image frame = view.Frame;
+            frame.color = Color.white;
+            DOTween.To(() => frame.color, c => frame.color = c, readyFrameColor, 0.35f).SetLink(frame.gameObject);
         }
 
         private void OnCast(int i)

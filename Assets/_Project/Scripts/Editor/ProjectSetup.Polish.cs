@@ -539,6 +539,7 @@ namespace Elevator.EditorTools
             Set(pause, "menuButton", menu);
             Set(pause, "masterSlider", master);
             Set(pause, "musicSlider", music);
+            Set(pause, "plate", card.rectTransform);
             Set(pause, "sfxSlider", sfx);
             Set(pause, "languageButton", language);
             Set(pause, "languageLabel", languageLabel);
@@ -649,6 +650,7 @@ namespace Elevator.EditorTools
             var fb = room.gameObject.AddComponent<RoomClearFeedback>();
             Set(fb, "ring", ring);
             AudioSetup.SetCue(fb, "clearSound", SoundId.RoomClear);
+            AddRoomLamp(room);
         }
 
         /// <summary>Escape dust under the scene camera + rumble shake.</summary>

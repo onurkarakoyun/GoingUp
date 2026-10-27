@@ -21,6 +21,10 @@ namespace Elevator.UI
         [SerializeField] private Color playerDamageColor = new Color(1f, 0.25f, 0.25f);
         [SerializeField] private Color enemyDamageColor = Color.white;
         [SerializeField] private Color healColor = new Color(0.35f, 1f, 0.45f);
+        [Tooltip("Hits this much above the recent average count as crits (bigger, gold, '!').")]
+        [SerializeField, Min(1f)] private float critRatio = 1.6f;
+        [SerializeField, Min(0f)] private float critMinimum = 12f;
+        [SerializeField] private Color critColor = new Color(1f, 0.78f, 0.2f);
 
         [Header("Motion")]
         [SerializeField] private float rise = 0.9f;
@@ -29,6 +33,7 @@ namespace Elevator.UI
         [SerializeField] private float horizontalJitter = 0.25f;
 
         private ObjectPool<DamageNumber> _pool;
+        private float _average = -1f;
 
         private void Awake()
         {
@@ -54,8 +59,16 @@ namespace Elevator.UI
             string label = e.IsHeal ? $"+{rounded}" : $"-{rounded}";
             Color color = e.IsHeal ? healColor : e.TargetFaction == Faction.Player ? playerDamageColor : enemyDamageColor;
 
+            bool crit = false;
+            if (!e.IsHeal && e.TargetFaction != Faction.Player)
+            {
+                crit = _average > 0f && e.Amount >= critMinimum && e.Amount >= _average * critRatio;
+                _average = _average < 0f ? e.Amount : Mathf.Lerp(_average, e.Amount, 0.15f);
+                if (crit) { color = critColor; label += "!"; }
+            }
+
             Vector3 position = e.WorldPosition + new Vector3(Random.Range(-horizontalJitter, horizontalJitter), 0f, 0f);
-            _pool.Get().Play(label, color, position, rise, duration, popScale, n => _pool.Release(n));
+            _pool.Get().Play(label, color, position, rise, duration, popScale, n => _pool.Release(n), crit);
         }
 
         private DamageNumber Create()
