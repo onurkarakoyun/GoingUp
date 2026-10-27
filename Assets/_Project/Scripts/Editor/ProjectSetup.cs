@@ -387,6 +387,7 @@ namespace Elevator.EditorTools
                 so.DisplayName = f.name;
                 so.PreRunOnly = f.preRun;
                 so.RequiredRepairItemId = f.repair;
+                so.UnderConstruction = f.floor >= 3; // floors 3-5 have no scene yet
                 so.MirrorTint = f.tint;
                 so.MirrorFog = f.fog;
                 so.MirrorDoorFrame = LoadSprite(f.door);

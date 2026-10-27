@@ -42,6 +42,10 @@ namespace Elevator.Enemies
         private Color _tint = Color.white;
         private int _scrap;
         private float _animOffset;
+        private Transform _rig;
+        private float _facing = 1f;
+        private float _flip = 1f;
+        private float _walkPhase;
 
         public EnemyDefinitionSO Definition => definition;
         public EnemyMotor2D Motor => _motor;
@@ -162,6 +166,13 @@ namespace Elevator.Enemies
                 launcher.Configure(def.ProjectilePrefab, def.ProjectileData, Faction.Enemy);
             }
 
+            // Rig between root and body so procedural motion never fights behaviour tweens on the body.
+            if (_rig == null && body != null && def.ProceduralAnim)
+            {
+                _rig = new GameObject("Rig").transform;
+                _rig.SetParent(transform, false);
+                body.transform.SetParent(_rig, false);
+            }
             _behaviour = def.Behaviour != null ? def.Behaviour.Create(this) : null;
         }
 
@@ -179,6 +190,26 @@ namespace Elevator.Enemies
             }
             _behaviour?.Tick(Time.deltaTime);
             Animate();
+            Juice(Time.deltaTime);
+        }
+
+        // Walk hop + lean, idle breathing, and facing the movement direction.
+        private void Juice(float dt)
+        {
+            if (_rig == null) return;
+            Vector2 v = _motor.Velocity;
+            float speed01 = Mathf.Clamp01(v.magnitude / Mathf.Max(0.5f, definition.MoveSpeed));
+            _walkPhase += dt * Mathf.Lerp(0f, 11f, speed01);
+            float t = Time.time + _animOffset;
+            float hop = Mathf.Abs(Mathf.Sin(_walkPhase)) * 0.12f * speed01;
+            float lean = Mathf.Sin(_walkPhase) * 7f * speed01;
+            float breathe = Mathf.Sin(t * 2.4f) * 0.035f * (1f - speed01 * 0.7f);
+            if (definition.FlipWithMovement && Mathf.Abs(v.x) > 0.3f) _facing = v.x > 0f ? -1f : 1f;
+            _flip = Mathf.MoveTowards(_flip, _facing, dt * 10f);
+            _rig.localPosition = new Vector3(0f, hop, 0f);
+            _rig.localRotation = Quaternion.Euler(0f, 0f, lean);
+            float x = Mathf.Abs(_flip) < 0.05f ? 0.05f * Mathf.Sign(_facing) : _flip;
+            _rig.localScale = new Vector3(x * (1f - breathe), 1f + breathe, 1f);
         }
 
         private void Animate()

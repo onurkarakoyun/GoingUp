@@ -24,6 +24,9 @@ MonoBehaviour:
   BalloonOffset: {x: 0.23444825, y: 0.171875}
   BalloonRestScale: 0.45
   BalloonFullScale: 1.25
+  FriendlyFireDamage: 20
+  FriendlyFireStun: 1.2
+  FriendlyFireKnockback: 9
   WallImpactShake: {fileID: 11400000, guid: f93beabd8c24b1b47905d75e2061d5de, type: 2}
   WallImpactShakeRequest:
     Duration: 0.15

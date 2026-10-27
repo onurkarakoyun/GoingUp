@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using Elevator.Combat;
 using Elevator.Core.Events;
 using Elevator.Enemies;
@@ -112,6 +113,17 @@ namespace Elevator.EditorTools
             EditorUtility.SetDirty(trio);
             Define("Enemy_MiniBoss_Circus", "miniboss_circus", baseSprite, Color.white, 2.8f, 0.5f,
                    hp: 480f, speed: 2.4f, accel: 20f, resist: 0.9f, contact: 18f, knock: 12f, trio, shot, shotData);
+            // Hawnk was cut out of the trio art so he can be shot off on his own (same pixel density).
+            Sprite trioSprite = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_MiniBoss_Circus.asset").Sprite;
+            if (trioSprite != null && File.Exists(ArtOverrides + "/Hawnk.png"))
+            {
+                AssetDatabase.ImportAsset(ArtOverrides + "/Hawnk.png");
+                ((TextureImporter)AssetImporter.GetAtPath(ArtOverrides + "/Hawnk.png")).GetSourceTextureWidthAndHeight(out int _, out int hh);
+                trio.HawnkSprite = LoadAiSprite("Hawnk", hh / trioSprite.pixelsPerUnit, new Vector2(0.5f, 0.5f));
+            }
+            trio.HawnkOffset = new Vector2(0.857f, 0.4325f);
+            trio.HawnkHealth = 60f;
+            EditorUtility.SetDirty(trio);
 
             // End boss: Amorphioso (slam, goo dive, show-off).
             var amor = GetOrCreate<AmorphiosoBehaviourSO>(DataEnemies, "Behaviour_Amorphioso");
@@ -123,6 +135,14 @@ namespace Elevator.EditorTools
             EditorUtility.SetDirty(amor);
             Define("Enemy_EndBoss_Circus", "endboss_circus", baseSprite, Color.white, 3.6f, 0.45f,
                    hp: 1500f, speed: 1.8f, accel: 16f, resist: 1f, contact: 22f, knock: 14f, amor, shot, shotData);
+
+            // Walkers face where they move (art faces left); the box and the blob stay as drawn.
+            foreach (string id in new[] { "Enemy_Blingo", "Enemy_Bigshot", "Enemy_MiniBoss_Circus" })
+            {
+                var d = Load<EnemyDefinitionSO>(DataEnemies + "/" + id + ".asset");
+                d.FlipWithMovement = true;
+                EditorUtility.SetDirty(d);
+            }
 
             // Room stream tables (console rooms) and the escape rush, by tier.
             var blingoDef = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset");

@@ -32,6 +32,12 @@ namespace Elevator.Enemies
         [Min(0.01f)] public float BalloonRestScale = 0.35f;
         [Min(0.01f)] public float BalloonFullScale = 1f;
 
+        [Header("Friendly fire")]
+        [Tooltip("Damage dealt to another enemy it rams mid-charge (0 = passes harmlessly).")]
+        [Min(0f)] public float FriendlyFireDamage = 20f;
+        [Min(0f)] public float FriendlyFireStun = 1.2f;
+        [Min(0f)] public float FriendlyFireKnockback = 9f;
+
         [Header("Feedback")]
         public CameraShakeChannelSO WallImpactShake;
         public CameraShakeRequest WallImpactShakeRequest = new CameraShakeRequest(0.15f, 0.2f);
@@ -176,6 +182,18 @@ namespace Elevator.Enemies
                 {
                     // Ramming the player ends the charge too (the balloon goes with it).
                     var hit = collision.collider.GetComponentInParent<IDamageable>();
+                    // Ramming another enemy hurts and stuns it: lure Blingos into the crowd.
+                    var other = collision.collider.GetComponentInParent<EnemyBase>();
+                    if (other != null && other != _owner && _cfg.FriendlyFireDamage > 0f && hit != null)
+                    {
+                        Vector2 p = collision.GetContact(0).point;
+                        hit.TakeDamage(new DamageInfo(_cfg.FriendlyFireDamage, _dashDirection, _cfg.FriendlyFireKnockback, p, Faction.Neutral, _owner.gameObject));
+                        other.Stun(_cfg.FriendlyFireStun);
+                        EndDash(Phase.Recover, _cfg.RecoverSeconds);
+                        Pop();
+                        if (_cfg.WallImpactShake != null) _cfg.WallImpactShake.Raise(_cfg.WallImpactShakeRequest);
+                        return;
+                    }
                     if (_balloon != null && hit != null && hit.Faction == Faction.Player)
                     {
                         EndDash(Phase.Recover, _cfg.RecoverSeconds);

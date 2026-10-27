@@ -37,6 +37,12 @@ namespace Elevator.Enemies
         [Header("Behaviour")]
         public EnemyBehaviourSO Behaviour;
 
+        [Header("Procedural Animation")]
+        [Tooltip("Hop and tilt while walking, breathe while standing.")]
+        public bool ProceduralAnim = true;
+        [Tooltip("Mirror the body toward the movement direction (art faces left).")]
+        public bool FlipWithMovement;
+
         [Header("Run")]
         [Tooltip("Spawned copies may roll as elites (never for bosses, dummies).")]
         public bool CanBeElite = true;

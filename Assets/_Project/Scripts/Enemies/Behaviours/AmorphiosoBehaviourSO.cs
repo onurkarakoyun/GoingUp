@@ -44,6 +44,18 @@ namespace Elevator.Enemies
         [Min(3)] public int RiseRingBullets = 16;
         public Color PuddleColor = new Color(1f, 0.97f, 0.82f, 1f);
 
+        [Header("Second form (below the enrage threshold)")]
+        [Min(0f)] public float TransformSeconds = 1.6f;
+        [Min(1f)] public float SecondFormScale = 1.2f;
+        public Color SecondFormTint = new Color(0.86f, 1f, 0.78f);
+        [Min(3)] public int TransformRingBullets = 20;
+        [Header("Second form: stretch punch")]
+        [Min(0f)] public float StretchTelegraph = 0.75f;
+        [Min(1f)] public float StretchLength = 9f;
+        [Min(0.1f)] public float StretchHalfWidth = 0.7f;
+        [Min(0f)] public float StretchDamage = 24f;
+        [Min(0f)] public float StretchKnockback = 14f;
+
         [Header("Enrage")]
         [Range(0f, 1f)] public float EnrageHealthFraction = 0.5f;
         [Min(0)] public int EnrageExtraSlams = 1;
@@ -58,7 +70,7 @@ namespace Elevator.Enemies
 
         public override IEnemyBehaviour Create(EnemyBase owner) => new Runtime(this, owner);
 
-        private enum Phase { Intro, SlamTelegraph, Sink, Hunt, RiseTelegraph, ShowOff, Recover }
+        private enum Phase { Intro, SlamTelegraph, Sink, Hunt, RiseTelegraph, ShowOff, Recover, Transform, StretchTelegraph }
 
         private sealed class Runtime : IEnemyBehaviour
         {
@@ -66,7 +78,10 @@ namespace Elevator.Enemies
             private readonly EnemyBase _owner;
             private readonly DamageScale _damage = new DamageScale();
             private Phase _phase = Phase.Intro;
-            private bool _diveNext;
+            private int _attackIndex;
+            private bool _secondForm;
+            private Color _tint = Color.white;
+            private Vector2 _stretchDir;
             private float _phaseEnds;
             private int _slamsLeft;
             private Vector2 _slamAt;
@@ -80,6 +95,7 @@ namespace Elevator.Enemies
                 _phaseEnds = Time.time + cfg.IntroDelay;
                 if (owner.Health != null) owner.Health.AddModifier(_damage);
                 if (owner.Body != null) _baseScale = owner.Body.transform.localScale;
+                _tint = owner.Definition != null ? owner.Definition.Tint : Color.white;
                 owner.Died += _ => ClearMarker();
             }
 
@@ -130,19 +146,109 @@ namespace Elevator.Enemies
                         else _owner.Motor.Stop();
                         if (Time.time >= _phaseEnds) StartAttack(target);
                         break;
+
+                    case Phase.Transform:
+                        _owner.Motor.Stop();
+                        if (Time.time >= _phaseEnds) EndTransform();
+                        break;
+
+                    case Phase.StretchTelegraph:
+                        _owner.Motor.Stop();
+                        if (Time.time >= _phaseEnds) StretchPunch();
+                        break;
                 }
             }
 
+            // First form: slam, dive. Second form: slam, stretch punch, dive.
             private void StartAttack(Transform target)
             {
-                bool dive = _diveNext;
-                _diveNext = !_diveNext;
-                if (dive) BeginSink();
-                else
+                if (!_secondForm && Enraged) { BeginTransform(); return; }
+                int count = _secondForm ? 3 : 2;
+                int attack = _attackIndex++ % count;
+                if (attack == 0)
                 {
                     _slamsLeft = _cfg.Slams + (Enraged ? _cfg.EnrageExtraSlams : 0);
                     BeginSlamTelegraph(target);
                 }
+                else if (_secondForm && attack == 1) BeginStretch(target);
+                else BeginSink();
+            }
+
+            // ---------------------------------------------------------------- second form
+
+            // Melts down, then reforms bigger and sickly green; untouchable while reshaping.
+            private void BeginTransform()
+            {
+                _secondForm = true;
+                _phase = Phase.Transform;
+                _phaseEnds = Time.time + _cfg.TransformSeconds;
+                _damage.Scale = 0f;
+                ClearMarker();
+                float half = _cfg.TransformSeconds * 0.5f;
+                Vector3 bigger = _baseScale * _cfg.SecondFormScale;
+                BodyT.DOKill();
+                DOTween.Sequence().SetLink(_owner.gameObject)
+                    .Append(BodyT.DOScale(new Vector3(_baseScale.x * 1.5f, _baseScale.y * 0.1f, 1f), half).SetEase(Ease.InBack))
+                    .Append(BodyT.DOScale(bigger, half).SetEase(Ease.OutElastic));
+                SpriteRenderer body = _owner.Body;
+                if (body != null) DOTween.To(() => body.color, c => body.color = c, _cfg.SecondFormTint, _cfg.TransformSeconds).SetTarget(body).SetLink(_owner.gameObject);
+                _tint = _cfg.SecondFormTint;
+                _baseScale = bigger;
+            }
+
+            private void EndTransform()
+            {
+                _damage.Scale = 1f;
+                Vector2 at = _owner.Motor.Position;
+                BossFx.Shockwave(_owner, _cfg.MarkerSprite, at, 3f, new Color(0.85f, 1f, 0.7f, 0.7f), _cfg.MarkerMaterial, 0.5f);
+                Ring(_cfg.TransformRingBullets, 0f);
+                if (_cfg.CameraShake != null) _cfg.CameraShake.Raise(_cfg.SlamShake);
+                BeginShowOff();
+            }
+
+            // Telegraphed line toward the player, then the arm whips along all of it.
+            private void BeginStretch(Transform target)
+            {
+                _phase = Phase.StretchTelegraph;
+                _phaseEnds = Time.time + _cfg.StretchTelegraph;
+                Vector2 from = _owner.Motor.Position;
+                _stretchDir = target != null ? ((Vector2)target.position - from).normalized : Vector2.down;
+                if (_stretchDir == Vector2.zero) _stretchDir = Vector2.down;
+                ClearMarker();
+                _marker = BossFx.Marker(_owner, _cfg.MarkerSprite, from + _stretchDir * (_cfg.StretchLength * 0.5f), 1f, _cfg.SlamMarkerColor, _cfg.MarkerMaterial);
+                Vector2 size = _marker.sprite != null ? (Vector2)_marker.sprite.bounds.size : Vector2.one;
+                Vector3 full = new Vector3(_cfg.StretchLength / size.x, _cfg.StretchHalfWidth * 2f / size.y, 1f);
+                _marker.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_stretchDir.y, _stretchDir.x) * Mathf.Rad2Deg);
+                _marker.transform.localScale = new Vector3(full.x, full.y * 0.2f, 1f);
+                _marker.transform.DOScale(full, _cfg.StretchTelegraph).SetEase(Ease.InQuad).SetLink(_marker.gameObject);
+                BodyT.DOComplete();
+                BodyT.DOPunchScale(new Vector3(-0.15f, 0.2f, 0f), _cfg.StretchTelegraph, 2, 0.4f).SetLink(_owner.gameObject);
+            }
+
+            private void StretchPunch()
+            {
+                ClearMarker();
+                Vector2 from = _owner.Motor.Position;
+                for (int i = 1; i <= 5; i++)
+                {
+                    Vector2 p = from + _stretchDir * (_cfg.StretchLength * i / 5f);
+                    BossFx.Shockwave(_owner, _cfg.MarkerSprite, p, _cfg.StretchHalfWidth * 1.4f, new Color(1f, 0.95f, 0.8f, 0.7f), _cfg.MarkerMaterial, 0.25f);
+                }
+                Transform target = _owner.Target;
+                if (target != null)
+                {
+                    Vector2 to = (Vector2)target.position - from;
+                    float along = Vector2.Dot(to, _stretchDir);
+                    float side = Mathf.Abs(to.x * _stretchDir.y - to.y * _stretchDir.x);
+                    if (along >= 0f && along <= _cfg.StretchLength && side <= _cfg.StretchHalfWidth)
+                    {
+                        BossFx.HitTarget(_owner, (Vector2)target.position - _stretchDir * 0.3f, 1f, _cfg.StretchDamage, _cfg.StretchKnockback);
+                    }
+                }
+                BodyT.DOComplete();
+                BodyT.DOPunchScale(new Vector3(0.3f, -0.15f, 0f), 0.3f, 3, 0.5f).SetLink(_owner.gameObject);
+                if (_cfg.CameraShake != null) _cfg.CameraShake.Raise(_cfg.SlamShake);
+                BeginShowOff();
             }
 
             // ---------------------------------------------------------------- slam
@@ -240,7 +346,7 @@ namespace Elevator.Enemies
                 SpriteRenderer body = _owner.Body;
                 if (body != null)
                 {
-                    Color baseColor = _owner.Definition.Tint;
+                    Color baseColor = _tint;
                     DOTween.To(() => body.color, c => body.color = c, _cfg.ShowOffColor, 0.35f)
                         .SetLoops(Mathf.Max(2, Mathf.RoundToInt(seconds / 0.35f)), LoopType.Yoyo).SetTarget(body).SetLink(_owner.gameObject)
                         .OnKill(() => { if (body != null) body.color = baseColor; });
@@ -282,7 +388,8 @@ namespace Elevator.Enemies
             {
                 // Stuns cut the wind-ups short but never strand him under the goo.
                 if (_phase == Phase.Sink || _phase == Phase.Hunt || _phase == Phase.RiseTelegraph) return;
-                if (_phase == Phase.SlamTelegraph) { ClearMarker(); BeginShowOff(); }
+                if (_phase == Phase.Transform) return;
+                if (_phase == Phase.SlamTelegraph || _phase == Phase.StretchTelegraph) { ClearMarker(); BeginShowOff(); }
             }
 
             public void OnCollision(Collision2D collision) { }

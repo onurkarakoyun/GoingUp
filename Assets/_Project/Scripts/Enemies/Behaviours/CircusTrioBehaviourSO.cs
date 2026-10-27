@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Elevator.Combat;
 using Elevator.Core.Events;
 using UnityEngine;
 
@@ -37,6 +38,12 @@ namespace Elevator.Enemies
         [Min(0f)] public float HonkKnockback = 14f;
         [Range(0f, 0.5f)] public float HonkHealFraction = 0.04f;
         public Color HonkColor = new Color(1f, 0.85f, 0.3f, 0.6f);
+        [Tooltip("Hawnk rides the tail as his own target. Shoot him down to stop the honks (and the heals).")]
+        public Sprite HawnkSprite;
+        [Tooltip("Centre of Hawnk on the body sprite, as a fraction of its size from the bottom-left.")]
+        public Vector2 HawnkOffset = new Vector2(0.857f, 0.4325f);
+        [Min(1f)] public float HawnkHealth = 60f;
+        [Min(0.05f)] public float HawnkHitRadius = 0.35f;
 
         [Header("Enrage")]
         [Range(0f, 1f)] public float EnrageHealthFraction = 0.5f;
@@ -67,12 +74,62 @@ namespace Elevator.Enemies
             private int _bouncesLeft;
             private int _volleysLeft;
             private float _nextVolley;
+            private Health _hawnk;
+            private bool HawnkAlive => _hawnk == null ? _cfg.HawnkSprite == null : _hawnk.IsAlive;
 
             public Runtime(CircusTrioBehaviourSO cfg, EnemyBase owner)
             {
                 _cfg = cfg;
                 _owner = owner;
                 _phaseEnds = Time.time + cfg.IntroDelay;
+                if (cfg.HawnkSprite != null && owner.Body != null) CreateHawnk();
+            }
+
+            // A separate, killable rider on the body. Same layer as the boss so shots hit it.
+            private void CreateHawnk()
+            {
+                SpriteRenderer body = _owner.Body;
+                var go = new GameObject("Hawnk");
+                go.layer = _owner.gameObject.layer;
+                go.SetActive(false); // configure Health before its Awake
+                go.transform.SetParent(body.transform, false);
+                if (body.sprite != null)
+                {
+                    Vector2 px = Vector2.Scale(_cfg.HawnkOffset, body.sprite.rect.size) - body.sprite.pivot;
+                    go.transform.localPosition = px / body.sprite.pixelsPerUnit;
+                }
+                float ppuScale = body.sprite != null ? _cfg.HawnkSprite.pixelsPerUnit / body.sprite.pixelsPerUnit : 1f;
+                go.transform.localScale = Vector3.one * ppuScale;
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = _cfg.HawnkSprite;
+                sr.sortingLayerID = body.sortingLayerID;
+                sr.sortingOrder = body.sortingOrder + 1;
+                var col = go.AddComponent<CircleCollider2D>();
+                col.radius = _cfg.HawnkHitRadius / Mathf.Max(0.01f, go.transform.lossyScale.x);
+                _hawnk = go.AddComponent<Health>();
+                go.SetActive(true);
+                _hawnk.Initialize(_cfg.HawnkHealth, _cfg.HawnkHealth);
+                _hawnk.Damaged += (info, amount) =>
+                {
+                    sr.DOKill();
+                    sr.color = new Color(1f, 0.5f, 0.5f);
+                    DOTween.To(() => sr.color, c => sr.color = c, Color.white, 0.15f).SetTarget(sr).SetLink(go);
+                    go.transform.DOComplete();
+                    go.transform.DOPunchScale(Vector3.one * 0.2f * ppuScale, 0.15f, 6, 0.5f).SetLink(go);
+                };
+                _hawnk.Died += () =>
+                {
+                    col.enabled = false;
+                    sr.DOKill();
+                    go.transform.DOKill();
+                    // Knocked off the tail: tumble up and away, fading out.
+                    DOTween.Sequence().SetLink(go)
+                        .Join(go.transform.DOLocalMoveY(go.transform.localPosition.y + 1.2f, 0.6f).SetEase(Ease.OutQuad))
+                        .Join(go.transform.DOLocalRotate(new Vector3(0f, 0f, -540f), 0.6f, RotateMode.FastBeyond360))
+                        .Join(DOTween.To(() => sr.color.a, a => { Color k = sr.color; k.a = a; sr.color = k; }, 0f, 0.6f))
+                        .OnComplete(() => go.SetActive(false));
+                    BossFx.Flash(_owner, new Color(1f, 0.85f, 0.3f), 0.25f);
+                };
             }
 
             private bool Enraged => _owner.Health != null && _owner.Health.Current <= _owner.Health.Max * _cfg.EnrageHealthFraction;
@@ -130,6 +187,7 @@ namespace Elevator.Enemies
             {
                 Attack attack = _next;
                 _next = (Attack)(((int)_next + 1) % 3);
+                if (attack == Attack.Honk && !HawnkAlive) { attack = _next; _next = (Attack)(((int)_next + 1) % 3); }
                 switch (attack)
                 {
                     case Attack.Slide:
@@ -177,6 +235,7 @@ namespace Elevator.Enemies
 
             private void Honk()
             {
+                if (!HawnkAlive) { Recover(); return; }
                 Vector2 at = _owner.Motor.Position;
                 BossFx.Shockwave(_owner, _cfg.MarkerSprite, at, _cfg.HonkRadius, _cfg.HonkColor, _cfg.MarkerMaterial);
                 BossFx.HitTarget(_owner, at, _cfg.HonkRadius, _cfg.HonkDamage, _cfg.HonkKnockback);

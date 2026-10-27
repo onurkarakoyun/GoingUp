@@ -30,3 +30,5 @@ MonoBehaviour:
   RetractSeconds: 0.25
   CooldownSeconds: 1.6
   TelegraphColor: {r: 1, g: 0.45, b: 0.3, a: 1}
+  BreakFreeSpeed: 8
+  ExposedDamageMultiplier: 1.5

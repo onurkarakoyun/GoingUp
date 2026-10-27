@@ -35,6 +35,12 @@ namespace Elevator.Enemies
         [Min(0f)] public float CooldownSeconds = 1.6f;
         public Color TelegraphColor = new Color(1f, 0.45f, 0.3f);
 
+        [Header("Counterplay")]
+        [Tooltip("A held target moving faster than this (a dash) breaks free.")]
+        [Min(0f)] public float BreakFreeSpeed = 8f;
+        [Tooltip("Damage taken while a glove is out: punish the whiff.")]
+        [Min(1f)] public float ExposedDamageMultiplier = 1.5f;
+
         public override IEnemyBehaviour Create(EnemyBase owner) => new Runtime(this, owner);
 
         private enum Phase { Idle, Telegraph, Extend, Hold, Retract, Cooldown }
@@ -59,11 +65,14 @@ namespace Elevator.Enemies
             private Transform _held;
             private Rigidbody2D _heldBody;
             private Tween _move;
+            private IStunnable _heldStun;
+            private readonly DamageScale _exposed = new DamageScale();
 
             public Runtime(GrabberBehaviourSO cfg, EnemyBase owner)
             {
                 _cfg = cfg;
                 _owner = owner;
+                owner.Health.AddModifier(_exposed);
                 if (cfg.GloveSprite == null) return;
                 _gloves[0] = CreateGlove("Glove_L", cfg.LeftRest, true);
                 _gloves[1] = CreateGlove("Glove_R", cfg.RightRest, false);
@@ -101,6 +110,7 @@ namespace Elevator.Enemies
             public void Tick(float dt)
             {
                 _owner.Motor.Stop();
+                _exposed.Scale = _phase == Phase.Extend || _phase == Phase.Hold || _phase == Phase.Retract ? _cfg.ExposedDamageMultiplier : 1f;
                 if (_gloves[0] == null) return;
                 Transform target = _owner.Target;
 
@@ -122,6 +132,9 @@ namespace Elevator.Enemies
 
                     case Phase.Hold:
                         if (_held == null || Time.time >= _phaseEnds) { BeginRetract(); break; }
+                        // Dashing tears free of the glove.
+                        if (_heldBody != null && _heldBody.linearVelocity.magnitude > _cfg.BreakFreeSpeed) { BreakFree(); break; }
+                        _heldStun?.Stun(0.12f); // re-applied each frame so letting go frees it at once
                         Reel(dt);
                         break;
 
@@ -187,7 +200,8 @@ namespace Elevator.Enemies
                     return;
                 }
 
-                stunnable.Stun(_cfg.HoldSeconds);
+                stunnable.Stun(0.12f);
+                _heldStun = stunnable;
                 if (target.TryGetComponent(out IDamageable damageable) && _cfg.GrabDamage > 0f)
                 {
                     Vector2 dir = ((Vector2)target.position - Self).normalized;
@@ -215,9 +229,16 @@ namespace Elevator.Enemies
                 _active.Hand.position = pos;
             }
 
+            private void BreakFree()
+            {
+                if (_active != null) _active.Hand.DOShakeRotation(0.25f, new Vector3(0f, 0f, 40f), 25).SetLink(_active.Hand.gameObject);
+                BeginRetract();
+            }
+
             private void BeginRetract()
             {
                 _held = null;
+                _heldStun = null;
                 _heldBody = null;
                 _phase = Phase.Retract;
                 if (_active == null) { _phase = Phase.Cooldown; _phaseEnds = Time.time + _cfg.CooldownSeconds; return; }

@@ -27,6 +27,7 @@ namespace Elevator.Hub
             bool installed = string.IsNullOrEmpty(floor.RequiredRepairItemId) ||
                              (data != null && data.RepairItemIds.Contains(floor.RequiredRepairItemId));
             if (!installed) return FloorButtonState.Missing;
+            if (floor.UnderConstruction) return FloorButtonState.Locked;
 
             if (floor.PreRunOnly) return data == null ? FloorButtonState.Available : FloorButtonState.Locked;
 

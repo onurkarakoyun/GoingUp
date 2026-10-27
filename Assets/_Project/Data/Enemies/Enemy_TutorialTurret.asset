@@ -29,5 +29,7 @@ MonoBehaviour:
   ProjectilePrefab: {fileID: 0}
   ProjectileData: {fileID: 0}
   Behaviour: {fileID: 11400000, guid: 0baef1a454b4b7a4c86156aedd55e192, type: 2}
+  ProceduralAnim: 1
+  FlipWithMovement: 0
   CanBeElite: 1
   ScrapDrop: {x: 0, y: 1}

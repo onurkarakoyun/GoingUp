@@ -17,6 +17,8 @@ namespace Elevator.Hub
         public bool PreRunOnly;
         [Tooltip("Repair item that installs this button. Empty = always installed.")]
         public string RequiredRepairItemId;
+        [Tooltip("No scene built yet: the button shows but never works.")]
+        public bool UnderConstruction;
 
         [Header("Mirror Reflection")]
         public Color MirrorTint = new Color(0.35f, 0.6f, 0.9f);

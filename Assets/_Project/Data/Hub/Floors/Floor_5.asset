@@ -17,6 +17,7 @@ MonoBehaviour:
   DisplayName: The Elevator Chamber
   PreRunOnly: 0
   RequiredRepairItemId: repair_button_floor5
+  UnderConstruction: 1
   MirrorTint: {r: 1, g: 0.2, b: 0.15, a: 1}
   MirrorFog: {r: 0.2, g: 0.02, b: 0.02, a: 1}
   MirrorDoorFrame: {fileID: 5751086044790840679, guid: 46f6e97fcafeb0b4e96a1765e14afa9a, type: 3}

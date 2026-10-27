@@ -34,6 +34,15 @@ MonoBehaviour:
   RiseKnockback: 14
   RiseRingBullets: 16
   PuddleColor: {r: 1, g: 0.97, b: 0.82, a: 1}
+  TransformSeconds: 1.6
+  SecondFormScale: 1.2
+  SecondFormTint: {r: 0.86, g: 1, b: 0.78, a: 1}
+  TransformRingBullets: 20
+  StretchTelegraph: 0.75
+  StretchLength: 9
+  StretchHalfWidth: 0.7
+  StretchDamage: 24
+  StretchKnockback: 14
   EnrageHealthFraction: 0.5
   EnrageExtraSlams: 1
   EnrageShowOffScale: 0.6
