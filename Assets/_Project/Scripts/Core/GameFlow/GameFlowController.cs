@@ -233,7 +233,9 @@ namespace Elevator.Core.GameFlow
                 _busy = false;
             }
             Timing.GameTime.ResetAll();
-            await GoHomeAsync();
+            // Dying sends you back to the elevator (hub), not the main menu.
+            if (endState == GameState.GameOver) await TransitionAsync(new HubState(_context), config.DefaultFadeColor);
+            else await GoHomeAsync();
         }
 
         /// <summary>The cutscene player lives in UI (not referenced by Core), so it is reached through this interface.</summary>
