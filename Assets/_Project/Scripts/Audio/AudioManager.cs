@@ -53,6 +53,7 @@ namespace Elevator.Audio
             _ambienceB = CreateVoice("Ambience_B", true);
 
             if (config.SfxChannel != null) config.SfxChannel.Raised += PlaySfx;
+            SfxGate.Changed += OnSfxGate;
             if (config.AmbienceChannel != null) config.AmbienceChannel.Raised += PlayAmbience;
             GameSettings.Changed += ApplyVolumes;
         }
@@ -62,6 +63,7 @@ namespace Elevator.Audio
             if (Instance == this) Instance = null;
             if (_config == null) return;
             if (_config.SfxChannel != null) _config.SfxChannel.Raised -= PlaySfx;
+            SfxGate.Changed -= OnSfxGate;
             if (_config.AmbienceChannel != null) _config.AmbienceChannel.Raised -= PlayAmbience;
             GameSettings.Changed -= ApplyVolumes;
         }
@@ -82,7 +84,7 @@ namespace Elevator.Audio
 
         public void PlaySfx(SoundId id)
         {
-            if (id == SoundId.None || _config.Library == null) return;
+            if (id == SoundId.None || _config.Library == null || SfxGate.Muted) return;
             if (!_config.Library.TryGet(id, out SoundEntry entry)) return;
 
             float now = Time.unscaledTime;
@@ -95,6 +97,13 @@ namespace Elevator.Audio
             voice.Source.pitch = Random.Range(entry.PitchMin, Mathf.Max(entry.PitchMin, entry.PitchMax));
             voice.Source.volume = entry.Volume * GameSettings.SfxVolume;
             voice.Source.Play();
+        }
+
+        // Cutscene starts: cut every effect still ringing (sirens, footsteps, hits).
+        private void OnSfxGate(bool muted)
+        {
+            if (!muted) return;
+            foreach (Voice v in _sfx) if (v.Source.isPlaying) v.Source.Stop();
         }
 
         private Voice NextFreeVoice()

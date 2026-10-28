@@ -45,6 +45,8 @@ namespace Elevator.UI
 
         private void OnDisable()
         {
+            Elevator.Core.Timing.GameTime.Resume(this);
+            SfxGate.Release(this);
             if (Instance == this) Instance = null;
         }
 
@@ -66,6 +68,9 @@ namespace Elevator.UI
                 PlayerPrefs.SetInt(SaveSlots.Key("cutscene." + cutscene.Id), 1);
                 PlayerPrefs.Save();
             }
+            // Music only, and the world holds still behind the panels (nothing can hurt the player).
+            SfxGate.Hold(this);
+            Elevator.Core.Timing.GameTime.Pause(this);
             if (musicChannel != null && music != SoundId.None) musicChannel.Raise(music);
 
             _group.blocksRaycasts = true;
@@ -113,6 +118,8 @@ namespace Elevator.UI
             await Fade(_group, 0f, 0.6f);
             _group.blocksRaycasts = false;
             if (skipRing != null) skipRing.fillAmount = 0f;
+            Elevator.Core.Timing.GameTime.Resume(this);
+            SfxGate.Release(this);
         }
 
         private static void ShowImage(RawImage img, CutsceneSO.Panel p)

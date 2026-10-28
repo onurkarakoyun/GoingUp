@@ -15,8 +15,8 @@ namespace Elevator.MiniGames
         [SerializeField] private Sprite unlitSprite;
         [Tooltip("Optional glow behind each bulb (same order as the parts).")]
         [SerializeField] private SpriteRenderer[] glows = new SpriteRenderer[0];
-        [SerializeField, Min(1)] private int scrambleMin = 3;
-        [SerializeField, Min(1)] private int scrambleMax = 5;
+        [SerializeField, Min(1)] private int scrambleMin = 2;
+        [SerializeField, Min(1)] private int scrambleMax = 2;
 
         private bool[] _lit;
 

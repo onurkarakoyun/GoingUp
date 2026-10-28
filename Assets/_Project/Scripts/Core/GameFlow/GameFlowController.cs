@@ -152,7 +152,22 @@ namespace Elevator.Core.GameFlow
             bool firstFloor = runState.HasActiveRun && CurrentFloorNumber == 1;
             if (runState.HasActiveRun) RunHistory.RecordEscape(CurrentFloorNumber);
             else RunHistory.RecordTutorial(); // pre-run floors (tutorial) end at an elevator too
-            _ = TransitionAsync(new HubState(_context), config.DefaultFadeColor, firstFloor ? PlayEscapeCutscene : null);
+            _ = LeaveFloorAsync(firstFloor);
+        }
+
+        // The floor freezes the moment the cabin is reached: nothing can follow the player in or
+        // hurt them while the doors close, the escape cutscene plays and the hub loads.
+        private async Awaitable LeaveFloorAsync(bool cutscene)
+        {
+            Timing.GameTime.Pause(this);
+            try
+            {
+                await TransitionAsync(new HubState(_context), config.DefaultFadeColor, cutscene ? PlayEscapeCutscene : null);
+            }
+            finally
+            {
+                Timing.GameTime.Resume(this);
+            }
         }
 
         private void OnFinalBossDefeated()
