@@ -841,14 +841,14 @@ namespace Elevator.EditorTools
             Stretch(alarm.rectTransform, 0f);
             alarm.raycastTarget = false;
 
-            // Minimap panel (top-right, under the run timer): sized to this floor's map.
+            // Minimap panel (bottom-left, above the health bar): sized to this floor's map.
             Vector2 mapCell = new Vector2(36f, 26f), mapGap = new Vector2(10f, 10f);
             Vector2 grid = MinimapHUD.GridSize(map, mapCell, mapGap);
             const float mapPad = 18f;
             Image panel = CreateImage(canvasGo.transform, "Minimap_Panel", uiSprite, new Color(0.035f, 0.03f, 0.03f, 0.72f), false);
             RectTransform prt = panel.rectTransform;
-            prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(1f, 1f);
-            prt.anchoredPosition = new Vector2(-24f, -150f);
+            prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0f, 0f);
+            prt.anchoredPosition = new Vector2(24f, 116f); // bottom-left, above the health bar
             prt.sizeDelta = Vector2.Min(new Vector2(330f, 200f), grid + Vector2.one * (mapPad * 2f)); // runtime resizes it
             var viewportGo = new GameObject("Viewport", typeof(RectTransform));
             viewportGo.transform.SetParent(panel.transform, false);
