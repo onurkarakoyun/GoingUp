@@ -66,8 +66,8 @@ namespace Elevator.MiniGames
             }
 
             LineRenderer wire = CreateWire(wireColors[_selectedTerminal]);
-            wire.SetPosition(0, parts[_selectedTerminal].transform.position);
-            wire.SetPosition(1, part.transform.position);
+            wire.SetPosition(0, Local(parts[_selectedTerminal].transform.position));
+            wire.SetPosition(1, Local(part.transform.position));
             _connected[_selectedTerminal] = wire;
             ClearSelection();
 
@@ -81,16 +81,16 @@ namespace Elevator.MiniGames
             if (_cam == null) return;
             Vector3 p = _cam.ScreenToWorldPoint(input.PointerScreenPosition);
             p.z = 0f;
-            _liveWire.SetPosition(0, parts[_selectedTerminal].transform.position);
-            _liveWire.SetPosition(1, p);
+            _liveWire.SetPosition(0, Local(parts[_selectedTerminal].transform.position));
+            _liveWire.SetPosition(1, Local(p));
         }
 
         private void ShowLiveWire(Vector3 from, Color color)
         {
             if (_liveWire == null) _liveWire = CreateWire(color);
             _liveWire.startColor = _liveWire.endColor = new Color(color.r, color.g, color.b, 0.6f);
-            _liveWire.SetPosition(0, from);
-            _liveWire.SetPosition(1, from);
+            _liveWire.SetPosition(0, Local(from));
+            _liveWire.SetPosition(1, Local(from));
             _liveWire.enabled = true;
         }
 
@@ -100,14 +100,28 @@ namespace Elevator.MiniGames
             if (_liveWire != null) _liveWire.enabled = false;
         }
 
+        // Wires live in the console's local space, so they fold away with the close-up panel.
+        private Vector3 Local(Vector3 world)
+        {
+            Vector3 l = transform.InverseTransformPoint(world);
+            l.z = 0f;
+            return l;
+        }
+
+        protected override void OnOpenChanged(bool open)
+        {
+            foreach (LineRenderer w in _connected.Values) if (w != null) w.enabled = open;
+            if (!open) ClearSelection();
+        }
+
         private LineRenderer CreateWire(Color color)
         {
             var go = new GameObject("Wire");
             go.transform.SetParent(transform, false);
             var line = go.AddComponent<LineRenderer>();
             line.positionCount = 2;
-            line.useWorldSpace = true;
-            line.startWidth = line.endWidth = wireWidth;
+            line.useWorldSpace = false;
+            line.startWidth = line.endWidth = wireWidth * transform.lossyScale.x; // width is in world units
             line.sharedMaterial = wireMaterial;
             line.startColor = line.endColor = color;
             line.sortingOrder = 14;

@@ -11,7 +11,7 @@ namespace Elevator.EditorTools
 {
     /// <summary>
     /// The Shatterling mini-boss (edge-to-edge teleporter that throws its own cubes) and the
-    /// bullet-lock console (a lock that only enemy bullets can open).
+    /// lamp-board console (flip bulbs and their neighbours until all are lit).
     /// </summary>
     public static partial class ProjectSetup
     {
@@ -80,103 +80,58 @@ namespace Elevator.EditorTools
         private static void PaintShardCube(IconCanvas c) => PaintCubeAt(c, 2, 2, 30, 30, false);
         private static void PaintShardEye(IconCanvas c) => PaintCubeAt(c, 2, 2, 30, 30, true);
 
-        // =============================================================== Bullet lock console
+        // =============================================================== Lamp board console
 
-        private static WorldMiniGameBase BuildBulletLockConsole(Transform slot, Vector2 position, FloorAssets f)
+        /// <summary>3x3 bulbs; a click flips a bulb and its neighbours. Light them all.</summary>
+        private static WorldMiniGameBase BuildLampConsole(Transform slot, Vector2 position, FloorAssets f)
         {
-            GameObject root = BuildConsoleShell(slot, "Console_BulletLock", position, new Vector2(3.4f, 1.6f), "BULLET LOCK", out SpriteRenderer light);
-            var game = root.AddComponent<BulletLockMiniGame>();
-            Sprite white = GetWhiteSprite();
-            Sprite circle = GetCircleSprite();
-
-            SpriteRenderer Quad(string name, Transform parent, Vector2 local, Vector2 size, Color color, int order, Sprite sprite = null)
+            GameObject root = BuildConsoleShell(slot, "Console_Lamps", position, new Vector2(3.1f, 3.0f), "LAMP BOARD", out SpriteRenderer light);
+            var game = root.AddComponent<LampGridMiniGame>();
+            Sprite on = LoadAiSprite("Console/Lamp_On", 0.82f, new Vector2(0.5f, 0.5f));
+            Sprite off = LoadAiSprite("Console/Lamp_Off", 0.82f, new Vector2(0.5f, 0.5f));
+            Sprite fallback = GetCircleSprite();
+            Sprite glowSprite = GetSoftDiscSprite();
+            const int size = 3;
+            const float step = 0.88f;
+            var parts = new MiniGamePart[size * size];
+            var glows = new SpriteRenderer[size * size];
+            for (int i = 0; i < parts.Length; i++)
             {
-                var go = new GameObject(name);
-                go.transform.SetParent(parent, false);
-                go.transform.localPosition = local;
-                go.transform.localScale = new Vector3(size.x, size.y, 1f);
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = sprite != null ? sprite : white;
-                sr.color = color;
-                sr.sortingOrder = order;
-                return sr;
+                int x = i % size, y = i / size;
+                var local = new Vector2((x - 1) * step, (1 - y) * step - 0.05f);
+                Vector2 partSize = on != null ? Vector2.one : Vector2.one * 0.5f;
+                MiniGamePart part = CreatePart(root.transform, i, local, partSize, off != null ? off : fallback, Color.white, $"Lamp_{i}");
+                part.GetComponent<CircleCollider2D>().radius = on != null ? 0.36f : 0.7f;
+
+                var glowGo = new GameObject($"Glow_{i}");
+                glowGo.transform.SetParent(root.transform, false);
+                glowGo.transform.localPosition = local;
+                glowGo.transform.localScale = Vector3.one * (0.95f / Mathf.Max(0.01f, glowSprite.bounds.size.x));
+                var glow = glowGo.AddComponent<SpriteRenderer>();
+                glow.sprite = glowSprite;
+                glow.color = new Color(1f, 0.72f, 0.3f, 0f);
+                glow.sortingOrder = 5;
+                glows[i] = glow;
+                parts[i] = part;
             }
-
-            // Three lamps on the console face.
-            var lamps = new SpriteRenderer[3];
-            for (int i = 0; i < 3; i++) lamps[i] = Quad($"Lamp_{i}", root.transform, new Vector2(-0.7f + i * 0.7f, 0f), Vector2.one * 0.34f,
-                                                           new Color(0.25f, 0.22f, 0.2f), 6, circle);
-
-            // The rail and the sliding lock plate below the console.
-            const float railY = -2.1f;
-            Quad("Rail", root.transform, new Vector2(0f, railY), new Vector2(4.2f, 0.12f), new Color(0.3f, 0.27f, 0.24f), 3);
-            Quad("RailEnd_L", root.transform, new Vector2(-2.1f, railY), new Vector2(0.16f, 0.4f), new Color(0.45f, 0.36f, 0.25f), 3);
-            Quad("RailEnd_R", root.transform, new Vector2(2.1f, railY), new Vector2(0.16f, 0.4f), new Color(0.45f, 0.36f, 0.25f), 3);
-            Sprite lockSprite = PaintSprite("Console_LockPlate", new IconCanvas(64, 64), PaintLockPlate, new Vector2(0.5f, 0.5f), 64f);
-            var plate = new GameObject("LockPlate") { layer = LayerMask.NameToLayer(InteractableLayer) };
-            plate.transform.SetParent(root.transform, false);
-            plate.transform.localPosition = new Vector2(0f, railY);
-            plate.transform.localScale = Vector3.one * 1.1f;
-            var plateSr = plate.AddComponent<SpriteRenderer>();
-            plateSr.sprite = lockSprite;
-            plateSr.sortingOrder = 7;
-            var plateCol = plate.AddComponent<BoxCollider2D>();
-            plateCol.isTrigger = true;
-            plateCol.size = new Vector2(0.85f, 0.95f);
-            var target = plate.AddComponent<BulletLockTarget>();
-            Set(target, "game", game);
-
-            // Shooters appear in the far corners of the room.
-            Vector2 roomCenter = slot.parent != null ? (Vector2)slot.parent.position : position;
-            Vector2[] corners =
-            {
-                roomCenter + new Vector2(-RoomW / 2f + 2f, RoomH / 2f - 1.8f),
-                roomCenter + new Vector2(RoomW / 2f - 2f, RoomH / 2f - 1.8f)
-            };
-            var points = new Transform[corners.Length];
-            for (int i = 0; i < corners.Length; i++)
-            {
-                var p = new GameObject($"ShooterSpawn_{i}").transform;
-                p.SetParent(root.transform, false);
-                p.position = corners[i];
-                points[i] = p;
-            }
-
-            Set(game, "lockPlate", plate.transform);
-            SetArray(game, "lamps", lamps);
-            Set(game, "railHalfWidth", 1.7f);
-            Set(game, "enemyPrefab", f.EnemyPrefab);
-            Set(game, "shooter", Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset"));
-            Set(game, "targets", f.A.TargetRegistry);
-            SetArray(game, "spawnPoints", points);
-            FinishConsole(root, game, "bullet_lock", light, new MiniGamePart[0], f);
+            Set(game, "litSprite", on);
+            Set(game, "unlitSprite", off);
+            SetArray(game, "glows", glows);
+            FinishConsole(root, game, "lamp_grid", light, parts, f);
             return game;
         }
 
-        private static void PaintLockPlate(IconCanvas c)
-        {
-            var ink = new Color(0.07f, 0.06f, 0.05f);
-            var brass = new Color(0.82f, 0.64f, 0.3f);
-            c.Ring(32, 40, 13, 6, ink);
-            c.Ring(32, 40, 13, 3.2f, new Color(0.6f, 0.62f, 0.66f));
-            c.Inked(IconCanvas.BoxSdf(12, 6, 52, 40, 5f), brass, 3f, ink);
-            c.Box(14, 28, 50, 38, 4f, new Color(0.95f, 0.8f, 0.45f));
-            c.Circle(32, 22, 5, ink);
-            c.Box(30, 10, 34, 22, 1f, ink);
-        }
-
-        private static void PaintBulletLockIcon(IconCanvas c)
+        private static void PaintLampConsoleIcon(IconCanvas c)
         {
             ConsolePlate(c);
             var ink = new Color(0.07f, 0.06f, 0.05f);
-            c.Ring(64, 72, 18, 7, new Color(0.6f, 0.62f, 0.66f));
-            c.Inked(IconCanvas.BoxSdf(38, 30, 90, 74, 6f), new Color(0.82f, 0.64f, 0.3f), 3f, ink);
-            c.Circle(64, 52, 6, ink);
-            // incoming bullets
-            c.Circle(104, 100, 7, new Color(0.75f, 0.3f, 1f));
-            c.Line(104, 100, 116, 112, 4, new Color(0.75f, 0.3f, 1f, 0.5f));
-            c.Circle(24, 100, 7, new Color(0.75f, 0.3f, 1f));
-            c.Line(24, 100, 12, 112, 4, new Color(0.75f, 0.3f, 1f, 0.5f));
+            for (int i = 0; i < 9; i++)
+            {
+                float x = 36 + (i % 3) * 28, y = 36 + (i / 3) * 28;
+                bool lit = i % 2 == 0;
+                c.Circle(x, y, 10, ink);
+                c.Circle(x, y, 8, lit ? new Color(1f, 0.78f, 0.35f) : new Color(0.25f, 0.23f, 0.22f));
+            }
         }
     }
 }

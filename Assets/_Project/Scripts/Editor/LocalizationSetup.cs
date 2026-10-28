@@ -287,11 +287,11 @@ namespace Elevator.EditorTools
              "Su soldaki girişten akar. Borulara tıklayarak 90° çevir ve suyu sağda yanan çıkışa ulaştır. Bağlı borular maviye döner. Her seferinde yeni bir düzen çıkar.",
              "Water enters on the left. Click pipes to turn them 90° and lead the water to the lit outlet on the right. Connected pipes turn blue. A new layout every time."),
             ("minigame.pipe_flow.reward", "Rastgele bir pasif eşya düşer. Oda kapıları açılır.", "Drops a random passive item. Unlocks the room doors."),
-            ("minigame.bullet_lock.name", "Mermi Kilidi", "Bullet Lock"),
-            ("minigame.bullet_lock.steps",
-             "Konsol açılınca odanın üst köşelerinde nişancılar belirir. Raydaki kilit sadece DÜŞMAN mermisiyle açılır: kilidin arkasına geç ki sana atılan mermiler kilide çarpsın. Kılıç ya da kendi atışların kilidi sadece sarsar. Üç isabet gerekir; ölen nişancılar kısa süre sonra geri gelir.",
-             "Opening the console brings shooters to the top corners of the room. The lock on the rail only opens to ENEMY bullets: stand behind it so the shots aimed at you hit the lock. Your sword or your own shots only rattle it. Three hits are needed; killed shooters come back after a moment."),
-            ("minigame.bullet_lock.reward", "Rastgele bir pasif eşya düşer. Oda kapıları açılır. Nişancılar kilitle birlikte ölür.", "Drops a random passive item. Unlocks the room doors. The shooters die with the lock."),
+            ("minigame.lamp_grid.name", "Lamba Panosu", "Lamp Board"),
+            ("minigame.lamp_grid.steps",
+             "Panoda 3x3 ampul var. Bir ampule tıklamak onu ve yanındaki (üst, alt, sağ, sol) ampulleri tersine çevirir. Bütün ampulleri yak. Her açılışta pano karışık gelir ama her zaman çözülebilir.",
+             "The board holds 3x3 bulbs. Clicking a bulb flips it and its neighbours (up, down, left, right). Light every bulb. The board starts scrambled every time but can always be solved."),
+            ("minigame.lamp_grid.reward", "Rastgele bir pasif eşya düşer. Oda kapıları açılır.", "Drops a random passive item. Unlocks the room doors."),
 
             // ---------------------------------------------------------- synergies / tags / scrap
             ("ui.synergies", "SİNERJİLER", "SYNERGIES"),

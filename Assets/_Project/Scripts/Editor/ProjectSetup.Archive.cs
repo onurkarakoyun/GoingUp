@@ -64,7 +64,7 @@ namespace Elevator.EditorTools
                 MiniGameInfo("memory_relay", PaintIcon("Icon_Console_Memory", PaintMemoryConsole)),
                 MiniGameInfo("fuse_panel", PaintIcon("Icon_Console_Fuses", PaintFuseConsoleIcon)),
                 MiniGameInfo("pipe_flow", PaintIcon("Icon_Console_Pipes", PaintPipeConsoleIcon)),
-                MiniGameInfo("bullet_lock", PaintIcon("Icon_Console_BulletLock", PaintBulletLockIcon))
+                MiniGameInfo("lamp_grid", PaintIcon("Icon_Console_Lamps", PaintLampConsoleIcon))
             };
 
             // Threats

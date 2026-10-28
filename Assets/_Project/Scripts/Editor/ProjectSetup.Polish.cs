@@ -153,7 +153,7 @@ namespace Elevator.EditorTools
                 BuildMemoryConsole(slotGo.transform, position, f),
                 BuildFuseConsole(slotGo.transform, position, f),
                 BuildPipeConsole(slotGo.transform, position, f),
-                BuildBulletLockConsole(slotGo.transform, position, f)
+                BuildLampConsole(slotGo.transform, position, f)
             };
             foreach (WorldMiniGameBase v in variants)
             {
@@ -234,12 +234,12 @@ namespace Elevator.EditorTools
             Set(machine, "iconPlate", icon);
             Set(machine, "lamp", lamp);
             Set(machine, "dim", dim);
-            string[] ids = { "wire_match", "pressure_valve", "memory_relay", "fuse_panel", "pipe_flow", "bullet_lock" };
+            string[] ids = { "wire_match", "pressure_valve", "memory_relay", "fuse_panel", "pipe_flow", "lamp_grid" };
             var icons = new Sprite[]
             {
                 PaintIcon("Icon_Console_Wires", PaintWireConsole), PaintIcon("Icon_Console_Valve", PaintValveConsole),
                 PaintIcon("Icon_Console_Memory", PaintMemoryConsole), PaintIcon("Icon_Console_Fuses", PaintFuseConsoleIcon),
-                PaintIcon("Icon_Console_Pipes", PaintPipeConsoleIcon), PaintIcon("Icon_Console_BulletLock", PaintBulletLockIcon)
+                PaintIcon("Icon_Console_Pipes", PaintPipeConsoleIcon), PaintIcon("Icon_Console_Lamps", PaintLampConsoleIcon)
             };
             var so = new SerializedObject(machine);
             SerializedProperty idArr = so.FindProperty("iconIds"), iconArr = so.FindProperty("icons");

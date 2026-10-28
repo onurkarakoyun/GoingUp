@@ -2609,3 +2609,29 @@ MonoBehaviour:
     En: The room's doors open once it is fixed.
     DefaultTr: "Tamir edilince odan\u0131n kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     DefaultEn: The room's doors open once it is fixed.
+  - Key: minigame.lamp_grid.name
+    Tr: Lamba Panosu
+    En: Lamp Board
+    DefaultTr: Lamba Panosu
+    DefaultEn: Lamp Board
+  - Key: minigame.lamp_grid.steps
+    Tr: "Panoda 3x3 ampul var. Bir ampule t\u0131klamak onu ve yan\u0131ndaki (\xFCst,
+      alt, sa\u011F, sol) ampulleri tersine \xE7evirir. B\xFCt\xFCn ampulleri yak.
+      Her a\xE7\u0131l\u0131\u015Fta pano kar\u0131\u015F\u0131k gelir ama her zaman
+      \xE7\xF6z\xFClebilir."
+    En: The board holds 3x3 bulbs. Clicking a bulb flips it and its neighbours (up,
+      down, left, right). Light every bulb. The board starts scrambled every time
+      but can always be solved.
+    DefaultTr: "Panoda 3x3 ampul var. Bir ampule t\u0131klamak onu ve yan\u0131ndaki
+      (\xFCst, alt, sa\u011F, sol) ampulleri tersine \xE7evirir. B\xFCt\xFCn ampulleri
+      yak. Her a\xE7\u0131l\u0131\u015Fta pano kar\u0131\u015F\u0131k gelir ama her
+      zaman \xE7\xF6z\xFClebilir."
+    DefaultEn: The board holds 3x3 bulbs. Clicking a bulb flips it and its neighbours
+      (up, down, left, right). Light every bulb. The board starts scrambled every
+      time but can always be solved.
+  - Key: minigame.lamp_grid.reward
+    Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
+    En: Drops a random passive item. Unlocks the room doors.
+    DefaultTr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131
+      a\xE7\u0131l\u0131r."
+    DefaultEn: Drops a random passive item. Unlocks the room doors.

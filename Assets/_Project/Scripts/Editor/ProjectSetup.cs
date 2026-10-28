@@ -1437,7 +1437,7 @@ namespace Elevator.EditorTools
                 "Console_Memory" => "minigame.memory_relay.name",
                 "Console_Fuses" => "minigame.fuse_panel.name",
                 "Console_Pipes" => "minigame.pipe_flow.name",
-                "Console_BulletLock" => "minigame.bullet_lock.name",
+                "Console_Lamps" => "minigame.lamp_grid.name",
                 _ => null
             };
             if (key != null)
