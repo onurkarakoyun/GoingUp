@@ -31,9 +31,10 @@ namespace Elevator.EditorTools
         }
 
         /// <summary>Swap the room's floor + wall strips for the painted room, then add doorways.</summary>
-        private static void ApplyRoomArt(RoomController room, IEnumerable<Side> doors, int variant, IList<RoomDoor> roomDoors = null)
+        private static void ApplyRoomArt(RoomController room, IEnumerable<Side> doors, int variant, IList<RoomDoor> roomDoors = null,
+                                         string theme = null)
         {
-            Sprite bg = RoomBackground(_roomTheme, variant);
+            Sprite bg = RoomBackground(theme ?? _roomTheme, variant);
             if (bg == null) return;
 
             Transform t = room.transform;

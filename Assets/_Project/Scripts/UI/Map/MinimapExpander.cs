@@ -13,7 +13,7 @@ namespace Elevator.UI
         [SerializeField] private InputReaderSO input;
         [SerializeField] private RectTransform mapPanel;
         [SerializeField] private CanvasGroup backdrop;
-        [SerializeField, Min(1f)] private float expandedScale = 2.8f;
+        [SerializeField, Min(1f)] private float expandedScale = 2.2f;
         [SerializeField, Min(0.01f)] private float duration = 0.12f;
 
         private Vector2 _anchorMin, _anchorMax, _pivot, _position;
@@ -43,6 +43,8 @@ namespace Elevator.UI
             _expanded = held;
 
             mapPanel.DOKill();
+            var minimap = mapPanel.GetComponent<MinimapHUD>();
+            if (minimap != null) minimap.SetOverview(held);
             if (held)
             {
                 Vector3 world = mapPanel.position;

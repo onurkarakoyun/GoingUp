@@ -281,7 +281,10 @@ namespace Elevator.EditorTools
                     case MapRoomKind.Start:
                         startCenter = c;
                         // The first room IS the elevator: the cabin interior, doors open toward the floor.
-                        BuildElevatorInterior(room.transform, c, new List<Side>(openSides[r.Cell])[0], spec.ElevatorLabel);
+                        // Painted cabin interior when the art exists (Rooms/Elevator_Room0), procedural otherwise.
+                        bool painted = RoomBackground("Elevator", 0) != null;
+                        if (painted) ApplyRoomArt(room, openSides[r.Cell], 0, null, "Elevator");
+                        BuildElevatorInterior(room.transform, c, new List<Side>(openSides[r.Cell])[0], spec.ElevatorLabel, painted);
                         break;
 
                     case MapRoomKind.Normal:
@@ -838,23 +841,42 @@ namespace Elevator.EditorTools
             Stretch(alarm.rectTransform, 0f);
             alarm.raycastTarget = false;
 
-            // Minimap panel (bottom-left, above the health bar)
-            Image panel = CreateImage(canvasGo.transform, "Minimap_Panel", uiSprite, new Color(0.04f, 0.035f, 0.035f, 0.78f), false);
+            // Minimap panel (top-right, under the run timer): sized to this floor's map.
+            Vector2 mapCell = new Vector2(36f, 26f), mapGap = new Vector2(10f, 10f);
+            Vector2 grid = MinimapHUD.GridSize(map, mapCell, mapGap);
+            const float mapPad = 18f;
+            Image panel = CreateImage(canvasGo.transform, "Minimap_Panel", uiSprite, new Color(0.035f, 0.03f, 0.03f, 0.72f), false);
             RectTransform prt = panel.rectTransform;
-            prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0f, 0f);
-            prt.anchoredPosition = new Vector2(24f, 116f);
-            prt.sizeDelta = new Vector2(9 * 30f + 20f, 5 * 22f + 20f);
+            prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(1f, 1f);
+            prt.anchoredPosition = new Vector2(-24f, -150f);
+            prt.sizeDelta = Vector2.Min(new Vector2(330f, 200f), grid + Vector2.one * (mapPad * 2f)); // runtime resizes it
+            var viewportGo = new GameObject("Viewport", typeof(RectTransform));
+            viewportGo.transform.SetParent(panel.transform, false);
+            Stretch((RectTransform)viewportGo.transform, 6f);
+            viewportGo.AddComponent<RectMask2D>(); // clips the scrolling grid, not the brass rim
             var containerGo = new GameObject("Cells", typeof(RectTransform));
-            containerGo.transform.SetParent(panel.transform, false);
+            containerGo.transform.SetParent(viewportGo.transform, false);
             var crt = (RectTransform)containerGo.transform;
-            crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0f, 1f);
-            crt.anchoredPosition = new Vector2(10f, -10f);
+            crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.5f);
+            crt.pivot = new Vector2(0.5f, 0.5f);
+            crt.anchoredPosition = Vector2.zero;
+            crt.sizeDelta = grid;
             var minimap = panel.gameObject.AddComponent<MinimapHUD>();
             Set(minimap, "map", map);
             Set(minimap, "mapEvents", a.MapEvents);
             Set(minimap, "container", crt);
             Set(minimap, "cellSprite", uiSprite);
             Set(minimap, "markerSprite", GetCircleSprite());
+            Set(minimap, "cellSize", mapCell);
+            Set(minimap, "spacing", mapGap);
+            Set(minimap, "padding", mapPad);
+            foreach (var (field, art) in new[] { ("startIcon", "Map_Start"), ("miniBossIcon", "Map_MiniBoss"), ("endBossIcon", "Map_EndBoss"),
+                                                 ("upgradeIcon", "Map_Upgrade"), ("weaponIcon", "Map_Weapon"), ("challengeIcon", "Map_Challenge"),
+                                                 ("hiddenIcon", "Map_Hidden") })
+            {
+                Sprite icon = LoadAiSprite("UI/" + art, 1f, new Vector2(0.5f, 0.5f));
+                if (icon != null) Set(minimap, field, icon);
+            }
 
             // Escape timer (top-center, under the boss bar)
             var timerGo = new GameObject("EscapeTimer", typeof(RectTransform));

@@ -15,8 +15,27 @@ namespace Elevator.EditorTools
         private static readonly Color Brass = new Color(0.78f, 0.62f, 0.32f);
         private static readonly Color Steel = new Color(0.62f, 0.64f, 0.68f);
 
-        private static void BuildElevatorInterior(Transform room, Vector2 c, Side exit, string floorLabel)
+        private static void BuildElevatorInterior(Transform room, Vector2 c, Side exit, string floorLabel, bool painted = false)
         {
+            if (painted)
+            {
+                // The painting has the panelling, rails, dial and carpet: only the floor number goes on top,
+                // just under the painted floor-indicator dial (unless the exit door sits there).
+                room.Find("Floor").GetComponent<SpriteRenderer>().color = Color.white; // no start-room tint on the painting
+                if (exit == Side.North) return;
+                var label = new GameObject("FloorIndicator");
+                label.transform.SetParent(room, false);
+                label.transform.position = c + new Vector2(0f, 4.15f);
+                var num = label.AddComponent<TextMeshPro>();
+                num.text = floorLabel;
+                num.fontSize = 3.2f;
+                num.alignment = TextAlignmentOptions.Center;
+                num.color = new Color(1f, 0.62f, 0.25f);
+                num.rectTransform.sizeDelta = new Vector2(2f, 0.8f);
+                num.sortingOrder = -34;
+                return;
+            }
+
             // Floor
             var floor = room.Find("Floor").GetComponent<SpriteRenderer>();
             floor.sprite = PaintSprite("Elevator_Floor", new IconCanvas(576, 320), PaintElevatorFloor, new Vector2(0.5f, 0.5f), 32f);
