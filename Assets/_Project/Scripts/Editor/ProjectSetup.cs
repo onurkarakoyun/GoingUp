@@ -1376,18 +1376,32 @@ namespace Elevator.EditorTools
 
             var border = new GameObject("Border");
             border.transform.SetParent(root.transform, false);
-            border.transform.localScale = new Vector3(size.x + 0.2f, size.y + 0.2f, 1f);
             var borderSr = border.AddComponent<SpriteRenderer>();
-            borderSr.sprite = white;
-            borderSr.color = new Color(0.55f, 0.45f, 0.3f);
-            borderSr.sortingOrder = 1;
+            Sprite frame = LoadUiSprite("UI_Frame", new Vector4(120, 120, 120, 120));
+            if (frame != null)
+            {
+                // Painted iron frame, 9-sliced; drawn at 0.3 scale so its 1.2-unit borders read as ~0.36.
+                const float k = 0.3f;
+                border.transform.localScale = new Vector3(k, k, 1f);
+                borderSr.sprite = frame;
+                borderSr.drawMode = SpriteDrawMode.Sliced;
+                borderSr.size = (size + new Vector2(0.6f, 0.6f)) / k;
+                borderSr.sortingOrder = 1; // behind the body: only the rim shows
+            }
+            else
+            {
+                border.transform.localScale = new Vector3(size.x + 0.2f, size.y + 0.2f, 1f);
+                borderSr.sprite = white;
+                borderSr.color = new Color(0.55f, 0.45f, 0.3f);
+                borderSr.sortingOrder = 1;
+            }
 
             var body = new GameObject("Body");
             body.transform.SetParent(root.transform, false);
             body.transform.localScale = new Vector3(size.x, size.y, 1f);
             var bodySr = body.AddComponent<SpriteRenderer>();
             bodySr.sprite = white;
-            bodySr.color = new Color(0.12f, 0.12f, 0.14f);
+            bodySr.color = new Color(0.11f, 0.095f, 0.085f);
             bodySr.sortingOrder = 2;
 
             // Solid (blocks walking) and on the Interactable layer (blocks mouse fire).
@@ -2161,16 +2175,32 @@ namespace Elevator.EditorTools
                 w.transform.SetAsFirstSibling();
             }
 
-            // Title plate
-            Image titlePlate = CreateImage(panel, "Title_Plate", uiSprite, new Color(0.3f, 0.2f, 0.13f), false);
-            Anchor(titlePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(480f, 130f));
-            titlePlate.rectTransform.pivot = new Vector2(0.5f, 1f);
-            titlePlate.rectTransform.anchoredPosition = new Vector2(0f, -40f);
-            TextMeshProUGUI title = CreateUiText(titlePlate.transform, "Title", "THE ELEVATOR", 56f, Amber * 1.15f);
-            Stretch(title.rectTransform, 6f);
-            title.fontStyle = FontStyles.Bold;
-            title.outlineWidth = 0.18f;
-            title.outlineColor = new Color32(60, 20, 5, 255);
+            // Title: the painted GOING DOWN logo (falls back to a text plate when the art is missing).
+            Sprite logo = LoadAiSprite("UI/Logo", 1f, new Vector2(0.5f, 0.5f));
+            float buttonTop = -260f;
+            if (logo != null)
+            {
+                Image logoImg = CreateImage(panel, "Logo", logo, Color.white, false);
+                logoImg.type = Image.Type.Simple;
+                logoImg.preserveAspect = true;
+                logoImg.raycastTarget = false;
+                Anchor(logoImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(470f, 290f));
+                logoImg.rectTransform.pivot = new Vector2(0.5f, 1f);
+                logoImg.rectTransform.anchoredPosition = new Vector2(0f, -22f);
+                buttonTop = -372f;
+            }
+            else
+            {
+                Image titlePlate = CreateImage(panel, "Title_Plate", uiSprite, new Color(0.3f, 0.2f, 0.13f), false);
+                Anchor(titlePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(480f, 130f));
+                titlePlate.rectTransform.pivot = new Vector2(0.5f, 1f);
+                titlePlate.rectTransform.anchoredPosition = new Vector2(0f, -40f);
+                TextMeshProUGUI title = CreateUiText(titlePlate.transform, "Title", "GOING DOWN", 56f, Amber * 1.15f);
+                Stretch(title.rectTransform, 6f);
+                title.fontStyle = FontStyles.Bold;
+                title.outlineWidth = 0.18f;
+                title.outlineColor = new Color32(60, 20, 5, 255);
+            }
 
             Sprite buttonPlate = LoadAiSprite("UI/Menu_Button", 1f, new Vector2(0.5f, 0.5f));
             MenuButtonView MakeButton(string name, string text, string key, float y)
@@ -2212,10 +2242,11 @@ namespace Elevator.EditorTools
                 AudioSetup.SetCue(view, "pressSound", SoundId.UiClick);
                 return view;
             }
-            MenuButtonView play = MakeButton("Button_Play", "PLAY", "ui.menu.play", -260f);
-            MenuButtonView archive = MakeButton("Button_Archive", "ARCHIVE", "ui.menu.archive", -400f);
-            MenuButtonView settings = MakeButton("Button_Settings", "OPTIONS", "ui.menu.options", -540f);
-            MenuButtonView quit = MakeButton("Button_Quit", "QUIT", "ui.menu.quit", -680f);
+            float step = logo != null ? 128f : 140f;
+            MenuButtonView play = MakeButton("Button_Play", "PLAY", "ui.menu.play", buttonTop);
+            MenuButtonView archive = MakeButton("Button_Archive", "ARCHIVE", "ui.menu.archive", buttonTop - step);
+            MenuButtonView settings = MakeButton("Button_Settings", "OPTIONS", "ui.menu.options", buttonTop - step * 2f);
+            MenuButtonView quit = MakeButton("Button_Quit", "QUIT", "ui.menu.quit", buttonTop - step * 3f);
 
             OptionsPanel optionsPanel = BuildOptionsPanel(canvasGo.transform, a, uiSprite);
             SaveSlotPanel slotPanel = BuildSaveSlotPanel(canvasGo.transform, uiSprite);

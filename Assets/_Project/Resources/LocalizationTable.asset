@@ -1415,16 +1415,20 @@ MonoBehaviour:
     DefaultEn: This turret shoots. Swing your sword to cut bullets out of the air,
       then close in and destroy it. If you die, you come back here.
   - Key: tut.console
-    Tr: "Konsola t\u0131kla ve bulmacay\u0131 \xE7\xF6z; oda a\xE7\u0131l\u0131r.
-      D\xFC\u015Fmanlar gelirken hareket etmeye devam et. \xC7atlak duvar\u0131 g\xF6rd\xFCn
-      m\xFC? K\u0131l\u0131\xE7la 3 kez vur."
-    En: Click the console and solve the puzzle to open the room. Keep moving while
-      enemies come. See the cracked wall? Hit it 3 times.
-    DefaultTr: "Konsola t\u0131kla ve bulmacay\u0131 \xE7\xF6z; oda a\xE7\u0131l\u0131r.
-      D\xFC\u015Fmanlar gelirken hareket etmeye devam et. \xC7atlak duvar\u0131 g\xF6rd\xFCn
-      m\xFC? K\u0131l\u0131\xE7la 3 kez vur."
-    DefaultEn: Click the console and solve the puzzle to open the room. Keep moving
-      while enemies come. See the cracked wall? Hit it 3 times.
+    Tr: "Duvardaki makineye git, E ile a\xE7 ve bulmacay\u0131 fareyle \xE7\xF6z;
+      oda a\xE7\u0131l\u0131r. D\xFC\u015Fmanlar gelmeye devam eder, uzakla\u015F\u0131rsan
+      kapan\u0131r. \xC7atlak duvar\u0131 g\xF6rd\xFCn m\xFC? K\u0131l\u0131\xE7la
+      3 kez vur."
+    En: Walk up to the machine on the wall, press E and solve the puzzle with the
+      mouse to open the room. Enemies keep coming; step away and it folds up. See
+      the cracked wall? Hit it 3 times.
+    DefaultTr: "Duvardaki makineye git, E ile a\xE7 ve bulmacay\u0131 fareyle \xE7\xF6z;
+      oda a\xE7\u0131l\u0131r. D\xFC\u015Fmanlar gelmeye devam eder, uzakla\u015F\u0131rsan
+      kapan\u0131r. \xC7atlak duvar\u0131 g\xF6rd\xFCn m\xFC? K\u0131l\u0131\xE7la
+      3 kez vur."
+    DefaultEn: Walk up to the machine on the wall, press E and solve the puzzle with
+      the mouse to open the room. Enemies keep coming; step away and it folds up.
+      See the cracked wall? Hit it 3 times.
   - Key: tut.hidden
     Tr: "Gizli oda! E\u015Fyalar seni kal\u0131c\u0131 olarak g\xFC\xE7lendirir."
     En: A secret room! Items make you permanently stronger.
@@ -2281,17 +2285,17 @@ MonoBehaviour:
     DefaultTr: "VARSAYILANA D\xD6N"
     DefaultEn: RESET TO DEFAULTS
   - Key: ui.credits.body
-    Tr: "<size=130%><color=#D97724>THE ELEVATOR</color></size>\n\nTasar\u0131m ve
-      Geli\u015Ftirme\nThe Elevator ekibi\n\nM\xFCzik ve Ses\nProsed\xFCrel olarak
-      \xFCretildi\n\nG\xF6rseller\nEkip ve yapay zek\xE2 destekli\n\nUnity 6 ile
-      yap\u0131ld\u0131\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
-    En: '<size=130%><color=#D97724>THE ELEVATOR</color></size>
+    Tr: "<size=130%><color=#D97724>GOING DOWN</color></size>\n\nTasar\u0131m ve Geli\u015Ftirme\nGoing
+      Down ekibi\n\nM\xFCzik ve Ses\nProsed\xFCrel olarak \xFCretildi\n\nG\xF6rseller\nEkip
+      ve yapay zek\xE2 destekli\n\nUnity 6 ile yap\u0131ld\u0131\n\nOynad\u0131\u011F\u0131n
+      i\xE7in te\u015Fekk\xFCrler."
+    En: '<size=130%><color=#D97724>GOING DOWN</color></size>
 
 
       Design & Development
 
       The
-      Elevator team
+      Going Down team
 
 
       Music & Sound
@@ -2309,17 +2313,17 @@ MonoBehaviour:
 
 
       Thanks for playing.'
-    DefaultTr: "<size=130%><color=#D97724>THE ELEVATOR</color></size>\n\nTasar\u0131m
-      ve Geli\u015Ftirme\nThe Elevator ekibi\n\nM\xFCzik ve Ses\nProsed\xFCrel olarak
+    DefaultTr: "<size=130%><color=#D97724>GOING DOWN</color></size>\n\nTasar\u0131m
+      ve Geli\u015Ftirme\nGoing Down ekibi\n\nM\xFCzik ve Ses\nProsed\xFCrel olarak
       \xFCretildi\n\nG\xF6rseller\nEkip ve yapay zek\xE2 destekli\n\nUnity 6 ile
       yap\u0131ld\u0131\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
-    DefaultEn: '<size=130%><color=#D97724>THE ELEVATOR</color></size>
+    DefaultEn: '<size=130%><color=#D97724>GOING DOWN</color></size>
 
 
       Design
       & Development
 
-      The Elevator team
+      The Going Down team
 
 
       Music & Sound
@@ -2590,3 +2594,18 @@ MonoBehaviour:
     En: DELETE
     DefaultTr: "S\u0130L"
     DefaultEn: DELETE
+  - Key: ui.console.open
+    Tr: Tamir et
+    En: Fix it
+    DefaultTr: Tamir et
+    DefaultEn: Fix it
+  - Key: ui.console.close
+    Tr: "Geri \xE7ekil"
+    En: Step back
+    DefaultTr: "Geri \xE7ekil"
+    DefaultEn: Step back
+  - Key: ui.console.body
+    Tr: "Tamir edilince odan\u0131n kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
+    En: The room's doors open once it is fixed.
+    DefaultTr: "Tamir edilince odan\u0131n kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
+    DefaultEn: The room's doors open once it is fixed.

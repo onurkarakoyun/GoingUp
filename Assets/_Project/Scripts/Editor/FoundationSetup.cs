@@ -588,9 +588,9 @@ namespace Elevator.EditorTools
             skillRt.anchorMin = skillRt.anchorMax = new Vector2(0f, 1f);
             skillRt.pivot = new Vector2(0f, 1f);
             skillRt.anchoredPosition = new Vector2(20f, -20f);
-            skillRt.sizeDelta = new Vector2(120f, 3 * 120f);
+            skillRt.sizeDelta = new Vector2(120f, 3 * 146f);
             var row = skillBar.AddComponent<VerticalLayoutGroup>();
-            row.spacing = -6f; // diamonds tuck into each other like Hades' boon column
+            row.spacing = 0f; // each slot carries its keycap under the diamond
             row.childAlignment = TextAnchor.UpperCenter;
             row.childControlWidth = row.childControlHeight = false;
             row.childForceExpandWidth = row.childForceExpandHeight = false;
@@ -847,14 +847,16 @@ namespace Elevator.EditorTools
         {
             var go = new GameObject($"Slot_{index}", typeof(RectTransform));
             go.transform.SetParent(parent, false);
-            ((RectTransform)go.transform).sizeDelta = new Vector2(120f, 120f);
+            ((RectTransform)go.transform).sizeDelta = new Vector2(120f, 146f);
 
             // Hades-style diamond: frame, back and cooldown wipe sit in a square turned 45 degrees;
             // the icon stays upright on top.
             var diamond = new GameObject("Diamond", typeof(RectTransform));
             diamond.transform.SetParent(go.transform, false);
             var drt = (RectTransform)diamond.transform;
-            drt.anchorMin = drt.anchorMax = drt.pivot = new Vector2(0.5f, 0.5f);
+            drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 1f);
+            drt.pivot = new Vector2(0.5f, 0.5f);
+            drt.anchoredPosition = new Vector2(0f, -60f); // diamond in the top 120 px, keycap below
             drt.sizeDelta = new Vector2(84f, 84f); // diagonal ~119 fits the 120 slot
             drt.localRotation = Quaternion.Euler(0f, 0f, 45f);
 
@@ -881,20 +883,52 @@ namespace Elevator.EditorTools
             var icon = iconGo.AddComponent<Image>();
             icon.preserveAspect = true;
             icon.raycastTarget = false;
-            Stretch(icon.rectTransform, 26f);
+            var iconRt = icon.rectTransform;
+            iconRt.anchorMin = iconRt.anchorMax = iconRt.pivot = new Vector2(0.5f, 1f);
+            iconRt.anchoredPosition = new Vector2(0f, -26f);
+            iconRt.sizeDelta = new Vector2(68f, 68f);
 
             TextMeshProUGUI seconds = CreateLabel(go.transform, "Seconds", 36f, TextAlignmentOptions.Center, Color.white);
-            Stretch(seconds.rectTransform, 0f);
+            var secRt = seconds.rectTransform;
+            secRt.anchorMin = secRt.anchorMax = secRt.pivot = new Vector2(0.5f, 1f);
+            secRt.anchoredPosition = new Vector2(0f, -30f);
+            secRt.sizeDelta = new Vector2(100f, 60f);
 
-            TextMeshProUGUI key = CreateLabel(go.transform, "Key", 18f, TextAlignmentOptions.Center, amber);
-            var keyRt = key.rectTransform;
-            keyRt.anchorMin = keyRt.anchorMax = new Vector2(1f, 0.5f); // beside the diamond, like Hades' "+1"
-            keyRt.pivot = new Vector2(0f, 0.5f);
-            keyRt.anchoredPosition = new Vector2(-2f, 0f);
-            keyRt.sizeDelta = new Vector2(70f, 26f);
-            key.alignment = TextAlignmentOptions.Left;
+            // Keycap badge under the diamond's bottom tip: amber rim, dark face, grows with the key name.
+            var cap = new GameObject("Keycap", typeof(RectTransform));
+            cap.transform.SetParent(go.transform, false);
+            var capRt = (RectTransform)cap.transform;
+            capRt.anchorMin = capRt.anchorMax = capRt.pivot = new Vector2(0.5f, 0f);
+            capRt.anchoredPosition = new Vector2(0f, 6f);
+            var capRim = cap.AddComponent<Image>();
+            capRim.sprite = frameSprite; capRim.type = Image.Type.Sliced;
+            capRim.color = amber * 0.85f;
+            capRim.raycastTarget = false;
+            var capLayout = cap.AddComponent<HorizontalLayoutGroup>();
+            capLayout.padding = new RectOffset(3, 3, 3, 3);
+            capLayout.childControlWidth = capLayout.childControlHeight = true;
+            capLayout.childForceExpandWidth = capLayout.childForceExpandHeight = true;
+            var capFit = cap.AddComponent<ContentSizeFitter>();
+            capFit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            capFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var face = new GameObject("Face", typeof(RectTransform));
+            face.transform.SetParent(cap.transform, false);
+            var faceImg = face.AddComponent<Image>();
+            faceImg.sprite = frameSprite; faceImg.type = Image.Type.Sliced;
+            faceImg.color = new Color(0.09f, 0.075f, 0.065f, 0.96f);
+            faceImg.raycastTarget = false;
+            var faceLayout = face.AddComponent<HorizontalLayoutGroup>();
+            faceLayout.padding = new RectOffset(10, 10, 2, 3);
+            faceLayout.childControlWidth = faceLayout.childControlHeight = true;
+            var faceSize = face.AddComponent<LayoutElement>();
+            faceSize.minWidth = 34f;
+            faceSize.minHeight = 28f;
+
+            TextMeshProUGUI key = CreateLabel(face.transform, "Key", 19f, TextAlignmentOptions.Center, amber);
             key.fontStyle = FontStyles.Bold;
-            key.fontSize = 20f;
+            key.textWrappingMode = TextWrappingModes.NoWrap;
+            key.characterSpacing = 2f;
             FontSetup.UseBody(key); // single letters (Q, E) are ambiguous in the blackletter
 
             var view = go.AddComponent<SkillSlotView>();

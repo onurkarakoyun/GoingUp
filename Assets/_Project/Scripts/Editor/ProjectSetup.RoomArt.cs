@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using Elevator.Core.Audio;
 using Elevator.Rooms;
 using UnityEditor;
 using UnityEngine;
@@ -30,7 +31,7 @@ namespace Elevator.EditorTools
         }
 
         /// <summary>Swap the room's floor + wall strips for the painted room, then add doorways.</summary>
-        private static void ApplyRoomArt(RoomController room, IEnumerable<Side> doors, int variant)
+        private static void ApplyRoomArt(RoomController room, IEnumerable<Side> doors, int variant, IList<RoomDoor> roomDoors = null)
         {
             Sprite bg = RoomBackground(_roomTheme, variant);
             if (bg == null) return;
@@ -81,7 +82,69 @@ namespace Elevator.EditorTools
                         go.transform.localScale = new Vector3(sx, 0.7f, 1f);
                         break;
                 }
+                if (roomDoors != null) AddDoorLeaves(go.transform, doorway, roomDoors);
             }
+        }
+
+        // Black opening of Rooms/Doorway.png in its pixels (615 x 771, pivot bottom-centre).
+        private const float DoorwayPxW = 615f, DoorwayPxH = 771f;
+        private const float DoorOpenX0 = 128f, DoorOpenX1 = 488f, DoorOpenTop = 64f, DoorOpenBottom = 700f;
+
+        /// <summary>Wooden hotel double door in this doorway, driven by the RoomDoor that sits in it (replaces the iron bars).</summary>
+        private static void AddDoorLeaves(Transform doorway, Sprite doorwaySprite, IList<RoomDoor> roomDoors)
+        {
+            RoomDoor door = null;
+            float best = 3f;
+            foreach (RoomDoor d in roomDoors)
+            {
+                if (d == null) continue;
+                float dist = Vector2.Distance(d.transform.position, doorway.position);
+                if (dist < best) { best = dist; door = d; }
+            }
+            if (door == null) return;
+
+            float ppu = DoorwayPxH / doorwaySprite.bounds.size.y;
+            float h = (DoorOpenBottom - DoorOpenTop) / ppu;
+            float halfW = (DoorOpenX1 - DoorOpenX0) * 0.5f / ppu;
+            float y = (DoorwayPxH - DoorOpenBottom) / ppu;
+            Sprite left = LoadAiSprite("Rooms/Door_Leaf_L", h, new Vector2(0f, 0f));
+            Sprite right = LoadAiSprite("Rooms/Door_Leaf_R", h, new Vector2(1f, 0f));
+            if (left == null || right == null) return;
+
+            Transform bars = door.transform.Find("Bars");
+            Color tint = Color.white;
+            if (bars != null)
+            {
+                var barsSr = bars.GetComponent<SpriteRenderer>();
+                if (barsSr != null && barsSr.color != Color.white) tint = Color.Lerp(Color.white, barsSr.color, 0.35f);
+                if (barsSr != null) barsSr.enabled = false;
+            }
+            Set(door, "bars", null);
+            Set(door, "barsRenderer", null);
+            AudioSetup.SetCue(door, "moveSound", SoundId.DoorSlam);
+
+            Transform Leaf(string name, Sprite sprite, float x)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(doorway, false);
+                go.transform.localPosition = new Vector3(x, y, 0f);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite;
+                sr.color = tint;
+                sr.sortingOrder = -94;
+                go.transform.localScale = new Vector3(halfW / sprite.bounds.size.x, 1f, 1f);
+                return go.transform;
+            }
+            Transform l = Leaf("Door_Leaf_L", left, (DoorOpenX0 - DoorwayPxW * 0.5f) / ppu);
+            Transform r = Leaf("Door_Leaf_R", right, (DoorOpenX1 - DoorwayPxW * 0.5f) / ppu);
+
+            var so = new SerializedObject(door);
+            SerializedProperty arr = so.FindProperty("leaves");
+            int n = arr.arraySize;
+            arr.arraySize = n + 2;
+            arr.GetArrayElementAtIndex(n).objectReferenceValue = l;
+            arr.GetArrayElementAtIndex(n + 1).objectReferenceValue = r;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

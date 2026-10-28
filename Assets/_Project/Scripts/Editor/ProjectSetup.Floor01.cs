@@ -268,7 +268,7 @@ namespace Elevator.EditorTools
                 Set(room, "cell", r.Cell);
                 Set(room, "mapChannel", f.A.MapEvents);
                 TintRoomFloor(room, r.Kind);
-                if (r.Kind != MapRoomKind.Start) ApplyRoomArt(room, openSides[r.Cell], (r.Cell.x * 7 + r.Cell.y * 3) % 3);
+                if (r.Kind != MapRoomKind.Start) ApplyRoomArt(room, openSides[r.Cell], (r.Cell.x * 7 + r.Cell.y * 3) % 3, doorsByRoom[r.Cell]);
 
                 ContinuousSpawner streamer = null;
                 WaveSpawner waves = null;
@@ -290,7 +290,7 @@ namespace Elevator.EditorTools
                             // Room centre (a bit low, below the wall face): every door lane stays open around it.
                             Vector2 pos = c + new Vector2(0f, -0.4f);
                             // Pool: the room picks a console at runtime (least used on the floor / in the run).
-                            console = BuildConsoleSlot(room.transform, pos, f);
+                            console = BuildConsoleSlot(room.transform, pos, f, "", (r.Cell.x + r.Cell.y) % 2 == 0 ? 3.4f : -3.4f); // opposite the vending machine
                             streamer = CreateRoomSpawner(room.transform, c, $"{spec.RoomTablePrefix}{Mathf.Clamp(info.tier, 1, 3)}", f);
                         }
                         else

@@ -34,9 +34,21 @@ namespace Elevator.MiniGames
         public bool IsActive { get; private set; }
         public bool IsSolved { get; private set; }
         public event Action<IWorldMiniGame> Solved;
+        /// <summary>False while a wall machine keeps the puzzle folded away (see ConsoleMachine).</summary>
+        public bool IsOpen { get; private set; } = true;
 
         protected Transform ConsoleRoot => consoleRoot != null ? consoleRoot : transform;
-        protected bool CanInteract => IsActive && !IsSolved && !IsBusy;
+        protected bool CanInteract => IsActive && IsOpen && !IsSolved && !IsBusy;
+
+        /// <summary>Shown / folded away by a wall machine. Puzzles that play something to watch restart it on open.</summary>
+        public void SetOpen(bool open)
+        {
+            if (IsOpen == open) return;
+            IsOpen = open;
+            OnOpenChanged(open);
+        }
+
+        protected virtual void OnOpenChanged(bool open) { }
 
         /// <summary>True while the console plays a sequence and ignores input.</summary>
         protected virtual bool IsBusy => false;

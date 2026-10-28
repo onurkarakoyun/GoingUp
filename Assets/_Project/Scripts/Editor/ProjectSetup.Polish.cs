@@ -141,7 +141,7 @@ namespace Elevator.EditorTools
         // =============================================================== consoles (pool)
 
         /// <summary>Every console variant at one spot; ConsoleSlot keeps one at runtime.</summary>
-        private static ConsoleSlot BuildConsoleSlot(Transform room, Vector2 position, FloorAssets f, string fixedId = "")
+        private static ConsoleSlot BuildConsoleSlot(Transform room, Vector2 position, FloorAssets f, string fixedId = "", float wallX = -3.4f)
         {
             var slotGo = new GameObject("ConsoleSlot");
             slotGo.transform.SetParent(room, false);
@@ -155,12 +155,104 @@ namespace Elevator.EditorTools
                 BuildPipeConsole(slotGo.transform, position, f),
                 BuildBulletLockConsole(slotGo.transform, position, f)
             };
-            foreach (WorldMiniGameBase v in variants) v.gameObject.SetActive(false);
+            foreach (WorldMiniGameBase v in variants)
+            {
+                // The puzzle is a close-up over the room now: drawn above everything, never in the way.
+                v.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 200;
+                foreach (BoxCollider2D box in v.GetComponents<BoxCollider2D>()) box.isTrigger = true;
+                v.gameObject.SetActive(false);
+            }
             var slot = slotGo.AddComponent<ConsoleSlot>();
             SetArray(slot, "variants", variants.ToArray());
             Set(slot, "fixedId", fixedId ?? "");
             Set(slot, "runState", f.A.RunState);
+            BuildConsoleMachine(room, slot, wallX);
             return slot;
+        }
+
+        // Puzzle machine art: 948 x 754 px, pivot bottom-centre; medallion and lamp centres in pixels.
+        private const float MachineHeight = 1.9f, MachinePxW = 948f, MachinePxH = 754f;
+        private static readonly Vector2 MachineMedallionPx = new Vector2(474f, 299f), MachineLampPx = new Vector2(474f, 37f);
+
+        /// <summary>The wall machine that holds the room's puzzle (E opens the close-up).</summary>
+        private static void BuildConsoleMachine(Transform room, ConsoleSlot slot, float wallX)
+        {
+            Sprite sprite = LoadAiSprite("Props/Puzzle_Machine", MachineHeight, new Vector2(0.5f, 0f));
+            if (sprite == null) return;
+            Vector2 c = room.position;
+            var root = new GameObject("ConsoleMachine");
+            root.transform.SetParent(room, false);
+            root.transform.position = c + new Vector2(wallX, RoomH * 0.5f - WallT * 0.5f - WallFaceHeight - 1.15f);
+
+            var art = new GameObject("Art");
+            art.transform.SetParent(root.transform, false);
+            art.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 10;
+            var body = art.AddComponent<SpriteRenderer>();
+            body.sprite = sprite;
+
+            float k = MachineHeight / MachinePxH;
+            Vector3 Px(Vector2 px) => new Vector3((px.x - MachinePxW * 0.5f) * k, (MachinePxH - px.y) * k, 0f);
+
+            var iconGo = new GameObject("Icon");
+            iconGo.transform.SetParent(art.transform, false);
+            iconGo.transform.localPosition = Px(MachineMedallionPx);
+            var icon = iconGo.AddComponent<SpriteRenderer>();
+            icon.sortingOrder = 2;
+            iconGo.transform.localScale = Vector3.one * 0.5f; // icons are imported 1 unit tall
+
+            var lampGo = new GameObject("Lamp");
+            lampGo.transform.SetParent(art.transform, false);
+            lampGo.transform.localPosition = Px(MachineLampPx);
+            lampGo.transform.localScale = Vector3.one * 0.16f;
+            var lamp = lampGo.AddComponent<SpriteRenderer>();
+            lamp.sprite = GetCircleSprite();
+            lamp.sortingOrder = 3;
+
+            var blocker = new GameObject("Base") { layer = LayerMask.NameToLayer(ObstaclesLayer) };
+            blocker.transform.SetParent(root.transform, false);
+            var box = blocker.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(2.1f, 0.4f);
+            box.offset = new Vector2(0f, 0.2f);
+
+            // Dims the room while the close-up is open (just under the puzzle's sorting group).
+            var dimGo = new GameObject("Dim");
+            dimGo.transform.SetParent(root.transform, false);
+            dimGo.transform.position = c;
+            dimGo.transform.localScale = new Vector3(RoomW, RoomH, 1f);
+            var dim = dimGo.AddComponent<SpriteRenderer>();
+            dim.sprite = GetWhiteSprite();
+            dim.color = new Color(0f, 0f, 0f, 0f);
+            dim.sortingOrder = 190;
+
+            var trigger = root.AddComponent<CircleCollider2D>();
+            trigger.isTrigger = true;
+            trigger.radius = 1.5f;
+            trigger.offset = new Vector2(0f, -0.4f);
+
+            var machine = root.AddComponent<ConsoleMachine>();
+            Set(machine, "slot", slot);
+            Set(machine, "iconPlate", icon);
+            Set(machine, "lamp", lamp);
+            Set(machine, "dim", dim);
+            string[] ids = { "wire_match", "pressure_valve", "memory_relay", "fuse_panel", "pipe_flow", "bullet_lock" };
+            var icons = new Sprite[]
+            {
+                PaintIcon("Icon_Console_Wires", PaintWireConsole), PaintIcon("Icon_Console_Valve", PaintValveConsole),
+                PaintIcon("Icon_Console_Memory", PaintMemoryConsole), PaintIcon("Icon_Console_Fuses", PaintFuseConsoleIcon),
+                PaintIcon("Icon_Console_Pipes", PaintPipeConsoleIcon), PaintIcon("Icon_Console_BulletLock", PaintBulletLockIcon)
+            };
+            var so = new SerializedObject(machine);
+            SerializedProperty idArr = so.FindProperty("iconIds"), iconArr = so.FindProperty("icons");
+            idArr.arraySize = ids.Length;
+            iconArr.arraySize = icons.Length;
+            for (int i = 0; i < ids.Length; i++)
+            {
+                idArr.GetArrayElementAtIndex(i).stringValue = ids[i];
+                iconArr.GetArrayElementAtIndex(i).objectReferenceValue = icons[i];
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AudioSetup.SetCue(machine, "openSound", SoundId.MiniGameClick);
+            AudioSetup.SetCue(machine, "closeSound", SoundId.UiClick);
         }
 
         private static WorldMiniGameBase BuildFuseConsole(Transform room, Vector2 position, FloorAssets f)
@@ -736,6 +828,7 @@ namespace Elevator.EditorTools
             Anchor(labels.rectTransform, new Vector2(0f, 1f), new Vector2(26f, -90f), new Vector2(260f, 480f));
             labels.rectTransform.pivot = new Vector2(0f, 1f);
             TextMeshProUGUI values = CreateUiText(det, "Values", "", 23f, text);
+            FontSetup.UseBody(values); // same font as the labels, or the rows drift apart (different line heights)
             values.alignment = TextAlignmentOptions.TopRight;
             values.fontStyle = FontStyles.Bold;
             values.lineSpacing = 32f;

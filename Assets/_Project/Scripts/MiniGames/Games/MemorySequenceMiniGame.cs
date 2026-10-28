@@ -28,7 +28,17 @@ namespace Elevator.MiniGames
         protected override void OnActivated()
         {
             for (int i = 0; i < parts.Length; i++) SetDim(i);
-            StartCoroutine(NewRound());
+            if (IsOpen) StartCoroutine(NewRound());
+        }
+
+        // Folded into a wall machine: the sequence is replayed every time it is opened.
+        protected override void OnOpenChanged(bool open)
+        {
+            if (!IsActive || IsSolved) return;
+            StopAllCoroutines();
+            _playing = false;
+            for (int i = 0; i < parts.Length; i++) SetDim(i);
+            if (open) StartCoroutine(NewRound());
         }
 
         protected override void OnPartClicked(MiniGamePart part)
