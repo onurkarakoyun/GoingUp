@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: short_circuit
   Tag: 1
   Required: 2
-  Icon: {fileID: 21300000, guid: c43aed76904833742945b64db682be47, type: 3}
+  Icon: {fileID: 21300000, guid: ebd0da88bcc16f3489bbc2e22bc89f09, type: 3}
   Color: {r: 0.45, g: 0.8, b: 1, a: 1}
   Bonus:
   - Stat: 2

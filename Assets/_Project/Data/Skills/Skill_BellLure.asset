@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_BellLure
   m_EditorClassIdentifier: Elevator.Skills::Elevator.Skills.BellLureSkill
   SkillName: Brass Bell
-  Icon: {fileID: 21300000, guid: 928ba2b90ad1a614aba5f94700c89bf7, type: 3}
+  Icon: {fileID: 21300000, guid: c408d50a270498a4888358c49984298b, type: 3}
   Description: Toss a ringing bell ahead. Enemies chase the noise instead of you
     for 3.5s.
   Slot: 1
@@ -26,7 +26,7 @@ MonoBehaviour:
   ObstacleMask:
     serializedVersion: 2
     m_Bits: 256
-  BellSprite: {fileID: 21300000, guid: 928ba2b90ad1a614aba5f94700c89bf7, type: 3}
+  BellSprite: {fileID: 21300000, guid: c408d50a270498a4888358c49984298b, type: 3}
   RingSprite: {fileID: 21300000, guid: 07d8e4e89d491f046b8c7c4514c7db8c, type: 3}
   BellSize: 0.6
   RingColor: {r: 1, g: 0.85, b: 0.35, a: 0.7}

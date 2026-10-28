@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: MiniGame_wire_match
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.MiniGameInfoSO
   Id: wire_match
-  Icon: {fileID: 21300000, guid: 69dfac87f95f28644b87c1d7dd94c143, type: 3}
+  Icon: {fileID: 21300000, guid: 7cf336ce951edb94c851d2e19f20bc39, type: 3}

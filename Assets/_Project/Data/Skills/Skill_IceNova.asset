@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_IceNova
   m_EditorClassIdentifier: Elevator.Skills::Elevator.Skills.IceNovaSkill
   SkillName: Ice Nova
-  Icon: {fileID: 21300000, guid: 85cc76663c191c54b940c96aff953e57, type: 3}
+  Icon: {fileID: 21300000, guid: a64297ed8e7cff84eae9aa86039b7cb4, type: 3}
   Description: Frost burst around you. The first hit freezes enemies solid; hit a
     frozen enemy again to shatter it for heavy damage.
   Slot: 1

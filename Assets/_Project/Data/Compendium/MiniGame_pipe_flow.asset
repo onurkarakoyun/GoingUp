@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: MiniGame_pipe_flow
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.MiniGameInfoSO
   Id: pipe_flow
-  Icon: {fileID: 21300000, guid: 9416cd9f9e196fd48af7db3962b66fd9, type: 3}
+  Icon: {fileID: 21300000, guid: fdb413d975a11664caea6d5bb65505bf, type: 3}

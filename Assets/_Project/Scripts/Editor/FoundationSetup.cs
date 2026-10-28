@@ -890,10 +890,12 @@ namespace Elevator.EditorTools
             var keyRt = key.rectTransform;
             keyRt.anchorMin = keyRt.anchorMax = new Vector2(1f, 0.5f); // beside the diamond, like Hades' "+1"
             keyRt.pivot = new Vector2(0f, 0.5f);
-            keyRt.anchoredPosition = new Vector2(-6f, 0f);
-            keyRt.sizeDelta = new Vector2(60f, 24f);
+            keyRt.anchoredPosition = new Vector2(-2f, 0f);
+            keyRt.sizeDelta = new Vector2(70f, 26f);
             key.alignment = TextAlignmentOptions.Left;
             key.fontStyle = FontStyles.Bold;
+            key.fontSize = 20f;
+            FontSetup.UseBody(key); // single letters (Q, E) are ambiguous in the blackletter
 
             var view = go.AddComponent<SkillSlotView>();
             Set(view, "icon", icon);

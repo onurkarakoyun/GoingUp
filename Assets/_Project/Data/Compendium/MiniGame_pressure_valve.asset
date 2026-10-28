@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: MiniGame_pressure_valve
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.MiniGameInfoSO
   Id: pressure_valve
-  Icon: {fileID: 21300000, guid: 97da9983935d2264a898a389d96327af, type: 3}
+  Icon: {fileID: 21300000, guid: de9a47698712b4343917765342044aa2, type: 3}

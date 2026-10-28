@@ -10,16 +10,16 @@ namespace Elevator.EditorTools
 {
     /// <summary>
     /// Game fonts: The Inquisition TR (display: titles, buttons, HUD, world labels) and
-    /// IM Fell English SC (body: long descriptions). Builds the TMP font assets, the fallback
+    /// Alegreya Medium (body: long descriptions, readable at small sizes). Builds the TMP font assets, the fallback
     /// chain and makes the display font the TMP default, so every builder text uses it.
     /// </summary>
     internal static class FontSetup
     {
         internal const string FontsDir = Root + "/Art/Fonts";
         private const string DisplayTtf = FontsDir + "/TheInquisitionTR.ttf";
-        private const string BodyTtf = FontsDir + "/IMFellEnglishSC-Regular.ttf";
+        private const string BodyTtf = FontsDir + "/Alegreya-Medium.ttf";
         private const string DisplayAsset = FontsDir + "/TheInquisition SDF.asset";
-        private const string BodyAsset = FontsDir + "/IMFellEnglishSC SDF.asset";
+        private const string BodyAsset = FontsDir + "/Alegreya SDF.asset";
         private const string LiberationAsset = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
         /// <summary>Characters baked up front (dynamic atlas adds anything else on demand).</summary>

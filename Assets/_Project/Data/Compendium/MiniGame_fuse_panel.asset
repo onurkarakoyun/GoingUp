@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: MiniGame_fuse_panel
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.MiniGameInfoSO
   Id: fuse_panel
-  Icon: {fileID: 21300000, guid: 3a852c58721866141b5a6497c172b41a, type: 3}
+  Icon: {fileID: 21300000, guid: 1ae2475dda74be042ad3aec090d5387e, type: 3}

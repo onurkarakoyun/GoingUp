@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
   Id: jugglers_gloves
   ItemName: Juggler's Gloves
-  Icon: {fileID: 21300000, guid: 8ad4b46f49ad11644a31f65d1e592f5d, type: 3}
+  Icon: {fileID: 21300000, guid: ba39196445e44554b8efa368b05fce0a, type: 3}
   Description: Ranged weapons fire two extra side shots.
   Modifiers: []
   Tags: 0

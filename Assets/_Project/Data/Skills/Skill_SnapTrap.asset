@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_SnapTrap
   m_EditorClassIdentifier: Elevator.Skills::Elevator.Skills.SnapTrapSkill
   SkillName: Snap Trap
-  Icon: {fileID: 21300000, guid: 048704c4185f6fc4d8ca8e9209c8c57b, type: 3}
+  Icon: {fileID: 21300000, guid: fb3b6b1192fafb94395d15f98af298fa, type: 3}
   Description: 'Drop a trap at your feet (up to 2). The first enemy to step on it
     is caught: stunned for 2.5s and hurt.'
   Slot: 2
@@ -28,5 +28,5 @@ MonoBehaviour:
   TargetMask:
     serializedVersion: 2
     m_Bits: 1024
-  TrapSprite: {fileID: 21300000, guid: 048704c4185f6fc4d8ca8e9209c8c57b, type: 3}
+  TrapSprite: {fileID: 21300000, guid: fb3b6b1192fafb94395d15f98af298fa, type: 3}
   TrapSize: 0.8

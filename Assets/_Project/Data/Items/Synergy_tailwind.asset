@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: tailwind
   Tag: 4
   Required: 2
-  Icon: {fileID: 21300000, guid: be2ab48f854b9ee499bc3541653e5cb4, type: 3}
+  Icon: {fileID: 21300000, guid: e158135bf042a4947a208317e123761d, type: 3}
   Color: {r: 0.5, g: 1, b: 0.6, a: 1}
   Bonus:
   - Stat: 0

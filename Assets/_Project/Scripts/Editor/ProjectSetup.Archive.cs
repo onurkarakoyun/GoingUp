@@ -537,6 +537,7 @@ namespace Elevator.EditorTools
             stats.fontSizeMin = 15f;
             stats.fontSizeMax = 22f;
             stats.lineSpacing = 4f;
+            FontSetup.UseBody(stats); // small stat lines read better in the body serif
 
             Image bodyRule = CreateImage(detailGo.transform, "Body_Rule", uiSprite, new Color(0.3f, 0.22f, 0.15f), false);
             TopLeft(bodyRule.rectTransform, new Vector2(24f, -262f), new Vector2(752f, 3f));
@@ -641,6 +642,7 @@ namespace Elevator.EditorTools
             label.fontSizeMin = 12f;
             label.fontSizeMax = 17f;
             label.fontStyle = FontStyles.Bold;
+            FontSetup.UseBody(label);
 
             var view = go.AddComponent<CompendiumCardView>();
             Set(view, "icon", icon);

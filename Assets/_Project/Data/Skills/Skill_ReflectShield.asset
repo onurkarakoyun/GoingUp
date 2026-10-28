@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_ReflectShield
   m_EditorClassIdentifier: Elevator.Skills::Elevator.Skills.ReflectShieldSkill
   SkillName: Mirror Shield
-  Icon: {fileID: 21300000, guid: c644e07ecb76fa8419fc2e4e86f48bce, type: 3}
+  Icon: {fileID: 21300000, guid: 1f321799961471a439864088582f034e, type: 3}
   Description: For 2.5s, enemy bullets that reach you are sent straight back at their
     shooters.
   Slot: 2

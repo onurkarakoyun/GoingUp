@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
   Id: vanishing_act
   ItemName: Vanishing Act
-  Icon: {fileID: 21300000, guid: d137141b956525e4ead02c2c13e4451c, type: 3}
+  Icon: {fileID: 21300000, guid: 47a0e1586b731ed469a1f5a99159bf95, type: 3}
   Description: When you get hit, you vanish for 3s and enemies lose track of you.
     Recharges in 12s.
   Modifiers: []

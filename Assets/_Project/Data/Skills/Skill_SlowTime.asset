@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_SlowTime
   m_EditorClassIdentifier: Elevator.Skills::Elevator.Skills.SlowTimeSkill
   SkillName: Stopwatch
-  Icon: {fileID: 21300000, guid: bd7ba7d4d8359cd4b9b207b193995bc2, type: 3}
+  Icon: {fileID: 21300000, guid: 6e6ff27c760b4c8488224ea3db1c78ec, type: 3}
   Description: The world slows to a crawl for 3s. You keep moving at full speed.
   Slot: 1
   Cooldown: 14
