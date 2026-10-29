@@ -82,7 +82,7 @@ namespace Elevator.EditorTools
             ("ui.controls.map", "Büyük harita (basılı tut)", "Big map (hold)"),
             ("ui.controls.press", "Bir tuşa bas... (Esc: iptal)", "Press a key... (Esc: cancel)"),
             ("ui.controls.reset", "VARSAYILANA DÖN", "RESET TO DEFAULTS"),
-            ("ui.credits.body", "<size=130%><color=#D97724>GOING DOWN</color></size>\n\nTasarım ve Geliştirme\nGoing Down ekibi\n\nMüzik ve Ses\nProsedürel olarak üretildi\n\nGörseller\nEkip ve yapay zekâ destekli\n\nUnity 6 ile yapıldı\n\nOynadığın için teşekkürler.", "<size=130%><color=#D97724>GOING DOWN</color></size>\n\nDesign & Development\nThe Going Down team\n\nMusic & Sound\nProcedurally generated\n\nArt\nThe team, AI-assisted\n\nMade with Unity 6\n\nThanks for playing."),
+            ("ui.credits.body", "<size=130%><color=#D97724>GOING UP</color></size>\n<color=#D97724>(WITHOUT YOU)!</color>\n\nTasarım ve Geliştirme\nGoing Up (Without You)! ekibi\n\nMüzik ve Ses\nProsedürel olarak üretildi\n\nGörseller\nEkip ve yapay zekâ destekli\n\nUnity 6 ile yapıldı\n\nOynadığın için teşekkürler.", "<size=130%><color=#D97724>GOING UP</color></size>\n<color=#D97724>(WITHOUT YOU)!</color>\n\nDesign & Development\nThe Going Up (Without You)! team\n\nMusic & Sound\nProcedurally generated\n\nArt\nThe team, AI-assisted\n\nMade with Unity 6\n\nThanks for playing."),
             ("ui.slots.title", "OYNA", "PLAY"),
             ("ui.slots.subtitle", "Başlamak için bir kayıt yuvası seç", "Choose a save slot to begin"),
             ("ui.slots.empty", "( BOŞ KAYIT YUVASI )", "( EMPTY SAVE SLOT )"),

@@ -2285,17 +2285,21 @@ MonoBehaviour:
     DefaultTr: "VARSAYILANA D\xD6N"
     DefaultEn: RESET TO DEFAULTS
   - Key: ui.credits.body
-    Tr: "<size=130%><color=#D97724>GOING DOWN</color></size>\n\nTasar\u0131m ve Geli\u015Ftirme\nGoing
-      Down ekibi\n\nM\xFCzik ve Ses\nProsed\xFCrel olarak \xFCretildi\n\nG\xF6rseller\nEkip
-      ve yapay zek\xE2 destekli\n\nUnity 6 ile yap\u0131ld\u0131\n\nOynad\u0131\u011F\u0131n
-      i\xE7in te\u015Fekk\xFCrler."
-    En: '<size=130%><color=#D97724>GOING DOWN</color></size>
+    Tr: "<size=130%><color=#D97724>GOING UP</color></size>\n<color=#D97724>(WITHOUT
+      YOU)!</color>\n\nTasar\u0131m ve Geli\u015Ftirme\nGoing Up (Without You)! ekibi\n\nM\xFCzik
+      ve Ses\nProsed\xFCrel olarak \xFCretildi\n\nG\xF6rseller\nEkip ve yapay zek\xE2
+      destekli\n\nUnity 6 ile yap\u0131ld\u0131\n\nOynad\u0131\u011F\u0131n i\xE7in
+      te\u015Fekk\xFCrler."
+    En: '<size=130%><color=#D97724>GOING UP</color></size>
+
+      <color=#D97724>(WITHOUT
+      YOU)!</color>
 
 
       Design & Development
 
-      The
-      Going Down team
+      The Going Up (Without You)!
+      team
 
 
       Music & Sound
@@ -2313,32 +2317,35 @@ MonoBehaviour:
 
 
       Thanks for playing.'
-    DefaultTr: "<size=130%><color=#D97724>GOING DOWN</color></size>\n\nTasar\u0131m
-      ve Geli\u015Ftirme\nGoing Down ekibi\n\nM\xFCzik ve Ses\nProsed\xFCrel olarak
-      \xFCretildi\n\nG\xF6rseller\nEkip ve yapay zek\xE2 destekli\n\nUnity 6 ile
-      yap\u0131ld\u0131\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
-    DefaultEn: '<size=130%><color=#D97724>GOING DOWN</color></size>
+    DefaultTr: "<size=130%><color=#D97724>GOING UP</color></size>\n<color=#D97724>(WITHOUT
+      YOU)!</color>\n\nTasar\u0131m ve Geli\u015Ftirme\nGoing Up (Without You)! ekibi\n\nM\xFCzik
+      ve Ses\nProsed\xFCrel olarak \xFCretildi\n\nG\xF6rseller\nEkip ve yapay zek\xE2
+      destekli\n\nUnity 6 ile yap\u0131ld\u0131\n\nOynad\u0131\u011F\u0131n i\xE7in
+      te\u015Fekk\xFCrler."
+    DefaultEn: '<size=130%><color=#D97724>GOING UP</color></size>
+
+      <color=#D97724>(WITHOUT
+      YOU)!</color>
 
 
-      Design
-      & Development
+      Design & Development
 
-      The Going Down team
+      The Going Up (Without You)!
+      team
 
 
       Music & Sound
 
-      Procedurally
-      generated
+      Procedurally generated
 
 
       Art
 
-      The team, AI-assisted
+      The
+      team, AI-assisted
 
 
-      Made with Unity
-      6
+      Made with Unity 6
 
 
       Thanks for playing.'

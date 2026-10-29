@@ -2175,7 +2175,7 @@ namespace Elevator.EditorTools
                 w.transform.SetAsFirstSibling();
             }
 
-            // Title: the painted GOING DOWN logo (falls back to a text plate when the art is missing).
+            // Title: the painted GOING UP (WITHOUT YOU)! logo (falls back to a text plate when the art is missing).
             Sprite logo = LoadAiSprite("UI/Logo", 1f, new Vector2(0.5f, 0.5f));
             float buttonTop = -260f;
             if (logo != null)
@@ -2184,10 +2184,10 @@ namespace Elevator.EditorTools
                 logoImg.type = Image.Type.Simple;
                 logoImg.preserveAspect = true;
                 logoImg.raycastTarget = false;
-                Anchor(logoImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(470f, 290f));
+                Anchor(logoImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(480f, 330f));
                 logoImg.rectTransform.pivot = new Vector2(0.5f, 1f);
                 logoImg.rectTransform.anchoredPosition = new Vector2(0f, -22f);
-                buttonTop = -372f;
+                buttonTop = -398f;
             }
             else
             {
@@ -2195,7 +2195,7 @@ namespace Elevator.EditorTools
                 Anchor(titlePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(480f, 130f));
                 titlePlate.rectTransform.pivot = new Vector2(0.5f, 1f);
                 titlePlate.rectTransform.anchoredPosition = new Vector2(0f, -40f);
-                TextMeshProUGUI title = CreateUiText(titlePlate.transform, "Title", "GOING DOWN", 56f, Amber * 1.15f);
+                TextMeshProUGUI title = CreateUiText(titlePlate.transform, "Title", "GOING UP\n<size=60%>(WITHOUT YOU)!</size>", 56f, Amber * 1.15f);
                 Stretch(title.rectTransform, 6f);
                 title.fontStyle = FontStyles.Bold;
                 title.outlineWidth = 0.18f;
@@ -2242,7 +2242,7 @@ namespace Elevator.EditorTools
                 AudioSetup.SetCue(view, "pressSound", SoundId.UiClick);
                 return view;
             }
-            float step = logo != null ? 128f : 140f;
+            float step = logo != null ? 118f : 140f;
             MenuButtonView play = MakeButton("Button_Play", "PLAY", "ui.menu.play", buttonTop);
             MenuButtonView archive = MakeButton("Button_Archive", "ARCHIVE", "ui.menu.archive", buttonTop - step);
             MenuButtonView settings = MakeButton("Button_Settings", "OPTIONS", "ui.menu.options", buttonTop - step * 2f);

@@ -157,7 +157,7 @@ namespace Elevator.EditorTools
 
             // ---- credits
             GameObject creditsPage = Page("CreditsPage");
-            TextMeshProUGUI creditsText = LocText(creditsPage.transform, "Text", "ui.credits.body", "THE ELEVATOR", 26f, OptText);
+            TextMeshProUGUI creditsText = LocText(creditsPage.transform, "Text", "ui.credits.body", "GOING UP (WITHOUT YOU)!", 26f, OptText);
             FontSetup.UseBody(creditsText);
             creditsText.alignment = TextAlignmentOptions.Top;
             creditsText.textWrappingMode = TextWrappingModes.Normal;
