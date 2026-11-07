@@ -19,6 +19,7 @@ namespace Elevator.Core.Settings
         private const string MusicKey = "settings.music";
         private const string SfxKey = "settings.sfx";
         private const string LanguageKey = "settings.language";
+        private const string ShakeKey = "settings.shake";
 
         public static event Action Changed;
 
@@ -38,6 +39,13 @@ namespace Elevator.Core.Settings
         {
             get => PlayerPrefs.GetFloat(SfxKey, 0.8f);
             set { PlayerPrefs.SetFloat(SfxKey, Mathf.Clamp01(value)); Apply(); }
+        }
+
+        /// <summary>Screen shake strength, 0 (off) .. 1 (full). Accessibility option.</summary>
+        public static float ScreenShake
+        {
+            get => PlayerPrefs.GetFloat(ShakeKey, 1f);
+            set { PlayerPrefs.SetFloat(ShakeKey, Mathf.Clamp01(value)); Apply(); }
         }
 
         public static GameLanguage Language

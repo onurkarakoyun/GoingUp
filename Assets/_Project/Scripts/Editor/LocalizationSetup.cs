@@ -61,6 +61,7 @@ namespace Elevator.EditorTools
             ("ui.settings.master", "ANA SES", "MASTER"),
             ("ui.settings.music", "MÜZİK", "MUSIC"),
             ("ui.settings.sfx", "EFEKT", "SFX"),
+            ("ui.settings.shake", "SARSINTI", "SCREEN SHAKE"),
             ("ui.settings.language", "DİL", "LANGUAGE"),
             ("ui.common.back", "GERİ", "BACK"),
             ("ui.menu.options", "SEÇENEKLER", "OPTIONS"),

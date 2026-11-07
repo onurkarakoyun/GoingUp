@@ -32,10 +32,10 @@ namespace Elevator.Player
         [SerializeField] private Transform weaponPivot;
         [SerializeField] private Transform weaponHolder;
         [Tooltip("Hand positions relative to the body sprite's pivot, per facing. Left/right = screen side.")]
-        [SerializeField] private Vector2 handDownLeft = new Vector2(-0.195f, 0.266f);
-        [SerializeField] private Vector2 handDownRight = new Vector2(0.209f, 0.266f);
-        [SerializeField] private Vector2 handUpLeft = new Vector2(-0.201f, 0.295f);
-        [SerializeField] private Vector2 handUpRight = new Vector2(0.181f, 0.295f);
+        [SerializeField] private Vector2 handDownLeft = new Vector2(-0.211f, 0.16f);
+        [SerializeField] private Vector2 handDownRight = new Vector2(0.21f, 0.16f);
+        [SerializeField] private Vector2 handUpLeft = new Vector2(-0.2f, 0.17f);
+        [SerializeField] private Vector2 handUpRight = new Vector2(0.2f, 0.17f);
         [Tooltip("Front hand when facing right (mirrored for left).")]
         [SerializeField] private Vector2 handSide = new Vector2(0.127f, 0.238f);
         [SerializeField, Range(0f, 1f)] private float socketBlend = 0.85f;

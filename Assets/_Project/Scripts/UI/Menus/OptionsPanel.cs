@@ -38,6 +38,8 @@ namespace Elevator.UI
         [SerializeField] private Slider masterSlider;
         [SerializeField] private Slider musicSlider;
         [SerializeField] private Slider sfxSlider;
+        [Tooltip("Screen shake strength (accessibility). Built from the SFX row at runtime when left empty.")]
+        [SerializeField] private Slider shakeSlider;
 
         [Header("Controls")]
         [SerializeField] private InputReaderSO input;
@@ -87,6 +89,8 @@ namespace Elevator.UI
             if (masterSlider != null) masterSlider.onValueChanged.AddListener(v => GameSettings.MasterVolume = v);
             if (musicSlider != null) musicSlider.onValueChanged.AddListener(v => GameSettings.MusicVolume = v);
             if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(v => GameSettings.SfxVolume = v);
+            if (shakeSlider == null) shakeSlider = CloneSliderRow(sfxSlider, "Shake", "ui.settings.shake", "SCREEN SHAKE");
+            if (shakeSlider != null) shakeSlider.onValueChanged.AddListener(v => GameSettings.ScreenShake = v);
             foreach (RebindRow r in rebindRows) if (r != null) r.Init(input, clickSound);
             if (input != null) input.BindingsChanged += RefreshRows; // a swap moves another row's key too
         }
@@ -94,6 +98,28 @@ namespace Elevator.UI
         private void OnDestroy()
         {
             if (input != null) input.BindingsChanged -= RefreshRows;
+        }
+
+        // Scenes baked before the shake option existed: copy the SFX label + slider one row lower.
+        private static Slider CloneSliderRow(Slider source, string name, string key, string fallback)
+        {
+            if (source == null) return null;
+            Transform parent = source.transform.parent;
+            Transform label = parent.Find(source.name + "_Label");
+            const float rowStep = -80f;
+
+            Slider slider = Instantiate(source, parent);
+            slider.name = name;
+            slider.onValueChanged.RemoveAllListeners();
+            ((RectTransform)slider.transform).anchoredPosition += new Vector2(0f, rowStep);
+            if (label == null) return slider;
+
+            Transform copy = Instantiate(label, parent);
+            copy.name = name + "_Label";
+            ((RectTransform)copy).anchoredPosition += new Vector2(0f, rowStep);
+            if (copy.TryGetComponent(out LocalizedText loc)) loc.Key = key;
+            else if (copy.TryGetComponent(out TMP_Text text)) text.text = Loc.Get(key, fallback);
+            return slider;
         }
 
         private void RefreshRows()
@@ -114,9 +140,11 @@ namespace Elevator.UI
         private void Update()
         {
             if (!_open) return;
-            // Esc / Back: one level up (not while a key is being captured).
-            if (UnityEngine.InputSystem.Keyboard.current != null &&
-                UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !RebindRow.Listening)
+            // Esc / gamepad B: one level up (not while a key is being captured).
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            var pad = UnityEngine.InputSystem.Gamepad.current;
+            bool back = (kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame);
+            if (back && !RebindRow.Listening)
             {
                 if (_page == listPage) Close();
                 else Back();
@@ -184,6 +212,7 @@ namespace Elevator.UI
             masterSlider?.SetValueWithoutNotify(GameSettings.MasterVolume);
             musicSlider?.SetValueWithoutNotify(GameSettings.MusicVolume);
             sfxSlider?.SetValueWithoutNotify(GameSettings.SfxVolume);
+            shakeSlider?.SetValueWithoutNotify(GameSettings.ScreenShake);
         }
 
         private void SyncLanguage()

@@ -58,6 +58,11 @@ MonoBehaviour:
     En: SFX
     DefaultTr: EFEKT
     DefaultEn: SFX
+  - Key: ui.settings.shake
+    Tr: SARSINTI
+    En: SCREEN SHAKE
+    DefaultTr: SARSINTI
+    DefaultEn: SCREEN SHAKE
   - Key: ui.settings.language
     Tr: "D\u0130L"
     En: LANGUAGE

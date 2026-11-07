@@ -15,6 +15,7 @@ namespace Elevator.EditorTools
             public Sprite Spear, Hammer, Daggers, Crossbow, Bolt;
             public Sprite[] WalkDown, WalkUp, WalkSide;
             public Sprite[] IdleDown, IdleUp, IdleSide;
+            public Sprite[] Star;
         }
 
         private static readonly Color Ink = new Color(0.08f, 0.055f, 0.045f);
@@ -59,7 +60,9 @@ namespace Elevator.EditorTools
                 // Breathing idle (frames derived from the still poses, so they match pixel for pixel).
                 IdleDown = ProjectSetup.LoadAiFrames("Player_Down_Idle", aiHeight, aiPivot),
                 IdleUp = ProjectSetup.LoadAiFrames("Player_Up_Idle", aiHeight, aiPivot),
-                IdleSide = ProjectSetup.LoadAiFrames("Player_Side_Idle", aiHeight, aiPivot)
+                IdleSide = ProjectSetup.LoadAiFrames("Player_Side_Idle", aiHeight, aiPivot),
+                // Face star (sits on the face, see PlayerFaceStar).
+                Star = ProjectSetup.LoadAiFrames("Player_Star", 0.45f, new Vector2(0.5f, 0.5f))
             };
         }
 

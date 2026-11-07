@@ -308,6 +308,45 @@ namespace Elevator.EditorTools
             col.size = new Vector2(size.x / s.x, size.y / s.y);
         }
 
+        /// <summary>Star on the face: follows the face per body frame (Art/AI/Player_Face.txt), hidden from behind.</summary>
+        private static void AddFaceStar(GameObject player, SpriteRenderer body, PlayerArt.Sprites art)
+        {
+            string table = $"{ProjectSetup.ArtOverrides}/Player_Face.txt";
+            if (art.Star == null || art.Star.Length == 0 || !System.IO.File.Exists(table)) return;
+            var byName = new System.Collections.Generic.Dictionary<string, Sprite>();
+            foreach (Sprite[] set in new[] { new[] { art.Down, art.Up, art.Side }, art.WalkDown, art.WalkUp, art.WalkSide, art.IdleDown, art.IdleUp, art.IdleSide })
+                if (set != null) foreach (Sprite s in set) if (s != null) byName[s.name] = s;
+            var keys = new System.Collections.Generic.List<Sprite>();
+            var offs = new System.Collections.Generic.List<Vector2>();
+            foreach (string line in System.IO.File.ReadAllLines(table))
+            {
+                string[] p = line.Split(' ');
+                if (p.Length < 3 || !byName.TryGetValue(p[0], out Sprite s)) continue;
+                float px = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture);
+                float py = float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture);
+                // Table is in pixels from the top-left of the 512 canvas; offsets are units from the pivot.
+                float ppu = s.pixelsPerUnit, h = s.rect.height;
+                keys.Add(s);
+                offs.Add(new Vector2(px - s.pivot.x, (h - py) - s.pivot.y) / ppu);
+            }
+            var go = new GameObject("FaceStar");
+            go.transform.SetParent(player.transform, false);
+            var star = go.AddComponent<SpriteRenderer>();
+            star.sprite = art.Star[0];
+            star.sortingOrder = body.sortingOrder + 1;
+            star.enabled = false;
+            var fs = player.AddComponent<PlayerFaceStar>();
+            Set(fs, "body", body);
+            Set(fs, "star", star);
+            ProjectSetup.SetArray(fs, "frames", art.Star);
+            ProjectSetup.SetArray(fs, "faceSprites", keys.ToArray());
+            var so = new SerializedObject(fs);
+            SerializedProperty arr = so.FindProperty("faceOffsets");
+            arr.arraySize = offs.Count;
+            for (int i = 0; i < offs.Count; i++) arr.GetArrayElementAtIndex(i).vector2Value = offs[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         internal static GameObject BuildPlayer(Transform parent, Assets a, SkillData[] startingSkills = null)
         {
             var player = new GameObject("Player") { tag = "Player" };
@@ -440,6 +479,9 @@ namespace Elevator.EditorTools
             Set(look, "weaponHolder", holder);
             Set(look, "sword", sword);
             Set(look, "motor", motor);
+            Set(look, "walkFps", 16f);
+            Set(look, "bobHeight", 0f);
+            AddFaceStar(player, sr, art);
 
             var registrant = player.AddComponent<TargetRegistrant>();
             Set(registrant, "registry", a.TargetRegistry);

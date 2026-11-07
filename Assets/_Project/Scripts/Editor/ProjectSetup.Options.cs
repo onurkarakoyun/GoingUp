@@ -96,6 +96,7 @@ namespace Elevator.EditorTools
             Slider master = Row("Master", "ui.settings.master", "Master", -200f);
             Slider music = Row("Music", "ui.settings.music", "Music", -280f);
             Slider sfx = Row("Sfx", "ui.settings.sfx", "Effects", -360f);
+            Slider shake = Row("Shake", "ui.settings.shake", "Screen shake", -440f);
 
             // ---- controls
             GameObject controlsPage = Page("ControlsPage");
@@ -181,6 +182,7 @@ namespace Elevator.EditorTools
             Set(panel, "masterSlider", master);
             Set(panel, "musicSlider", music);
             Set(panel, "sfxSlider", sfx);
+            Set(panel, "shakeSlider", shake);
             Set(panel, "input", a.InputReader);
             SetArray(panel, "rebindRows", rows);
             Set(panel, "resetBindingsButton", reset);

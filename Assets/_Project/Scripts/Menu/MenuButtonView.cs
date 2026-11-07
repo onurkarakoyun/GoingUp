@@ -10,9 +10,11 @@ namespace Elevator.Menu
     /// <summary>
     /// Brass-and-walnut menu plaque. On hover the plate warms up, a soft amber glow flickers on behind
     /// it like an old bulb catching, and it lifts a little. (The lamp fields are optional leftovers.)
+    /// Hover and gamepad/keyboard focus share the same look: hovering selects the plaque.
     /// </summary>
     [RequireComponent(typeof(Button))]
-    public sealed class MenuButtonView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    public sealed class MenuButtonView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
+        ISelectHandler, IDeselectHandler, Elevator.UI.IFocusVisual
     {
         [SerializeField] private Image plate;
         [SerializeField] private Image lamp;
@@ -52,6 +54,27 @@ namespace Elevator.Menu
         public void OnPointerEnter(PointerEventData eventData)
         {
             if (!Button.interactable || !_lampOn) return;
+            // Hover selects, so a gamepad picks up where the mouse left off; OnSelect does the warm-up.
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(gameObject);
+            else WarmUp();
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject)
+                EventSystem.current.SetSelectedGameObject(null);
+            else CoolDown();
+        }
+
+        public void OnSelect(BaseEventData eventData)
+        {
+            if (Button.interactable && _lampOn) WarmUp();
+        }
+
+        public void OnDeselect(BaseEventData eventData) => CoolDown();
+
+        private void WarmUp()
+        {
             Refresh(true);
             hoverSound.Play();
             transform.DOKill();
@@ -59,7 +82,7 @@ namespace Elevator.Menu
             Flicker();
         }
 
-        public void OnPointerExit(PointerEventData eventData)
+        private void CoolDown()
         {
             if (!_lampOn) return;
             Refresh(false);

@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Elevator.Core.Settings;
 using UnityEngine;
 
 namespace Elevator.Hub
@@ -21,6 +22,7 @@ namespace Elevator.Hub
         {
             _tween?.Kill();
             cabin.localPosition = _rest;
+            strength *= GameSettings.ScreenShake; // the cabin fills the screen: this is screen shake
             _tween = cabin.DOShakePosition(duration, new Vector3(strength, strength * 0.6f, 0f), vibrato, 90f, false, true)
                 .SetLink(gameObject)
                 .OnKill(() => cabin.localPosition = _rest);

@@ -178,7 +178,7 @@ namespace Elevator.Menu
             s.AppendCallback(() => { if (gateAnim != null) gateAnim.Play("Close"); });
             s.AppendInterval(GateSeconds);
             s.AppendCallback(rumbleSound.Play);
-            s.Append(elevatorCabinRoot.DOShakePosition(0.6f, new Vector3(0.07f, 0.05f, 0f), 30, 90f, false, true));
+            s.Append(elevatorCabinRoot.DOShakePosition(0.6f, new Vector3(0.07f, 0.05f, 0f) * GameSettings.ScreenShake, 30, 90f, false, true));
             s.Append(FadeGroup(controlPanelGroup, 0f, 0.3f));
             s.Join(menuCamera.transform.DOMove(new Vector3(focus.x, focus.y, _cameraRest.z), 1.2f).SetEase(Ease.InCubic));
             s.Join(menuCamera.DOOrthoSize(1.2f, 1.2f).SetEase(Ease.InCubic));
@@ -256,7 +256,7 @@ namespace Elevator.Menu
             s.AppendCallback(() => { if (gateAnim != null) gateAnim.Play("Close"); });
             s.AppendInterval(GateSeconds);
             s.AppendCallback(() => { if (elevatorAnim != null) elevatorAnim.Play("PowerDown"); });
-            s.Append(menuCamera.transform.DOShakePosition(0.35f, 0.25f, 30, 90f, false, true));
+            s.Append(menuCamera.transform.DOShakePosition(0.35f, 0.25f * GameSettings.ScreenShake, 30, 90f, false, true));
             s.AppendCallback(powerDownSound.Play);
             for (int i = 0; i < _buttons.Count; i++)
             {
