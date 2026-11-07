@@ -40,6 +40,8 @@ namespace Elevator.Player
         [SerializeField] private SpriteRenderer thrustRenderer;
         [SerializeField] private int frontOrder = 11;
         [SerializeField] private int backOrder = 9;
+        [Tooltip("The body's attack animation shows the strike: hide the held weapon and the slash / thrust trails.")]
+        [SerializeField] private bool hideHeldWeapon;
 
         [Header("Ranged")]
         [SerializeField] private ProjectileLauncher launcher;
@@ -102,6 +104,9 @@ namespace Elevator.Player
         /// <summary>Extra outgoing damage factor (debug cheats).</summary>
         public float ExtraDamageScale { get; set; } = 1f;
 
+        /// <summary>Length of the strike that just started (wind-up + active + recovery), in seconds.</summary>
+        public float LastStrikeSeconds { get; private set; }
+
         public event Action<WeaponDataSO> WeaponChanged;
         /// <summary>A strike started: (combo step 1-based, strikes in combo).</summary>
         public event Action<int, int> StrikeStarted;
@@ -117,6 +122,7 @@ namespace Elevator.Player
             _filter = new ContactFilter2D { useTriggers = true, useLayerMask = false };
             if (slashRenderer != null) slashRenderer.enabled = false;
             if (thrustRenderer != null) thrustRenderer.enabled = false;
+            if (hideHeldWeapon && weaponRenderer != null) weaponRenderer.enabled = false;
         }
 
         private void Start()
@@ -304,6 +310,7 @@ namespace Elevator.Player
             _lastAttackTime = Time.time;
             _timeScale = Mathf.Max(0.1f, stats.AttackRate / AttackRate); // faster attack speed = shorter timings
             _hitThisStrike.Clear();
+            LastStrikeSeconds = (_strike.Windup + _strike.Active + _strike.Recovery) * _timeScale;
             if (_motor != null) _motor.MoveSpeedScale = _strike.MoveSpeedScale;
             EnterPhase(Phase.Windup, _strike.Windup);
             PlaySwingVisual();
@@ -538,7 +545,7 @@ namespace Elevator.Player
 
         private void FlashTrail(SpriteRenderer trail, float angle, float range, float duration, bool mirror = false, float widthScale = 1f)
         {
-            if (trail == null) return;
+            if (trail == null || hideHeldWeapon) return;
             trail.DOKill();
             trail.enabled = true;
             trail.transform.localRotation = Quaternion.Euler(0f, 0f, angle);

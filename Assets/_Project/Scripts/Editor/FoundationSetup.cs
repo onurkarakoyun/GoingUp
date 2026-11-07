@@ -314,7 +314,7 @@ namespace Elevator.EditorTools
             string table = $"{ProjectSetup.ArtOverrides}/Player_Face.txt";
             if (art.Star == null || art.Star.Length == 0 || !System.IO.File.Exists(table)) return;
             var byName = new System.Collections.Generic.Dictionary<string, Sprite>();
-            foreach (Sprite[] set in new[] { new[] { art.Down, art.Up, art.Side }, art.WalkDown, art.WalkUp, art.WalkSide, art.IdleDown, art.IdleUp, art.IdleSide })
+            foreach (Sprite[] set in new[] { new[] { art.Down, art.Up, art.Side }, art.WalkDown, art.WalkUp, art.WalkSide, art.IdleDown, art.IdleUp, art.IdleSide, art.AtkDown, art.AtkSideA, art.AtkSideB })
                 if (set != null) foreach (Sprite s in set) if (s != null) byName[s.name] = s;
             var keys = new System.Collections.Generic.List<Sprite>();
             var offs = new System.Collections.Generic.List<Vector2>();
@@ -479,6 +479,12 @@ namespace Elevator.EditorTools
             Set(look, "weaponHolder", holder);
             Set(look, "sword", sword);
             Set(look, "motor", motor);
+            ProjectSetup.SetArray(look, "attackDown", art.AtkDown);
+            ProjectSetup.SetArray(look, "attackSideA", art.AtkSideA);
+            ProjectSetup.SetArray(look, "attackSideB", art.AtkSideB);
+            ProjectSetup.SetArray(look, "attackUpA", art.AtkUpA);
+            ProjectSetup.SetArray(look, "attackUpB", art.AtkUpB);
+            if (art.AtkDown.Length > 0) Set(sword, "hideHeldWeapon", true);
             Set(look, "walkFps", 16f);
             Set(look, "bobHeight", 0f);
             AddFaceStar(player, sr, art);

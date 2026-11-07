@@ -16,6 +16,7 @@ namespace Elevator.EditorTools
             public Sprite[] WalkDown, WalkUp, WalkSide;
             public Sprite[] IdleDown, IdleUp, IdleSide;
             public Sprite[] Star;
+            public Sprite[] AtkDown, AtkSideA, AtkSideB, AtkUpA, AtkUpB;
         }
 
         private static readonly Color Ink = new Color(0.08f, 0.055f, 0.045f);
@@ -27,6 +28,9 @@ namespace Elevator.EditorTools
         private static readonly Color Skin = new Color(0.86f, 0.66f, 0.52f);
         private static readonly Color Hair = new Color(0.17f, 0.1f, 0.06f);
         private static readonly Color HairLight = new Color(0.32f, 0.2f, 0.11f);
+
+        private const float AtkHeight = 540f / (512f / 1.45f);
+        private static readonly Vector2 AtkPivot = new Vector2(0.5f, 0.258148f);
 
         internal static Sprites Create()
         {
@@ -62,7 +66,13 @@ namespace Elevator.EditorTools
                 IdleUp = ProjectSetup.LoadAiFrames("Player_Up_Idle", aiHeight, aiPivot),
                 IdleSide = ProjectSetup.LoadAiFrames("Player_Side_Idle", aiHeight, aiPivot),
                 // Face star (sits on the face, see PlayerFaceStar).
-                Star = ProjectSetup.LoadAiFrames("Player_Star", 0.45f, new Vector2(0.5f, 0.5f))
+                Star = ProjectSetup.LoadAiFrames("Player_Star", 0.45f, new Vector2(0.5f, 0.5f)),
+                // Attack frames: wider 1194x540 canvas (slash arcs), same scale and feet as the body.
+                AtkDown = ProjectSetup.LoadAiFrames("Player_AtkDown", AtkHeight, AtkPivot),
+                AtkSideA = ProjectSetup.LoadAiFrames("Player_AtkSideA", AtkHeight, AtkPivot),
+                AtkSideB = ProjectSetup.LoadAiFrames("Player_AtkSideB", AtkHeight, AtkPivot),
+                AtkUpA = ProjectSetup.LoadAiFrames("Player_AtkUpA", AtkHeight, AtkPivot),
+                AtkUpB = ProjectSetup.LoadAiFrames("Player_AtkUpB", AtkHeight, AtkPivot)
             };
         }
 

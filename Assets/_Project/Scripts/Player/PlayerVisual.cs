@@ -27,6 +27,14 @@ namespace Elevator.Player
         [SerializeField] private Sprite[] idleSide = new Sprite[0];
         [SerializeField, Min(0.5f)] private float idleFps = 3.5f;
 
+        [Header("Attack (body frames; side/up alternate A and B through the combo)")]
+        [SerializeField] private Sprite[] attackDown = new Sprite[0];
+        [SerializeField] private Sprite[] attackSideA = new Sprite[0];
+        [SerializeField] private Sprite[] attackSideB = new Sprite[0];
+        [SerializeField] private Sprite[] attackUpA = new Sprite[0];
+        [SerializeField] private Sprite[] attackUpB = new Sprite[0];
+        [SerializeField, Min(0.05f)] private float attackMinSeconds = 0.3f;
+
         [Header("Hand sockets (weapon grip sits in the hand)")]
         [Tooltip("Rotating weapon pivot and its holder (the holder's rest offset is the reach from the pivot).")]
         [SerializeField] private Transform weaponPivot;
@@ -50,12 +58,52 @@ namespace Elevator.Player
         private float _idleTime;
         private Vector3 _holderRest;
         private Vector3 _pivotRest;
+        private Sprite[] _atk;
+        private float _atkStart, _atkLength;
+        private bool _atkFlip;
 
         private void Awake()
         {
             if (body != null) _rest = body.transform.localPosition;
             if (weaponHolder != null) _holderRest = weaponHolder.localPosition;
             if (weaponPivot != null) _pivotRest = weaponPivot.localPosition;
+        }
+
+        private void OnEnable()
+        {
+            if (sword != null) sword.StrikeStarted += OnStrike;
+        }
+
+        private void OnDisable()
+        {
+            if (sword != null) sword.StrikeStarted -= OnStrike;
+        }
+
+        private void OnStrike(int step, int total)
+        {
+            Vector2 f = sword.Facing;
+            bool b = step % 2 == 0;
+            Sprite[] clip;
+            _atkFlip = false;
+            if (Mathf.Abs(f.x) > Mathf.Abs(f.y) * 1.1f) { clip = b && attackSideB.Length > 0 ? attackSideB : attackSideA; _atkFlip = f.x < 0f; }
+            else if (f.y > 0f) clip = b && attackUpB.Length > 0 ? attackUpB : attackUpA;
+            else clip = attackDown;
+            if (clip == null || clip.Length == 0) return;
+            _atk = clip;
+            _atkStart = Time.time;
+            _atkLength = Mathf.Max(attackMinSeconds, sword.LastStrikeSeconds);
+        }
+
+        // Plays the current attack clip once over the strike's length; false when none is playing.
+        private bool PlayAttack()
+        {
+            if (_atk == null) return false;
+            float t = (Time.time - _atkStart) / _atkLength;
+            if (t >= 1f) { _atk = null; return false; }
+            body.sprite = _atk[Mathf.Min(_atk.Length - 1, (int)(t * _atk.Length))];
+            body.flipX = _atkFlip;
+            body.transform.localPosition = _rest;
+            return true;
         }
 
         private void LateUpdate()
@@ -66,6 +114,8 @@ namespace Elevator.Player
             bool walking = speed > 0.3f;
             _walkTime = walking ? _walkTime + Time.deltaTime : 0f;
             _idleTime = walking ? 0f : _idleTime + Time.deltaTime;
+
+            if (PlayAttack()) return;
 
             Vector2 hand;
             if (Mathf.Abs(f.x) > Mathf.Abs(f.y) * 1.1f)
