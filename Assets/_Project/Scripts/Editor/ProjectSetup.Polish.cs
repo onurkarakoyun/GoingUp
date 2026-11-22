@@ -497,14 +497,14 @@ namespace Elevator.EditorTools
             return t;
         }
 
-        /// <summary>Floor clock, scrap counter, item toast, pause menu and run summary for a gameplay scene.</summary>
+        /// <summary>Floor clock, item toast, pause menu and run summary for a gameplay scene.</summary>
         private static void BuildPolishUi(Transform ui, Assets a, bool withSummary)
         {
             Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             var amber = new Color(1f, 0.8f, 0.45f);
             var panelColor = new Color(0.06f, 0.05f, 0.05f, 0.78f);
 
-            // ---------------- HUD canvas: clock, scrap + toast
+            // ---------------- HUD canvas: clock + toast
             Canvas hud = NewOverlayCanvas(ui, "Polish_HUD_Canvas", 4, false);
 
 
@@ -519,7 +519,6 @@ namespace Elevator.EditorTools
             Set(timer, "timeText", clockTime);
             Set(timer, "playerDied", a.PlayerDied);
             Set(timer, "reachedElevator", a.ReachedElevator);
-            BuildScrapCounter(hud.transform, uiSprite, panelColor, amber);
 
             // Item toast (above the health bar)
             Image toast = CreateImage(hud.transform, "Item_Toast", uiSprite, new Color(0.05f, 0.045f, 0.04f, 0.88f), false);
@@ -801,8 +800,7 @@ namespace Elevator.EditorTools
             }
             var progress = Row("Progress", -110f, true);
             var time = Row("Time", -196f, false);
-            var scrap = Row("Scrap", -282f, false);
-            var kills = Row("Kills", -368f, false);
+            var kills = Row("Kills", -282f, false);
             TextMeshProUGUI dots = CreateUiText(run, "Dots", "•   •   •", 26f, new Color(0.7f, 0.25f, 0.2f));
             Anchor(dots.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -450f), new Vector2(300f, 36f));
             TextMeshProUGUI itemsTitle = LocText(run, "ItemsTitle", "ui.summary.items", "ITEMS COLLECTED", 22f, muted);
@@ -876,7 +874,6 @@ namespace Elevator.EditorTools
             }
             SetRow("progressRow", progress);
             SetRow("timeRow", time);
-            SetRow("scrapRow", scrap);
             SetRow("killsRow", kills);
             var defs = new List<Elevator.Enemies.EnemyDefinitionSO>();
             foreach (string guid in AssetDatabase.FindAssets("t:EnemyDefinitionSO"))

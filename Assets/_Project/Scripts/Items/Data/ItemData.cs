@@ -9,8 +9,6 @@ namespace Elevator.Items
         None = 0,
         /// <summary>Ranged weapons fire two extra side shots per stack.</summary>
         ExtraProjectiles = 1 << 0,
-        /// <summary>Enemies drop double scrap (per stack).</summary>
-        DoubleRewards = 1 << 1,
         /// <summary>Taking damage turns you invisible for a moment (recharges).</summary>
         VanishOnHit = 1 << 2
     }

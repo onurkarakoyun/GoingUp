@@ -26,8 +26,23 @@ MonoBehaviour:
   - Id: Normal_2_2
     Cell: {x: 2, y: 2}
     Kind: 1
-    Content: 2
-    Console: wire_match
+    Content: 1
+    Console: 
+  - Id: Normal_3_2
+    Cell: {x: 3, y: 2}
+    Kind: 1
+    Content: 1
+    Console: 
+  - Id: Normal_4_2
+    Cell: {x: 4, y: 2}
+    Kind: 1
+    Content: 1
+    Console: 
+  - Id: Normal_5_2
+    Cell: {x: 5, y: 2}
+    Kind: 1
+    Content: 1
+    Console: 
   - Id: Normal_2_1
     Cell: {x: 2, y: 1}
     Kind: 1
@@ -36,100 +51,90 @@ MonoBehaviour:
   - Id: Normal_2_0
     Cell: {x: 2, y: 0}
     Kind: 1
-    Content: 2
-    Console: pressure_valve
-  - Id: Normal_4_0
-    Cell: {x: 4, y: 0}
+    Content: 1
+    Console: 
+  - Id: Normal_3_0
+    Cell: {x: 3, y: 0}
+    Kind: 1
+    Content: 1
+    Console: 
+  - Id: Normal_4_1
+    Cell: {x: 4, y: 1}
     Kind: 1
     Content: 1
     Console: 
   - Id: Normal_5_0
     Cell: {x: 5, y: 0}
     Kind: 1
-    Content: 2
-    Console: memory_relay
-  - Id: Normal_4_1
-    Cell: {x: 4, y: 1}
+    Content: 1
+    Console: 
+  - Id: Normal_6_0
+    Cell: {x: 6, y: 0}
     Kind: 1
     Content: 1
     Console: 
-  - Id: Normal_5_1
-    Cell: {x: 5, y: 1}
-    Kind: 1
-    Content: 2
-    Console: wire_match
   - Id: Normal_6_1
     Cell: {x: 6, y: 1}
     Kind: 1
     Content: 1
     Console: 
-  - Id: Normal_4_2
-    Cell: {x: 4, y: 2}
+  - Id: Normal_4_3
+    Cell: {x: 4, y: 3}
     Kind: 1
-    Content: 2
-    Console: pressure_valve
+    Content: 1
+    Console: 
+  - Id: Normal_4_0
+    Cell: {x: 4, y: 0}
+    Kind: 1
+    Content: 3
+    Console: chess
+  - Id: Normal_5_1
+    Cell: {x: 5, y: 1}
+    Kind: 1
+    Content: 3
+    Console: bedroom
   - Id: Normal_5_3
     Cell: {x: 5, y: 3}
     Kind: 1
-    Content: 1
-    Console: 
-  - Id: Normal_7_2
-    Cell: {x: 7, y: 2}
+    Content: 3
+    Console: cup
+  - Id: Normal_5_4
+    Cell: {x: 5, y: 4}
     Kind: 1
-    Content: 2
-    Console: memory_relay
-  - Id: Normal_8_3
-    Cell: {x: 8, y: 3}
-    Kind: 1
-    Content: 1
-    Console: 
-  - Id: MiniBoss_3_2
-    Cell: {x: 3, y: 2}
-    Kind: 3
+    Content: 3
+    Console: abandoned
+  - Id: Upgrade_1_1
+    Cell: {x: 1, y: 1}
+    Kind: 4
     Content: 0
     Console: 
-  - Id: Normal_8_2
-    Cell: {x: 8, y: 2}
-    Kind: 1
-    Content: 1
+  - Id: Weapon_1_3
+    Cell: {x: 1, y: 3}
+    Kind: 5
+    Content: 0
     Console: 
   - Id: EndBoss_7_1
     Cell: {x: 7, y: 1}
     Kind: 7
     Content: 0
     Console: 
-  - Id: Upgrade_3_0
-    Cell: {x: 3, y: 0}
-    Kind: 4
-    Content: 0
+  - Id: Normal_7_2
+    Cell: {x: 7, y: 2}
+    Kind: 1
+    Content: 1
     Console: 
-  - Id: Weapon_4_3
-    Cell: {x: 4, y: 3}
-    Kind: 5
-    Content: 0
+  - Id: Normal_8_2
+    Cell: {x: 8, y: 2}
+    Kind: 1
+    Content: 1
     Console: 
-  - Id: Challenge_5_2
-    Cell: {x: 5, y: 2}
-    Kind: 6
-    Content: 0
+  - Id: Normal_8_3
+    Cell: {x: 8, y: 3}
+    Kind: 1
+    Content: 1
     Console: 
-  - Id: Hidden_1_1
-    Cell: {x: 1, y: 1}
-    Kind: 2
-    Content: 0
-    Console: 
-  - Id: Hidden_1_3
-    Cell: {x: 1, y: 3}
-    Kind: 2
-    Content: 0
-    Console: 
-  - Id: Hidden_6_0
-    Cell: {x: 6, y: 0}
-    Kind: 2
-    Content: 0
-    Console: 
-  - Id: Hidden_5_4
-    Cell: {x: 5, y: 4}
+  - Id: Hidden_4_4
+    Cell: {x: 4, y: 4}
     Kind: 2
     Content: 0
     Console: 
@@ -140,8 +145,23 @@ MonoBehaviour:
   - A: {x: 1, y: 2}
     B: {x: 2, y: 2}
     Type: 0
+  - A: {x: 1, y: 2}
+    B: {x: 1, y: 3}
+    Type: 0
   - A: {x: 2, y: 2}
     B: {x: 3, y: 2}
+    Type: 0
+  - A: {x: 3, y: 2}
+    B: {x: 4, y: 2}
+    Type: 0
+  - A: {x: 4, y: 2}
+    B: {x: 5, y: 2}
+    Type: 0
+  - A: {x: 4, y: 2}
+    B: {x: 4, y: 3}
+    Type: 0
+  - A: {x: 5, y: 2}
+    B: {x: 5, y: 3}
     Type: 0
   - A: {x: 2, y: 1}
     B: {x: 2, y: 2}
@@ -152,14 +172,8 @@ MonoBehaviour:
   - A: {x: 2, y: 0}
     B: {x: 2, y: 1}
     Type: 0
-  - A: {x: 4, y: 0}
-    B: {x: 5, y: 0}
-    Type: 0
-  - A: {x: 4, y: 0}
-    B: {x: 4, y: 1}
-    Type: 0
-  - A: {x: 5, y: 0}
-    B: {x: 5, y: 1}
+  - A: {x: 3, y: 0}
+    B: {x: 4, y: 0}
     Type: 0
   - A: {x: 4, y: 1}
     B: {x: 5, y: 1}
@@ -167,45 +181,45 @@ MonoBehaviour:
   - A: {x: 4, y: 1}
     B: {x: 4, y: 2}
     Type: 0
-  - A: {x: 5, y: 1}
+  - A: {x: 5, y: 0}
+    B: {x: 6, y: 0}
+    Type: 0
+  - A: {x: 6, y: 0}
     B: {x: 6, y: 1}
     Type: 0
   - A: {x: 6, y: 1}
     B: {x: 7, y: 1}
     Type: 0
-  - A: {x: 4, y: 2}
+  - A: {x: 4, y: 3}
+    B: {x: 5, y: 3}
+    Type: 0
+  - A: {x: 4, y: 0}
+    B: {x: 5, y: 0}
+    Type: 0
+  - A: {x: 5, y: 1}
+    B: {x: 6, y: 1}
+    Type: 0
+  - A: {x: 5, y: 1}
     B: {x: 5, y: 2}
     Type: 0
-  - A: {x: 4, y: 2}
-    B: {x: 4, y: 3}
+  - A: {x: 5, y: 3}
+    B: {x: 5, y: 4}
     Type: 0
-  - A: {x: 7, y: 2}
-    B: {x: 8, y: 2}
+  - A: {x: 1, y: 1}
+    B: {x: 2, y: 1}
     Type: 0
-  - A: {x: 3, y: 2}
-    B: {x: 4, y: 2}
-    Type: 0
-  - A: {x: 8, y: 2}
-    B: {x: 8, y: 3}
+  - A: {x: 1, y: 1}
+    B: {x: 1, y: 2}
     Type: 0
   - A: {x: 7, y: 1}
     B: {x: 7, y: 2}
     Type: 0
-  - A: {x: 3, y: 0}
-    B: {x: 4, y: 0}
+  - A: {x: 7, y: 2}
+    B: {x: 8, y: 2}
     Type: 0
-  - A: {x: 4, y: 3}
-    B: {x: 5, y: 3}
+  - A: {x: 8, y: 2}
+    B: {x: 8, y: 3}
     Type: 0
-  - A: {x: 2, y: 1}
-    B: {x: 1, y: 1}
-    Type: 1
-  - A: {x: 1, y: 2}
-    B: {x: 1, y: 3}
-    Type: 1
-  - A: {x: 5, y: 0}
-    B: {x: 6, y: 0}
-    Type: 1
-  - A: {x: 5, y: 3}
-    B: {x: 5, y: 4}
-    Type: 1
+  - A: {x: 5, y: 4}
+    B: {x: 4, y: 4}
+    Type: 0

@@ -32,4 +32,3 @@ MonoBehaviour:
   ProceduralAnim: 1
   FlipWithMovement: 1
   CanBeElite: 1
-  ScrapDrop: {x: 1, y: 2}

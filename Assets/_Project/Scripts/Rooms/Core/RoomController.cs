@@ -23,6 +23,8 @@ namespace Elevator.Rooms
         [Header("Activation")]
         [Tooltip("Player must be this far inside the room bounds before it locks.")]
         [SerializeField] private float lockInset = 1.4f;
+        [Tooltip("Camera half-height while in this room (0 = the camera's default). Painted rooms are framed whole.")]
+        [SerializeField, Min(0f)] private float cameraSize;
 
         [Header("Contents")]
         [SerializeField] private List<RoomDoor> doors = new List<RoomDoor>();
@@ -33,6 +35,8 @@ namespace Elevator.Rooms
         [SerializeField] private ConsoleSlot consoleSlot;
         [SerializeField] private EnemyBase boss;
         [SerializeField] private EndBossSeal seal;
+        [Tooltip("Optional: a room puzzle (bedroom lamps, chess, cups). The room clears when it is solved.")]
+        [SerializeField] private RoomPuzzle puzzle;
         [SerializeField] private List<GameObject> activateOnStart = new List<GameObject>();
         [Tooltip("Hidden until the room is cleared (challenge rewards, boss drops).")]
         [SerializeField] private List<GameObject> revealOnClear = new List<GameObject>();
@@ -50,6 +54,8 @@ namespace Elevator.Rooms
         [SerializeField] private VoidEventChannelSO clearedRewardChannel;
         [Tooltip("Raised with the boss id when a boss fight starts (boss bar name).")]
         [SerializeField] private StringEventChannelSO bossIntroChannel;
+        [Tooltip("Raised when this room's puzzle is solved (e.g. lights a lamp on the boss seal).")]
+        [SerializeField] private VoidEventChannelSO puzzleSolvedChannel;
 
         private BoxCollider2D _area;
         private RoomState _state = RoomState.Dormant;
@@ -85,26 +91,28 @@ namespace Elevator.Rooms
         {
             if (miniGame != null) miniGame.Solved += OnMiniGameSolved;
             if (waves != null) waves.Completed += OnWavesCompleted;
+            if (puzzle != null) puzzle.Solved += OnPuzzleSolved;
         }
 
         private void OnDisable()
         {
             if (miniGame != null) miniGame.Solved -= OnMiniGameSolved;
             if (waves != null) waves.Completed -= OnWavesCompleted;
+            if (puzzle != null) puzzle.Solved -= OnPuzzleSolved;
             if (boss != null) boss.Died -= OnBossDied;
         }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (!IsPlayer(other)) return;
-            if (roomEnteredChannel != null) roomEnteredChannel.Raise(new RoomInfo(roomId, Bounds));
+            if (roomEnteredChannel != null) roomEnteredChannel.Raise(new RoomInfo(roomId, Bounds, cameraSize));
             if (mapChannel != null) mapChannel.Raise(new MapEvent(cell, MapEventType.Entered));
         }
 
         private void OnTriggerStay2D(Collider2D other)
         {
             if (_state != RoomState.Dormant || _escapeMode || !IsPlayer(other)) return;
-            if (type == RoomType.EndBoss && (seal == null || !seal.IsOpen)) return; // walk-through until unsealed
+            if (type == RoomType.EndBoss && seal != null && !seal.IsOpen) return; // walk-through until unsealed (no seal = open)
 
             Rect inner = Bounds;
             inner.xMin += lockInset;
@@ -128,6 +136,11 @@ namespace Elevator.Rooms
                 case RoomType.Choice:
                     Clear();
                     return;
+
+                case RoomType.Combat when puzzle != null:
+                    if (puzzle.LocksDoors) SetDoorsLocked(true);
+                    puzzle.Begin();
+                    break;
 
                 case RoomType.Combat:
                     SetDoorsLocked(true);
@@ -171,6 +184,12 @@ namespace Elevator.Rooms
             Clear();
         }
 
+        private void OnPuzzleSolved(RoomPuzzle _)
+        {
+            Clear();
+            if (puzzleSolvedChannel != null) puzzleSolvedChannel.Raise();
+        }
+
         private void OnWavesCompleted()
         {
             if (miniGame != null && !miniGame.IsSolved) return; // console rooms clear on the console
@@ -206,6 +225,7 @@ namespace Elevator.Rooms
             {
                 if (spawner != null) spawner.StopSpawning(false);
             }
+            if (puzzle != null) puzzle.Abort();
             SetDoorsLocked(false);
         }
 

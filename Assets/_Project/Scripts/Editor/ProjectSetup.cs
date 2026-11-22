@@ -1987,13 +1987,7 @@ namespace Elevator.EditorTools
             signText.rectTransform.sizeDelta = new Vector2(10f, 1.2f);
             signText.sortingOrder = -5;
 
-            SkillData[] skills =
-            {
-                Load<SkillData>(DataSkills + "/Skill_MirrorDash.asset"),
-                Load<SkillData>(DataSkills + "/Skill_EMP.asset"),
-                Load<SkillData>(DataSkills + "/Skill_SteelCable.asset")
-            };
-            GameObject player = BuildPlayer(actors, a, skills);
+            GameObject player = BuildPlayer(actors, a);
             player.transform.position = new Vector2(0f, -2.6f);
             BuildCamera(cameras, a, player.transform);
             BuildHud(ui, a);

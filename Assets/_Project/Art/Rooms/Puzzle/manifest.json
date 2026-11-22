@@ -1,0 +1,638 @@
+{
+ "Abandoned/Abandoned_base": {
+  "canvas": [
+   3138,
+   2703
+  ],
+  "bbox": [
+   14,
+   542,
+   3131,
+   2637
+  ]
+ },
+ "Abandoned/Abandoned_door": {
+  "canvas": [
+   3138,
+   2703
+  ],
+  "bbox": [
+   161,
+   109,
+   2987,
+   1337
+  ]
+ },
+ "Abandoned/Abdnd_object1": {
+  "canvas": [
+   3138,
+   2703
+  ],
+  "bbox": [
+   848,
+   838,
+   2272,
+   2207
+  ]
+ },
+ "Abandoned/Abdnd_object2": {
+  "canvas": [
+   3138,
+   2703
+  ],
+  "bbox": [
+   1065,
+   995,
+   2124,
+   2126
+  ]
+ },
+ "Abandoned/Abdnd_object3": {
+  "canvas": [
+   3138,
+   2703
+  ],
+  "bbox": [
+   927,
+   1053,
+   1900,
+   2219
+  ]
+ },
+ "Abandoned/Abdnd_piece": {
+  "canvas": [
+   3138,
+   2703
+  ],
+  "bbox": [
+   735,
+   1715,
+   901,
+   2335
+  ]
+ },
+ "Bedroom/Bedroom_base": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   95,
+   247,
+   2882,
+   2336
+  ]
+ },
+ "Bedroom/Bedroom_doors_and_objects": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   35,
+   219,
+   2896,
+   2459
+  ]
+ },
+ "Bedroom/Longlamp_lit": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1058,
+   606,
+   1865,
+   1929
+  ]
+ },
+ "Bedroom/Longlamp": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1176,
+   606,
+   1771,
+   1929
+  ]
+ },
+ "Bedroom/Shortlamp_lit": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   926,
+   652,
+   1913,
+   1940
+  ]
+ },
+ "Bedroom/Shortlamp": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   926,
+   714,
+   1912,
+   1940
+  ]
+ },
+ "Chess/Button": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   899,
+   959,
+   1934,
+   1942
+  ]
+ },
+ "Chess/Chess_piece": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1195,
+   986,
+   1742,
+   2088
+  ]
+ },
+ "Chess/Chessroom_base": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   108,
+   532,
+   2898,
+   2619
+  ]
+ },
+ "Chess/Chessroom_pillow": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   928,
+   1478,
+   1716,
+   2185
+  ]
+ },
+ "Chess/Doors": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   13,
+   1312,
+   2935,
+   2008
+  ]
+ },
+ "Chess/King": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   741,
+   0,
+   2164,
+   1328
+  ]
+ },
+ "Chess/Star/CStar1": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1200,
+   1245,
+   1364,
+   1392
+  ]
+ },
+ "Chess/Star/CStar2": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1172,
+   1216,
+   1392,
+   1416
+  ]
+ },
+ "Chess/Star/CStar3": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1099,
+   1149,
+   1428,
+   1498
+  ]
+ },
+ "Chess/Star/CStar4": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   941,
+   995,
+   1606,
+   1608
+  ]
+ },
+ "Chess/Star/CStar5": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   866,
+   967,
+   1652,
+   1802
+  ]
+ },
+ "Chess/Star/CStar6": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   816,
+   930,
+   1716,
+   1768
+  ]
+ },
+ "Chess/Star/CStar7": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   719,
+   823,
+   1820,
+   2595
+  ]
+ },
+ "Cup/Bunny": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   816,
+   322,
+   2151,
+   1955
+  ]
+ },
+ "Cup/Cup": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   930,
+   690,
+   2103,
+   2188
+  ]
+ },
+ "Cup/Cuproom_base": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   88,
+   305,
+   2878,
+   2392
+  ]
+ },
+ "Cup/Cuproom_doors": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   22,
+   251,
+   2130,
+   2510
+  ]
+ },
+ "Cup/LeftHand": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1551,
+   426,
+   2872,
+   1517
+  ]
+ },
+ "Cup/RightHand": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   151,
+   361,
+   1472,
+   1452
+  ]
+ },
+ "Cup/RightHandver2": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   464,
+   1034,
+   1520,
+   2292
+  ]
+ },
+ "Cup/Tile": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   553,
+   556,
+   2417,
+   2183
+  ]
+ },
+ "Bedroom/Pillow/Bluepillow1": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1055,
+   1257,
+   1930,
+   2577
+  ]
+ },
+ "Bedroom/Pillow/Bluepillow2": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1019,
+   1414,
+   1878,
+   2504
+  ]
+ },
+ "Bedroom/Pillow/Bluepillow3": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   815,
+   481,
+   2312,
+   2312
+  ]
+ },
+ "Bedroom/Pillow/Bluepillow4": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   694,
+   123,
+   2087,
+   2228
+  ]
+ },
+ "Bedroom/Pillow/Bluepillow5": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   924,
+   1050,
+   1978,
+   2545
+  ]
+ },
+ "Bedroom/Pillow/Greenpillow1": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1055,
+   1257,
+   1930,
+   2577
+  ]
+ },
+ "Bedroom/Pillow/Greenpillow2": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1019,
+   1414,
+   1878,
+   2504
+  ]
+ },
+ "Bedroom/Pillow/Greenpillow3": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   815,
+   481,
+   2312,
+   2312
+  ]
+ },
+ "Bedroom/Pillow/Greenpillow4": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   694,
+   123,
+   2087,
+   2228
+  ]
+ },
+ "Bedroom/Pillow/Greenpillow5": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   924,
+   1050,
+   1978,
+   2545
+  ]
+ },
+ "Bedroom/Pillow/Redpillow1": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1055,
+   1257,
+   1930,
+   2577
+  ]
+ },
+ "Bedroom/Pillow/Redpillow2": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1019,
+   1414,
+   1878,
+   2504
+  ]
+ },
+ "Bedroom/Pillow/Redpillow3": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   815,
+   481,
+   2312,
+   2312
+  ]
+ },
+ "Bedroom/Pillow/Redpillow4": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   694,
+   123,
+   2087,
+   2228
+  ]
+ },
+ "Bedroom/Pillow/Redpillow5": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   924,
+   1050,
+   1978,
+   2545
+  ]
+ },
+ "Generic/Room_a": {
+  "canvas": [
+   2971,
+   2665
+  ],
+  "bbox": [
+   0,
+   0,
+   2971,
+   2665
+  ]
+ },
+ "Generic/Room_b": {
+  "canvas": [
+   2971,
+   2665
+  ],
+  "bbox": [
+   0,
+   0,
+   2971,
+   2665
+  ]
+ },
+ "Generic/Arch_S": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   1030,
+   2050,
+   1750,
+   2459
+  ]
+ },
+ "Generic/Arch_W": {
+  "canvas": [
+   2971,
+   2703
+  ],
+  "bbox": [
+   35,
+   1092,
+   470,
+   1653
+  ]
+ },
+ "Generic/Elevator": {
+  "canvas": [
+   2971,
+   2665
+  ],
+  "bbox": [
+   0,
+   0,
+   2971,
+   2665
+  ]
+ }
+}

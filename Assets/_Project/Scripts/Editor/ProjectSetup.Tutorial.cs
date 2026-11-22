@@ -35,12 +35,12 @@ namespace Elevator.EditorTools
         private static readonly (int x, int y, MapRoomKind kind, string sign, string fallback)[] TutorialRooms =
         {
             (0, 0, MapRoomKind.Start, "tut.start", "The elevator doors are open. Walk with WASD and leave through the door on the right."),
-            (1, 0, MapRoomKind.Normal, "tut.move", "SPACE: Mirror Dash. The electric floor pulses: cross while it is off, or dash over it."),
+            (1, 0, MapRoomKind.Normal, "tut.move", "The electric floor pulses: cross while it is off."),
             (2, 0, MapRoomKind.Normal, "tut.attack", "LEFT CLICK (or the arrow keys): attack. Keep pressing for a 3-hit combo; the last hit is the strongest. Break the dummies to open the door."),
             (3, 0, MapRoomKind.Normal, "tut.parry", "This turret shoots. Swing your sword to cut bullets out of the air, then close in and destroy it. If you die, you come back here."),
             (4, 0, MapRoomKind.Normal, "tut.console", "Click the console and solve the puzzle to open the room. Keep moving while enemies come. See the cracked wall? Hit it 3 times."),
             (4, 1, MapRoomKind.Hidden, "tut.hidden", "A secret room! Items make you permanently stronger."),
-            (5, 0, MapRoomKind.Normal, "tut.skills", "Q: EMP stuns nearby enemies. E: Steel Cable yanks an enemy to you. Clear the last waves."),
+            (5, 0, MapRoomKind.Normal, "tut.skills", "Clear the last waves."),
             (6, 0, MapRoomKind.Normal, "tut.exit", "Training complete. Step into the elevator.   TAB: map   ESC: menu"),
         };
 
@@ -243,13 +243,7 @@ namespace Elevator.EditorTools
             }
 
             // ---------------- player: never ends the run here, respawns instead
-            SkillData[] skills =
-            {
-                Load<SkillData>(DataSkills + "/Skill_MirrorDash.asset"),
-                Load<SkillData>(DataSkills + "/Skill_EMP.asset"),
-                Load<SkillData>(DataSkills + "/Skill_SteelCable.asset")
-            };
-            GameObject player = BuildPlayer(actors, f.A, skills);
+            GameObject player = BuildPlayer(actors, f.A);
             player.transform.position = start + new Vector2(-3f, 0f);
             Set(player.GetComponent<Health>(), "diedChannel", null);
             var respawn = player.AddComponent<TutorialRespawner>();

@@ -13,7 +13,7 @@ namespace Elevator.Enemies
     /// Damage, feedback and death visuals live in sibling components (Health, HitFeedback, DestroyOnDeath).
     /// </summary>
     [RequireComponent(typeof(Health), typeof(EnemyMotor2D))]
-    public sealed class EnemyBase : MonoBehaviour, IStunnable, IScrapSource
+    public sealed class EnemyBase : MonoBehaviour, IStunnable
     {
         [SerializeField] private EnemyDefinitionSO definition;
         [SerializeField] private TargetRegistrySO targets;
@@ -48,7 +48,6 @@ namespace Elevator.Enemies
         private bool _stunVisualOn;
         private bool _applied;
         private Color _tint = Color.white;
-        private int _scrap;
         private float _animOffset;
         private Transform _rig;
         private float _facing = 1f;
@@ -68,7 +67,6 @@ namespace Elevator.Enemies
         public SpriteRenderer Shadow => shadow;
         public bool IsElite { get; private set; }
         public EliteTrait Trait { get; private set; }
-        public int ScrapReward => _scrap;
 
         public event Action<EnemyBase> Died;
 
@@ -112,8 +110,6 @@ namespace Elevator.Enemies
             float hp = definition.MaxHealth * elites.HealthMultiplier;
             _health.Initialize(hp, hp);
             transform.localScale *= elites.ScaleMultiplier;
-            _scrap *= elites.ScrapMultiplier;
-            if (_scrap == 0) _scrap = elites.ScrapMultiplier;
 
             switch (trait)
             {
@@ -166,7 +162,6 @@ namespace Elevator.Enemies
                 shadow.transform.localScale = new Vector3(def.ColliderRadius * 2.6f, def.ColliderRadius * 0.9f, 1f);
                 shadow.enabled = true;
             }
-            _scrap = def.ScrapDrop.y > 0 ? UnityEngine.Random.Range(def.ScrapDrop.x, def.ScrapDrop.y + 1) : 0;
             transform.localScale = Vector3.one * def.Scale;
             if (bodyCollider != null) bodyCollider.radius = def.ColliderRadius;
 

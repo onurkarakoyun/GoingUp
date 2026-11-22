@@ -18,7 +18,6 @@ MonoBehaviour:
   MaxChance: 0.35
   HealthMultiplier: 1.8
   ScaleMultiplier: 1.2
-  ScrapMultiplier: 3
   AuraSprite: {fileID: 21300000, guid: 9999b3d59d78ea14e8b957808d514256, type: 3}
   SwiftColor: {r: 0.35, g: 1, b: 0.55, a: 1}
   ExplosiveColor: {r: 1, g: 0.45, b: 0.15, a: 1}

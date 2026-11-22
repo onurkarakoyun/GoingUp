@@ -19,7 +19,6 @@ namespace Elevator.Player
         [SerializeField] private ItemDatabaseSO itemDatabase;
         [SerializeField] private RunStateSO runState;
         [SerializeField] private SynergyDatabaseSO synergies;
-        [SerializeField] private MetaUpgradeDatabaseSO metaUpgrades;
 
         [Header("Broadcast")]
         [SerializeField] private ItemCollectedChannelSO itemCollectedChannel;
@@ -106,8 +105,7 @@ namespace Elevator.Player
 
             if (synergies != null) synergies.CollectActive(_items, _activeSynergies);
             else _activeSynergies.Clear();
-            if (metaUpgrades != null) metaUpgrades.CollectStatModifiers(_metaModifiers);
-            else _metaModifiers.Clear();
+            _metaModifiers.Clear(); // no permanent cabin upgrades any more
 
             _snapshot = new StatSnapshot(_baseValues, _items, _activeSynergies, _metaModifiers);
             if (_iFrames != null) _iFrames.Duration = InvulnerabilitySeconds;

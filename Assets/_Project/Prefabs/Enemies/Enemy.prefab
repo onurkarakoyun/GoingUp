@@ -19,7 +19,6 @@ GameObject:
   - component: {fileID: 955709669559385421}
   - component: {fileID: 1172987724210384923}
   - component: {fileID: 3993008090486337147}
-  - component: {fileID: 2482457553322159090}
   m_Layer: 10
   m_Name: Enemy
   m_TagString: Untagged
@@ -260,23 +259,6 @@ SortingGroup:
   m_SortingOrder: 10
   m_SortAtRoot: 0
   m_Sort3DAs2D: 0
---- !u!114 &2482457553322159090
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 783929292717257028}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 03699cf1189728d4d8c6b56fc61ae223, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ScrapDropper
-  pickupPrefab: {fileID: 6080996372890122722, guid: 65575e8e0bb49f840aa5ce7c21c1f47c, type: 3}
-  upgrades: {fileID: 11400000, guid: 4838b9b42ccb84c4fa93e5d217da18f9, type: 2}
-  runState: {fileID: 11400000, guid: e7744a48047ea8747b9957e42feac362, type: 2}
-  maxPerPiece: 3
-  maxPieces: 12
 --- !u!1 &2076256884671954037
 GameObject:
   m_ObjectHideFlags: 0

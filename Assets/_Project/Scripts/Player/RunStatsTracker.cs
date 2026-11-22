@@ -27,7 +27,7 @@ namespace Elevator.Player
         private string _lastHitBy = "";
         private float _escapeLeft = -1f;
         private float _taken, _highest, _healed;
-        private int _scrap, _rooms;
+        private int _rooms;
         private readonly System.Collections.Generic.Dictionary<string, float> _damageBy = new System.Collections.Generic.Dictionary<string, float>();
 
         private void Awake()
@@ -53,7 +53,6 @@ namespace Elevator.Player
             if (enemyDied != null) enemyDied.Raised += OnEnemyDied;
             if (escapeTimeLeft != null) escapeTimeLeft.Raised += OnEscapeTime;
             if (damageNumbers != null) damageNumbers.Raised += OnNumber;
-            FeelEvents.ScrapCollected += OnScrap;
             FeelEvents.RoomCleared += OnRoomCleared;
         }
 
@@ -64,7 +63,6 @@ namespace Elevator.Player
             if (enemyDied != null) enemyDied.Raised -= OnEnemyDied;
             if (escapeTimeLeft != null) escapeTimeLeft.Raised -= OnEscapeTime;
             if (damageNumbers != null) damageNumbers.Raised -= OnNumber;
-            FeelEvents.ScrapCollected -= OnScrap;
             FeelEvents.RoomCleared -= OnRoomCleared;
         }
 
@@ -77,7 +75,6 @@ namespace Elevator.Player
             else if (!e.IsHeal) _highest = Mathf.Max(_highest, e.Amount);
         }
 
-        private void OnScrap(Vector3 _, int amount) => _scrap += amount;
         private void OnRoomCleared(Vector3 _) => _rooms++;
 
         private void Update()
@@ -128,7 +125,6 @@ namespace Elevator.Player
                 DamageTaken = _taken,
                 HighestHit = _highest,
                 Healed = _healed,
-                ScrapCollected = _scrap,
                 RoomsCleared = _rooms,
                 RoomsTotal = CountRooms()
             };

@@ -131,7 +131,6 @@ namespace Elevator.Menu
             string date = info.LastPlayed == DateTime.MinValue ? "-" : info.LastPlayed.ToString("dd MMM yyyy  HH:mm");
             return $"{H("ui.slots.location", "LOCATION:")}\n{place}\n\n" +
                    $"{H("ui.slots.attempts", "ESCAPE ATTEMPTS:")}\n{info.Attempts}\n\n" +
-                   $"{H("ui.slots.scrap", "SCRAP:")}\n{info.Scrap}\n\n" +
                    $"{H("ui.slots.last", "LAST PLAYED:")}\n{date}";
         }
 
@@ -222,7 +221,7 @@ namespace Elevator.Menu
             if (popupTitle != null) popupTitle.text = string.Format(Loc.Get("ui.slots.slot", "SLOT {0}"), shown);
             if (_confirmWipe)
             {
-                if (popupBody != null) popupBody.text = Loc.Get("ui.slots.wipe.body", "Everything in this slot will be lost: scrap, upgrades, history. Sure?");
+                if (popupBody != null) popupBody.text = Loc.Get("ui.slots.wipe.body", "Everything in this slot will be lost: the run and its history. Sure?");
                 if (continueLabel != null) continueLabel.text = Loc.Get("ui.slots.wipe.no", "KEEP IT");
                 if (restartLabel != null) restartLabel.text = Loc.Get("ui.slots.wipe.yes", "YES, WIPE IT");
             }

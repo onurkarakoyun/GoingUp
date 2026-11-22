@@ -107,9 +107,6 @@ namespace Elevator.EditorTools
                 ("Move", "left", "ui.controls.left", "Move left"),
                 ("Move", "right", "ui.controls.right", "Move right"),
                 ("Fire", "", "ui.controls.attack", "Attack"),
-                ("SkillMobility", "", "ui.controls.mobility", "Mobility skill"),
-                ("SkillControl", "", "ui.controls.control", "Control skill"),
-                ("SkillUtility", "", "ui.controls.utility", "Utility skill"),
                 ("Interact", "", "ui.controls.interact", "Interact / buy"),
                 ("Map", "", "ui.controls.items", "Items & stats (hold)"),
                 ("MapZoom", "", "ui.controls.map", "Big map (hold)")

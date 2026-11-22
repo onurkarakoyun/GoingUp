@@ -347,7 +347,7 @@ namespace Elevator.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        internal static GameObject BuildPlayer(Transform parent, Assets a, SkillData[] startingSkills = null)
+        internal static GameObject BuildPlayer(Transform parent, Assets a)
         {
             var player = new GameObject("Player") { tag = "Player" };
             player.transform.SetParent(parent, false);
@@ -390,20 +390,6 @@ namespace Elevator.EditorTools
             Set(statManager, "runState", a.RunState);
             Set(statManager, "itemCollectedChannel", a.ItemCollected);
             Set(statManager, "statsChangedChannel", a.StatsChanged);
-
-            var skills = player.AddComponent<PlayerSkillController>();
-            Set(skills, "input", a.InputReader);
-            Set(skills, "loadoutState", a.SkillLoadout);
-            Set(skills, "runState", a.RunState);
-            Set(skills, "pool", AssetDatabase.LoadAssetAtPath<SkillPoolSO>(DataSkills + "/SkillPool.asset"));
-            if (startingSkills != null)
-            {
-                var skillSo = new SerializedObject(skills);
-                SerializedProperty list = skillSo.FindProperty("startingSkills");
-                list.arraySize = startingSkills.Length;
-                for (int i = 0; i < startingSkills.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = startingSkills[i];
-                skillSo.ApplyModifiedPropertiesWithoutUndo();
-            }
 
             var motor = player.AddComponent<PlayerMotor2D>();
             Set(motor, "input", a.InputReader);
@@ -628,31 +614,6 @@ namespace Elevator.EditorTools
 
             // ---------------- Bottom-left: health bar (Hades-style) ----------------
             BuildHealthBar(canvasGo.transform, a, amber);
-
-            // ---------------- Bottom-left: skill bar ----------------
-            var skillBar = new GameObject("SkillBar", typeof(RectTransform));
-            skillBar.transform.SetParent(canvasGo.transform, false);
-            var skillRt = (RectTransform)skillBar.transform;
-            skillRt.anchorMin = skillRt.anchorMax = new Vector2(0f, 1f);
-            skillRt.pivot = new Vector2(0f, 1f);
-            skillRt.anchoredPosition = new Vector2(20f, -20f);
-            skillRt.sizeDelta = new Vector2(120f, 3 * 146f);
-            var row = skillBar.AddComponent<VerticalLayoutGroup>();
-            row.spacing = 0f; // each slot carries its keycap under the diamond
-            row.childAlignment = TextAnchor.UpperCenter;
-            row.childControlWidth = row.childControlHeight = false;
-            row.childForceExpandWidth = row.childForceExpandHeight = false;
-
-            var views = new SkillSlotView[3];
-            for (int i = 0; i < 3; i++) views[i] = CreateSkillSlot(skillBar.transform, i, uiSprite, knob, amber);
-            var skillHud = skillBar.AddComponent<SkillBarHUD>();
-            Set(skillHud, "loadout", a.SkillLoadout);
-            AudioSetup.SetCue(skillHud, "readySound", SoundId.SkillReady);
-            var skillSo = new SerializedObject(skillHud);
-            SerializedProperty slots = skillSo.FindProperty("slots");
-            slots.arraySize = 3;
-            for (int i = 0; i < 3; i++) slots.GetArrayElementAtIndex(i).objectReferenceValue = views[i];
-            skillSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>
@@ -828,17 +789,14 @@ namespace Elevator.EditorTools
                 return (RectTransform)gridGo.transform;
             }
             RectTransform weapons = Section("ui.tab.weapon", "Weapon");
-            RectTransform skills = Section("ui.tab.skills", "Skills");
             RectTransform items = Section("ui.tab.items", "Items");
 
             var list = inv.gameObject.AddComponent<ItemListHUD>();
             Set(list, "statsChanged", a.StatsChanged);
             Set(list, "itemCollected", a.ItemCollected);
             Set(list, "weaponChannel", a.WeaponHud);
-            Set(list, "loadout", a.SkillLoadout);
             Set(list, "container", items);
             Set(list, "weaponContainer", weapons);
-            Set(list, "skillContainer", skills);
             Set(list, "frameSprite", uiSprite);
 
             // ---- Stats: names left, values in a column (StatsPanelHUD uses <pos>).

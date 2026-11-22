@@ -11,16 +11,14 @@ namespace Elevator.Core.Save
         public readonly bool Exists;
         public readonly int Attempts;
         public readonly int Escapes;
-        public readonly int Scrap;
         public readonly int LastFloor;
         public readonly DateTime LastPlayed;
 
-        public SlotInfo(bool exists, int attempts, int escapes, int scrap, int lastFloor, DateTime lastPlayed)
+        public SlotInfo(bool exists, int attempts, int escapes, int lastFloor, DateTime lastPlayed)
         {
             Exists = exists;
             Attempts = attempts;
             Escapes = escapes;
-            Scrap = scrap;
             LastFloor = lastFloor;
             LastPlayed = lastPlayed;
         }
@@ -98,14 +96,13 @@ namespace Elevator.Core.Save
 
         public static SlotInfo Info(int slot)
         {
-            if (!Exists(slot)) return new SlotInfo(false, 0, 0, 0, 0, DateTime.MinValue);
+            if (!Exists(slot)) return new SlotInfo(false, 0, 0, 0, DateTime.MinValue);
             int deaths = PlayerPrefs.GetInt(Key(slot, "history.deaths"), 0);
             int escapes = PlayerPrefs.GetInt(Key(slot, "history.escapes"), 0);
-            int scrap = PlayerPrefs.GetInt(Key(slot, "meta.scrap"), 0);
             int floor = PlayerPrefs.GetInt(Key(slot, "history.lastFloor"), 0);
             DateTime.TryParse(PlayerPrefs.GetString($"slot{slot}.lastPlayed", ""), null,
                               System.Globalization.DateTimeStyles.RoundtripKind, out DateTime last);
-            return new SlotInfo(true, deaths + escapes, escapes, scrap, floor, last);
+            return new SlotInfo(true, deaths + escapes, escapes, floor, last);
         }
 
         /// <summary>Wipe a slot: every registered key and its run save file.</summary>

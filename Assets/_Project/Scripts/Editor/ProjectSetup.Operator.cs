@@ -30,9 +30,6 @@ namespace Elevator.EditorTools
             s.Tips = Keys("operator.tip.", 8);
             s.FloorConfirm = Keys("operator.go.", 2);
             s.Leave = Keys("operator.leave.", 1);
-            s.RepairIntro = Keys("operator.repair.intro.", 2);
-            s.RepairBought = Keys("operator.repair.bought.", 3);
-            s.RepairTooPoor = Keys("operator.repair.poor.", 2);
             s.AskIntro = Keys("operator.askintro.", 2);
             EditorUtility.SetDirty(s);
             return s;
@@ -70,8 +67,6 @@ namespace Elevator.EditorTools
             Set(npc, "portrait", sr.sprite);
             Set(npc, "body", operatorGo.transform);
             Set(npc, "outline", outline);
-            Set(npc, "upgrades", MetaDb);
-            Set(npc, "runState", a.RunState);
         }
 
         private static DialogueBox BuildDialogueBox(Transform ui, Assets a)

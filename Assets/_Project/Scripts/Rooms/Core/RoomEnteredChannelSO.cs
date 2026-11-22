@@ -7,11 +7,14 @@ namespace Elevator.Rooms
     {
         public readonly string Id;
         public readonly Rect Bounds;
+        /// <summary>Camera half-height for this room; 0 keeps the camera's default.</summary>
+        public readonly float CameraSize;
 
-        public RoomInfo(string id, Rect bounds)
+        public RoomInfo(string id, Rect bounds, float cameraSize = 0f)
         {
             Id = id;
             Bounds = bounds;
+            CameraSize = cameraSize;
         }
     }
 

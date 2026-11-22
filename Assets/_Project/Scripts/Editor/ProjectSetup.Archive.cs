@@ -28,8 +28,8 @@ namespace Elevator.EditorTools
             var db = GetOrCreate<CompendiumDatabaseSO>(DataCompendium, "CompendiumDatabase");
 
             // Skills: every SkillData asset in the project.
-            db.Skills = new List<SkillData>();
-            foreach (string guid in AssetDatabase.FindAssets("t:SkillData", new[] { DataSkills }))
+            db.Skills = new List<SkillData>(); // skills are out of the game; the tab is hidden
+            foreach (string guid in new string[0])
             {
                 var skill = AssetDatabase.LoadAssetAtPath<SkillData>(AssetDatabase.GUIDToAssetPath(guid));
                 if (skill != null) db.Skills.Add(skill);
@@ -445,7 +445,8 @@ namespace Elevator.EditorTools
             for (int i = 0; i < tabs.Length; i++)
             {
                 Button tab = CreateUiButton(root, $"Tab_{i}", tabFallback[i], uiSprite, new Color(0.25f, 0.2f, 0.17f));
-                TopLeft((RectTransform)tab.transform, new Vector2(40f + i * 299f, -114f), new Vector2(287f, 62f));
+                TopLeft((RectTransform)tab.transform, new Vector2(40f + Mathf.Max(0, i - 1) * 299f, -114f), new Vector2(287f, 62f));
+                if (i == 0) tab.gameObject.SetActive(false); // Skills
                 TMP_Text label = tab.GetComponentInChildren<TMP_Text>();
                 label.fontStyle = FontStyles.Bold;
                 label.enableAutoSizing = true;

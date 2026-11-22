@@ -46,7 +46,5 @@ namespace Elevator.Enemies
         [Header("Run")]
         [Tooltip("Spawned copies may roll as elites (never for bosses, dummies).")]
         public bool CanBeElite = true;
-        [Tooltip("Scrap dropped on death (random in range). Elites multiply it.")]
-        public Vector2Int ScrapDrop = new Vector2Int(0, 1);
     }
 }

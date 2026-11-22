@@ -33,7 +33,6 @@ namespace Elevator.Enemies
         [Header("Stats")]
         [Min(1f)] public float HealthMultiplier = 2.2f;
         [Min(1f)] public float ScaleMultiplier = 1.2f;
-        [Min(1)] public int ScrapMultiplier = 3;
 
         [Header("Look")]
         public Sprite AuraSprite;

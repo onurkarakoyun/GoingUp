@@ -63,7 +63,6 @@ namespace Elevator.UI
         [SerializeField] private RectTransform centerCard;
         [SerializeField] private StatRow progressRow;
         [SerializeField] private StatRow timeRow;
-        [SerializeField] private StatRow scrapRow;
         [SerializeField] private StatRow killsRow;
         [SerializeField] private RectTransform itemRow;
         [SerializeField] private Vector2 itemIconSize = new Vector2(44f, 44f);
@@ -133,7 +132,6 @@ namespace Elevator.UI
             // Run rows (records are per save slot)
             float progress = s.RoomsTotal > 0 ? Mathf.Clamp01((float)s.RoomsCleared / s.RoomsTotal) : 0f;
             bool recProgress = RunRecords.Submit($"progress.f{s.Floor}", progress);
-            bool recScrap = RunRecords.Submit("scrap", s.ScrapCollected);
             bool recKills = RunRecords.Submit("kills", s.Kills);
 
             Sequence seq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject).SetDelay(showDelay);
@@ -156,7 +154,6 @@ namespace Elevator.UI
             float t = 0.9f;
             Fill(seq, progressRow, "ui.summary.progress", "Progress", progress * 100f, v => $"{Mathf.RoundToInt(v)}%", recProgress, ref t, progress);
             Fill(seq, timeRow, "ui.summary.time", "Play time", s.Seconds, v => $"{Mathf.FloorToInt(v / 60f):00}:{Mathf.FloorToInt(v % 60f):00}", false, ref t);
-            Fill(seq, scrapRow, "ui.summary.scrap", "Scrap collected", s.ScrapCollected, v => Mathf.RoundToInt(v).ToString(), recScrap, ref t);
             Fill(seq, killsRow, "ui.summary.kills", "Kills", s.Kills, v => Mathf.RoundToInt(v).ToString(), recKills, ref t);
 
             // Fine print

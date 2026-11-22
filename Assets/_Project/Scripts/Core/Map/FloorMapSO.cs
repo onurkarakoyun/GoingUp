@@ -29,7 +29,9 @@ namespace Elevator.Core.Map
         /// <summary>A fixed wave of enemies; the room clears when all are dead.</summary>
         Arena,
         /// <summary>A console puzzle while enemies keep streaming in.</summary>
-        Console
+        Console,
+        /// <summary>A painted puzzle room (Console holds its id: bedroom, chess, cup, abandoned).</summary>
+        Puzzle
     }
 
     public enum MapLinkType

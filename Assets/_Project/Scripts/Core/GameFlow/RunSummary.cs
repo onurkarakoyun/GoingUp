@@ -18,7 +18,6 @@ namespace Elevator.Core.GameFlow
         public float DamageTaken;
         public float HighestHit;
         public float Healed;
-        public int ScrapCollected;
         public int RoomsCleared;
         public int RoomsTotal;
         /// <summary>Damage the killer's kind dealt to the player this run (the nemesis card).</summary>

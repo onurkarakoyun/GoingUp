@@ -54,7 +54,7 @@ namespace Elevator.Menu.Compendium
 
         private readonly List<CompendiumCardView> _cards = new List<CompendiumCardView>();
         private List<CompendiumEntry> _entries = new List<CompendiumEntry>();
-        private CompendiumTab _tab = CompendiumTab.Skills;
+        private CompendiumTab _tab = CompendiumTab.Weapons;
         private int _selected = -1;
         private bool _open;
 

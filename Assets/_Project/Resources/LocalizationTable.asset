@@ -58,6 +58,73 @@ MonoBehaviour:
     En: SFX
     DefaultTr: EFEKT
     DefaultEn: SFX
+  - Key: puzzle.lamp.title
+    Tr: LAMBA
+    En: LAMP
+    DefaultTr: LAMBA
+    DefaultEn: LAMP
+  - Key: puzzle.lamp.body
+    Tr: "\xDC\xE7\xFCn\xFC de ilki s\xF6nmeden yak."
+    En: Light all three before the first one goes out.
+    DefaultTr: "\xDC\xE7\xFCn\xFC de ilki s\xF6nmeden yak."
+    DefaultEn: Light all three before the first one goes out.
+  - Key: puzzle.lamp.action
+    Tr: Yak
+    En: Switch on
+    DefaultTr: Yak
+    DefaultEn: Switch on
+  - Key: puzzle.chess.title
+    Tr: "M\u0130NDER"
+    En: CUSHION
+    DefaultTr: "M\u0130NDER"
+    DefaultEn: CUSHION
+  - Key: puzzle.chess.body
+    Tr: "\xC7\u0131plak kareler kral\u0131 uyand\u0131r\u0131r. \u0130ki ta\u015F\u0131
+      da k\u0131rm\u0131z\u0131 d\xFC\u011Fmelere getir."
+    En: Bare squares wake the king. Get both pieces onto the red buttons.
+    DefaultTr: "\xC7\u0131plak kareler kral\u0131 uyand\u0131r\u0131r. \u0130ki ta\u015F\u0131
+      da k\u0131rm\u0131z\u0131 d\xFC\u011Fmelere getir."
+    DefaultEn: Bare squares wake the king. Get both pieces onto the red buttons.
+  - Key: puzzle.chess.pick
+    Tr: Al
+    En: Pick up
+    DefaultTr: Al
+    DefaultEn: Pick up
+  - Key: puzzle.chess.place
+    Tr: "B\u0131rak"
+    En: Put down
+    DefaultTr: "B\u0131rak"
+    DefaultEn: Put down
+  - Key: puzzle.cup.title
+    Tr: BARDAK
+    En: CUP
+    DefaultTr: BARDAK
+    DefaultEn: CUP
+  - Key: puzzle.cup.body
+    Tr: "Tav\u015Fan hangisinin alt\u0131nda?"
+    En: Which one hides the bunny?
+    DefaultTr: "Tav\u015Fan hangisinin alt\u0131nda?"
+    DefaultEn: Which one hides the bunny?
+  - Key: puzzle.cup.action
+    Tr: "Kald\u0131r"
+    En: Lift
+    DefaultTr: "Kald\u0131r"
+    DefaultEn: Lift
+  - Key: threat.Pillow.name
+    Tr: "Yast\u0131klar"
+    En: The Pillows
+    DefaultTr: "Yast\u0131klar"
+    DefaultEn: The Pillows
+  - Key: threat.King.name
+    Tr: Uyuyan Kral
+    En: The Sleeping King
+    DefaultTr: Uyuyan Kral
+    DefaultEn: The Sleeping King
+  - Key: threat.CupGame.name
+    Tr: Bardak Oyunu
+    En: The Shell Game
+    DefaultTr: Bardak Oyunu
+    DefaultEn: The Shell Game
   - Key: ui.settings.shake
     Tr: SARSINTI
     En: SCREEN SHAKE
@@ -1392,14 +1459,10 @@ MonoBehaviour:
     DefaultEn: The elevator doors are open. Walk with WASD and leave through the
       door on the right.
   - Key: tut.move
-    Tr: "SPACE: Ayna At\u0131lmas\u0131. Elektrikli zemin yan\u0131p s\xF6ner: kapal\u0131yken
-      ge\xE7 ya da \xFCst\xFCnden at\u0131l."
-    En: 'SPACE: Mirror Dash. The electric floor pulses: cross while it is off, or
-      dash over it.'
-    DefaultTr: "SPACE: Ayna At\u0131lmas\u0131. Elektrikli zemin yan\u0131p s\xF6ner:
-      kapal\u0131yken ge\xE7 ya da \xFCst\xFCnden at\u0131l."
-    DefaultEn: 'SPACE: Mirror Dash. The electric floor pulses: cross while it is
-      off, or dash over it.'
+    Tr: "Elektrikli zemin yan\u0131p s\xF6ner: kapal\u0131yken ge\xE7."
+    En: 'The electric floor pulses: cross while it is off.'
+    DefaultTr: "Elektrikli zemin yan\u0131p s\xF6ner: kapal\u0131yken ge\xE7."
+    DefaultEn: 'The electric floor pulses: cross while it is off.'
   - Key: tut.attack
     Tr: "SOL TIK (veya ok tu\u015Flar\u0131): sald\u0131r. Basmaya devam et: 3 vuru\u015Fluk
       kombo, son vuru\u015F en sert. Mankenleri y\u0131k, kap\u0131 a\xE7\u0131l\u0131r."
@@ -1440,14 +1503,10 @@ MonoBehaviour:
     DefaultTr: "Gizli oda! E\u015Fyalar seni kal\u0131c\u0131 olarak g\xFC\xE7lendirir."
     DefaultEn: A secret room! Items make you permanently stronger.
   - Key: tut.skills
-    Tr: "Q: EMP yak\u0131ndaki d\xFC\u015Fmanlar\u0131 sersemletir. E: \xC7elik Halat
-      bir d\xFC\u015Fman\u0131 sana \xE7eker. Son dalgalar\u0131 temizle."
-    En: 'Q: EMP stuns nearby enemies. E: Steel Cable yanks an enemy to you. Clear
-      the last waves.'
-    DefaultTr: "Q: EMP yak\u0131ndaki d\xFC\u015Fmanlar\u0131 sersemletir. E: \xC7elik
-      Halat bir d\xFC\u015Fman\u0131 sana \xE7eker. Son dalgalar\u0131 temizle."
-    DefaultEn: 'Q: EMP stuns nearby enemies. E: Steel Cable yanks an enemy to you.
-      Clear the last waves.'
+    Tr: "Son dalgalar\u0131 temizle."
+    En: Clear the last waves.
+    DefaultTr: "Son dalgalar\u0131 temizle."
+    DefaultEn: Clear the last waves.
   - Key: tut.exit
     Tr: "E\u011Fitim bitti. Asans\xF6re bin.   TAB: harita   ESC: men\xFC"
     En: 'Training complete. Step into the elevator.   TAB: map   ESC: menu'

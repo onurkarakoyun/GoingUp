@@ -33,7 +33,6 @@ namespace Elevator.Player
             _health = GetComponent<Health>();
             _registrant = GetComponent<TargetRegistrant>();
             _renderers = GetComponentsInChildren<SpriteRenderer>(true);
-            ScrapDropper.RunMultiplier = 1f;
         }
 
         private void OnEnable()
@@ -48,13 +47,9 @@ namespace Elevator.Player
             _stats.OnStatsChanged -= OnStatsChanged;
             _health.Damaged -= OnDamaged;
             if (IsVanished) Reappear();
-            ScrapDropper.RunMultiplier = 1f;
         }
 
-        private void OnStatsChanged(StatSnapshot _)
-        {
-            ScrapDropper.RunMultiplier = Mathf.Pow(2f, _stats.CountEffect(ItemEffect.DoubleRewards));
-        }
+        private void OnStatsChanged(StatSnapshot _) { }
 
         private void OnDamaged(DamageInfo info, float amount)
         {

@@ -65,20 +65,7 @@ MonoBehaviour:
   Leave:
   - operator.leave.1
   OptionAsk: operator.opt.ask
-  OptionRepair: operator.opt.repair
   OptionBack: operator.opt.back
-  RepairUpgradeFormat: operator.repair.option
-  RepairMaxedFormat: operator.repair.maxed
-  RepairIntro:
-  - operator.repair.intro.1
-  - operator.repair.intro.2
-  RepairBought:
-  - operator.repair.bought.1
-  - operator.repair.bought.2
-  - operator.repair.bought.3
-  RepairTooPoor:
-  - operator.repair.poor.1
-  - operator.repair.poor.2
   AskIntro:
   - operator.askintro.1
   - operator.askintro.2

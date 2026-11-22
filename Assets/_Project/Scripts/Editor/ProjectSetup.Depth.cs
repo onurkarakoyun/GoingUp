@@ -22,11 +22,9 @@ namespace Elevator.EditorTools
     public static partial class ProjectSetup
     {
         private const string HitSparkPath = PrefabsVfx + "/HitSpark.prefab";
-        private const string ScrapPickupPath = PrefabsItems + "/ScrapPickup.prefab";
         private const float WallFaceHeight = 0.9f;
 
         private static SynergyDatabaseSO SynergyDb => GetOrCreate<SynergyDatabaseSO>(DataItems, "SynergyDatabase");
-        private static MetaUpgradeDatabaseSO MetaDb => GetOrCreate<MetaUpgradeDatabaseSO>(DataItems, "MetaUpgrades");
         private static SynergyChannelSO SynergyChannel => GetOrCreate<SynergyChannelSO>(DataEvents, "SynergyActivated");
         private static EliteSettingsSO Elites => GetOrCreate<EliteSettingsSO>(DataEnemies, "EliteSettings");
 
@@ -38,8 +36,6 @@ namespace Elevator.EditorTools
             EnsureFolder(PrefabsItems);
             CreateHitSparkPrefab();
             _ = SynergyChannel;
-            CreateMetaUpgrades();
-            CreateScrapPickupPrefab();
             CreateSynergies();
 
             EliteSettingsSO e = Elites;
@@ -164,71 +160,7 @@ namespace Elevator.EditorTools
 
         // ---------------------------------------------------------------- scrap + meta
 
-        private static void CreateMetaUpgrades()
-        {
-            MetaUpgradeSO Up(string id, MetaUpgradeKind kind, int[] costs)
-            {
-                var u = GetOrCreate<MetaUpgradeSO>(DataItems, "Upgrade_" + id);
-                u.Id = id;
-                u.Kind = kind;
-                u.Costs = costs;
-                return u;
-            }
-            MetaUpgradeSO hull = Up("reinforced_hull", MetaUpgradeKind.MaxHealth, new[] { 20, 45, 80, 120, 170 });
-            hull.HealthPerLevel = 10f;
-            MetaUpgradeSO blade = Up("whetstone", MetaUpgradeKind.Stat, new[] { 30, 60, 100, 150 });
-            blade.StatPerLevel = new StatModifier(StatType.AttackDamage, ModifierType.Percentage, 8f);
-            MetaUpgradeSO pulley = Up("greased_pulley", MetaUpgradeKind.Stat, new[] { 25, 50, 90 });
-            pulley.StatPerLevel = new StatModifier(StatType.MoveSpeed, ModifierType.Percentage, 5f);
-            MetaUpgradeSO coil = Up("coil_spring", MetaUpgradeKind.Stat, new[] { 30, 65, 110 });
-            coil.StatPerLevel = new StatModifier(StatType.AttackRate, ModifierType.Percentage, 6f);
-            MetaUpgradeSO absorber = Up("shock_absorber", MetaUpgradeKind.Stat, new[] { 25, 55, 95 });
-            absorber.StatPerLevel = new StatModifier(StatType.DefenseInvulnerability, ModifierType.Percentage, 10f);
-            MetaUpgradeSO magnet = Up("scrap_sense", MetaUpgradeKind.ScrapGain, new[] { 40, 90, 150 });
-            magnet.ScrapPercentPerLevel = 25f;
-            var all = new[] { hull, blade, pulley, coil, absorber, magnet };
-            foreach (var u in all) EditorUtility.SetDirty(u);
-
-            MetaUpgradeDatabaseSO db = MetaDb;
-            db.Upgrades = new List<MetaUpgradeSO>(all);
-            EditorUtility.SetDirty(db);
-        }
-
-        private static void CreateScrapPickupPrefab()
-        {
-            Sprite sprite = PaintSprite("Scrap_Bit", new IconCanvas(32, 32), PaintScrapBit, new Vector2(0.5f, 0.5f), 80f);
-            Sprite shadowSprite = ShadowSprite();
-            var go = new GameObject("ScrapPickup");
-            try
-            {
-                var shadowGo = new GameObject("Shadow");
-                shadowGo.transform.SetParent(go.transform, false);
-                shadowGo.transform.localPosition = new Vector3(0f, -0.14f, 0f);
-                shadowGo.transform.localScale = new Vector3(0.35f, 0.12f, 1f);
-                var sh = shadowGo.AddComponent<SpriteRenderer>();
-                sh.sprite = shadowSprite;
-                sh.sortingOrder = 6;
-
-                var visual = new GameObject("Visual");
-                visual.transform.SetParent(go.transform, false);
-                var sr = visual.AddComponent<SpriteRenderer>();
-                sr.sprite = sprite;
-                sr.sortingOrder = 8;
-
-                var col = go.AddComponent<CircleCollider2D>();
-                col.isTrigger = true;
-                col.radius = 0.25f;
-                var pickup = go.AddComponent<ScrapPickup2D>();
-                Set(pickup, "visual", sr);
-                PrefabUtility.SaveAsPrefabAsset(go, ScrapPickupPath);
-            }
-            finally
-            {
-                Object.DestroyImmediate(go);
-            }
-        }
-
-        /// <summary>Scrap per enemy type, and which can roll elite (runs after every definition exists).</summary>
+        /// <summary>Which enemies can roll elite (runs after every definition exists).</summary>
         private static void ConfigureEnemyRewards()
         {
             foreach (string guid in AssetDatabase.FindAssets("t:EnemyDefinitionSO", new[] { DataEnemies }))
@@ -238,28 +170,13 @@ namespace Elevator.EditorTools
                 bool boss = d.Id.Contains("boss");
                 bool dummy = d.Id.Contains("dummy") || d.Id.Contains("practice");
                 d.CanBeElite = !boss && !dummy;
-                d.ScrapDrop = d.Id switch
-                {
-                    "chaser" => new Vector2Int(0, 1),
-                    "shooter" => new Vector2Int(0, 2),
-                    "charger" => new Vector2Int(1, 2),
-                    "turret" => new Vector2Int(1, 2),
-                    "blingo" => new Vector2Int(1, 2),
-                    "screwball" => new Vector2Int(1, 3),
-                    "bigshot" => new Vector2Int(1, 2),
-                    "endboss_f1" => new Vector2Int(35, 45),
-                    "endboss_circus" => new Vector2Int(40, 50),
-                    _ when boss => new Vector2Int(14, 20),
-                    _ when dummy => Vector2Int.zero,
-                    _ => new Vector2Int(0, 1)
-                };
                 EditorUtility.SetDirty(d);
             }
         }
 
         // =============================================================== prefab / scene decoration
 
-        /// <summary>Enemy prefab: soft shadow, Y-sorted group, elite settings, scrap drop.</summary>
+        /// <summary>Enemy prefab: soft shadow, Y-sorted group, elite settings.</summary>
         private static void DecorateEnemyPrefab(GameObject go, SpriteRenderer body)
         {
             SpriteRenderer shadow = AddShadow(go.transform, new Vector3(0f, -0.38f, 0f), new Vector3(1f, 0.36f, 1f), body.sortingOrder - 3);
@@ -267,13 +184,9 @@ namespace Elevator.EditorTools
             var enemy = go.GetComponent<EnemyBase>();
             Set(enemy, "shadow", shadow);
             Set(enemy, "elites", Elites);
-            var drop = go.AddComponent<ScrapDropper>();
-            Set(drop, "pickupPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(ScrapPickupPath).GetComponent<ScrapPickup2D>());
-            Set(drop, "upgrades", MetaDb);
-            Set(drop, "runState", Load<RunStateSO>(DataRun + "/RunState.asset"));
         }
 
-        /// <summary>Player: shadow, Y-sorted group, sparks, synergies and permanent upgrades.</summary>
+        /// <summary>Player: shadow, Y-sorted group, sparks and synergies.</summary>
         internal static void DecoratePlayer(GameObject player, PlayerWeapon sword, SpriteRenderer body, Assets a)
         {
             bool aiBody = System.IO.File.Exists($"{ArtOverrides}/Player_Down.png");
@@ -285,9 +198,7 @@ namespace Elevator.EditorTools
 
             var stats = player.GetComponent<PlayerStatManager>();
             Set(stats, "synergies", SynergyDb);
-            Set(stats, "metaUpgrades", MetaDb);
             Set(stats, "synergyChannel", SynergyChannel);
-            Set(player.GetComponent<PlayerHealthRunSync>(), "metaUpgrades", MetaDb);
 
             var effects = player.AddComponent<PlayerSynergyEffects>();
             Set(effects, "enemyDied", a.EnemyDied);
@@ -314,30 +225,6 @@ namespace Elevator.EditorTools
 
         private static Sprite ShadowSprite() =>
             PaintSprite("Shadow_Soft", new IconCanvas(64, 64), PaintShadowDisc, new Vector2(0.5f, 0.5f), 64f);
-
-        /// <summary>Bottom-right (Hades-style resources): banked scrap (kept on death).</summary>
-        private static void BuildScrapCounter(Transform hud, Sprite uiSprite, Color panelColor, Color amber)
-        {
-            Image panel = CreateImage(hud, "Scrap_Panel", uiSprite, panelColor, false);
-            Anchor(panel.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 36f), new Vector2(230f, 58f));
-            Image icon = CreateImage(panel.transform, "Icon", null, Color.white, false);
-            icon.type = Image.Type.Simple;
-            icon.sprite = PaintSprite("Scrap_Bit", new IconCanvas(32, 32), PaintScrapBit, new Vector2(0.5f, 0.5f), 80f);
-            icon.preserveAspect = true;
-            RectTransform irt = icon.rectTransform;
-            irt.anchorMin = irt.anchorMax = irt.pivot = new Vector2(0f, 0.5f);
-            irt.anchoredPosition = new Vector2(14f, 0f);
-            irt.sizeDelta = new Vector2(40f, 40f);
-            TextMeshProUGUI label = CreateUiText(panel.transform, "Amount", "0", 36f, new Color(0.95f, 0.9f, 0.82f));
-            label.alignment = TextAlignmentOptions.Right;
-            RectTransform lrt = label.rectTransform;
-            lrt.anchorMin = lrt.anchorMax = lrt.pivot = new Vector2(1f, 0.5f);
-            lrt.anchoredPosition = new Vector2(-16f, 0f);
-            lrt.sizeDelta = new Vector2(160f, 50f);
-            var counter = panel.gameObject.AddComponent<ScrapCounterHUD>();
-            Set(counter, "label", label);
-            Set(counter, "icon", irt);
-        }
 
         // =============================================================== 3/4 view
 
@@ -468,22 +355,6 @@ namespace Elevator.EditorTools
                 for (int y = c.H - 6; y < c.H; y++) c.Px[y * c.W + x] = new Color(0.78f, 0.72f, 0.64f, 1f);
                 c.Px[x] = new Color(0.12f, 0.1f, 0.09f, 1f);
             }
-        }
-
-        private static void PaintScrapBit(IconCanvas c)
-        {
-            var ink = new Color(0.08f, 0.07f, 0.06f);
-            var steel = new Color(0.72f, 0.74f, 0.78f);
-            c.Inked((x, y) =>
-            {
-                float dx = x - 16f, dy = y - 16f;
-                float r = Mathf.Sqrt(dx * dx + dy * dy);
-                float a = Mathf.Atan2(dy, dx);
-                float teeth = Mathf.Clamp(Mathf.Sin(a * 6f) * 3f, -1f, 1f) * 2.2f;
-                return r - (10f + teeth);
-            }, steel, 1.6f, ink);
-            c.Circle(16f, 16f, 4f, ink);
-            c.Circle(14f, 19f, 2f, new Color(1f, 1f, 1f, 0.7f));
         }
 
         private static void PaintSynergyBolt(IconCanvas c)

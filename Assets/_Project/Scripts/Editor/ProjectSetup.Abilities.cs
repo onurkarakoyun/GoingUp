@@ -84,15 +84,14 @@ namespace Elevator.EditorTools
             // Passive items.
             ItemData gloves = DefineEffectItem("Item_JugglersGloves", "jugglers_gloves", "Juggler's Gloves", PaintGloves,
                 "Ranged weapons fire two extra side shots.", ItemEffect.ExtraProjectiles);
-            ItemData ticket = DefineEffectItem("Item_GoldenTicket", "golden_ticket", "Golden Ticket", PaintTicket,
-                "Enemies drop double scrap.", ItemEffect.DoubleRewards);
             ItemData hat = DefineEffectItem("Item_VanishingAct", "vanishing_act", "Vanishing Act", PaintTopHat,
                 "When you get hit, you vanish for 3s and enemies lose track of you. Recharges in 12s.", ItemEffect.VanishOnHit);
             var db = Load<ItemDatabaseSO>(DataItems + "/ItemDatabase.asset");
-            foreach (ItemData i in new[] { gloves, ticket, hat })
+            foreach (ItemData i in new[] { gloves, hat })
             {
                 if (!db.Items.Contains(i)) db.Items.Add(i);
             }
+            db.Items.RemoveAll(i => i == null || i.Id == "golden_ticket"); // it only doubled scrap, which is gone
             EditorUtility.SetDirty(db);
         }
 

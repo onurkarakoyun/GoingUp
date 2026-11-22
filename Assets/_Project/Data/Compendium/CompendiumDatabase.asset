@@ -12,15 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e0c8f469271c994998d6fca4efdf67f, type: 3}
   m_Name: CompendiumDatabase
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.CompendiumDatabaseSO
-  Skills:
-  - {fileID: 11400000, guid: d1bdcc7f7be900c45b039c6ebe08a30d, type: 2}
-  - {fileID: 11400000, guid: bd59eaa48bb42a840b47d528a3cfe4c6, type: 2}
-  - {fileID: 11400000, guid: bf72dddfd29b3f4449188b27db9f5385, type: 2}
-  - {fileID: 11400000, guid: ac6db23b4e9dce541ac53b48e7d8f8e0, type: 2}
-  - {fileID: 11400000, guid: 1967b3e9e65642e4bb67d29cf080d2cc, type: 2}
-  - {fileID: 11400000, guid: 757b64d01e1cc824eb70e261829dbe80, type: 2}
-  - {fileID: 11400000, guid: 2ba3bbb4201972947a1353440f26719c, type: 2}
-  - {fileID: 11400000, guid: 028114768d96fcb409c3fa0e633115e0, type: 2}
+  Skills: []
   Items:
   - {fileID: 11400000, guid: 3d0b9080f15b6af44911439baf4faf59, type: 2}
   - {fileID: 11400000, guid: 32eb7c66ca4a3d340bf27d7943dd4a92, type: 2}
@@ -30,7 +22,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 482ddc62eb2d2a14c9ed568861d547ac, type: 2}
   - {fileID: 11400000, guid: c908d7b929becf543b9c8d2a309d677f, type: 2}
   - {fileID: 11400000, guid: 38835c66e9c14aa46853bdf46df7ee3a, type: 2}
-  - {fileID: 11400000, guid: 2502c2b9e3eed704ab8592d2163e5f46, type: 2}
   - {fileID: 11400000, guid: 2bda0301e95d4084b832ef3bedc69d7a, type: 2}
   Weapons:
   - {fileID: 11400000, guid: 1721fda1d3014f142a7ad753055734db, type: 2}

@@ -31,50 +31,63 @@ namespace Elevator.EditorTools
     {
         private const string DataMap = Root + "/Data/Map";
 
-        // x = column, y = row (down), as drawn. Tier = difficulty of normal rooms (1..3).
+        // x = column, y = row (down), as drawn on the 24.07.2026 sketch. Tier = arena difficulty (1..3).
+        // The coloured rooms are the painted puzzle rooms; every other room is a plain arena.
         private static readonly (int x, int y, MapRoomKind kind, MapRoomContent content, string console, int tier)[] Floor1Rooms =
         {
             (0, 2, MapRoomKind.Start, MapRoomContent.None, null, 0),
 
             (1, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
-            (2, 2, MapRoomKind.Normal, MapRoomContent.Console, "wire_match", 1),
+            (2, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
+            (3, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
+            (4, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
+            (5, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
             (2, 1, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
-            (2, 0, MapRoomKind.Normal, MapRoomContent.Console, "pressure_valve", 1),
-            (4, 0, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
-            (5, 0, MapRoomKind.Normal, MapRoomContent.Console, "memory_relay", 2),
+            (2, 0, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
+            (3, 0, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
             (4, 1, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
-            (5, 1, MapRoomKind.Normal, MapRoomContent.Console, "wire_match", 2),
+            (5, 0, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
+            (6, 0, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
             (6, 1, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
-            (4, 2, MapRoomKind.Normal, MapRoomContent.Console, "pressure_valve", 2),
-            (5, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
-            (7, 2, MapRoomKind.Normal, MapRoomContent.Console, "memory_relay", 3),
+            (4, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
+
+            (4, 0, MapRoomKind.Normal, MapRoomContent.Puzzle, "chess", 0),
+            (5, 1, MapRoomKind.Normal, MapRoomContent.Puzzle, "bedroom", 0),
+            (5, 3, MapRoomKind.Normal, MapRoomContent.Puzzle, "cup", 0),
+            (5, 4, MapRoomKind.Normal, MapRoomContent.Puzzle, "abandoned", 0),
+
+            (1, 1, MapRoomKind.Upgrade, MapRoomContent.None, null, 0),
+            (1, 3, MapRoomKind.Weapon, MapRoomContent.None, null, 0),
+
+            // Boss block on the right: the boss room and the three rooms under it.
+            (7, 1, MapRoomKind.EndBoss, MapRoomContent.None, null, 0),
+            (7, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
+            (8, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
             (8, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
 
-            (3, 2, MapRoomKind.MiniBoss, MapRoomContent.None, null, 0),
-            (8, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 3), // 6.jpeg: second mini-boss crossed out
-            (7, 1, MapRoomKind.EndBoss, MapRoomContent.None, null, 0),
-            (3, 0, MapRoomKind.Upgrade, MapRoomContent.None, null, 0),
-            (4, 3, MapRoomKind.Weapon, MapRoomContent.None, null, 0),
-            (5, 2, MapRoomKind.Challenge, MapRoomContent.None, null, 0),
-
-            (1, 1, MapRoomKind.Hidden, MapRoomContent.None, null, 0),
-            (1, 3, MapRoomKind.Hidden, MapRoomContent.None, null, 0),
-            (6, 0, MapRoomKind.Hidden, MapRoomContent.None, null, 0),
-            (5, 4, MapRoomKind.Hidden, MapRoomContent.None, null, 0),
+            (4, 4, MapRoomKind.Hidden, MapRoomContent.None, null, 0), // "secret", through the tear in the abandoned room
         };
 
-        // Hidden room -> the neighbour whose wall is cracked.
+        // Hidden room -> the neighbour it opens from (a plain doorway on this floor: OpenSecrets).
         private static readonly (Vector2Int hidden, Vector2Int from)[] Floor1Cracks =
         {
-            (new Vector2Int(1, 1), new Vector2Int(2, 1)),
-            (new Vector2Int(1, 3), new Vector2Int(1, 2)),
-            (new Vector2Int(6, 0), new Vector2Int(5, 0)),
-            (new Vector2Int(5, 4), new Vector2Int(5, 3)),
+            (new Vector2Int(4, 4), new Vector2Int(5, 4)),
         };
 
-        // The challenge room has a single entrance so it stays optional.
+        // Painted rooms only open where their picture has a doorway.
+        private static readonly Dictionary<Vector2Int, Side[]> Floor1DoorSides = new Dictionary<Vector2Int, Side[]>
+        {
+            [new Vector2Int(0, 2)] = new[] { Side.East },
+            [new Vector2Int(4, 0)] = new[] { Side.West, Side.East },
+            [new Vector2Int(5, 1)] = new[] { Side.West, Side.East, Side.South },
+            [new Vector2Int(5, 3)] = new[] { Side.West, Side.North, Side.South },
+            [new Vector2Int(5, 4)] = new[] { Side.North, Side.West },
+            [new Vector2Int(7, 1)] = new[] { Side.West, Side.South },
+        };
+
+        // No challenge room on this floor.
         private static readonly (Vector2Int room, Vector2Int onlyFrom) Floor1ChallengeEntrance =
-            (new Vector2Int(5, 2), new Vector2Int(4, 2));
+            (new Vector2Int(-99, -99), new Vector2Int(-99, -99));
 
         private static Vector2 CellCenter(Vector2Int cell) => new Vector2(cell.x * RoomW, -cell.y * RoomH);
 
@@ -100,6 +113,10 @@ namespace Elevator.EditorTools
             public string EndBossDef, EndBossLabel, EndBossKey;
             /// <summary>Repair part the end-boss room drops (installs the next floor's button).</summary>
             public string RepairItemId;
+            /// <summary>Secret rooms open through a plain doorway instead of a cracked wall.</summary>
+            public bool OpenSecrets;
+            /// <summary>Optional: may a room open a door on this side? (painted rooms)</summary>
+            public System.Func<Vector2Int, Side, bool> AllowSide;
         }
 
         private static FloorSpec Floor1Spec => new FloorSpec
@@ -110,17 +127,19 @@ namespace Elevator.EditorTools
             Rooms = Floor1Rooms,
             Cracks = Floor1Cracks,
             ChallengeEntrance = Floor1ChallengeEntrance,
-            ItemRooms = new[] { new Vector2Int(1, 1), new Vector2Int(6, 0) },
+            ItemRooms = new[] { new Vector2Int(4, 4) },
             RoomTablePrefix = "SpawnTable_F1_Room",
             EscapeTable = "SpawnTable_F1_Escape",
             Arena = CircusArenaWaves,
             Challenge = CircusChallengeWaves,
-            Hazard = (cell, tier) => tier == 3 || cell == new Vector2Int(5, 0),
+            Hazard = (cell, tier) => false,
             MiniBoss = (cell, c) => ("Enemy_MiniBoss_Circus", c + new Vector2(3f, 0f)),
             EndBossDef = "Enemy_EndBoss_Circus",
             EndBossLabel = "AMORPHIOSO",
             EndBossKey = "room.endboss.circus",
-            RepairItemId = "repair_button_floor2"
+            RepairItemId = "repair_button_floor2",
+            OpenSecrets = true,
+            AllowSide = (cell, side) => !Floor1DoorSides.TryGetValue(cell, out Side[] sides) || System.Array.IndexOf(sides, side) >= 0
         };
 
         // =============================================================== data
@@ -156,12 +175,13 @@ namespace Elevator.EditorTools
                     if (b == null) continue;
                     if (a.Kind == MapRoomKind.Hidden || b.Kind == MapRoomKind.Hidden) continue;
                     if (IsChallengeBlocked(a.Cell, b.Cell, spec.ChallengeEntrance)) continue;
+                    if (spec.AllowSide != null && (!spec.AllowSide(a.Cell, SideToward(a.Cell, b.Cell)) || !spec.AllowSide(b.Cell, SideToward(b.Cell, a.Cell)))) continue;
                     map.Links.Add(new MapLink { A = a.Cell, B = b.Cell, Type = MapLinkType.Door });
                 }
             }
             foreach (var c in spec.Cracks)
             {
-                map.Links.Add(new MapLink { A = c.from, B = c.hidden, Type = MapLinkType.CrackedWall });
+                map.Links.Add(new MapLink { A = c.from, B = c.hidden, Type = spec.OpenSecrets ? MapLinkType.Door : MapLinkType.CrackedWall });
             }
             EditorUtility.SetDirty(map);
             return map;
@@ -190,7 +210,7 @@ namespace Elevator.EditorTools
 
         // =============================================================== scene
 
-        private static string BuildFloor01Scene() => BuildFloorScene(Floor1Spec);
+        private static string BuildFloor01Scene() => BuildPaintedFloorScene(Floor1Spec);
 
         private static string BuildFloorScene(FloorSpec spec)
         {
@@ -255,7 +275,6 @@ namespace Elevator.EditorTools
 
             // ---------------- rooms
             var rooms = new List<RoomController>();
-            var vending = new List<VendingMachine>();
             Vector2 startCenter = Vector2.zero;
             EnemyBase endBoss = null;
             foreach (MapRoom r in map.Rooms)
@@ -300,7 +319,6 @@ namespace Elevator.EditorTools
                         {
                             waves = CreateWaveSpawner(room.transform, c, spec.Arena(info.tier), f);
                         }
-                        vending.Add(BuildVendingMachine(room.transform, c, r.Cell, f));
                         if (spec.Hazard(r.Cell, info.tier))
                         {
                             CreateHazardStrip(room.transform, c + new Vector2(-4.5f, -1.5f), new Vector2(1.2f, 4f));
@@ -364,9 +382,7 @@ namespace Elevator.EditorTools
                 if (r.Kind == MapRoomKind.MiniBoss)
                 {
                     so.FindProperty("miniBossDefeatedChannel").objectReferenceValue = f.A.MiniBossDefeated;
-                    so.FindProperty("clearedRewardChannel").objectReferenceValue = f.A.SkillRewardRequested;
                 }
-                if (r.Kind == MapRoomKind.Challenge) so.FindProperty("clearedRewardChannel").objectReferenceValue = f.A.SkillRewardRequested;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -384,7 +400,6 @@ namespace Elevator.EditorTools
 
             BuildHud(ui, f.A);
             BuildBossBar(ui, f.BossHealth);
-            BuildSkillRewardModal(ui, f.A);
             MinimapHUD minimap = BuildMapHud(ui, map, f.A, out EscapeTimerHUD timer);
             AddMinimapExpander(minimap, f.A);
             BuildPolishUi(ui, f.A, withSummary: true);
@@ -398,7 +413,6 @@ namespace Elevator.EditorTools
             var raycaster = new GameObject("WorldPointerRaycaster").AddComponent<WorldPointerRaycaster>();
             raycaster.transform.SetParent(systems, false);
             Set(raycaster, "input", f.A.InputReader);
-            BuildVendingDirector(systems, vending);
             BuildInteractPrompt(ui);
 
             // ---------------- escape
