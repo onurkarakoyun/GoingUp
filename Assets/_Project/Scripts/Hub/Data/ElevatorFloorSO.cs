@@ -24,5 +24,7 @@ namespace Elevator.Hub
         public Color MirrorTint = new Color(0.35f, 0.6f, 0.9f);
         public Color MirrorFog = new Color(0.1f, 0.15f, 0.25f);
         public Sprite MirrorDoorFrame;
+        [Tooltip("A room of this floor, seen through the mirror's doorway when the doors open.")]
+        public Sprite Preview;
     }
 }

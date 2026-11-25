@@ -21,3 +21,4 @@ MonoBehaviour:
   MirrorTint: {r: 0.4, g: 0.9, b: 0.5, a: 1}
   MirrorFog: {r: 0.03, g: 0.15, b: 0.06, a: 1}
   MirrorDoorFrame: {fileID: 3295849965854480376, guid: fd5a39c12c36dc74db6442d9099485c2, type: 3}
+  Preview: {fileID: 0}

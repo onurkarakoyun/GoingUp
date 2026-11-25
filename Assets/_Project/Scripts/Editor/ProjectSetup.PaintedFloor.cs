@@ -70,10 +70,11 @@ namespace Elevator.EditorTools
             {
                 Layers = new[] { "Abandoned/Abandoned_base", "Abandoned/Abandoned_door" },
                 Canvas = new Vector2Int(3138, 2703),
-                // West wall pulled in to the tear in the lower-left wall: that tear is the way to the secret room.
+                // The tear in the lower-left corner is the way down to the secret room: the south doorway
+                // sits at the left end of the bottom wall and its light shows inside the tear.
                 Floor = new RectInt(700, 980, 2020, 1380),
-                Doors = new Dictionary<Side, int> { [Side.North] = 1553, [Side.West] = 2050 },
-                GlowOut = new Dictionary<Side, float> { [Side.West] = 0.6f }
+                Doors = new Dictionary<Side, int> { [Side.North] = 1553, [Side.South] = 760 },
+                GlowOut = new Dictionary<Side, float> { [Side.South] = -0.6f }
             },
             ["elevator"] = new PaintedRoomDef
             {
@@ -82,17 +83,18 @@ namespace Elevator.EditorTools
                 Floor = new RectInt(628, 805, 1713, 1222),
                 Doors = new Dictionary<Side, int> { [Side.East] = 1352 } // the open lattice gate
             },
-            ["generic_a"] = GenericRoom("Generic/Room_a"),
-            ["generic_b"] = GenericRoom("Generic/Room_b"),
+            // The painted default room (red striped walls); both variants use it for now.
+            ["generic_a"] = GenericRoom("Generic/Room_red"),
+            ["generic_b"] = GenericRoom("Generic/Room_red"),
         };
 
         private static PaintedRoomDef GenericRoom(string layer)
         {
-            var floor = new RectInt(628, 805, 1713, 1222);
+            var floor = new RectInt(365, 673, 2196, 1258);
             return new PaintedRoomDef
             {
                 Layers = new[] { layer },
-                Canvas = new Vector2Int(2971, 2665),
+                Canvas = new Vector2Int(2971, 2207),
                 Floor = floor,
                 Doors = new Dictionary<Side, int>
                 {

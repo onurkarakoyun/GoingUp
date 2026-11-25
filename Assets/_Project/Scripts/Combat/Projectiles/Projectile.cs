@@ -22,6 +22,7 @@ namespace Elevator.Combat
         private Vector2 _direction;
         private Action<Projectile> _release;
         private bool _active;
+        private readonly System.Collections.Generic.HashSet<IDamageable> _hit = new System.Collections.Generic.HashSet<IDamageable>();
 
         private void Awake()
         {
@@ -68,6 +69,7 @@ namespace Elevator.Combat
             _release = release;
             _despawnAt = Time.time + data.Lifetime;
             _active = true;
+            _hit.Clear();
 
             transform.position = position;
             if (alignToDirection) transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg);
@@ -88,9 +90,16 @@ namespace Elevator.Combat
             if (target != null)
             {
                 if (target.Faction == _faction) return; // pass through allies
+                if (!_hit.Add(target)) return;        // piercing shots hit each target once
                 target.TakeDamage(new DamageInfo(_damage, _direction, _data.KnockbackForce,
                                                  other.ClosestPoint(transform.position), _faction, _owner));
-                Despawn();
+                if (_data.SlowSeconds > 0f && _data.SlowScale < 1f)
+                {
+                    Rigidbody2D body = other.attachedRigidbody;
+                    ISlowable slow = body != null ? body.GetComponent<ISlowable>() : other.GetComponent<ISlowable>();
+                    slow?.Slow(_data.SlowScale, _data.SlowSeconds);
+                }
+                if (!_data.Pierce) Despawn();
                 return;
             }
 

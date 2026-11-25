@@ -14,33 +14,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.CompendiumDatabaseSO
   Skills: []
   Items:
-  - {fileID: 11400000, guid: 3d0b9080f15b6af44911439baf4faf59, type: 2}
-  - {fileID: 11400000, guid: 32eb7c66ca4a3d340bf27d7943dd4a92, type: 2}
-  - {fileID: 11400000, guid: 0b796dcfc6249194daebef39c0d82c22, type: 2}
-  - {fileID: 11400000, guid: 861dcf3672375c24bad32e1ced4d6207, type: 2}
-  - {fileID: 11400000, guid: 3fb3185f5be09d14e80df745d023d0c0, type: 2}
-  - {fileID: 11400000, guid: 482ddc62eb2d2a14c9ed568861d547ac, type: 2}
-  - {fileID: 11400000, guid: c908d7b929becf543b9c8d2a309d677f, type: 2}
-  - {fileID: 11400000, guid: 38835c66e9c14aa46853bdf46df7ee3a, type: 2}
-  - {fileID: 11400000, guid: 2bda0301e95d4084b832ef3bedc69d7a, type: 2}
+  - {fileID: 11400000, guid: 52f2ceebdf75e2d42b486aafcefe1264, type: 2}
+  - {fileID: 11400000, guid: cb123114ba260d643affc71d1d2fd762, type: 2}
+  - {fileID: 11400000, guid: cc2fe127e13d42d4a89312ac3f3225ec, type: 2}
+  - {fileID: 11400000, guid: ff9f9f3e0d8b3614884b41ef02e045b7, type: 2}
+  - {fileID: 11400000, guid: 072faece3f0ebb547b689d8ff23348a1, type: 2}
+  - {fileID: 11400000, guid: 23dabac4eb27833428401a4092a1f566, type: 2}
+  - {fileID: 11400000, guid: 0618d17eea49c204aa287bb3fd7372ee, type: 2}
+  - {fileID: 11400000, guid: c217a9119e69a78448782f1e162166cc, type: 2}
+  - {fileID: 11400000, guid: fa48afef64e1568459f6094c3779eca5, type: 2}
+  - {fileID: 11400000, guid: 66d1b786ccf46f34c9b52da2643f1143, type: 2}
   Weapons:
   - {fileID: 11400000, guid: 1721fda1d3014f142a7ad753055734db, type: 2}
-  - {fileID: 11400000, guid: d29be025af2d0884cba973ddb31d26bc, type: 2}
   - {fileID: 11400000, guid: 4f42315b9f77e7b4ba6b605c43b5fa64, type: 2}
-  - {fileID: 11400000, guid: 1093911e3c77772449f16df051296bbd, type: 2}
-  - {fileID: 11400000, guid: 1384e2e7b29969b449bc2a7e2409fd60, type: 2}
+  - {fileID: 11400000, guid: adf339334ba78b747a36ab3159c26b54, type: 2}
+  - {fileID: 11400000, guid: 999c26c5eba98494598d52c034a9e42a, type: 2}
+  - {fileID: 11400000, guid: 6e82a9a67766ae84aac425cc5f0fd6ab, type: 2}
+  - {fileID: 11400000, guid: 3519d665be6a55f428f62e453c0702fe, type: 2}
   RepairParts:
   - {fileID: 11400000, guid: 19bbb55e2826f6c4f820f907cea95058, type: 2}
   - {fileID: 11400000, guid: 69b7aecf98498eb429727a66cb523dbe, type: 2}
   - {fileID: 11400000, guid: 00ff5a90e8c2e0e468dedc9bd9ff9205, type: 2}
   - {fileID: 11400000, guid: 23cb4e6ff744eef47a64230a9fdd59df, type: 2}
   MiniGames:
-  - {fileID: 11400000, guid: a7b6d9649ac044f4e89180f7016c2135, type: 2}
-  - {fileID: 11400000, guid: 53214be4a7c3fe249b88ba4f3a4553cc, type: 2}
-  - {fileID: 11400000, guid: 84cb474990156ea43af3d25f5b9b6398, type: 2}
-  - {fileID: 11400000, guid: 5c9423b6a7adaeb4c9dbce1f716197b4, type: 2}
-  - {fileID: 11400000, guid: 792ddb396c3768348b0217cb98dca40c, type: 2}
-  - {fileID: 11400000, guid: 0cd26f9e546cc0a4a9598caaa971a87e, type: 2}
+  - {fileID: 11400000, guid: 6389dd9dc324ffe4597a3d694ea82d70, type: 2}
+  - {fileID: 11400000, guid: 9a2f78f28efa03c4aab057c0bd8b749b, type: 2}
+  - {fileID: 11400000, guid: 1dd906a0799ca5b4b9c9df705b1682b7, type: 2}
   Threats:
   - {fileID: 11400000, guid: 65067e109e7f48a46aaf21629a796ff2, type: 2}
   - {fileID: 11400000, guid: 82fd6bc088203e842a16c1b41e91d871, type: 2}

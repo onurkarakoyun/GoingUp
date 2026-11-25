@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Weapon_Sword
   m_EditorClassIdentifier: Elevator.Player::Elevator.Player.WeaponDataSO
   Id: sword
-  DisplayName: Sword
-  Icon: {fileID: 21300000, guid: cbf3c2e315ad0d449b498a373553bd80, type: 3}
-  HeldSprite: {fileID: 21300000, guid: cbf3c2e315ad0d449b498a373553bd80, type: 3}
+  DisplayName: Tool of Justice
+  Icon: {fileID: 21300000, guid: 7722e316e8fca534abeca872b2121f8a, type: 3}
+  HeldSprite: {fileID: 21300000, guid: 7722e316e8fca534abeca872b2121f8a, type: 3}
   HeldOffset: {x: 0.14, y: 0}
-  HeldScale: 0.85
+  HeldScale: 0.95
   RestAngle: -115
   TrailColor: {r: 1, g: 0.96, b: 0.88, a: 0.55}
   Kind: 0
@@ -73,6 +73,7 @@ MonoBehaviour:
   ComboWindow: 0.35
   PointBlankRadius: 0.45
   CanParry: 1
+  BeamAtFullHealth: 0
   ProjectilePrefab: {fileID: 0}
   ProjectileData: {fileID: 0}
   ShotsPerSecond: 1.6

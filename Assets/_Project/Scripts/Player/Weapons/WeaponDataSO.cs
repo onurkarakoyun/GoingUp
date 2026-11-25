@@ -77,8 +77,10 @@ namespace Elevator.Player
         [Min(0f)] public float PointBlankRadius = 0.45f;
         [Tooltip("Strikes cut enemy projectiles out of the air.")]
         public bool CanParry = true;
+        [Tooltip("Melee: every swing also fires this projectile while the player is at full health (Guardian's Blade).")]
+        public bool BeamAtFullHealth;
 
-        [Header("Ranged")]
+        [Header("Ranged (or the full-health beam)")]
         public Projectile ProjectilePrefab;
         public ProjectileDataSO ProjectileData;
         [Tooltip("Shots per second at base attack speed.")]

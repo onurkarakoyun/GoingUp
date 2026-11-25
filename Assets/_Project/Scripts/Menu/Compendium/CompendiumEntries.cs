@@ -96,7 +96,7 @@ namespace Elevator.Menu.Compendium
             return new CompendiumEntry
             {
                 Icon = w.Icon != null ? w.Icon : w.HeldSprite,
-                IconAngle = 45f,
+                IconAngle = 0f, // the weapon sheet is drawn upright already
                 Title = () => Loc.Get(k + ".name", w.DisplayName),
                 Badge = () => Loc.Get("ui.archive.badge.weapon"),
                 Details = () =>
@@ -133,6 +133,7 @@ namespace Elevator.Menu.Compendium
                 Badge = () => Loc.Get("ui.archive.badge.passive"),
                 Details = () =>
                 {
+                    if (item.Modifiers.Length == 0) return ""; // planned abilities: no stats yet
                     var sb = new StringBuilder();
                     sb.Append(Head(Loc.Get("ui.archive.effects"))).Append('\n');
                     foreach (StatModifier m in item.Modifiers) sb.Append(ModifierLine(m)).Append('\n');

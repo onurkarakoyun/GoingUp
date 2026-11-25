@@ -45,6 +45,16 @@ namespace Elevator.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
+        /// <summary>Another view of an enemy (Art/AI/name.png) at the same pixel density as its main sprite.</summary>
+        private static Sprite SameDensity(string name, Sprite main)
+        {
+            string path = $"{ArtOverrides}/{name}.png";
+            if (main == null || !File.Exists(path)) return null;
+            AssetDatabase.ImportAsset(path);
+            ((TextureImporter)AssetImporter.GetAtPath(path)).GetSourceTextureWidthAndHeight(out int _, out int h);
+            return LoadAiSprite(name, h / main.pixelsPerUnit, new Vector2(0.5f, 0.5f));
+        }
+
         // GLSL-style smoothstep (Mathf.SmoothStep interpolates between its first two arguments instead).
         private static float Edge(float from, float to, float x)
         {
@@ -69,11 +79,12 @@ namespace Elevator.EditorTools
             blingo.WallImpactShake = shake;
             Define("Enemy_Blingo", "blingo", baseSprite, Color.white, 1.25f, 0.42f,
                    hp: 40f, speed: 2.6f, accel: 20f, resist: 0.5f, contact: 18f, knock: 12f, blingo, null, null);
-            Vector2 bSize = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset").Sprite.bounds.size;
-            blingo.BalloonSprite = LoadAiSprite("Blingo_Balloon", bSize.y * 0.3f, new Vector2(0.5f, 0f));
-            blingo.BalloonOffset = new Vector2(bSize.x * 0.33f, bSize.y * 0.2f); // top of the tail stick
-            blingo.BalloonRestScale = 0.45f;
-            blingo.BalloonFullScale = 1.25f;
+            // The toy car is drawn from three sides, balloon tail included (no separate inflating balloon).
+            var blingoDef = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset");
+            blingoDef.SpriteUp = SameDensity("Blingo_Up", blingoDef.Sprite);
+            blingoDef.SpriteDown = SameDensity("Blingo_Down", blingoDef.Sprite);
+            EditorUtility.SetDirty(blingoDef);
+            blingo.BalloonSprite = null;
             EditorUtility.SetDirty(blingo);
 
             // Screwball: stays put, punches a spring glove out and holds the player.
@@ -154,7 +165,6 @@ namespace Elevator.EditorTools
             }
 
             // Room stream tables (console rooms) and the escape rush, by tier.
-            var blingoDef = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset");
             var screwDef = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Screwball.asset");
             var bigshotDef = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset");
             DefineTable("SpawnTable_F1_Room1", 4, new Vector2(1.6f, 2.6f), (blingoDef, 2f), (bigshotDef, 1f));

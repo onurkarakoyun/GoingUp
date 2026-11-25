@@ -41,6 +41,8 @@ namespace Elevator.EditorTools
         internal const string ScenesDir = Root + "/Scenes";
 
         internal const string ObstaclesLayer = "Obstacles";
+        /// <summary>Drawn size of the player (body, face star, shadow); the collider keeps its size.</summary>
+        internal const float PlayerScale = 1.5f;
         internal const string InteractableLayer = "Interactable";
 
         /// <summary>Milestone 1 only. Superseded by ProjectSetup.BuildAll (menu: Elevator/Setup).</summary>
@@ -331,6 +333,7 @@ namespace Elevator.EditorTools
             }
             var go = new GameObject("FaceStar");
             go.transform.SetParent(player.transform, false);
+            go.transform.localScale = Vector3.one * PlayerScale;
             var star = go.AddComponent<SpriteRenderer>();
             star.sprite = art.Star[0];
             star.sortingOrder = body.sortingOrder + 1;
@@ -355,6 +358,7 @@ namespace Elevator.EditorTools
             PlayerArt.Sprites art = PlayerArt.Create();
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
+            visual.transform.localScale = Vector3.one * PlayerScale; // feet pivot: grows upward from the feet
             var sr = visual.AddComponent<SpriteRenderer>();
             sr.sprite = art.Down;
             sr.sortingOrder = 10;

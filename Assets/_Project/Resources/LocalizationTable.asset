@@ -843,19 +843,17 @@ MonoBehaviour:
     DefaultTr: "ASANS\xD6RE YET\u0130\u015E!"
     DefaultEn: GET TO THE ELEVATOR!
   - Key: weapon.sword.name
-    Tr: "K\u0131l\u0131\xE7"
-    En: Sword
-    DefaultTr: "K\u0131l\u0131\xE7"
-    DefaultEn: Sword
+    Tr: Adaletin Aleti
+    En: Tool of Justice
+    DefaultTr: Adaletin Aleti
+    DefaultEn: Tool of Justice
   - Key: weapon.sword.desc
-    Tr: "Dengeli \xFC\xE7l\xFC kombo: savuru\u015F, ters savuru\u015F, \xF6ne at\u0131larak
-      saplama. Yay i\xE7indeki mermileri keser."
-    En: 'Balanced 3-hit combo: slash, back slash, lunging thrust. Cuts bullets inside
-      its arc.'
-    DefaultTr: "Dengeli \xFC\xE7l\xFC kombo: savuru\u015F, ters savuru\u015F, \xF6ne
-      at\u0131larak saplama. Yay i\xE7indeki mermileri keser."
-    DefaultEn: 'Balanced 3-hit combo: slash, back slash, lunging thrust. Cuts bullets
-      inside its arc.'
+    Tr: "Bu senin k\u0131l\u0131c\u0131n de\u011Fil. \xDC\xE7l\xFC kombo: savuru\u015F,
+      ters savuru\u015F, \xF6ne at\u0131larak saplama."
+    En: 'This isn''t your sword. 3-hit combo: slash, back slash, lunging thrust.'
+    DefaultTr: "Bu senin k\u0131l\u0131c\u0131n de\u011Fil. \xDC\xE7l\xFC kombo:
+      savuru\u015F, ters savuru\u015F, \xF6ne at\u0131larak saplama."
+    DefaultEn: 'This isn''t your sword. 3-hit combo: slash, back slash, lunging thrust.'
   - Key: weapon.spear.name
     Tr: "M\u0131zrak"
     En: Spear
@@ -871,19 +869,15 @@ MonoBehaviour:
     DefaultEn: Long, narrow thrusts; the last one lunges forward. Ideal for keeping
       enemies at a distance.
   - Key: weapon.hammer.name
-    Tr: Balyoz
-    En: Sledgehammer
-    DefaultTr: Balyoz
-    DefaultEn: Sledgehammer
+    Tr: "Y\u0131k\u0131m \xC7ekici"
+    En: Demolition Hammer
+    DefaultTr: "Y\u0131k\u0131m \xC7ekici"
+    DefaultEn: Demolition Hammer
   - Key: weapon.hammer.desc
-    Tr: "Yava\u015F ama y\u0131k\u0131c\u0131. Geni\u015F savuru\u015F ve ard\u0131ndan
-      her yan\u0131 vuran bir \xE7akma. \xC7ok uza\u011Fa iter."
-    En: Slow but devastating. A wide swing followed by a slam that hits all around.
-      Huge knockback.
-    DefaultTr: "Yava\u015F ama y\u0131k\u0131c\u0131. Geni\u015F savuru\u015F ve
-      ard\u0131ndan her yan\u0131 vuran bir \xE7akma. \xC7ok uza\u011Fa iter."
-    DefaultEn: Slow but devastating. A wide swing followed by a slam that hits all
-      around. Huge knockback.
+    Tr: "Yava\u015F ama ciddi hasar. Happy hour ba\u015Flad\u0131!"
+    En: Slow but significant damage. It's happy hour!
+    DefaultTr: "Yava\u015F ama ciddi hasar. Happy hour ba\u015Flad\u0131!"
+    DefaultEn: Slow but significant damage. It's happy hour!
   - Key: weapon.daggers.name
     Tr: "\u0130kiz Han\xE7er"
     En: Twin Daggers
@@ -2706,3 +2700,214 @@ MonoBehaviour:
     DefaultTr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131
       a\xE7\u0131l\u0131r."
     DefaultEn: Drops a random passive item. Unlocks the room doors.
+  - Key: item.ability_ice.name
+    Tr: Buz
+    En: Ice
+    DefaultTr: Buz
+    DefaultEn: Ice
+  - Key: item.ability_ice.desc
+    Tr: "\u0130lk vuru\u015F dondurur, ikincisi parampar\xE7a eder."
+    En: First hit freezes, the second one shatters.
+    DefaultTr: "\u0130lk vuru\u015F dondurur, ikincisi parampar\xE7a eder."
+    DefaultEn: First hit freezes, the second one shatters.
+  - Key: item.ability_shield.name
+    Tr: Kalkan
+    En: Shield
+    DefaultTr: Kalkan
+    DefaultEn: Shield
+  - Key: item.ability_shield.desc
+    Tr: "Gelen mermileri ve yetenekleri d\xFC\u015Fmana geri yollar."
+    En: Sends incoming bullets and abilities back to the enemy.
+    DefaultTr: "Gelen mermileri ve yetenekleri d\xFC\u015Fmana geri yollar."
+    DefaultEn: Sends incoming bullets and abilities back to the enemy.
+  - Key: item.ability_multishot.name
+    Tr: "\xC7oklu At\u0131\u015F"
+    En: Multishot
+    DefaultTr: "\xC7oklu At\u0131\u015F"
+    DefaultEn: Multishot
+  - Key: item.ability_multishot.desc
+    Tr: "Silah\u0131n\u0131n mermilerini \xE7o\u011Falt\u0131r."
+    En: Multiplies your weapon's bullets.
+    DefaultTr: "Silah\u0131n\u0131n mermilerini \xE7o\u011Falt\u0131r."
+    DefaultEn: Multiplies your weapon's bullets.
+  - Key: item.ability_speed.name
+    Tr: "H\u0131z"
+    En: Speed
+    DefaultTr: "H\u0131z"
+    DefaultEn: Speed
+  - Key: item.ability_speed.desc
+    Tr: "Karakterin h\u0131z\u0131n\u0131 art\u0131r\u0131r."
+    En: Increases the character's speed.
+    DefaultTr: "Karakterin h\u0131z\u0131n\u0131 art\u0131r\u0131r."
+    DefaultEn: Increases the character's speed.
+  - Key: item.ability_slow_time.name
+    Tr: "Zaman\u0131 Yava\u015Flat"
+    En: Slow Time
+    DefaultTr: "Zaman\u0131 Yava\u015Flat"
+    DefaultEn: Slow Time
+  - Key: item.ability_slow_time.desc
+    Tr: "Zaman\u0131 yava\u015Flat\u0131r (boss kat\u0131 i\xE7in olabilir)."
+    En: Slows down time (could be for the boss level).
+    DefaultTr: "Zaman\u0131 yava\u015Flat\u0131r (boss kat\u0131 i\xE7in olabilir)."
+    DefaultEn: Slows down time (could be for the boss level).
+  - Key: item.ability_traps.name
+    Tr: Tuzak
+    En: Traps
+    DefaultTr: Tuzak
+    DefaultEn: Traps
+  - Key: item.ability_traps.desc
+    Tr: "Odalara tuzak kurup d\xFC\u015Fmanlar\u0131 etkisiz hale getir."
+    En: Set traps in rooms to neutralize enemies.
+    DefaultTr: "Odalara tuzak kurup d\xFC\u015Fmanlar\u0131 etkisiz hale getir."
+    DefaultEn: Set traps in rooms to neutralize enemies.
+  - Key: item.ability_double_rewards.name
+    Tr: "\xC7ift \xD6d\xFCl"
+    En: Double Rewards
+    DefaultTr: "\xC7ift \xD6d\xFCl"
+    DefaultEn: Double Rewards
+  - Key: item.ability_double_rewards.desc
+    Tr: "D\xFC\u015Fmanlardan d\xFC\u015Fen \xF6d\xFClleri ikiye katlar."
+    En: Doubles the rewards dropped from enemies.
+    DefaultTr: "D\xFC\u015Fmanlardan d\xFC\u015Fen \xF6d\xFClleri ikiye katlar."
+    DefaultEn: Doubles the rewards dropped from enemies.
+  - Key: item.ability_bell.name
+    Tr: "D\xFCd\xFCk / Zil"
+    En: Whistle / Bell
+    DefaultTr: "D\xFCd\xFCk / Zil"
+    DefaultEn: Whistle / Bell
+  - Key: item.ability_bell.desc
+    Tr: "D\xFC\u015Fmanlar\u0131n dikkatini da\u011F\u0131t\u0131r."
+    En: Distracts enemies.
+    DefaultTr: "D\xFC\u015Fmanlar\u0131n dikkatini da\u011F\u0131t\u0131r."
+    DefaultEn: Distracts enemies.
+  - Key: item.ability_dash.name
+    Tr: "At\u0131lma"
+    En: Dash
+    DefaultTr: "At\u0131lma"
+    DefaultEn: Dash
+  - Key: item.ability_dash.desc
+    Tr: "H\u0131zl\u0131 bir at\u0131lma."
+    En: A quick dash.
+    DefaultTr: "H\u0131zl\u0131 bir at\u0131lma."
+    DefaultEn: A quick dash.
+  - Key: item.ability_vanish.name
+    Tr: "G\xF6r\xFCnmezlik"
+    En: Vanish
+    DefaultTr: "G\xF6r\xFCnmezlik"
+    DefaultEn: Vanish
+  - Key: item.ability_vanish.desc
+    Tr: "\u0130lk hasar\u0131 al\u0131nca bir s\xFCre g\xF6r\xFCnmez olursun."
+    En: Become invisible for a while after taking the first damage.
+    DefaultTr: "\u0130lk hasar\u0131 al\u0131nca bir s\xFCre g\xF6r\xFCnmez olursun."
+    DefaultEn: Become invisible for a while after taking the first damage.
+  - Key: minigame.bedroom_lamps.name
+    Tr: "Yatak Odas\u0131 Lambalar\u0131"
+    En: Bedroom Lamps
+    DefaultTr: "Yatak Odas\u0131 Lambalar\u0131"
+    DefaultEn: Bedroom Lamps
+  - Key: minigame.bedroom_lamps.reward
+    Tr: "Oda a\xE7\u0131l\u0131r."
+    En: The room opens.
+    DefaultTr: "Oda a\xE7\u0131l\u0131r."
+    DefaultEn: The room opens.
+  - Key: minigame.bedroom_lamps.steps
+    Tr: "\xDC\xE7 lambay\u0131 da ayn\u0131 anda yan\u0131k tut: her biri birka\xE7
+      saniye sonra s\xF6ner. Yast\u0131klar seni kovalar; yakalarlarsa lambalar s\xF6ner."
+    En: 'Keep all three lamps lit at the same time: each goes out after a few seconds.
+      The pillows chase you; if they catch you, every lamp goes out.'
+    DefaultTr: "\xDC\xE7 lambay\u0131 da ayn\u0131 anda yan\u0131k tut: her biri
+      birka\xE7 saniye sonra s\xF6ner. Yast\u0131klar seni kovalar; yakalarlarsa
+      lambalar s\xF6ner."
+    DefaultEn: 'Keep all three lamps lit at the same time: each goes out after a
+      few seconds. The pillows chase you; if they catch you, every lamp goes out.'
+  - Key: minigame.sleeping_king.name
+    Tr: Uyuyan Kral
+    En: The Sleeping King
+    DefaultTr: Uyuyan Kral
+    DefaultEn: The Sleeping King
+  - Key: minigame.sleeping_king.reward
+    Tr: "Oda a\xE7\u0131l\u0131r."
+    En: The room opens.
+    DefaultTr: "Oda a\xE7\u0131l\u0131r."
+    DefaultEn: The room opens.
+  - Key: minigame.sleeping_king.steps
+    Tr: "Kral\u0131 uyand\u0131rmadan iki ta\u015F\u0131 k\u0131rm\u0131z\u0131 d\xFC\u011Fmelere
+      getir. \xC7\u0131plak kareler ses yapar: minderlerin \xFCst\xFCnden y\xFCr\xFC,
+      E ile minder al ve koy, ta\u015Flar\u0131 iterek ilerlet."
+    En: 'Get both pieces onto the red buttons without waking the king. Bare squares
+      are loud: walk on cushions, pick them up and put them down with E, and push
+      the pieces along.'
+    DefaultTr: "Kral\u0131 uyand\u0131rmadan iki ta\u015F\u0131 k\u0131rm\u0131z\u0131
+      d\xFC\u011Fmelere getir. \xC7\u0131plak kareler ses yapar: minderlerin \xFCst\xFCnden
+      y\xFCr\xFC, E ile minder al ve koy, ta\u015Flar\u0131 iterek ilerlet."
+    DefaultEn: 'Get both pieces onto the red buttons without waking the king. Bare
+      squares are loud: walk on cushions, pick them up and put them down with E,
+      and push the pieces along.'
+  - Key: minigame.shell_game.name
+    Tr: Bardak Oyunu
+    En: The Shell Game
+    DefaultTr: Bardak Oyunu
+    DefaultEn: The Shell Game
+  - Key: minigame.shell_game.reward
+    Tr: "M\xFCh\xFCrl\xFC kap\u0131 a\xE7\u0131l\u0131r."
+    En: The sealed door opens.
+    DefaultTr: "M\xFCh\xFCrl\xFC kap\u0131 a\xE7\u0131l\u0131r."
+    DefaultEn: The sealed door opens.
+  - Key: minigame.shell_game.steps
+    Tr: "Yerdeki karoya bas. Eller bardaklar\u0131 kar\u0131\u015Ft\u0131r\u0131r;
+      tav\u015Fan\u0131n oldu\u011Fu barda\u011F\u0131 E ile se\xE7. \xDC\xE7 tur,
+      her tur daha h\u0131zl\u0131."
+    En: Step on the tile. The hands shuffle the cups; pick the one hiding the bunny
+      with E. Three rounds, each one faster.
+    DefaultTr: "Yerdeki karoya bas. Eller bardaklar\u0131 kar\u0131\u015Ft\u0131r\u0131r;
+      tav\u015Fan\u0131n oldu\u011Fu barda\u011F\u0131 E ile se\xE7. \xDC\xE7 tur,
+      her tur daha h\u0131zl\u0131."
+    DefaultEn: Step on the tile. The hands shuffle the cups; pick the one hiding
+      the bunny with E. Three rounds, each one faster.
+  - Key: weapon.guardians_blade.name
+    Tr: "Muhaf\u0131z\u0131n K\u0131l\u0131c\u0131"
+    En: Guardian's Blade
+    DefaultTr: "Muhaf\u0131z\u0131n K\u0131l\u0131c\u0131"
+    DefaultEn: Guardian's Blade
+  - Key: weapon.guardians_blade.desc
+    Tr: "Can\u0131n tamken her savuru\u015Fta bir \u0131\u015F\u0131n f\u0131rlat\u0131r.
+      Meta se\xE7im de denebilir."
+    En: Shoots a beam at full health. One could say that it's a meta pick.
+    DefaultTr: "Can\u0131n tamken her savuru\u015Fta bir \u0131\u015F\u0131n f\u0131rlat\u0131r.
+      Meta se\xE7im de denebilir."
+    DefaultEn: Shoots a beam at full health. One could say that it's a meta pick.
+  - Key: weapon.cold_gun.name
+    Tr: "So\u011Fuk Silah"
+    En: Cold Gun
+    DefaultTr: "So\u011Fuk Silah"
+    DefaultEn: Cold Gun
+  - Key: weapon.cold_gun.desc
+    Tr: "D\xFC\u015Fmanlar\u0131 yava\u015Flat\u0131r. Yarasalara ve ku\u015Flara
+      kar\u015F\u0131 birebir."
+    En: Slows enemies down. Suitable to use on bats and birds.
+    DefaultTr: "D\xFC\u015Fmanlar\u0131 yava\u015Flat\u0131r. Yarasalara ve ku\u015Flara
+      kar\u015F\u0131 birebir."
+    DefaultEn: Slows enemies down. Suitable to use on bats and birds.
+  - Key: weapon.rockbuster.name
+    Tr: Rockbuster
+    En: Rockbuster
+    DefaultTr: Rockbuster
+    DefaultEn: Rockbuster
+  - Key: weapon.rockbuster.desc
+    Tr: Bir silah. Mermisi bitmez. Rock and roll, dostum!
+    En: It's a gun. With infinite bullets. Rock and roll, man!
+    DefaultTr: Bir silah. Mermisi bitmez. Rock and roll, dostum!
+    DefaultEn: It's a gun. With infinite bullets. Rock and roll, man!
+  - Key: weapon.optic_visor.name
+    Tr: "Optik Viz\xF6r"
+    En: Optic Visor
+    DefaultTr: "Optik Viz\xF6r"
+    DefaultEn: Optic Visor
+  - Key: weapon.optic_visor.desc
+    Tr: "D\xFC\u015Fmanlar\u0131n i\xE7inden ge\xE7en lazerler atar. Parlak yazlar
+      i\xE7in ideal."
+    En: Shoots laser beams that pierce through enemies. Perfect for bright summers.
+    DefaultTr: "D\xFC\u015Fmanlar\u0131n i\xE7inden ge\xE7en lazerler atar. Parlak
+      yazlar i\xE7in ideal."
+    DefaultEn: Shoots laser beams that pierce through enemies. Perfect for bright
+      summers.

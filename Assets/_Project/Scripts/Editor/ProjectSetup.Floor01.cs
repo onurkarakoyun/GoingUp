@@ -39,25 +39,26 @@ namespace Elevator.EditorTools
 
             (1, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
             (2, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
-            (3, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
             (4, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
             (5, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
             (2, 1, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
             (2, 0, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
             (3, 0, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
             (4, 1, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
-            (5, 0, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
             (6, 0, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
             (6, 1, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
-            (4, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),
 
             (4, 0, MapRoomKind.Normal, MapRoomContent.Puzzle, "chess", 0),
             (5, 1, MapRoomKind.Normal, MapRoomContent.Puzzle, "bedroom", 0),
             (5, 3, MapRoomKind.Normal, MapRoomContent.Puzzle, "cup", 0),
             (5, 4, MapRoomKind.Normal, MapRoomContent.Puzzle, "abandoned", 0),
 
-            (1, 1, MapRoomKind.Upgrade, MapRoomContent.None, null, 0),
-            (1, 3, MapRoomKind.Weapon, MapRoomContent.None, null, 0),
+            (1, 1, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
+            (1, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
+
+            (3, 2, MapRoomKind.MiniBoss, MapRoomContent.None, null, 0),
+            (4, 3, MapRoomKind.Upgrade, MapRoomContent.None, null, 0),  // item room
+            (5, 0, MapRoomKind.Weapon, MapRoomContent.None, null, 0),
 
             // Boss block on the right: the boss room and the three rooms under it.
             (7, 1, MapRoomKind.EndBoss, MapRoomContent.None, null, 0),
@@ -65,13 +66,13 @@ namespace Elevator.EditorTools
             (8, 2, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
             (8, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
 
-            (4, 4, MapRoomKind.Hidden, MapRoomContent.None, null, 0), // "secret", through the tear in the abandoned room
+            (5, 5, MapRoomKind.Hidden, MapRoomContent.None, null, 0), // secret, through the tear in the abandoned room's lower-left
         };
 
         // Hidden room -> the neighbour it opens from (a plain doorway on this floor: OpenSecrets).
         private static readonly (Vector2Int hidden, Vector2Int from)[] Floor1Cracks =
         {
-            (new Vector2Int(4, 4), new Vector2Int(5, 4)),
+            (new Vector2Int(5, 5), new Vector2Int(5, 4)),
         };
 
         // Painted rooms only open where their picture has a doorway.
@@ -81,7 +82,7 @@ namespace Elevator.EditorTools
             [new Vector2Int(4, 0)] = new[] { Side.West, Side.East },
             [new Vector2Int(5, 1)] = new[] { Side.West, Side.East, Side.South },
             [new Vector2Int(5, 3)] = new[] { Side.West, Side.North, Side.South },
-            [new Vector2Int(5, 4)] = new[] { Side.North, Side.West },
+            [new Vector2Int(5, 4)] = new[] { Side.North, Side.South },
             [new Vector2Int(7, 1)] = new[] { Side.West, Side.South },
         };
 
@@ -127,7 +128,7 @@ namespace Elevator.EditorTools
             Rooms = Floor1Rooms,
             Cracks = Floor1Cracks,
             ChallengeEntrance = Floor1ChallengeEntrance,
-            ItemRooms = new[] { new Vector2Int(4, 4) },
+            ItemRooms = new Vector2Int[0], // items are out for now: the secret room holds health
             RoomTablePrefix = "SpawnTable_F1_Room",
             EscapeTable = "SpawnTable_F1_Escape",
             Arena = CircusArenaWaves,
@@ -655,15 +656,15 @@ namespace Elevator.EditorTools
             return go;
         }
 
-        private static void BuildUpgradeRoom(Transform room, Vector2 c, FloorAssets f)
+        private static void BuildUpgradeRoom(Transform room, Vector2 c, FloorAssets f, float spread = 4f, float plinthY = 0.6f, float labelY = 3.8f)
         {
-            AddLocalizedLabel(room, "UPGRADE: CHOOSE ONE", "room.upgrade", c + new Vector2(0f, 3.8f));
+            AddLocalizedLabel(room, "UPGRADE: CHOOSE ONE", "room.upgrade", c + new Vector2(0f, labelY));
             var holder = new GameObject("ItemChoice");
             holder.transform.SetParent(room, false);
             var points = new Transform[3];
             for (int i = 0; i < 3; i++)
             {
-                GameObject plinth = Plinth(holder.transform, $"Plinth_{i}", c + new Vector2(-4f + i * 4f, 0.6f));
+                GameObject plinth = Plinth(holder.transform, $"Plinth_{i}", c + new Vector2((i - 1) * spread, plinthY));
                 points[i] = plinth.transform;
             }
             var spawner = holder.AddComponent<ItemChoiceSpawner>();

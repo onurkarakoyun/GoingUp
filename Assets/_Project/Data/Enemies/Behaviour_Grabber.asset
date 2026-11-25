@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.GrabberBehaviourSO
   GloveSprite: {fileID: 21300000, guid: 3b5d5924d5255494aaad64a2064db8f2, type: 3}
   GloveHeight: 0.4675
-  LeftRest: {x: -0.750287, y: 0.0275}
-  RightRest: {x: 0.750287, y: -0.2475}
+  LeftRest: {x: -0.6366447, y: 0.0275}
+  RightRest: {x: 0.6366447, y: -0.2475}
   SpringMaterial: {fileID: 2100000, guid: 9cc921d100d0fe442b3b2a29dbc71607, type: 2}
   SpringColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
   SpringWidth: 0.05

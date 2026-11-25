@@ -13,50 +13,51 @@ MonoBehaviour:
   m_Name: Weapon_Hammer
   m_EditorClassIdentifier: Elevator.Player::Elevator.Player.WeaponDataSO
   Id: hammer
-  DisplayName: Sledgehammer
-  Icon: {fileID: 21300000, guid: 7c000da23de68f9468de5f8717dbed6f, type: 3}
-  HeldSprite: {fileID: 21300000, guid: 7c000da23de68f9468de5f8717dbed6f, type: 3}
+  DisplayName: Demolition Hammer
+  Icon: {fileID: 21300000, guid: 4391fa3f94d56e34a91a09ffaea04dea, type: 3}
+  HeldSprite: {fileID: 21300000, guid: 4391fa3f94d56e34a91a09ffaea04dea, type: 3}
   HeldOffset: {x: 0.1, y: 0}
-  HeldScale: 0.95
+  HeldScale: 1.05
   RestAngle: -125
-  TrailColor: {r: 1, g: 0.75, b: 0.45, a: 0.6}
+  TrailColor: {r: 1, g: 0.45, b: 0.35, a: 0.6}
   Kind: 0
   Strikes:
   - Name: Wide Swing
-    Damage: 24
-    Range: 1.6
+    Damage: 30
+    Range: 1.7
     ArcDegrees: 170
-    Knockback: 6
-    Windup: 0.2
+    Knockback: 7
+    Windup: 0.26
     Active: 0.12
-    Recovery: 0.25
+    Recovery: 0.3
     SwingFrom: 100
     SwingTo: -100
     Thrust: 0
     ThrustReach: 0.45
     LungeSpeed: 0
     LungeSeconds: 0
-    MoveSpeedScale: 0.35
+    MoveSpeedScale: 0.3
     ShakeOnHit: 0
   - Name: Slam
-    Damage: 34
-    Range: 1.85
+    Damage: 46
+    Range: 1.95
     ArcDegrees: 220
-    Knockback: 12
-    Windup: 0.32
+    Knockback: 14
+    Windup: 0.4
     Active: 0.1
-    Recovery: 0.4
+    Recovery: 0.45
     SwingFrom: -110
     SwingTo: 100
     Thrust: 0
     ThrustReach: 0.45
     LungeSpeed: 0
     LungeSeconds: 0
-    MoveSpeedScale: 0.2
+    MoveSpeedScale: 0.15
     ShakeOnHit: 1
-  ComboWindow: 0.45
+  ComboWindow: 0.5
   PointBlankRadius: 0.45
   CanParry: 1
+  BeamAtFullHealth: 0
   ProjectilePrefab: {fileID: 0}
   ProjectileData: {fileID: 0}
   ShotsPerSecond: 1.6

@@ -190,7 +190,8 @@ namespace Elevator.EditorTools
         internal static void DecoratePlayer(GameObject player, PlayerWeapon sword, SpriteRenderer body, Assets a)
         {
             bool aiBody = System.IO.File.Exists($"{ArtOverrides}/Player_Down.png");
-            AddShadow(player.transform, new Vector3(0f, aiBody ? -0.24f : -0.06f, 0f), new Vector3(aiBody ? 0.8f : 0.7f, 0.26f, 1f), body.sortingOrder - 3);
+            AddShadow(player.transform, new Vector3(0f, aiBody ? -0.24f : -0.06f, 0f) * PlayerScale,
+                new Vector3(aiBody ? 0.8f : 0.7f, 0.26f, 1f) * PlayerScale, body.sortingOrder - 3);
             AddSortingGroup(player);
 
             Set(sword, "hitSparkPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(HitSparkPath));

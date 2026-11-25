@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using DG.Tweening;
-using Elevator.Combat;
 using Elevator.Core.Audio;
 using Elevator.Core.Interaction;
 using Elevator.Core.Localization;
@@ -11,12 +10,10 @@ namespace Elevator.Rooms
 {
     /// <summary>
     /// Chess room: push both pieces onto the red buttons without waking the king. Bare squares
-    /// are loud, so the player (and the pieces) may only touch cushions. On the board the player
-    /// moves square by square: holding a direction walks along cushions and stops at a bare
-    /// square (a fresh press steps onto it on purpose). E picks up the cushion in front of you or
-    /// puts the carried one down there; stepping into a piece pushes it one square. Standing on
-    /// bare floor fills a short noise meter (the king stirs) before he wakes: that hurts and
-    /// resets the board. Stepping off an entry square toward its door hands walking back.
+    /// are loud, so the player (and the pieces) may only touch cushions. E picks up the cushion
+    /// in front of you or puts the carried one down there; walking into a piece pushes it one
+    /// square. Standing on bare floor fills a short noise meter (the king stirs) before he wakes:
+    /// that hurts and resets the board.
     /// Grid: column 0 = left, row 0 = top.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
@@ -41,8 +38,6 @@ namespace Elevator.Rooms
         [SerializeField] private Vector2Int[] pieceStart = new Vector2Int[0];
         [SerializeField] private SpriteRenderer[] buttons = new SpriteRenderer[0];
         [SerializeField] private float carryHeight = 1.2f;
-        [Tooltip("Walking speed between squares (world units per second).")]
-        [SerializeField] private float stepSpeed = 6f;
 
         [Header("King")]
         [SerializeField] private Transform king;
@@ -65,13 +60,7 @@ namespace Elevator.Rooms
         private Transform _held;
         private Vector2Int _facing = Vector2Int.right;
         private float _noise;
-        private IScriptedMovement _mover;
-        private bool _tileMode;
-        private bool _stepping;
-        private Vector2Int _cell;
-        private Vector2 _stepTarget;
-        private bool _carryOn; // the direction is still held from the last step: stop at bare squares
-        private bool _exiting;
+        private float _pushHold;
         private bool _busy; // king awake / reset in progress
         private bool _playerNear;
         private Vector3 _kingRest;
@@ -119,29 +108,16 @@ namespace Elevator.Rooms
 
         private void Update()
         {
-            if (Player == null) return;
-            if (!IsRunning)
-            {
-                ReleaseTiles();
-                return;
-            }
-            if (_busy)
-            {
-                if (_mover != null) _mover.ScriptedVelocity = Vector2.zero;
-                return;
-            }
+            if (!IsRunning || _busy || Player == null) return;
 
             Vector2Int at = CellOf(Feet);
-            if (!_tileMode)
-            {
-                if (!InBoard(at)) _exiting = false;
-                else if (!_exiting) EngageTiles(at);
-            }
-            if (_tileMode) StepLoop(Cardinal(input != null ? input.Move : Vector2.zero));
+            bool onBoard = InBoard(at);
+            Vector2 move = input != null ? input.Move : Vector2.zero;
+            if (move.sqrMagnitude > 0.25f)
+                _facing = Mathf.Abs(move.x) > Mathf.Abs(move.y) ? new Vector2Int(move.x > 0f ? 1 : -1, 0) : new Vector2Int(0, move.y > 0f ? -1 : 1);
 
             // Noise: bare squares wake him, cushions and the buttons don't. The door sill (off the board) is safe.
-            Vector2Int standing = _tileMode ? _cell : at;
-            bool loud = InBoard(standing) && !IsSoft(standing);
+            bool loud = onBoard && !IsSoft(at);
             _noise = Mathf.Clamp(_noise + (loud ? Time.deltaTime : -Time.deltaTime * 1.5f), 0f, wakeAfter);
             if (king != null)
             {
@@ -156,114 +132,30 @@ namespace Elevator.Rooms
 
             if (_held != null)
                 _held.position = Vector3.Lerp(_held.position, Player.position + Vector3.up * carryHeight, 1f - Mathf.Exp(-Time.deltaTime * 18f));
+
+            TryPush(at, onBoard, move);
         }
 
-        private static Vector2Int Cardinal(Vector2 move)
+        private void TryPush(Vector2Int at, bool onBoard, Vector2 move)
         {
-            if (move.sqrMagnitude < 0.25f) return Vector2Int.zero;
-            return Mathf.Abs(move.x) > Mathf.Abs(move.y)
-                ? new Vector2Int(move.x > 0f ? 1 : -1, 0)
-                : new Vector2Int(0, move.y > 0f ? -1 : 1); // row 0 is the top
-        }
-
-        // ------------------------------------------------------------------ square-by-square walking
-
-        private void EngageTiles(Vector2Int at)
-        {
-            if (_mover == null) _mover = Player.GetComponent<IScriptedMovement>();
-            if (_mover == null) return;
-            _tileMode = true;
-            _mover.Scripted = true;
-            _carryOn = true; // whatever was held to walk in doesn't carry onto a bare square
-            BeginStep(at);
-        }
-
-        private void ReleaseTiles()
-        {
-            if (!_tileMode) return;
-            _tileMode = false;
-            _stepping = false;
-            if (_mover == null) return;
-            _mover.ScriptedVelocity = Vector2.zero;
-            _mover.Scripted = false;
-        }
-
-        private Vector2 StandPoint(Vector2Int c) => CellCenter(c) + new Vector2(0f, 0.15f); // feet on the square's centre
-
-        private void BeginStep(Vector2Int to)
-        {
-            _cell = to;
-            _stepTarget = StandPoint(to);
-            _stepping = true;
-        }
-
-        private void StepLoop(Vector2Int dir)
-        {
-            if (_stepping)
+            Vector2Int target = at + _facing;
+            int piece = onBoard && move.sqrMagnitude > 0.25f ? PieceIndexAt(target) : -1;
+            if (piece < 0 || Vector2.Distance(Feet, CellCenter(target)) > Mathf.Max(CellW, CellH) * 0.85f)
             {
-                Vector2 d = _stepTarget - (Vector2)Player.position;
-                float reach = stepSpeed * Time.deltaTime;
-                if (d.magnitude <= Mathf.Max(reach, 0.04f))
-                {
-                    MovePlayer(_stepTarget);
-                    _mover.ScriptedVelocity = Vector2.zero;
-                    _stepping = false;
-                }
-                else _mover.ScriptedVelocity = d.normalized * stepSpeed;
+                _pushHold = 0f;
                 return;
             }
+            _pushHold += Time.deltaTime;
+            if (_pushHold < 0.12f) return;
+            _pushHold = -0.15f; // short gap before the next push
 
-            if (dir == Vector2Int.zero)
-            {
-                _carryOn = false;
-                return;
-            }
-            _facing = dir;
-            Vector2Int target = _cell + dir;
-
-            if (!InBoard(target))
-            {
-                // Off the board only through a door: hand the walking back and let them leave.
-                if (System.Array.IndexOf(entryCells, _cell) >= 0 && target.y == _cell.y)
-                {
-                    ReleaseTiles();
-                    _exiting = true;
-                }
-                _carryOn = true;
-                return;
-            }
-            if (IsBlocked(target))
-            {
-                _carryOn = true;
-                return;
-            }
-
-            int piece = PieceIndexAt(target);
-            if (piece >= 0)
-            {
-                if (!TryPush(piece, target, dir)) return;
-            }
-            else if (_carryOn && !IsSoft(target)) return; // held: stop at the edge; a fresh press steps off on purpose
-
-            BeginStep(target);
-            _carryOn = true;
-        }
-
-        /// <summary>Push the piece in front one square; the player steps into the square it left.</summary>
-        private bool TryPush(int piece, Vector2Int at, Vector2Int dir)
-        {
             Transform p = pieces[piece];
-            Vector2Int dest = at + dir;
-            bool free = IsFree(dest);
-            if (!free || (_carryOn && !IsSoft(dest))) // held: don't shove it onto the bare floor either
+            Vector2Int dest = target + _facing;
+            if (!IsFree(dest))
             {
-                if (!free)
-                {
-                    p.DOComplete();
-                    p.DOShakePosition(0.18f, new Vector3(0.08f, 0f, 0f), 20).SetLink(gameObject);
-                }
-                _carryOn = true;
-                return false;
+                p.DOComplete();
+                p.DOShakePosition(0.18f, new Vector3(0.08f, 0f, 0f), 20).SetLink(gameObject);
+                return;
             }
 
             _pieceAt[piece] = dest;
@@ -272,7 +164,6 @@ namespace Elevator.Rooms
             Vector2 to = CellCenter(dest);
             p.DOMove(new Vector3(to.x, to.y, p.position.z), 0.18f).SetEase(Ease.OutQuad).SetLink(gameObject)
                 .OnComplete(() => Landed(piece, dest));
-            return true;
         }
 
         private void Landed(int piece, Vector2Int cell)
@@ -346,13 +237,7 @@ namespace Elevator.Rooms
                 float d = Vector2.Distance(Player.position, CellCenter(c));
                 if (d < bestD) { bestD = d; best = c; }
             }
-            MovePlayer(StandPoint(best));
-            if (_tileMode)
-            {
-                _cell = best;
-                _stepping = false;
-                _carryOn = true;
-            }
+            MovePlayer(CellCenter(best) + new Vector2(0f, 0.15f));
         }
 
         private void ResetBoard(bool instant)
@@ -385,8 +270,7 @@ namespace Elevator.Rooms
 
         // ------------------------------------------------------------------ E: pick up / put down
 
-        private Vector2Int Standing => _tileMode ? _cell : CellOf(Feet);
-        private Vector2Int Target => Standing + _facing;
+        private Vector2Int Target => CellOf(Feet) + _facing;
 
         public bool CanInteract
         {
@@ -394,8 +278,7 @@ namespace Elevator.Rooms
             {
                 if (!IsRunning || _busy || !_playerNear || Player == null) return false;
                 Vector2Int t = Target;
-                if (_tileMode && _stepping) return false;
-                if (_held != null) return IsFree(t) && !HasCushion(t) && !IsButton(t) && t != Standing;
+                if (_held != null) return IsFree(t) && !HasCushion(t) && !IsButton(t) && t != CellOf(Feet);
                 return HasCushion(t) && PieceIndexAt(t) < 0;
             }
         }
@@ -452,11 +335,7 @@ namespace Elevator.Rooms
             InteractFocus.Exit(this);
         }
 
-        private void OnDisable()
-        {
-            InteractFocus.Exit(this);
-            ReleaseTiles();
-        }
+        private void OnDisable() => InteractFocus.Exit(this);
 
         private static bool IsPlayerCollider(Collider2D other)
         {

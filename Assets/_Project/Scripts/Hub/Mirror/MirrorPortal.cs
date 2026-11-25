@@ -7,8 +7,8 @@ namespace Elevator.Hub
 {
     /// <summary>
     /// The cabin mirror reflects the elevator's own doors. On a floor pick the ride plays in the
-    /// reflection (dial needle climbs, shaft lights sweep past), the doors open onto the floor's
-    /// light, and the camera dives through the doorway.
+    /// reflection (dial needle climbs, shaft lights sweep past), the doors open onto a room of
+    /// that floor (its preview picture, in the floor's light), and the camera dives through.
     /// All reflection layers sit behind a SpriteMask shaped like the glass.
     /// </summary>
     public sealed class MirrorPortal : MonoBehaviour
@@ -17,6 +17,9 @@ namespace Elevator.Hub
         [SerializeField] private Transform doorLeft;
         [SerializeField] private Transform doorRight;
         [SerializeField] private SpriteRenderer doorwayGlow;
+        [Tooltip("The floor's room, behind the doors (sized to the doorway).")]
+        [SerializeField] private SpriteRenderer floorView;
+        [SerializeField] private Vector2 floorViewSize = new Vector2(1f, 1.6f);
         [SerializeField] private Transform needle;
         [SerializeField] private SpriteRenderer[] streaks = new SpriteRenderer[0];
         [SerializeField] private SpriteRenderer haze;
@@ -63,6 +66,7 @@ namespace Elevator.Hub
             if (doorRight != null) doorRight.localPosition = _doorRightRest;
             if (needle != null) needle.localRotation = Quaternion.Euler(0f, 0f, lobbyAngle - 90f);
             SetAlpha(doorwayGlow, 0f);
+            SetAlpha(floorView, 0f);
             SetAlpha(haze, hazeAlpha);
             foreach (SpriteRenderer s in streaks) SetAlpha(s, 0f);
         }
@@ -72,6 +76,17 @@ namespace Elevator.Hub
         {
             ResetReflection();
             if (doorwayGlow != null) doorwayGlow.color = WithAlpha(Color.Lerp(floor.MirrorTint, Color.white, 0.35f), 0f);
+            bool preview = floorView != null && floor.Preview != null;
+            if (floorView != null)
+            {
+                floorView.sprite = floor.Preview;
+                floorView.enabled = preview;
+                if (preview)
+                {
+                    Vector2 s = floor.Preview.bounds.size;
+                    floorView.transform.localScale = new Vector3(floorViewSize.x / s.x, floorViewSize.y / s.y, 1f);
+                }
+            }
 
             _sequence = DOTween.Sequence().SetLink(gameObject);
 
@@ -110,7 +125,8 @@ namespace Elevator.Hub
             _sequence.AppendInterval(0.25f);
             if (doorLeft != null) _sequence.Append(doorLeft.DOLocalMoveX(_doorLeftRest.x - doorOpenDistance, doorOpenDuration).SetEase(Ease.InOutQuad));
             if (doorRight != null) _sequence.Join(doorRight.DOLocalMoveX(_doorRightRest.x + doorOpenDistance, doorOpenDuration).SetEase(Ease.InOutQuad));
-            _sequence.Join(FadeTo(doorwayGlow, 0.5f, doorOpenDuration));
+            _sequence.Join(FadeTo(doorwayGlow, preview ? 0.22f : 0.5f, doorOpenDuration)); // a softer light over the room
+            if (preview) _sequence.Join(FadeTo(floorView, 1f, doorOpenDuration * 0.6f));
             _sequence.Join(FadeTo(haze, 0f, doorOpenDuration));
 
             // 3. Camera dives through the doorway.

@@ -247,10 +247,26 @@ namespace Elevator.Enemies
 
         private void Animate()
         {
+            if (definition != null && (definition.SpriteUp != null || definition.SpriteDown != null))
+            {
+                FaceView();
+                return;
+            }
             if (body == null || definition == null || definition.Frames == null || definition.Frames.Length < 2) return; // one frame: nothing to animate (and behaviours may swap the art)
             if (body.sprite == null) return; // behaviour hid the body (e.g. the Shatterling)
             Sprite[] f = definition.Frames;
             body.sprite = f[(int)((Time.time + _animOffset) * definition.FrameRate) % f.Length];
+        }
+
+        // Drawn from three sides (Blingo's toy car): the up/down view while it mostly moves vertically.
+        private void FaceView()
+        {
+            if (body == null || body.sprite == null) return; // behaviour hid the body
+            Vector2 v = _motor.IntendedVelocity;
+            if (v.sqrMagnitude < 0.09f) return; // keep the last view while standing
+            bool vertical = Mathf.Abs(v.y) > Mathf.Abs(v.x) * 1.2f;
+            Sprite view = !vertical ? definition.Sprite : v.y > 0f ? definition.SpriteUp : definition.SpriteDown;
+            if (view != null) body.sprite = view;
         }
 
         public void Stun(float seconds)

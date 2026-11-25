@@ -39,8 +39,30 @@ namespace Elevator.EditorTools
             // Weapons
             db.Weapons = new List<Elevator.Player.WeaponDataSO>(Load<Elevator.Player.WeaponDatabaseSO>(WeaponSetup.DatabasePath).Weapons);
 
-            // Passive items: the run item database.
-            db.Items = new List<ItemData>(Load<ItemDatabaseSO>(DataItems + "/ItemDatabase.asset").Items);
+            // Items are out of the game for now: the tab shows the planned abilities (design list),
+            // with the icons already painted for the old skills and items.
+            db.Items = new List<ItemData>
+            {
+                Ability("ice", "Ice", "First hit freezes, the second one shatters.", SkillIcon("Skill_IceNova")),
+                Ability("shield", "Shield", "Sends incoming bullets and abilities back to the enemy.", SkillIcon("Skill_ReflectShield")),
+                Ability("multishot", "Multishot", "Multiplies your weapon's bullets.", ItemIcon("Item_JugglersGloves")),
+                Ability("speed", "Speed", "Increases the character's speed.", ItemIcon("Item_OiledBoots")),
+                Ability("slow_time", "Slow Time", "Slows down time (could be for the boss level).", SkillIcon("Skill_SlowTime")),
+                Ability("traps", "Traps", "Set traps in rooms to neutralize enemies.", SkillIcon("Skill_SnapTrap")),
+                Ability("double_rewards", "Double Rewards", "Doubles the rewards dropped from enemies.", ItemIcon("Item_GoldenTicket")),
+                Ability("bell", "Whistle / Bell", "Distracts enemies.", SkillIcon("Skill_BellLure")),
+                Ability("dash", "Dash", "A quick dash.", SkillIcon("Skill_MirrorDash")),
+                Ability("vanish", "Vanish", "Become invisible for a while after taking the first damage.", ItemIcon("Item_VanishingAct")),
+            };
+
+            // The item room offers these; they also live in the run's item database so a picked one
+            // survives the trip between scenes (they carry no stats yet).
+            var abilityDb = GetOrCreate<ItemDatabaseSO>(DataAbilities, "AbilityDatabase");
+            abilityDb.Items = new List<ItemData>(db.Items);
+            EditorUtility.SetDirty(abilityDb);
+            var runItems = Load<ItemDatabaseSO>(DataItems + "/ItemDatabase.asset");
+            foreach (ItemData a in db.Items) if (!runItems.Items.Contains(a)) runItems.Items.Add(a);
+            EditorUtility.SetDirty(runItems);
 
             // Repair parts: one per floor button that needs one.
             db.RepairParts = new List<RepairPartInfoSO>();
@@ -56,15 +78,14 @@ namespace Elevator.EditorTools
             }
             db.RepairParts.Sort((x, y) => x.FloorNumber.CompareTo(y.FloorNumber));
 
-            // Mini-games (ids match the consoles' WorldMiniGameBase ids).
+            // Mini-games: the floor's puzzle rooms (the consoles are gone).
+            foreach (string old in new[] { "wire_match", "pressure_valve", "memory_relay", "fuse_panel", "pipe_flow", "lamp_grid" })
+                AssetDatabase.DeleteAsset($"{DataCompendium}/MiniGame_{old}.asset");
             db.MiniGames = new List<MiniGameInfoSO>
             {
-                MiniGameInfo("wire_match", PaintIcon("Icon_Console_Wires", PaintWireConsole)),
-                MiniGameInfo("pressure_valve", PaintIcon("Icon_Console_Valve", PaintValveConsole)),
-                MiniGameInfo("memory_relay", PaintIcon("Icon_Console_Memory", PaintMemoryConsole)),
-                MiniGameInfo("fuse_panel", PaintIcon("Icon_Console_Fuses", PaintFuseConsoleIcon)),
-                MiniGameInfo("pipe_flow", PaintIcon("Icon_Console_Pipes", PaintPipeConsoleIcon)),
-                MiniGameInfo("lamp_grid", PaintIcon("Icon_Console_Lamps", PaintLampConsoleIcon))
+                MiniGameInfo("bedroom_lamps", PuzzleSprite("Bedroom/Shortlamp_lit")),
+                MiniGameInfo("sleeping_king", PuzzleSprite("Chess/Chess_piece")),
+                MiniGameInfo("shell_game", PuzzleSprite("Cup/Cup"))
             };
 
             // Threats
@@ -80,6 +101,27 @@ namespace Elevator.EditorTools
 
             EditorUtility.SetDirty(db);
             return db;
+        }
+
+        private const string DataAbilities = Root + "/Data/Abilities";
+        internal const string AbilityDatabasePath = DataAbilities + "/AbilityDatabase.asset";
+
+        private static Sprite SkillIcon(string asset) => Load<SkillData>($"{DataSkills}/{asset}.asset")?.Icon;
+        private static Sprite ItemIcon(string asset) => Load<ItemData>($"{DataItems}/{asset}.asset")?.Icon;
+
+        /// <summary>A planned ability shown in the manual's items tab (not in the item pool).</summary>
+        private static ItemData Ability(string id, string name, string description, Sprite icon)
+        {
+            EnsureFolder(DataAbilities);
+            var a = GetOrCreate<ItemData>(DataAbilities, "Ability_" + id);
+            a.Id = "ability_" + id;
+            a.ItemName = name;
+            a.Description = description;
+            a.Icon = icon;
+            a.Modifiers = new StatModifier[0];
+            a.Effects = ItemEffect.None;
+            EditorUtility.SetDirty(a);
+            return a;
         }
 
         private static MiniGameInfoSO MiniGameInfo(string id, Sprite icon)
@@ -270,9 +312,15 @@ namespace Elevator.EditorTools
             var tex = new Texture2D(canvas.W, canvas.H, TextureFormat.RGBA32, false);
             tex.SetPixels(canvas.Px);
             tex.Apply();
-            File.WriteAllBytes(path, tex.EncodeToPNG());
+            byte[] png = tex.EncodeToPNG();
             Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(path);
+            // Unchanged art is not rewritten: rewriting every build races the importer for the file
+            // (Win32 error 1224) and forces needless reimports.
+            if (!File.Exists(path) || !System.Linq.Enumerable.SequenceEqual(png, File.ReadAllBytes(path)))
+            {
+                File.WriteAllBytes(path, png);
+                AssetDatabase.ImportAsset(path);
+            }
 
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             if (importer.textureType != TextureImporterType.Sprite || !Mathf.Approximately(importer.spritePixelsPerUnit, ppu) || importer.spritePivot != pivot)

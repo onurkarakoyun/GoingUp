@@ -20,7 +20,7 @@ MonoBehaviour:
   RecoverSeconds: 0.7
   WallStunSeconds: 1.6
   TelegraphColor: {r: 1, g: 0.35, b: 0.25, a: 1}
-  BalloonSprite: {fileID: 21300000, guid: 6acbbc51007a83340a7a7729bd5ec978, type: 3}
+  BalloonSprite: {fileID: 0}
   BalloonOffset: {x: 0.23444825, y: 0.171875}
   BalloonRestScale: 0.45
   BalloonFullScale: 1.25

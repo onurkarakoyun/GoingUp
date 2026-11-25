@@ -8,7 +8,7 @@ namespace Elevator.Enemies
     /// rotates the heading in growing steps until it finds a free direction.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    public sealed class EnemyMotor2D : MonoBehaviour, IKnockbackReceiver
+    public sealed class EnemyMotor2D : MonoBehaviour, IKnockbackReceiver, ISlowable
     {
         private static readonly float[] ProbeAngles = { 25f, -25f, 50f, -50f, 75f, -75f, 100f, -100f, 135f, -135f };
 
@@ -47,6 +47,19 @@ namespace Elevator.Enemies
             _rb.linearDamping = 0f;
         }
 
+        private float _slowScale = 1f;
+        private float _slowUntil;
+
+        /// <summary>Cold Gun: walk at a fraction of normal speed for a while (the stronger slow wins).</summary>
+        public void Slow(float speedScale, float seconds)
+        {
+            if (Time.time >= _slowUntil) _slowScale = 1f;
+            _slowScale = Mathf.Min(_slowScale, Mathf.Clamp(speedScale, 0.1f, 1f));
+            _slowUntil = Mathf.Max(_slowUntil, Time.time + seconds);
+        }
+
+        private float SlowScale => Time.time < _slowUntil ? _slowScale : 1f;
+
         public void Configure(float speed, float acceleration, float knockbackResistance, float radius)
         {
             _speed = speed;
@@ -69,7 +82,7 @@ namespace Elevator.Enemies
             }
             Vector2 heading = direction.normalized;
             if (avoidObstacles) heading = Steer(heading);
-            _desiredVelocity = heading * (_speed * speedScale);
+            _desiredVelocity = heading * (_speed * speedScale * SlowScale);
         }
 
         public void Stop() => _desiredVelocity = Vector2.zero;

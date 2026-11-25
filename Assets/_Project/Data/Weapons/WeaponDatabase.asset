@@ -15,7 +15,8 @@ MonoBehaviour:
   Default: {fileID: 11400000, guid: 1721fda1d3014f142a7ad753055734db, type: 2}
   Weapons:
   - {fileID: 11400000, guid: 1721fda1d3014f142a7ad753055734db, type: 2}
-  - {fileID: 11400000, guid: d29be025af2d0884cba973ddb31d26bc, type: 2}
   - {fileID: 11400000, guid: 4f42315b9f77e7b4ba6b605c43b5fa64, type: 2}
-  - {fileID: 11400000, guid: 1093911e3c77772449f16df051296bbd, type: 2}
-  - {fileID: 11400000, guid: 1384e2e7b29969b449bc2a7e2409fd60, type: 2}
+  - {fileID: 11400000, guid: adf339334ba78b747a36ab3159c26b54, type: 2}
+  - {fileID: 11400000, guid: 999c26c5eba98494598d52c034a9e42a, type: 2}
+  - {fileID: 11400000, guid: 6e82a9a67766ae84aac425cc5f0fd6ab, type: 2}
+  - {fileID: 11400000, guid: 3519d665be6a55f428f62e453c0702fe, type: 2}

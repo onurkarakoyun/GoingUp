@@ -394,6 +394,7 @@ namespace Elevator.EditorTools
                 so.MirrorTint = f.tint;
                 so.MirrorFog = f.fog;
                 so.MirrorDoorFrame = LoadSprite(f.door);
+                so.Preview = f.floor == 1 ? PuzzleSprite("Preview_Floor1") : null; // a room of the floor, seen in the mirror
                 EditorUtility.SetDirty(so);
             }
         }
@@ -725,7 +726,17 @@ namespace Elevator.EditorTools
             var full = new Rect(0f, 0f, lay.size, lay.size);
             var hole = new Rect(lay.hole[0], lay.hole[1], lay.hole[2] - lay.hole[0], lay.hole[3] - lay.hole[1]);
             var c = new Vector2(0.5f, 0.5f);
-            Layer("Backdrop", "Mirror_Backdrop", full, c, -92);
+            Layer("Backdrop", "Mirror_Backdrop", full, c, -93);
+
+            // The floor's room, seen through the doorway (picture set per floor at runtime).
+            var viewGo = new GameObject("FloorView");
+            viewGo.transform.SetParent(reflection.transform, false);
+            viewGo.transform.localPosition = Local(hole.center.x, hole.center.y);
+            var view = viewGo.AddComponent<SpriteRenderer>();
+            view.sortingOrder = -92;
+            view.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            view.sharedMaterial = GetUnlitMaterial("Mat_Backdrop", white.texture);
+            view.enabled = false;
 
             Sprite disc = GetSoftDiscSprite();
             Vector2 discSize = disc.bounds.size;
@@ -761,6 +772,8 @@ namespace Elevator.EditorTools
             Set(portal, "doorLeft", doorL.transform);
             Set(portal, "doorRight", doorR.transform);
             Set(portal, "doorwayGlow", glow);
+            Set(portal, "floorView", view);
+            Set(portal, "floorViewSize", new Vector2(hole.width / ppu, hole.height / ppu));
             Set(portal, "needle", needle.transform);
             var so = new SerializedObject(portal);
             SerializedProperty arr = so.FindProperty("streaks");
@@ -2243,7 +2256,6 @@ namespace Elevator.EditorTools
             MenuButtonView quit = MakeButton("Button_Quit", "QUIT", "ui.menu.quit", buttonTop - step * 3f);
 
             OptionsPanel optionsPanel = BuildOptionsPanel(canvasGo.transform, a, uiSprite);
-            SaveSlotPanel slotPanel = BuildSaveSlotPanel(canvasGo.transform, uiSprite);
 
             // Archive / Compendium (field manual)
             var archivePanel = BuildArchivePanel(canvasGo.transform,
@@ -2273,7 +2285,6 @@ namespace Elevator.EditorTools
             Set(controller, "controlPanelGroup", panelGroup);
             Set(controller, "blackout", black);
             Set(controller, "options", optionsPanel);
-            Set(controller, "saveSlots", slotPanel);
             Set(controller, "cutscenePlayer", cutscene);
             Set(controller, "introCutscene", CreateCutscenes());
             Set(controller, "menuCamera", cam);

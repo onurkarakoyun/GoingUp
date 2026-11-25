@@ -82,6 +82,16 @@ namespace Elevator.Player
         private bool _queued;
         private bool _pressedLast;
         private Vector2 _aim = Vector2.down;
+        private Health _health;
+
+        private bool AtFullHealth
+        {
+            get
+            {
+                if (_health == null) _health = GetComponent<Health>();
+                return _health != null && _health.IsAlive && _health.Current >= _health.Max - 0.01f;
+            }
+        }
         private MeleeStrike _strike;
         private int _landedHits;
         private readonly Collider2D[] _chainHits = new Collider2D[16];
@@ -159,7 +169,7 @@ namespace Elevator.Player
                 weaponRenderer.transform.localScale = Vector3.one * weapon.HeldScale;
             }
             if (weaponHolder != null) weaponHolder.localPosition = weapon.HeldOffset;
-            if (launcher != null && weapon.Kind == WeaponKind.Ranged && weapon.ProjectilePrefab != null)
+            if (launcher != null && (weapon.Kind == WeaponKind.Ranged || weapon.BeamAtFullHealth) && weapon.ProjectilePrefab != null)
             {
                 launcher.Configure(weapon.ProjectilePrefab, weapon.ProjectileData, Faction.Player);
             }
@@ -310,6 +320,8 @@ namespace Elevator.Player
             _lastAttackTime = Time.time;
             _timeScale = Mathf.Max(0.1f, stats.AttackRate / AttackRate); // faster attack speed = shorter timings
             _hitThisStrike.Clear();
+            if (_weapon.BeamAtFullHealth && launcher != null && launcher.IsConfigured && AtFullHealth)
+                launcher.Fire(direction, DamageMultiplier);
             LastStrikeSeconds = (_strike.Windup + _strike.Active + _strike.Recovery) * _timeScale;
             if (_motor != null) _motor.MoveSpeedScale = _strike.MoveSpeedScale;
             EnterPhase(Phase.Windup, _strike.Windup);

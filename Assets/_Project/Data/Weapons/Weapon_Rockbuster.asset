@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aa8b441915281444ad06351b8873a5e, type: 3}
+  m_Name: Weapon_Rockbuster
+  m_EditorClassIdentifier: Elevator.Player::Elevator.Player.WeaponDataSO
+  Id: rockbuster
+  DisplayName: Rockbuster
+  Icon: {fileID: 21300000, guid: 21d70bf5594b07a45a9a151c2bcdfff4, type: 3}
+  HeldSprite: {fileID: 21300000, guid: 21d70bf5594b07a45a9a151c2bcdfff4, type: 3}
+  HeldOffset: {x: 0.18, y: 0}
+  HeldScale: 0.75
+  RestAngle: 0
+  TrailColor: {r: 0, g: 0, b: 0, a: 0}
+  Kind: 1
+  Strikes: []
+  ComboWindow: 0.3
+  PointBlankRadius: 0.45
+  CanParry: 0
+  BeamAtFullHealth: 0
+  ProjectilePrefab: {fileID: 6891609190251797913, guid: 4621d302f8bb73e428d6691b47d327b4, type: 3}
+  ProjectileData: {fileID: 11400000, guid: 10bb6267a594f234dbd4fcc9790e0676, type: 2}
+  ShotsPerSecond: 4.5
+  MoveSpeedScaleWhileFiring: 0.85

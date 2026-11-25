@@ -15,6 +15,9 @@ namespace Elevator.Enemies
         public Sprite Sprite;
         [Tooltip("Optional looping animation (replaces Sprite while alive).")]
         public Sprite[] Frames = new Sprite[0];
+        [Tooltip("Optional views while moving up / down the screen (the side view is Sprite).")]
+        public Sprite SpriteUp;
+        public Sprite SpriteDown;
         [Min(1f)] public float FrameRate = 8f;
         public Color Tint = Color.white;
         [Min(0.1f)] public float Scale = 1f;

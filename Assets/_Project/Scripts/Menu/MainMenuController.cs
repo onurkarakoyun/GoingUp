@@ -34,7 +34,6 @@ namespace Elevator.Menu
         [Header("Settings Plate")]
         [SerializeField] private float panelHiddenOffsetX = -760f;
         [SerializeField] private Elevator.UI.OptionsPanel options;
-        [SerializeField] private SaveSlotPanel saveSlots;
 
         [Header("Story")]
         [SerializeField] private Elevator.UI.CutscenePlayer cutscenePlayer;
@@ -96,11 +95,6 @@ namespace Elevator.Menu
             quitButton.Button.onClick.AddListener(OnQuit);
             if (options != null) options.Closed += OnSettingsBack;
             if (compendium != null) compendium.BackRequested += OnArchiveBack;
-            if (saveSlots != null)
-            {
-                saveSlots.BackRequested += OnSlotsBack;
-                saveSlots.SlotChosen += OnSlotChosen;
-            }
         }
 
         private void Start()
@@ -132,37 +126,10 @@ namespace Elevator.Menu
         {
             if (_busy) return;
             LockButtons();
-            if (saveSlots == null)
-            {
-                OnSlotChosen(SaveSlots.Active, !SaveSlots.Exists(SaveSlots.Active));
-                return;
-            }
-            Sequence s = DOTween.Sequence().SetLink(gameObject);
-            s.Append(playButton.PlayPress());
-            s.Append(TweenAnchor(controlPanel, _panelRest + new Vector2(panelHiddenOffsetX, 0f), 0.35f, Ease.InBack));
-            s.AppendCallback(() => saveSlots.Open());
-        }
-
-        private void OnSlotsBack()
-        {
-            Sequence s = DOTween.Sequence().SetLink(gameObject);
-            s.Append(saveSlots.Close());
-            s.Append(TweenAnchor(controlPanel, _panelRest, 0.4f, Ease.OutBack));
-            s.OnComplete(() =>
-            {
-                _busy = false;
-                RefreshAvailability();
-            });
-        }
-
-        private void OnSlotChosen(int slot, bool isNew)
-        {
-            SaveSlots.Select(slot);
-            // Continuing never drops you mid-floor: the elevator brings you back to the hub,
-            // and an unfinished run is lost (scrap and upgrades stay).
-            if (!isNew && saveService != null && saveService.HasSave) saveService.Delete();
-            if (saveSlots != null) saveSlots.Close();
-            _ = EnterAsync(isNew);
+            // No saves: every Play is a fresh start (a run left on disk is dropped).
+            if (saveService != null && saveService.HasSave) saveService.Delete();
+            playButton.PlayPress();
+            _ = EnterAsync(isNew: true);
         }
 
         private async Awaitable EnterAsync(bool isNew)

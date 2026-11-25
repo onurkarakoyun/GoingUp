@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aa8b441915281444ad06351b8873a5e, type: 3}
+  m_Name: Weapon_OpticVisor
+  m_EditorClassIdentifier: Elevator.Player::Elevator.Player.WeaponDataSO
+  Id: optic_visor
+  DisplayName: Optic Visor
+  Icon: {fileID: 21300000, guid: 7286d50434ce479409a7afd7306215a0, type: 3}
+  HeldSprite: {fileID: 21300000, guid: 7286d50434ce479409a7afd7306215a0, type: 3}
+  HeldOffset: {x: 0.18, y: 0}
+  HeldScale: 0.75
+  RestAngle: 0
+  TrailColor: {r: 0, g: 0, b: 0, a: 0}
+  Kind: 1
+  Strikes: []
+  ComboWindow: 0.3
+  PointBlankRadius: 0.45
+  CanParry: 0
+  BeamAtFullHealth: 0
+  ProjectilePrefab: {fileID: 4082800254134302384, guid: ab1cb82d4699e8d41baa9207bc15165c, type: 3}
+  ProjectileData: {fileID: 11400000, guid: 2f38b828a6a80f746a3f18a96f2a653f, type: 2}
+  ShotsPerSecond: 1.1
+  MoveSpeedScaleWhileFiring: 0.7

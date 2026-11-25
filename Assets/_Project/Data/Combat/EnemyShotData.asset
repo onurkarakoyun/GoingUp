@@ -19,3 +19,6 @@ MonoBehaviour:
   ObstacleMask:
     serializedVersion: 2
     m_Bits: 257
+  Pierce: 0
+  SlowScale: 1
+  SlowSeconds: 0

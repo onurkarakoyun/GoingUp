@@ -10,7 +10,7 @@ namespace Elevator.Player
     /// the damped feel while keeping physics collisions and knockback for free.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    public sealed class PlayerMotor2D : MonoBehaviour, IKnockbackReceiver, IStunnable, IScriptedMovement
+    public sealed class PlayerMotor2D : MonoBehaviour, IKnockbackReceiver, IStunnable
     {
         [SerializeField] private InputReaderSO input;
         [SerializeField] private PlayerStatsSO stats;
@@ -32,10 +32,6 @@ namespace Elevator.Player
 
         /// <summary>Keep full real-time speed through slow motion for a while (Slow Time skill).</summary>
         public void IgnoreSlowMotionFor(float realSeconds) => _ignoreSlowUntil = Time.unscaledTime + realSeconds;
-
-        /// <summary>A room drives the walk (chess board squares); input is ignored meanwhile.</summary>
-        public bool Scripted { get; set; }
-        public Vector2 ScriptedVelocity { get; set; }
 
         public Vector2 Velocity => _rb.linearVelocity;
         public Vector2 LastMoveDirection { get; private set; } = Vector2.down;
@@ -81,12 +77,6 @@ namespace Elevator.Player
 
         private void FixedUpdate()
         {
-            if (Scripted)
-            {
-                _rb.linearVelocity = ScriptedVelocity;
-                if (ScriptedVelocity.sqrMagnitude > 0.0001f) LastMoveDirection = ScriptedVelocity.normalized;
-                return;
-            }
             if (IsDashing)
             {
                 _rb.linearVelocity = _dashVelocity;

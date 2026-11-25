@@ -16,6 +16,8 @@ MonoBehaviour:
   Sprite: {fileID: 21300000, guid: a67483a5b11990b4083501a4e9cc4ebe, type: 3}
   Frames:
   - {fileID: 21300000, guid: a67483a5b11990b4083501a4e9cc4ebe, type: 3}
+  SpriteUp: {fileID: 0}
+  SpriteDown: {fileID: 0}
   FrameRate: 8
   Tint: {r: 1, g: 1, b: 1, a: 1}
   Scale: 1.4

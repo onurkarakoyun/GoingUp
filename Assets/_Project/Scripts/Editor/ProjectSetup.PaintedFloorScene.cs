@@ -139,7 +139,15 @@ namespace Elevator.EditorTools
                         BuildHiddenReward(t, c, System.Array.IndexOf(spec.ItemRooms, r.Cell) >= 0, f);
                         break;
                     case MapRoomKind.Upgrade:
-                        BuildUpgradeRoom(t, c, f);
+                        // Item room: the planned abilities stand in for items for now.
+                        // Plinths in the upper half, clear of the side doors' arrival spots.
+                        BuildUpgradeRoom(t, c, f, spread: 3f, plinthY: 1.5f, labelY: 3.1f);
+                        Set(t.GetComponentInChildren<ItemChoiceSpawner>(), "pool", Load<ItemDatabaseSO>(AbilityDatabasePath));
+                        break;
+                    case MapRoomKind.MiniBoss:
+                        AddLocalizedLabel(t, "MINI-BOSS", "room.miniboss", c + new Vector2(0f, pr.Floor.height * 0.5f + 0.6f));
+                        var (miniDef, miniPos) = spec.MiniBoss(r.Cell, c);
+                        boss = SpawnBoss(scene, t, miniPos, miniDef, f);
                         break;
                     case MapRoomKind.Weapon:
                         BuildWeaponRoom(t, c);
@@ -166,6 +174,7 @@ namespace Elevator.EditorTools
                 so.FindProperty("boss").objectReferenceValue = boss;
                 so.FindProperty("puzzle").objectReferenceValue = puzzle;
                 so.FindProperty("escapeSpawner").objectReferenceValue = escape;
+                if (r.Kind == MapRoomKind.MiniBoss) so.FindProperty("miniBossDefeatedChannel").objectReferenceValue = f.A.MiniBossDefeated;
                 SerializedProperty revealList = so.FindProperty("revealOnClear");
                 revealList.arraySize = reveal.Count;
                 for (int i = 0; i < reveal.Count; i++) revealList.GetArrayElementAtIndex(i).objectReferenceValue = reveal[i];
@@ -378,6 +387,7 @@ namespace Elevator.EditorTools
                 go.transform.position = Cell(pieceCells[i].x, pieceCells[i].y);
                 SpriteRenderer sr = Prop(go.transform, "Visual", "Chess/Chess_piece", Vector2.zero, cw * 0.8f, 9);
                 sr.transform.localPosition = new Vector3(0f, sr.bounds.size.y * 0.42f, 0f);
+                sr.flipX = i == 1; // the two pieces look at each other
                 var body = go.AddComponent<Rigidbody2D>();
                 body.bodyType = RigidbodyType2D.Kinematic;
                 go.AddComponent<BoxCollider2D>().size = new Vector2(cw * 0.6f, ch * 0.5f);
