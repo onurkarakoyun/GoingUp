@@ -567,23 +567,25 @@ namespace Elevator.EditorTools
             dim.color = new Color(0f, 0f, 0f, 0.72f);
 
             Image card = CreateImage(rootGo.transform, "Card", uiSprite, new Color(0.08f, 0.07f, 0.06f, 0.96f), false);
-            Anchor(card.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 600f));
+            Anchor(card.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 760f));
             TextMeshProUGUI title = LocText(card.transform, "Title", "ui.pause.title", "PAUSED", 52f, amber);
             title.fontStyle = FontStyles.Bold;
             Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(500f, 70f));
 
+            // Text-only buttons, as on the main menu board: no plate, the label grows and warms on hover.
             Button MakeButton(Transform parent, string name, string key, string fallback, float y)
             {
                 Button b = CreateUiButton(parent, name, fallback, uiSprite, new Color(0.22f, 0.18f, 0.14f));
-                Anchor((RectTransform)b.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(380f, 72f));
+                Anchor((RectTransform)b.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(380f, 88f));
+                var plate = b.GetComponent<Image>();
+                plate.sprite = null;
+                plate.color = new Color(1f, 1f, 1f, 0f); // still catches the pointer
+                b.transition = Selectable.Transition.None;
                 TextMeshProUGUI label = b.GetComponentInChildren<TextMeshProUGUI>();
-                label.fontSize = 30f;
-                label.color = amber;
+                label.fontSize = 40f;
+                label.color = new Color(0.93f, 0.85f, 0.66f);
                 Localize(label, key);
-                ColorBlock colors = b.colors;
-                colors.highlightedColor = new Color(1.35f, 1.25f, 1.1f);
-                colors.pressedColor = new Color(0.8f, 0.75f, 0.7f);
-                b.colors = colors;
+                Set(b.gameObject.AddComponent<TextButtonJuice>(), "label", label);
                 return b;
             }
 
@@ -591,12 +593,14 @@ namespace Elevator.EditorTools
             var mainPage = new GameObject("Main", typeof(RectTransform));
             mainPage.transform.SetParent(card.transform, false);
             Stretch((RectTransform)mainPage.transform, 0f);
-            float y = -150f;
+            float y = -130f;
+            const float step = 100f;
             Button resume = MakeButton(mainPage.transform, "Resume", "ui.pause.resume", "RESUME", y);
+            Button guide = MakeButton(mainPage.transform, "Guide", "ui.pause.guide", "GUIDE", y -= step);
             Button elevator = null;
-            if (elevatorButton) elevator = MakeButton(mainPage.transform, "Elevator", "ui.pause.elevator", "BACK TO ELEVATOR", y -= 90f);
-            Button settings = MakeButton(mainPage.transform, "Settings", "ui.pause.settings", "SETTINGS", y -= 90f);
-            Button menu = MakeButton(mainPage.transform, "MainMenu", "ui.pause.menu", "MAIN MENU", y -= 90f);
+            if (elevatorButton) elevator = MakeButton(mainPage.transform, "Elevator", "ui.pause.elevator", "BACK TO ELEVATOR", y -= step);
+            Button settings = MakeButton(mainPage.transform, "Settings", "ui.pause.settings", "SETTINGS", y -= step);
+            Button menu = MakeButton(mainPage.transform, "MainMenu", "ui.pause.menu", "MAIN MENU", y -= step);
             TextMeshProUGUI hint = LocText(mainPage.transform, "Hint", "ui.pause.hint", "Esc: resume  ·  Tab: map", 22f, new Color(0.7f, 0.66f, 0.6f));
             Anchor(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(500f, 34f));
 
@@ -642,6 +646,15 @@ namespace Elevator.EditorTools
             Set(pause, "elevatorRequested", a.ElevatorRequested);
             Set(pause, "options", BuildOptionsPanel(canvas.transform, a, uiSprite));
             if (elevator != null) Set(pause, "elevatorButton", elevator);
+
+            // GUIDE: the field manual (same as the main menu's) opens over the paused game.
+            var manual = BuildArchivePanel(canvas.transform,
+                Load<Elevator.Menu.Compendium.CompendiumDatabaseSO>(DataCompendium + "/CompendiumDatabase.asset"), uiSprite,
+                AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd"));
+            var bridge = rootGo.AddComponent<Elevator.Menu.Compendium.PauseGuide>();
+            Set(bridge, "pause", pause);
+            Set(bridge, "guideButton", guide);
+            Set(bridge, "compendium", manual);
             AudioSetup.SetCue(pause, "openSound", SoundId.UiPause);
             AudioSetup.SetCue(pause, "clickSound", SoundId.UiClick);
         }

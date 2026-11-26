@@ -193,6 +193,8 @@ namespace Elevator.Enemies
 
             bool stunned = IsStunned;
             if (stunned != _stunVisualOn) SetStunVisual(stunned);
+            bool slowed = _motor.IsSlowed;
+            if (slowed != _frostOn && !stunned) SetFrost(slowed);
 
             if (stunned)
             {
@@ -290,8 +292,33 @@ namespace Elevator.Enemies
             if (contactDamage != null) contactDamage.Active = !on;
             if (body == null || definition == null) return;
             body.DOKill();
-            Color target = on ? stunTint : _tint;
+            Color target = on ? stunTint : _frostOn ? FrostColor : _tint;
             DOTween.To(() => body.color, c => body.color = c, target, 0.12f).SetTarget(body).SetLink(gameObject);
+
+            // Stars circling the head while it is dazed.
+            if (_stars == null)
+            {
+                var go = new GameObject("StunStars");
+                go.transform.SetParent(transform, false);
+                _stars = go.AddComponent<StunStars>();
+                float head = body.bounds.max.y - transform.position.y + 0.15f;
+                _stars.Configure(head, _rig != null ? _rig : body.transform, body);
+            }
+            if (on) _stars.Show();
+            else _stars.Hide();
+        }
+
+        // Cold Gun: the body cools to frost blue (150 ms) while slowed, and warms back after.
+        private static readonly Color FrostColor = new Color(0.62f, 0.85f, 1f);
+        private bool _frostOn;
+        private StunStars _stars;
+
+        private void SetFrost(bool on)
+        {
+            _frostOn = on;
+            if (body == null || definition == null) return;
+            body.DOKill();
+            DOTween.To(() => body.color, c => body.color = c, on ? FrostColor : _tint, 0.15f).SetTarget(body).SetLink(gameObject);
         }
 
         private void Explode()

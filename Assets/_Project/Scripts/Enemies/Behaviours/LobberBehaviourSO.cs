@@ -6,8 +6,11 @@ using UnityEngine;
 namespace Elevator.Enemies
 {
     /// <summary>
-    /// Dep. Bigshot: keeps its distance and fires its popgun at the sky. The cork arcs over walls and
-    /// lands where the target stood; a shadow on the floor shows the landing spot while it falls.
+    /// Dep. Bigshot, a marionette sheriff. Keeps its distance and fires its popgun at the sky: the
+    /// cork arcs over walls and lands where the target stood, a shadow on the floor shows the spot.
+    /// With the phase sprites set it cycles three phases: hangs on its strings (stand), aims the
+    /// popgun for a volley (shoot), and is yanked up out of sight to come down on its horse where
+    /// the target stands (horse; the shadow grows first).
     /// </summary>
     [CreateAssetMenu(menuName = "Elevator/Enemies/Behaviours/Lobber", fileName = "Behaviour_Lobber")]
     public sealed class LobberBehaviourSO : EnemyBehaviourSO
@@ -29,6 +32,24 @@ namespace Elevator.Enemies
         [Min(0f)] public float ImpactKnockback = 6f;
         [Tooltip("Lead the target a little along its velocity (0 = where it stands).")]
         [Min(0f)] public float LeadSeconds = 0.25f;
+
+        [Header("Phases (marionette)")]
+        [Tooltip("Hanging on its strings; empty = the plain lobber (no phases).")]
+        public Sprite StandSprite;
+        public Sprite ShootSprite;
+        public Sprite HorseSprite;
+        [Min(0.2f)] public float StandSeconds = 1.6f;
+        [Min(1)] public int ShotsPerVolley = 3;
+        [Min(0.1f)] public float VolleyGap = 0.55f;
+        public bool HorseAttack = true;
+        [Min(0.1f)] public float RiseSeconds = 0.45f;
+        [Min(1f)] public float RiseHeight = 9f;
+        [Min(0.1f)] public float HorseWarnSeconds = 0.9f;
+        [Min(0.05f)] public float DropSeconds = 0.22f;
+        [Min(0.1f)] public float HorseRadius = 1.4f;
+        [Min(0f)] public float HorseDamage = 18f;
+        [Min(0f)] public float HorseKnockback = 9f;
+        [Min(0f)] public float HorseRecoverSeconds = 0.8f;
 
         [Header("Visuals")]
         public Sprite CorkSprite;
@@ -53,15 +74,34 @@ namespace Elevator.Enemies
             private float _strafeSign = 1f;
             private float _nextStrafeSwitch;
 
+            private enum Phase { Stand, Shoot, Up, Warn, Drop, Recover }
+            private Phase _phase = Phase.Stand;
+            private float _phaseEnds;
+            private int _shotsLeft;
+            private bool _horseNext;
+            private Vector2 _landing;
+            private SpriteRenderer _horseMarker;
+            private readonly Rigidbody2D _rb;
+            private bool Phased => _cfg.StandSprite != null;
+
             public Runtime(LobberBehaviourSO cfg, EnemyBase owner)
             {
                 _cfg = cfg;
                 _owner = owner;
                 _nextShot = Time.time + cfg.FireInterval * Random.Range(0.4f, 0.9f);
+                _rb = owner.GetComponent<Rigidbody2D>();
+                _phaseEnds = Time.time + cfg.StandSeconds * Random.Range(0.5f, 1f);
+                ShowSprite(cfg.StandSprite);
+            }
+
+            private void ShowSprite(Sprite sprite)
+            {
+                if (sprite != null && _owner.Body != null) _owner.Body.sprite = sprite;
             }
 
             public void Tick(float dt)
             {
+                if (Phased) { TickPhases(dt); return; }
                 Transform target = _owner.Target;
                 if (target == null) { _owner.Motor.Stop(); return; }
 
@@ -88,6 +128,165 @@ namespace Elevator.Enemies
                     _owner.Body.transform.DOComplete();
                     _owner.Body.transform.DOPunchScale(new Vector3(-0.08f, 0.22f, 0f), _cfg.WindUp, 3, 0.4f).SetLink(_owner.gameObject);
                 }
+            }
+
+            // ------------------------------------------------------------ marionette phases
+
+            private void TickPhases(float dt)
+            {
+                Transform target = _owner.Target;
+                switch (_phase)
+                {
+                    case Phase.Stand:
+                        if (target == null) { _owner.Motor.Stop(); return; }
+                        KeepDistance(target);
+                        if (Time.time < _phaseEnds) return;
+                        if (_horseNext && _cfg.HorseAttack && _cfg.HorseSprite != null) BeginRise();
+                        else
+                        {
+                            _phase = Phase.Shoot;
+                            _shotsLeft = _cfg.ShotsPerVolley;
+                            _phaseEnds = Time.time + _cfg.WindUp;
+                            ShowSprite(_cfg.ShootSprite != null ? _cfg.ShootSprite : _cfg.StandSprite);
+                            Punch();
+                        }
+                        _horseNext = !_horseNext;
+                        break;
+
+                    case Phase.Shoot:
+                        _owner.Motor.Stop();
+                        if (Time.time < _phaseEnds) return;
+                        if (target != null) Fire(target);
+                        Punch();
+                        if (--_shotsLeft > 0) { _phaseEnds = Time.time + _cfg.VolleyGap; return; }
+                        ToStand();
+                        break;
+
+                    case Phase.Up:
+                        _owner.Motor.Stop();
+                        if (Time.time < _phaseEnds) return;
+                        // Out of sight now: the shadow grows under the target and follows it a little.
+                        _phase = Phase.Warn;
+                        _phaseEnds = Time.time + _cfg.HorseWarnSeconds;
+                        _landing = target != null ? (Vector2)target.position : _owner.Motor.Position;
+                        _horseMarker = MakeMarker(_landing, _cfg.HorseRadius, _cfg.HorseWarnSeconds);
+                        break;
+
+                    case Phase.Warn:
+                        if (target != null && Time.time < _phaseEnds - 0.3f)
+                        {
+                            _landing = Vector2.MoveTowards(_landing, target.position, 3.5f * dt);
+                            if (_horseMarker != null) _horseMarker.transform.position = _landing;
+                        }
+                        if (Time.time < _phaseEnds) return;
+                        BeginDrop();
+                        break;
+
+                    case Phase.Drop:
+                        if (Time.time < _phaseEnds) return;
+                        HorseImpact();
+                        break;
+
+                    case Phase.Recover:
+                        _owner.Motor.Stop();
+                        if (Time.time >= _phaseEnds) ToStand();
+                        break;
+                }
+            }
+
+            private void KeepDistance(Transform target)
+            {
+                Vector2 toTarget = (Vector2)target.position - _owner.Motor.Position;
+                float distance = toTarget.magnitude;
+                if (distance > _cfg.MaxRange) _owner.Motor.MoveToward(target.position);
+                else if (distance < _cfg.MinRange) _owner.Motor.MoveInDirection(-toTarget);
+                else Strafe(toTarget);
+            }
+
+            private void ToStand()
+            {
+                _phase = Phase.Stand;
+                _phaseEnds = Time.time + _cfg.StandSeconds;
+                ShowSprite(_cfg.StandSprite);
+            }
+
+            private void Punch()
+            {
+                if (_owner.Body == null) return;
+                _owner.Body.transform.DOComplete();
+                _owner.Body.transform.DOPunchScale(new Vector3(-0.08f, 0.18f, 0f), 0.3f, 3, 0.4f).SetLink(_owner.gameObject);
+            }
+
+            // Yanked up by its strings, on horseback, out of the top of the screen.
+            private void BeginRise()
+            {
+                _phase = Phase.Up;
+                _phaseEnds = Time.time + _cfg.RiseSeconds;
+                _owner.Motor.Stop();
+                ShowSprite(_cfg.HorseSprite);
+                SetSolid(false);
+                if (_owner.Shadow != null) _owner.Shadow.enabled = false;
+                if (_owner.Body == null) return;
+                Transform b = _owner.Body.transform;
+                b.DOKill();
+                b.DOLocalMoveY(_cfg.RiseHeight / Mathf.Max(0.01f, _owner.transform.lossyScale.y), _cfg.RiseSeconds)
+                    .SetEase(Ease.InBack).SetLink(_owner.gameObject);
+            }
+
+            private void BeginDrop()
+            {
+                _phase = Phase.Drop;
+                _phaseEnds = Time.time + _cfg.DropSeconds;
+                // Move above the landing spot, then fall onto it.
+                if (_rb != null) _rb.position = _landing;
+                _owner.transform.position = _landing;
+                if (_owner.Body == null) return;
+                Transform b = _owner.Body.transform;
+                b.DOKill();
+                b.DOLocalMoveY(0f, _cfg.DropSeconds).SetEase(Ease.InQuad).SetLink(_owner.gameObject);
+            }
+
+            private void HorseImpact()
+            {
+                _phase = Phase.Recover;
+                _phaseEnds = Time.time + _cfg.HorseRecoverSeconds;
+                SetSolid(true);
+                if (_owner.Shadow != null) _owner.Shadow.enabled = true;
+                if (_horseMarker != null) Object.Destroy(_horseMarker.gameObject);
+                if (_owner.Body != null)
+                {
+                    _owner.Body.transform.DOKill();
+                    _owner.Body.transform.localPosition = Vector3.zero;
+                    _owner.Body.transform.DOPunchScale(new Vector3(0.25f, -0.2f, 0f), 0.3f, 5, 0.5f).SetLink(_owner.gameObject);
+                }
+                if (_cfg.ImpactShake != null) _cfg.ImpactShake.Raise(new CameraShakeRequest(0.2f, 0.25f));
+                Transform target = _owner.Target;
+                if (target == null || Vector2.Distance(target.position, _landing) > _cfg.HorseRadius) return;
+                if (!target.TryGetComponent(out IDamageable damageable)) return;
+                Vector2 dir = ((Vector2)target.position - _landing).normalized;
+                if (dir == Vector2.zero) dir = Vector2.down;
+                damageable.TakeDamage(new DamageInfo(_cfg.HorseDamage, dir, _cfg.HorseKnockback, _landing, Faction.Enemy, _owner.gameObject));
+            }
+
+            // While it is up in the rafters nothing can touch it (and it touches nothing).
+            private void SetSolid(bool on)
+            {
+                foreach (Collider2D c in _owner.GetComponentsInChildren<Collider2D>()) c.enabled = on;
+            }
+
+            private SpriteRenderer MakeMarker(Vector2 at, float radius, float grow)
+            {
+                int order = _owner.Body != null ? _owner.Body.sortingOrder : 0;
+                int layer = _owner.Body != null ? _owner.Body.sortingLayerID : 0;
+                SpriteRenderer m = Spawn("HorseMarker", _cfg.MarkerSprite != null ? _cfg.MarkerSprite : _owner.Shadow != null ? _owner.Shadow.sprite : null,
+                                         _cfg.MarkerColor, layer, order - 2);
+                if (_cfg.MarkerMaterial != null) m.sharedMaterial = _cfg.MarkerMaterial;
+                m.transform.position = at;
+                Vector3 full = new Vector3(radius * 2f, radius * 1.1f, 1f);
+                if (m.sprite != null) full = new Vector3(full.x / m.sprite.bounds.size.x, full.y / m.sprite.bounds.size.y, 1f);
+                m.transform.localScale = full * 0.2f;
+                m.transform.DOScale(full, grow).SetEase(Ease.OutQuad).SetLink(m.gameObject);
+                return m;
             }
 
             private void Strafe(Vector2 toTarget)
@@ -161,7 +360,15 @@ namespace Elevator.Enemies
                 return sr;
             }
 
-            public void OnStunned() => _fireAt = -1f;
+            public void OnStunned()
+            {
+                _fireAt = -1f;
+                if (!Phased) return;
+                // A stun while airborne still brings it down where it was heading.
+                if (_phase == Phase.Up || _phase == Phase.Warn) { BeginDrop(); HorseImpact(); }
+                else if (_phase == Phase.Drop) HorseImpact();
+                ToStand();
+            }
             public void OnCollision(Collision2D collision) { }
         }
     }

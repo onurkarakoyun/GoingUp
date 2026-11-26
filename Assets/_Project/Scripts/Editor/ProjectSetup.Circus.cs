@@ -98,6 +98,9 @@ namespace Elevator.EditorTools
             screw.RightRest = new Vector2(sSize.x * 0.62f, -sSize.y * 0.18f);
             screw.SpringMaterial = GetUnlitMaterial("Mat_Particle", GetWhiteSprite().texture);
             screw.ReachRange = 3.4f;
+            // Held until the player mashes E (Interact) to tear free.
+            screw.Input = Load<Elevator.Input.InputReaderSO>(DataInput + "/InputReader.asset");
+            screw.MashPresses = 6;
             EditorUtility.SetDirty(screw);
 
             // Dep. Bigshot: popgun at the sky, corks land on a floor marker.
@@ -110,8 +113,29 @@ namespace Elevator.EditorTools
             bigshot.MarkerMaterial = unlit;
             bigshot.MarkerColor = new Color(1f, 0.2f, 0.1f, 0.6f);
             EditorUtility.SetDirty(bigshot);
-            Define("Enemy_Bigshot", "bigshot", baseSprite, Color.white, 1.4f, 0.36f,
+            // The marionette sheriff (strings and all, so drawn larger): stand / shoot / horse poses.
+            Define("Enemy_Bigshot", "bigshot", baseSprite, Color.white, 2.8f, 0.36f,
                    hp: 35f, speed: 2f, accel: 16f, resist: 0f, contact: 8f, knock: 5f, bigshot, null, null);
+            Sprite bigshotStand = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset").Sprite;
+            bigshot.StandSprite = bigshotStand;
+            bigshot.ShootSprite = SameDensity("Bigshot_Shoot", bigshotStand);
+            bigshot.HorseSprite = SameDensity("Bigshot_Horse", bigshotStand);
+            bigshot.ImpactShake = shake;
+            EditorUtility.SetDirty(bigshot);
+
+            // GhostSpawn: blobs gather into a ghost, then it flies straight at you.
+            var ghost = GetOrCreate<GhostBehaviourSO>(DataEnemies, "Behaviour_Ghost");
+            Define("Enemy_GhostSpawn", "ghostspawn", baseSprite, Color.white, 1.55f, 0.38f,
+                   hp: 18f, speed: 2.6f, accel: 10f, resist: 0.2f, contact: 8f, knock: 4f, ghost, null, null);
+            var ghostDef = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_GhostSpawn.asset");
+            var spawnFrames = new List<Sprite>();
+            for (int i = 1; i <= 6; i++)
+            {
+                Sprite fr = SameDensity("Ghost_Spawn" + i, ghostDef.Sprite);
+                if (fr != null) spawnFrames.Add(fr);
+            }
+            ghost.SpawnFrames = spawnFrames.ToArray();
+            EditorUtility.SetDirty(ghost);
 
             var shot = Load<GameObject>(PrefabsDir + "/EnemyShot.prefab").GetComponent<Projectile>();
             var shotData = Load<ProjectileDataSO>(DataCombat + "/EnemyShotData.asset");
@@ -193,17 +217,18 @@ namespace Elevator.EditorTools
             var blingo = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset");
             var screw = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Screwball.asset");
             var bigshot = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset");
+            var ghost = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_GhostSpawn.asset");
             switch (tier)
             {
                 case 1:
-                    return new List<Wave> { MakeWave(0.6f, (blingo, 2), (bigshot, 1)) };
+                    return new List<Wave> { MakeWave(0.6f, (blingo, 2), (bigshot, 1), (ghost, 1)) };
                 case 2:
-                    return new List<Wave> { MakeWave(0.6f, (blingo, 2), (bigshot, 2), (screw, 1)) };
+                    return new List<Wave> { MakeWave(0.6f, (blingo, 2), (bigshot, 2), (screw, 1), (ghost, 2)) };
                 default:
                     return new List<Wave>
                     {
                         MakeWave(0.6f, (screw, 2), (bigshot, 2)),
-                        MakeWave(1f, (blingo, 3), (bigshot, 1))
+                        MakeWave(1f, (blingo, 3), (bigshot, 1), (ghost, 3))
                     };
             }
         }

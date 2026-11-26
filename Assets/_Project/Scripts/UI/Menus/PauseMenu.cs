@@ -112,9 +112,16 @@ namespace Elevator.UI
             options.Open();
         }
 
+        /// <summary>A sub-panel (the field manual) that takes Esc first; true = it handled the press.</summary>
+        public System.Func<bool> EscOverride;
+
+        /// <summary>The pause card (hidden while a sub-panel such as the field manual is up).</summary>
+        public RectTransform Plate => plate;
+
         private void Toggle()
         {
             if (options != null && (options.IsOpen || options.ClosedFrame == Time.frameCount)) return; // options handle their own Esc
+            if (_open && EscOverride != null && EscOverride()) return;
             if (_open)
             {
                 if (settingsPage != null && settingsPage.activeSelf) ShowSettings(false);

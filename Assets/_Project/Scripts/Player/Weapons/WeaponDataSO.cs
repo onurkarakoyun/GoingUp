@@ -80,6 +80,13 @@ namespace Elevator.Player
         [Tooltip("Melee: every swing also fires this projectile while the player is at full health (Guardian's Blade).")]
         public bool BeamAtFullHealth;
 
+        [Header("Own attack animation (optional; the body frames already hold this weapon)")]
+        public Sprite[] AttackSide = new Sprite[0];
+        public Sprite[] AttackUp = new Sprite[0];
+        public Sprite[] AttackDown = new Sprite[0];
+        [Tooltip("The side frames are drawn facing left.")]
+        public bool AttackSideFacesLeft;
+
         [Header("Ranged (or the full-health beam)")]
         public Projectile ProjectilePrefab;
         public ProjectileDataSO ProjectileData;

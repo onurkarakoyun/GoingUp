@@ -1,5 +1,6 @@
 using Elevator.Core.Audio;
 using Elevator.Hub;
+using Elevator.UI;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -160,12 +161,15 @@ namespace Elevator.EditorTools
             choiceLabel.alignment = TextAlignmentOptions.Left;
             choiceLabel.color = new Color(0.95f, 0.88f, 0.75f);
             choiceLabel.rectTransform.offsetMin = new Vector2(14f, 0f);
-            ColorBlock colors = template.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.6f, 1.35f, 0.9f);
-            colors.pressedColor = new Color(0.8f, 0.7f, 0.6f);
-            colors.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.6f);
-            template.colors = colors;
+            // Text-only choices (no plate): the line grows and brightens on hover, like the menus.
+            var choicePlate = template.GetComponent<Image>();
+            choicePlate.sprite = null;
+            choicePlate.color = new Color(1f, 1f, 1f, 0f); // still catches the pointer
+            template.transition = Selectable.Transition.None;
+            var juice = template.gameObject.AddComponent<TextButtonJuice>();
+            Set(juice, "label", choiceLabel);
+            Set(juice, "idle", new Color(0.95f, 0.88f, 0.75f));
+            Set(juice, "hot", new Color(1f, 0.82f, 0.45f));
 
             var box = rootGo.AddComponent<DialogueBox>();
             Set(box, "input", a.InputReader);

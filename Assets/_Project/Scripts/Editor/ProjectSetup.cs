@@ -106,7 +106,9 @@ namespace Elevator.EditorTools
             string Scene(string name, System.Func<string> build)
             {
                 string existing = ScenesDir + "/" + name + ".unity";
-                if (!rebuildScenes && File.Exists(existing))
+                // A partial build only remakes the scenes asked for (much shorter editor freeze).
+                bool skip = OnlyScenes != null && !OnlyScenes.Contains(name);
+                if ((!rebuildScenes || skip) && File.Exists(existing))
                 {
                     Debug.Log($"[Elevator] Kept existing scene {name}.");
                     return existing;
@@ -114,12 +116,22 @@ namespace Elevator.EditorTools
                 return build();
             }
             string bootstrap = Scene("Bootstrap", BuildBootstrapScene);
+            // Partial build without Bootstrap: work from the saved Bootstrap, not the untitled scene.
+            if (OnlyScenes != null && !OnlyScenes.Contains("Bootstrap")) EditorSceneManager.OpenScene(bootstrap, OpenSceneMode.Single);
             string sandbox = Scene("Sandbox_Player", CreateSandboxScene);
-            string hub = Scene("ElevatorHub", BuildHubScene);
+            // The hub is hand-tuned in the editor too: kept unless a rebuild is asked for.
+            string hubPath = ScenesDir + "/ElevatorHub.unity";
+            bool keepHub = !RebuildHub && File.Exists(hubPath);
+            string hub = keepHub ? hubPath : Scene("ElevatorHub", BuildHubScene);
+            RebuildHub = false;
             string floor01 = Scene("Floor_01", BuildFloor01Scene);
             string floor02 = Scene("Floor_02", BuildFloor02Scene);
             string practice = Scene("Floor_M1_Practice", BuildPracticeScene);
-            string mainMenu = Scene("MainMenu", BuildMainMenuScene);
+            // The main menu is hand-tuned in the editor: kept as it is unless a rebuild is asked for.
+            string menuPath = ScenesDir + "/MainMenu.unity";
+            bool keepMenu = !RebuildMainMenu && File.Exists(menuPath);
+            string mainMenu = keepMenu ? menuPath : BuildMainMenuScene();
+            RebuildMainMenu = false;
             string tutorial = Scene(TutorialScene, BuildTutorialScene);
 
             EditorBuildSettings.scenes = new[]
@@ -134,8 +146,13 @@ namespace Elevator.EditorTools
                 new EditorBuildSettingsScene(sandbox, true)
             };
 
-            ApplyUiSkin(new[] { mainMenu, hub, floor01, floor02, practice, tutorial, sandbox });
-            ApplyPostFx(new[] { mainMenu, hub, floor01, floor02, practice, tutorial, sandbox });
+            var skinned = new List<string> { floor01, floor02, practice, tutorial, sandbox };
+            if (!keepHub) skinned.Insert(0, hub);
+            if (!keepMenu) skinned.Insert(0, mainMenu);
+            if (OnlyScenes != null) skinned.RemoveAll(scenePath => !OnlyScenes.Contains(Path.GetFileNameWithoutExtension(scenePath)));
+            OnlyScenes = null;
+            ApplyUiSkin(skinned);
+            ApplyPostFx(skinned);
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(bootstrap, OpenSceneMode.Single);
             Debug.Log(rebuildScenes ? "[Elevator] Build All complete. Open Bootstrap and press Play."
@@ -259,6 +276,9 @@ namespace Elevator.EditorTools
 
         }
 
+        /// <summary>Every enemy is drawn this much larger than its base scale.</summary>
+        private const float EnemySizeBoost = 1.2f;
+
         private static void Define(string asset, string id, string sprite, Color tint, float scale, float radius,
                                    float hp, float speed, float accel, float resist, float contact, float knock,
                                    EnemyBehaviourSO behaviour, Projectile projectile, ProjectileDataSO projectileData)
@@ -275,7 +295,7 @@ namespace Elevator.EditorTools
                 tint = Color.Lerp(tint, Color.white, 0.75f); // the art carries its own colours
             }
             d.Tint = tint;
-            d.Scale = scale;
+            d.Scale = scale * EnemySizeBoost;
             d.ColliderRadius = radius;
             d.MaxHealth = hp;
             d.MoveSpeed = speed;
@@ -422,7 +442,7 @@ namespace Elevator.EditorTools
             Stretch(overlay.rectTransform, 0f);
             var fader = canvasGo.AddComponent<ScreenFader>();
             Set(fader, "overlay", overlay);
-            AddFaderDoors(canvasGo, fader);
+            AddFaderIris(canvasGo, fader);
 
             var flow = new GameObject("GameFlowController").AddComponent<GameFlowController>();
             Set(flow, "config", a.GameFlowConfig);
@@ -441,7 +461,7 @@ namespace Elevator.EditorTools
             var storyRoot = new GameObject("Story").transform;
             Set(flow, "cutscenePlayer", BuildCutscenePlayer(storyRoot));
             CreateCutscenes();
-            Set(flow, "escapeCutscene", Load<CutsceneSO>(DataCutscenes + "/Cutscene_Escape1.asset"));
+            Set(flow, "escapeCutscene", null); // the end cutscene is off for now
             Set(flow, "runEndContinue", a.RunEndContinue);
             Set(flow, "gameStateChanged", a.GameStateChanged);
 
@@ -512,10 +532,28 @@ namespace Elevator.EditorTools
             camGo.AddComponent<AudioListener>();
             camGo.transform.SetParent(GameObject.Find("--- Cameras").transform, true);
 
-            BuildCabinWalls(cabin);
-            MirrorPortal mirror = BuildMirror(cabin);
-            ElevatorPanel panel = BuildPanel(cabin, a);
-            GameObject operatorGo = BuildHubCharacters(cabin);
+            // The hand-drawn temporary elevator (Art/AI/Hub2) replaces the cabin, mirror and operator.
+            MirrorPortal mirror = null;
+            ElevatorPanel panel;
+            GameObject operatorGo;
+            if (HasHub2)
+            {
+                // Same hub as before, new art: painted interior, the mirror in its window, the panel
+                // on the left wall, the Conductor in the operator's place and the player beside him.
+                BuildHub2Interior(cabin);
+                mirror = BuildMirror(cabin);
+                FitHub2Mirror(mirror);
+                panel = BuildHub2Panel(cabin, a);
+                operatorGo = BuildHub2Conductor(cabin);
+                BuildHub2Player(cabin);
+            }
+            else
+            {
+                BuildCabinWalls(cabin);
+                mirror = BuildMirror(cabin);
+                panel = BuildPanel(cabin, a);
+                operatorGo = BuildHubCharacters(cabin);
+            }
 
             var shaker = cabin.gameObject.AddComponent<CabinShaker>();
             Set(shaker, "cabin", cabin);
@@ -534,7 +572,7 @@ namespace Elevator.EditorTools
             Set(controller, "enterFloorRequested", a.EnterFloorRequested);
             AudioSetup.SetCue(controller, "dingSound", SoundId.ElevatorDing);
             AudioSetup.SetCue(controller, "rumbleSound", SoundId.ElevatorRumble);
-            AudioSetup.AddSceneAmbience(systems, SoundId.AmbIndustrialDrone);
+            AudioSetup.AddSceneAmbience(systems, SoundId.MusicMenu); // the soundtrack plays in the elevator too
 
             // Esc pause menu (settings / main menu) in the hub too.
             Transform hubUi = new GameObject("--- UI").transform;
@@ -1638,6 +1676,33 @@ namespace Elevator.EditorTools
             rule.rectTransform.sizeDelta = new Vector2(0f, 1f);
             rule.rectTransform.anchoredPosition = new Vector2(0f, -4f);
 
+            // Gold bar frame (Art/AI/UI_BarFrame, 9-sliced) with its heart gem on top, outside the fill.
+            Sprite barFrame = LoadUiSprite("UI_BarFrame", new Vector4(60, 34, 60, 40));
+            if (barFrame != null)
+            {
+                rule.gameObject.SetActive(false);
+                shadow.gameObject.SetActive(false);
+                const float m = 2.4f; // pixels per canvas unit
+                Image fr = CreateImage(bar.transform, "Frame", barFrame, Color.white, false);
+                fr.type = Image.Type.Sliced;
+                fr.pixelsPerUnitMultiplier = m;
+                fr.raycastTarget = false;
+                fr.rectTransform.anchorMin = Vector2.zero;
+                fr.rectTransform.anchorMax = Vector2.one;
+                fr.rectTransform.offsetMin = new Vector2(-53f / m, -32f / m);
+                fr.rectTransform.offsetMax = new Vector2(54f / m, 37f / m);
+                Sprite gem = LoadAiSprite("UI/Bar_Heart", 1f, new Vector2(0.5f, 1f));
+                if (gem != null)
+                {
+                    Image g = CreateImage(bar.transform, "Gem", gem, Color.white, false);
+                    g.raycastTarget = false;
+                    g.rectTransform.anchorMin = g.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+                    g.rectTransform.pivot = new Vector2(0.5f, 1f);
+                    g.rectTransform.sizeDelta = gem.rect.size / m;
+                    g.rectTransform.anchoredPosition = new Vector2(0f, 37f / m);
+                }
+            }
+
             Sprite emblemSprite = LoadAiSprite("UI/Boss_Emblem", 1f, new Vector2(0.5f, 0.5f));
             Image emblem = CreateImage(bar.transform, "Emblem", emblemSprite != null ? emblemSprite : GetCircleSprite(),
                                        emblemSprite != null ? Color.white : new Color(0.7f, 0.08f, 0.06f), false);
@@ -1980,7 +2045,7 @@ namespace Elevator.EditorTools
             Transform pickups = new GameObject("--- Pickups").transform;
             Transform cameras = new GameObject("--- Cameras").transform;
             Transform ui = new GameObject("--- UI").transform;
-            AudioSetup.AddSceneAmbience(systems, SoundId.None);
+            AudioSetup.AddSceneAmbience(systems, SoundId.MusicExplore);
 
             BuildArena(environment, 10f, 6f);
             AddGlobalLight(environment);
@@ -2097,6 +2162,30 @@ namespace Elevator.EditorTools
             return c;
         }
 
+        /// <summary>When set, the next build remakes only these scenes (names without .unity); assets are always refreshed.</summary>
+        internal static HashSet<string> OnlyScenes;
+
+        /// <summary>Rebuild just some scenes: <c>ProjectSetup.BuildScenes("ElevatorHub", "Floor_01")</c>.</summary>
+        internal static void BuildScenes(params string[] names)
+        {
+            OnlyScenes = new HashSet<string>(names);
+            BuildAll();
+        }
+
+        /// <summary>Set to rebuild MainMenu on the next Build All (otherwise the tuned scene is kept).</summary>
+        internal static bool RebuildMainMenu;
+
+        /// <summary>Set to rebuild ElevatorHub on the next Build All (otherwise the tuned scene is kept).</summary>
+        internal static bool RebuildHub;
+
+        [MenuItem("Elevator/Setup/Rebuild Main Menu Scene")]
+        private static void RebuildMainMenuMenu()
+        {
+            if (!EditorUtility.DisplayDialog("Rebuild main menu", "Replace MainMenu.unity with a freshly built one? Hand-made changes in it are lost.", "Rebuild", "Cancel")) return;
+            RebuildMainMenu = true;
+            BuildAll();
+        }
+
         private static string BuildMainMenuScene()
         {
             string path = ScenesDir + "/MainMenu.unity";
@@ -2141,8 +2230,20 @@ namespace Elevator.EditorTools
             }
 
             // ---------------- the elevator (painted entrance + operator + gate, all sprite sheets)
-            MenuWorld menuWorld = BuildMenuElevator(world, new Vector2(3.9f, 0f));
-            if (menuWorld == null) throw new System.Exception("[Elevator] Menu art missing (Art/AI/Menu/Elevator_Idle0.png).");
+            // Behind the menu: a few of the floor's painted rooms side by side, blurred (Art/AI/UI/Menu_Rooms).
+            Sprite roomsBg = LoadAiSprite("UI/Menu_Rooms", cam.orthographicSize * 2.06f, new Vector2(0.5f, 0.5f));
+            if (roomsBg != null)
+            {
+                var bd = new GameObject("Menu_Rooms");
+                bd.transform.SetParent(world, false);
+                var bdr = bd.AddComponent<SpriteRenderer>();
+                bdr.sprite = roomsBg;
+                bdr.sortingOrder = -500;
+                global.intensity = 1f;
+                global.color = Color.white;
+            }
+            Sprite board = LoadAiSprite("UI/Menu_Backdrop", 1f, new Vector2(0.5f, 0.5f));
+            bool painted = board != null;
 
             // ---------------- UI
             var canvasGo = new GameObject("Menu_Canvas");
@@ -2162,17 +2263,42 @@ namespace Elevator.EditorTools
             var panelGo = new GameObject("Menu_Control_Panel", typeof(RectTransform));
             panelGo.transform.SetParent(canvasGo.transform, false);
             var panel = (RectTransform)panelGo.transform;
-            Anchor(panel, new Vector2(0f, 0.5f), new Vector2(180f, 0f), new Vector2(560f, 900f));
+            if (painted)
+            {
+                // The striped board, centred and not covering the screen; the buttons sit on its paper.
+                Anchor(panel, new Vector2(0.5f, 0.5f), new Vector2(-58f, -13f), new Vector2(1140f, 1140f * board.rect.height / board.rect.width));
+            }
+            else Anchor(panel, new Vector2(0f, 0.5f), new Vector2(180f, 0f), new Vector2(560f, 900f));
             var panelGroup = panelGo.AddComponent<CanvasGroup>();
             var panelOuter = panelGo.AddComponent<Image>();
             panelOuter.sprite = uiSprite; panelOuter.type = Image.Type.Sliced; panelOuter.color = new Color(0.42f, 0.29f, 0.18f);
-            Image panelInner = CreateImage(panel, "Inner", uiSprite, new Color(0.16f, 0.13f, 0.11f), false);
-            Stretch(panelInner.rectTransform, 14f);
-            panelInner.raycastTarget = false;
-            AddRivets(panel, knob, 22f, new Color(0.55f, 0.42f, 0.3f));
+            if (painted)
+            {
+                // The board leans 5 degrees; everything on it stays level with the screen.
+                panelOuter.sprite = null;
+                panelOuter.color = new Color(0f, 0f, 0f, 0f);
+                Image boardImg = CreateImage(panel, "Board", board, Color.white, false);
+                boardImg.type = Image.Type.Simple;
+                boardImg.raycastTarget = false;
+                // The board reaches a little past the panel (as tuned by hand), set slightly low.
+                boardImg.rectTransform.anchorMin = Vector2.zero;
+                boardImg.rectTransform.anchorMax = Vector2.one;
+                boardImg.rectTransform.offsetMin = new Vector2(-76f, -66f);
+                boardImg.rectTransform.offsetMax = new Vector2(76f, 20f);
+                boardImg.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -5f);
+                boardImg.transform.SetAsFirstSibling();
+                panel.localScale = Vector3.one * 1.25f;
+            }
+            if (!painted)
+            {
+                Image panelInner = CreateImage(panel, "Inner", uiSprite, new Color(0.16f, 0.13f, 0.11f), false);
+                Stretch(panelInner.rectTransform, 14f);
+                panelInner.raycastTarget = false;
+                AddRivets(panel, knob, 22f, new Color(0.55f, 0.42f, 0.3f));
+            }
             // decorative wires out of the panel edges
             Color[] wireColors = { new Color(0.6f, 0.2f, 0.15f), new Color(0.2f, 0.4f, 0.6f), new Color(0.6f, 0.55f, 0.2f), new Color(0.3f, 0.5f, 0.3f) };
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < (painted ? 0 : 6); i++)
             {
                 Image w = CreateImage(panel, $"Wire_{i}", uiSprite, wireColors[i % wireColors.Length] * 0.8f, false);
                 w.raycastTarget = false;
@@ -2183,9 +2309,35 @@ namespace Elevator.EditorTools
             }
 
             // Title: the painted GOING UP (WITHOUT YOU)! logo (falls back to a text plate when the art is missing).
-            Sprite logo = LoadAiSprite("UI/Logo", 1f, new Vector2(0.5f, 0.5f));
+            Sprite logo = painted ? null : LoadAiSprite("UI/Logo", 1f, new Vector2(0.5f, 0.5f));
+            Sprite banner = painted ? LoadAiSprite("UI/Menu_Banner", 1f, new Vector2(0.5f, 0.5f)) : null;
             float buttonTop = -260f;
-            if (logo != null)
+            if (banner != null)
+            {
+                // Purple banner over the board's top edge with GOING UP bowed along it.
+                Image bannerImg = CreateImage(panel, "Banner", banner, Color.white, false);
+                bannerImg.type = Image.Type.Simple;
+                bannerImg.raycastTarget = false;
+                float bw = 634f, bh = bw * banner.rect.height / banner.rect.width;
+                Anchor(bannerImg.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(bw, bh));
+                bannerImg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                bannerImg.rectTransform.anchoredPosition = new Vector2(0f, -179f);
+                // Marquee-bulb gold on the purple cloth, inked with a deep plum outline.
+                // Cream letters on the purple cloth (as in the reference), large and airy, thin plum edge.
+                TextMeshProUGUI bannerText = CreateUiText(bannerImg.transform, "Title", "GOING UP", 91f, new Color(0.91f, 0.83f, 0.65f));
+                bannerText.enableAutoSizing = false;
+                bannerText.fontStyle = FontStyles.Normal;
+                bannerText.characterSpacing = 14f;
+                RectTransform btr = bannerText.rectTransform;
+                btr.anchorMin = new Vector2(0f, 0.42f);
+                btr.anchorMax = new Vector2(1f, 1f);
+                btr.offsetMin = new Vector2(30f, 0f);
+                btr.offsetMax = new Vector2(-30f, -4f);
+                bannerText.gameObject.AddComponent<ArcText>();
+                Set(bannerText.GetComponent<ArcText>(), "radius", 430f);
+                buttonTop = -167f; // first label just under the ribbon tips, as in the user's layout
+            }
+            else if (logo != null)
             {
                 Image logoImg = CreateImage(panel, "Logo", logo, Color.white, false);
                 logoImg.type = Image.Type.Simple;
@@ -2195,6 +2347,24 @@ namespace Elevator.EditorTools
                 logoImg.rectTransform.pivot = new Vector2(0.5f, 1f);
                 logoImg.rectTransform.anchoredPosition = new Vector2(0f, -22f);
                 buttonTop = -398f;
+
+                // Purple ribbon brackets either side of the title (Art/AI/UI/Menu_Headline is the left half).
+                Sprite headline = LoadAiSprite("UI/Menu_Headline", 1f, new Vector2(0.5f, 0.5f));
+                if (headline != null)
+                {
+                    float h = 300f, w = h * headline.rect.width / headline.rect.height;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Image br = CreateImage(panel, side < 0 ? "Headline_L" : "Headline_R", headline, Color.white, false);
+                        br.type = Image.Type.Simple;
+                        br.raycastTarget = false;
+                        Anchor(br.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(w, h));
+                        br.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                        br.rectTransform.anchoredPosition = new Vector2(side * (225f + w * 0.5f - 25f), -22f - 165f);
+                        br.rectTransform.localScale = new Vector3(-side, 1f, 1f);
+                        br.transform.SetSiblingIndex(logoImg.transform.GetSiblingIndex());
+                    }
+                }
             }
             else
             {
@@ -2214,7 +2384,7 @@ namespace Elevator.EditorTools
             {
                 var go = new GameObject(name, typeof(RectTransform));
                 go.transform.SetParent(panel, false);
-                Anchor((RectTransform)go.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(430f, 104f));
+                Anchor((RectTransform)go.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), painted ? new Vector2(452f, 100f) : new Vector2(430f, 104f));
                 var plate = go.AddComponent<Image>();
                 if (buttonPlate != null)
                 {
@@ -2237,24 +2407,42 @@ namespace Elevator.EditorTools
                 Stretch(label.rectTransform, 0f);
                 label.rectTransform.offsetMin = new Vector2(40f, 8f);
                 label.rectTransform.offsetMax = new Vector2(-40f, -8f);
-                label.fontStyle = FontStyles.Bold;
+                label.fontStyle = painted ? FontStyles.Normal : FontStyles.Bold;
                 label.outlineWidth = 0.15f;
                 label.outlineColor = new Color32(30, 15, 5, 255);
                 Localize(label, key);
+                if (painted)
+                {
+                    plate.color = new Color(1f, 1f, 1f, 0f); // no button backgrounds for now: ink on the board
+                    label.fontSize = 54f;
+                    label.characterSpacing = 4f;
+                }
 
                 var view = go.AddComponent<MenuButtonView>();
                 Set(view, "plate", plate);
                 Set(view, "label", label);
+                if (painted && buttonPlate != null)
+                {
+                    // Dark ink on the paper plate.
+                    label.outlineWidth = 0f;
+                    Set(view, "labelIdle", new Color(0.22f, 0.1f, 0.1f));
+                    Set(view, "labelHot", new Color(0.55f, 0.08f, 0.1f));
+                    Set(view, "labelDisabled", new Color(0.45f, 0.4f, 0.36f));
+                    Set(view, "plateIdle", new Color(1f, 1f, 1f, 0f));
+                    Set(view, "plateHot", new Color(1f, 1f, 1f, 0f));
+                    Set(view, "plateOff", new Color(1f, 1f, 1f, 0f));
+                }
                 AudioSetup.SetCue(view, "hoverSound", SoundId.UiHover);
                 AudioSetup.SetCue(view, "pressSound", SoundId.UiClick);
                 return view;
             }
-            float step = logo != null ? 118f : 140f;
+            float step = painted ? 116f : logo != null ? 118f : 140f;
             MenuButtonView play = MakeButton("Button_Play", "PLAY", "ui.menu.play", buttonTop);
             MenuButtonView archive = MakeButton("Button_Archive", "ARCHIVE", "ui.menu.archive", buttonTop - step);
             MenuButtonView settings = MakeButton("Button_Settings", "OPTIONS", "ui.menu.options", buttonTop - step * 2f);
             MenuButtonView quit = MakeButton("Button_Quit", "QUIT", "ui.menu.quit", buttonTop - step * 3f);
 
+            if (painted) BuildMenuWanderers((RectTransform)canvasGo.transform); // over the board, under every panel
             OptionsPanel optionsPanel = BuildOptionsPanel(canvasGo.transform, a, uiSprite);
 
             // Archive / Compendium (field manual)
@@ -2288,13 +2476,7 @@ namespace Elevator.EditorTools
             Set(controller, "cutscenePlayer", cutscene);
             Set(controller, "introCutscene", CreateCutscenes());
             Set(controller, "menuCamera", cam);
-            Set(controller, "elevatorAnim", menuWorld.Elevator);
-            Set(controller, "gateAnim", menuWorld.Gate);
-            Set(controller, "elevatorCabinRoot", menuWorld.Root);
-            Set(controller, "operatorPuppet", menuWorld.Operator);
-            Set(controller, "cageLight", menuWorld.CageLight);
-            Set(controller, "mirrorGlow", menuWorld.MirrorGlow);
-            Set(controller, "zoomTarget", menuWorld.ZoomTarget);
+            Set(controller, "panelHiddenOffsetX", -1700f); // centred board slides fully off the left edge
             Set(controller, "saveService", a.SaveService);
             Set(controller, "playRequested", Load<VoidEventChannelSO>(DataEvents + "/HubRequested.asset"));
             AudioSetup.SetCue(controller, "uiClickSound", SoundId.UiClick);
@@ -2306,6 +2488,46 @@ namespace Elevator.EditorTools
             EditorSceneManager.SaveScene(scene, path);
             EditorSceneManager.CloseScene(scene, true);
             return path;
+        }
+
+        /// <summary>The floor's enemies strolling around behind the menu board.</summary>
+        /// <summary>The floor's enemies strolling in the screen corners, over the menu board.</summary>
+        private static void BuildMenuWanderers(RectTransform canvas)
+        {
+            var rootGo = new GameObject("Menu_Wanderers", typeof(RectTransform));
+            rootGo.transform.SetParent(canvas, false);
+            Stretch((RectTransform)rootGo.transform, 0f);
+            (string def, int corner, bool hops, Vector2 speed)[] cast =
+            {
+                ("Enemy_Blingo", 0, false, new Vector2(170f, 260f)),
+                ("Enemy_Bigshot", 1, true, new Vector2(70f, 120f)),
+                ("Enemy_Screwball", 2, true, new Vector2(45f, 70f)),
+                ("Enemy_Bigshot", 3, true, new Vector2(70f, 120f)),
+                ("Enemy_Blingo", 3, false, new Vector2(170f, 260f)),
+            };
+            const float unitsToCanvas = 108f; // the menu camera shows 10 world units over 1080
+            int n = 0;
+            foreach (var (defName, corner, hops, speed) in cast)
+            {
+                var def = Load<EnemyDefinitionSO>($"{DataEnemies}/{defName}.asset");
+                if (def == null || def.Sprite == null) continue;
+                var go = new GameObject(defName.Replace("Enemy_", "") + "_" + n++, typeof(RectTransform));
+                go.transform.SetParent(rootGo.transform, false);
+                var rt = (RectTransform)go.transform;
+                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+                float h = def.Sprite.bounds.size.y * def.Scale * unitsToCanvas;
+                rt.sizeDelta = new Vector2(h * def.Sprite.rect.width / def.Sprite.rect.height, h);
+                var img = go.AddComponent<Image>();
+                img.sprite = def.Sprite;
+                img.color = def.Tint;
+                img.raycastTarget = false;
+                var w = go.AddComponent<MenuWanderer>();
+                Set(w, "startCorner", corner);
+                Set(w, "hops", hops);
+                Set(w, "speedRange", speed);
+                if (def.SpriteUp != null) Set(w, "up", def.SpriteUp);
+                if (def.SpriteDown != null) Set(w, "down", def.SpriteDown);
+            }
         }
 
         private static void AddRivets(RectTransform parent, Sprite knob, float size, Color color)

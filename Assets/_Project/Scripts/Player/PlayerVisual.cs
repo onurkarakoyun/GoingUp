@@ -85,7 +85,16 @@ namespace Elevator.Player
             bool b = step % 2 == 0;
             Sprite[] clip;
             _atkFlip = false;
-            if (Mathf.Abs(f.x) > Mathf.Abs(f.y) * 1.1f) { clip = b && attackSideB.Length > 0 ? attackSideB : attackSideA; _atkFlip = f.x < 0f; }
+            bool sideways = Mathf.Abs(f.x) > Mathf.Abs(f.y) * 1.1f;
+            var w = sword.Weapon;
+            // A weapon drawn with its own attack (Guardian's Blade) plays that; the rest use the shared body frames.
+            Sprite[] own = w == null ? null : sideways ? w.AttackSide : f.y > 0f ? w.AttackUp : w.AttackDown;
+            if (own != null && own.Length > 0)
+            {
+                clip = own;
+                if (sideways) _atkFlip = w.AttackSideFacesLeft ? f.x > 0f : f.x < 0f;
+            }
+            else if (sideways) { clip = b && attackSideB.Length > 0 ? attackSideB : attackSideA; _atkFlip = f.x < 0f; }
             else if (f.y > 0f) clip = b && attackUpB.Length > 0 ? attackUpB : attackUpA;
             else clip = attackDown;
             if (clip == null || clip.Length == 0) return;

@@ -134,6 +134,17 @@ namespace Elevator.Audio
             Voice old = _ambienceCurrent;
             if (old != null) FadeVoice(old, 0f, fade, stopAtEnd: true);
 
+            // Same track under another name (one soundtrack for explore / combat / boss): keep it
+            // playing instead of crossfading into a restart.
+            if (old != null && id != SoundId.None && _config.Library != null && _config.Library.TryGet(id, out SoundEntry same)
+                && same.Clip != null && old.Source.clip == same.Clip && old.Source.isPlaying)
+            {
+                old.Source.DOKill();
+                old.BaseVolume = same.Volume;
+                FadeVoice(old, same.Volume * GameSettings.MusicVolume, fade, stopAtEnd: false);
+                return;
+            }
+
             if (id == SoundId.None || _config.Library == null || !_config.Library.TryGet(id, out SoundEntry entry))
             {
                 _ambienceCurrent = null;

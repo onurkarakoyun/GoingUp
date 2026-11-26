@@ -18,6 +18,9 @@ namespace Elevator.Hub
         [Header("Channels")]
         [SerializeField] private IntEventChannelSO enterFloorRequested;
 
+        [Tooltip("Without a mirror: how long the ride shakes before the floor loads.")]
+        [SerializeField, Min(0.2f)] private float rideSeconds = 2.2f;
+
         [Header("Audio")]
         [SerializeField] private SoundCue dingSound;
         [SerializeField] private SoundCue rumbleSound;
@@ -46,11 +49,24 @@ namespace Elevator.Hub
                 dingSound.Play();
                 rumbleSound.Play();
                 panel.SetDisplay(floor.Label);
-                // The ride: a long low rumble while the reflection climbs; ding on arrival.
-                if (shaker != null) shaker.Shake(mirror.RideDuration, 0.05f, 14);
-                mirror.Arrived += OnArrived;
-                try { await mirror.PlayAsync(floor, hubCamera); }
-                finally { if (mirror != null) mirror.Arrived -= OnArrived; }
+                if (mirror != null)
+                {
+                    // The ride: a long low rumble while the reflection climbs; ding on arrival.
+                    if (shaker != null) shaker.Shake(mirror.RideDuration, 0.05f, 14);
+                    mirror.Arrived += OnArrived;
+                    try { await mirror.PlayAsync(floor, hubCamera); }
+                    finally { if (mirror != null) mirror.Arrived -= OnArrived; }
+                }
+                else
+                {
+                    // No mirror: the panel folds away, the cabin rumbles, then the ding.
+                    panel.Close();
+                    if (shaker != null) shaker.Shake(rideSeconds, 0.05f, 14);
+                    await Awaitable.WaitForSecondsAsync(rideSeconds);
+                    if (this == null) return;
+                    OnArrived();
+                    await Awaitable.WaitForSecondsAsync(0.35f);
+                }
                 if (this == null) return;
 
                 if (enterFloorRequested != null && enterFloorRequested.HasListeners)
@@ -81,7 +97,7 @@ namespace Elevator.Hub
         {
             hubCamera.transform.position = _cameraRest;
             hubCamera.orthographicSize = _orthoRest;
-            mirror.ResetReflection();
+            if (mirror != null) mirror.ResetReflection();
             panel.Refresh();
             _busy = false;
         }

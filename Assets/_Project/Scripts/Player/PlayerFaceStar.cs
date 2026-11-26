@@ -21,7 +21,10 @@ namespace Elevator.Player
         private System.Collections.Generic.Dictionary<Sprite, Vector2> _map;
         private float _t;
 
-        private void Awake()
+        private void Awake() => BuildMap();
+
+        // Also rebuilt lazily: a script reload during play keeps the component but drops the map.
+        private void BuildMap()
         {
             _map = new System.Collections.Generic.Dictionary<Sprite, Vector2>();
             for (int i = 0; i < faceSprites.Length && i < faceOffsets.Length; i++)
@@ -31,6 +34,7 @@ namespace Elevator.Player
         private void LateUpdate()
         {
             if (body == null || star == null) return;
+            if (_map == null) BuildMap();
             bool show = body.enabled && body.sprite != null && _map.TryGetValue(body.sprite, out Vector2 off);
             star.enabled = show;
             if (!show) return;

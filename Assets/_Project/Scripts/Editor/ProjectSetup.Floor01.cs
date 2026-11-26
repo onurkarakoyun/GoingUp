@@ -864,6 +864,22 @@ namespace Elevator.EditorTools
             RectTransform prt = panel.rectTransform;
             prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0f, 0f);
             prt.anchoredPosition = new Vector2(24f, 116f); // bottom-left, above the health bar
+            // The painted marquee frame, drawn whole: the panel keeps the shape of its paper
+            // (x60-730, y45-440 of 790x486) so the art is never stretched; the lights hang outside.
+            Sprite mapFrame = LoadAiSprite("UI/Map_Frame", 1f, new Vector2(0.5f, 0.5f));
+            if (mapFrame != null)
+            {
+                panel.sprite = null;
+                panel.color = new Color(0f, 0f, 0f, 0f);
+                Image frameImg = CreateImage(panel.transform, "MapFrame", mapFrame, Color.white, false);
+                frameImg.type = Image.Type.Simple;
+                frameImg.raycastTarget = false;
+                RectTransform frt = frameImg.rectTransform;
+                frt.anchorMin = new Vector2(-60f / 670f, -46f / 395f);
+                frt.anchorMax = new Vector2(1f + 60f / 670f, 1f + 46f / 395f);
+                frt.offsetMin = frt.offsetMax = Vector2.zero;
+                prt.anchoredPosition = new Vector2(24f + 30f, HeartHeight + 18f + 75f);
+            }
             prt.sizeDelta = Vector2.Min(new Vector2(330f, 200f), grid + Vector2.one * (mapPad * 2f)); // runtime resizes it
             var viewportGo = new GameObject("Viewport", typeof(RectTransform));
             viewportGo.transform.SetParent(panel.transform, false);
@@ -885,6 +901,7 @@ namespace Elevator.EditorTools
             Set(minimap, "cellSize", mapCell);
             Set(minimap, "spacing", mapGap);
             Set(minimap, "padding", mapPad);
+            if (mapFrame != null) Set(minimap, "panelAspect", 670f / 395f);
             foreach (var (field, art) in new[] { ("startIcon", "Map_Start"), ("miniBossIcon", "Map_MiniBoss"), ("endBossIcon", "Map_EndBoss"),
                                                  ("upgradeIcon", "Map_Upgrade"), ("weaponIcon", "Map_Weapon"), ("challengeIcon", "Map_Challenge"),
                                                  ("hiddenIcon", "Map_Hidden") })

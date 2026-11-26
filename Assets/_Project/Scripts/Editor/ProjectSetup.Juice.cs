@@ -135,10 +135,12 @@ namespace Elevator.EditorTools
             go.AddComponent<LightFlicker>();
         }
 
-        /// <summary>Two iron door halves for the scene-transition wipe (Bootstrap fader canvas).</summary>
-        private static void AddFaderDoors(GameObject faderCanvas, ScreenFader fader)
+        /// <summary>
+        /// Circus iris for the scene-transition wipe (Bootstrap fader canvas): a black square with a
+        /// see-through circle, four black bands round it and a gold rim on the circle's edge.
+        /// </summary>
+        private static void AddFaderIris(GameObject faderCanvas, ScreenFader fader)
         {
-            Sprite tile = LoadAiSprite("Mirror/Fader_DoorTile", 2.45f, new Vector2(0.5f, 0.5f));
             if (faderCanvas.GetComponent<CanvasScaler>() == null)
             {
                 var scaler = faderCanvas.AddComponent<CanvasScaler>();
@@ -146,37 +148,71 @@ namespace Elevator.EditorTools
                 scaler.referenceResolution = new Vector2(1920f, 1080f);
                 scaler.matchWidthOrHeight = 0.5f;
             }
-            RectTransform Half(string name, bool left)
+            Sprite hole = PaintSprite("Fader_IrisHole", new IconCanvas(512, 512), c =>
+            {
+                for (int y = 0; y < c.H; y++)
+                for (int x = 0; x < c.W; x++)
+                {
+                    float u = (x + 0.5f) / c.W * 2f - 1f, v = (y + 0.5f) / c.H * 2f - 1f;
+                    float d = Mathf.Sqrt(u * u + v * v);
+                    c.Px[y * c.W + x] = new Color(1f, 1f, 1f, Mathf.Clamp01((d - 0.985f) / 0.015f));
+                }
+            }, new Vector2(0.5f, 0.5f), 100f);
+            Sprite rim = PaintSprite("Fader_IrisRim", new IconCanvas(512, 512), c =>
+            {
+                for (int y = 0; y < c.H; y++)
+                for (int x = 0; x < c.W; x++)
+                {
+                    float u = (x + 0.5f) / c.W * 2f - 1f, v = (y + 0.5f) / c.H * 2f - 1f;
+                    float d = Mathf.Sqrt(u * u + v * v);
+                    // Bright gold band with a soft glow inward, like the marquee bulbs' light.
+                    float band = Mathf.Clamp01(1f - Mathf.Abs(d - 0.975f) / 0.02f);
+                    float glow = Mathf.Clamp01(1f - (0.975f - d) / 0.08f) * (d < 0.975f ? 0.35f : 0f);
+                    c.Px[y * c.W + x] = new Color(1f, 1f, 1f, Mathf.Max(band, glow));
+                }
+            }, new Vector2(0.5f, 0.5f), 100f);
+
+            var irisGo = new GameObject("Iris", typeof(RectTransform));
+            irisGo.transform.SetParent(faderCanvas.transform, false);
+            var iris = (RectTransform)irisGo.transform;
+            iris.anchorMin = iris.anchorMax = iris.pivot = new Vector2(0.5f, 0.5f);
+            iris.sizeDelta = new Vector2(2400f, 2400f);
+            Image holeImg = irisGo.AddComponent<Image>();
+            holeImg.sprite = hole;
+            holeImg.color = Color.black;
+            holeImg.raycastTarget = false;
+
+            void Band(string name, Vector2 aMin, Vector2 aMax, Vector2 pivot, Vector2 size)
             {
                 var go = new GameObject(name, typeof(RectTransform));
-                go.transform.SetParent(faderCanvas.transform, false);
+                go.transform.SetParent(iris, false);
                 var rt = (RectTransform)go.transform;
-                rt.anchorMin = new Vector2(left ? 0f : 0.5f, 0f);
-                rt.anchorMax = new Vector2(left ? 0.5f : 1f, 1f);
-                rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                rt.anchorMin = aMin; rt.anchorMax = aMax; rt.pivot = pivot;
+                rt.anchoredPosition = Vector2.zero;
+                rt.sizeDelta = size;
                 var img = go.AddComponent<Image>();
-                img.sprite = tile;
-                img.type = tile != null ? Image.Type.Tiled : Image.Type.Simple;
-                img.pixelsPerUnitMultiplier = 0.75f; // ~3.5 panels tall at 1080p
-                img.color = tile != null ? new Color(0.85f, 0.82f, 0.8f) : new Color(0.12f, 0.11f, 0.1f);
+                img.color = Color.black;
                 img.raycastTarget = false;
-                // Rubber edge where the halves meet.
-                var edge = new GameObject("Edge", typeof(RectTransform));
-                edge.transform.SetParent(rt, false);
-                var ert = (RectTransform)edge.transform;
-                ert.anchorMin = new Vector2(left ? 1f : 0f, 0f);
-                ert.anchorMax = new Vector2(left ? 1f : 0f, 1f);
-                ert.pivot = new Vector2(left ? 1f : 0f, 0.5f);
-                ert.sizeDelta = new Vector2(18f, 0f);
-                var eimg = edge.AddComponent<Image>();
-                eimg.color = new Color(0.05f, 0.04f, 0.035f);
-                eimg.raycastTarget = false;
-                return rt;
             }
-            Set(fader, "doorLeft", Half("DoorLeft", true));
-            Set(fader, "doorRight", Half("DoorRight", false));
-            AudioSetup.SetCue(fader, "doorSlam", SoundId.DoorSlam);
+            const float far = 6000f;
+            Band("Left", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 0.5f), new Vector2(far, far * 2f));
+            Band("Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(far, far * 2f));
+            Band("Top", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0f), new Vector2(0f, far));
+            Band("Bottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 1f), new Vector2(0f, far));
+
+            var rimGo = new GameObject("Rim", typeof(RectTransform));
+            rimGo.transform.SetParent(iris, false);
+            var rrt = (RectTransform)rimGo.transform;
+            rrt.anchorMin = Vector2.zero; rrt.anchorMax = Vector2.one;
+            rrt.offsetMin = rrt.offsetMax = Vector2.zero;
+            var rimImg = rimGo.AddComponent<Image>();
+            rimImg.sprite = rim;
+            rimImg.color = new Color(1f, 0.82f, 0.42f);
+            rimImg.raycastTarget = false;
+
+            Set(fader, "iris", iris);
+            AudioSetup.SetCue(fader, "closeSound", SoundId.UiClick);
+            irisGo.SetActive(false);
         }
 
         private static Sprite VignetteSprite() =>

@@ -28,6 +28,8 @@ namespace Elevator.Menu
 
         [Header("UI")]
         [SerializeField] private RectTransform controlPanel;
+        [Tooltip("Play the intro cutscene before the first run (off for now).")]
+        [SerializeField] private bool playIntro;
         [SerializeField] private CanvasGroup controlPanelGroup;
         [SerializeField] private Image blackout;
 
@@ -83,7 +85,7 @@ namespace Elevator.Menu
             _buttons.AddRange(new[] { playButton, archiveButton, settingsButton, quitButton });
 
 
-            _cabinRest = elevatorCabinRoot.position;
+            if (elevatorCabinRoot != null) _cabinRest = elevatorCabinRoot.position;
             _cameraRest = menuCamera.transform.position;
             _orthoRest = menuCamera.orthographicSize;
             _panelRest = controlPanel.anchoredPosition;
@@ -134,7 +136,8 @@ namespace Elevator.Menu
 
         private async Awaitable EnterAsync(bool isNew)
         {
-            Vector3 focus = zoomTarget != null ? zoomTarget.position : elevatorCabinRoot.position;
+            Vector3 focus = zoomTarget != null ? zoomTarget.position
+                : elevatorCabinRoot != null ? elevatorCabinRoot.position : menuCamera.transform.position;
             Sequence s = DOTween.Sequence().SetLink(gameObject);
             // The operator pulls the lever, the gate folds shut, the cabin shudders and the camera
             // dives into the mirror.
@@ -145,14 +148,16 @@ namespace Elevator.Menu
             s.AppendCallback(() => { if (gateAnim != null) gateAnim.Play("Close"); });
             s.AppendInterval(GateSeconds);
             s.AppendCallback(rumbleSound.Play);
-            s.Append(elevatorCabinRoot.DOShakePosition(0.6f, new Vector3(0.07f, 0.05f, 0f) * GameSettings.ScreenShake, 30, 90f, false, true));
+            s.Append(elevatorCabinRoot != null
+                ? elevatorCabinRoot.DOShakePosition(0.6f, new Vector3(0.07f, 0.05f, 0f) * GameSettings.ScreenShake, 30, 90f, false, true)
+                : ShakeAnchor(controlPanel, 0.6f, 12f));
             s.Append(FadeGroup(controlPanelGroup, 0f, 0.3f));
             s.Join(menuCamera.transform.DOMove(new Vector3(focus.x, focus.y, _cameraRest.z), 1.2f).SetEase(Ease.InCubic));
             s.Join(menuCamera.DOOrthoSize(1.2f, 1.2f).SetEase(Ease.InCubic));
             s.Append(FadeImage(blackout, 1f, 0.3f));
             while (s.IsActive() && s.IsPlaying()) await Awaitable.NextFrameAsync();
 
-            if (isNew && cutscenePlayer != null && Elevator.UI.CutscenePlayer.ShouldPlay(introCutscene))
+            if (playIntro && isNew && cutscenePlayer != null && Elevator.UI.CutscenePlayer.ShouldPlay(introCutscene))
                 await cutscenePlayer.PlayAsync(introCutscene);
             HandOff(playRequested, BootEntry.Hub);
         }
@@ -274,7 +279,7 @@ namespace Elevator.Menu
         {
             menuCamera.transform.position = _cameraRest;
             menuCamera.orthographicSize = _orthoRest;
-            elevatorCabinRoot.position = _cabinRest;
+            if (elevatorCabinRoot != null) elevatorCabinRoot.position = _cabinRest;
             if (gateAnim != null) gateAnim.Play("Idle");
             if (elevatorAnim != null) elevatorAnim.Play("Idle");
             controlPanelGroup.alpha = 1f;

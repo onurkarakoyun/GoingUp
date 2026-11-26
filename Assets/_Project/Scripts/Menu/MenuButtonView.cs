@@ -77,8 +77,10 @@ namespace Elevator.Menu
         {
             Refresh(true);
             hoverSound.Play();
+            // Button Press Juice: hover = 1.06 over 80 ms ease-out, label lifted 2 px.
             transform.DOKill();
-            transform.DOScale(1.05f, 0.12f).SetEase(Ease.OutBack).SetUpdate(true).SetLink(gameObject);
+            transform.DOScale(1.06f, 0.08f).SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
+            Lift(2f);
             Flicker();
         }
 
@@ -88,6 +90,19 @@ namespace Elevator.Menu
             Refresh(false);
             transform.DOKill();
             transform.DOScale(1f, 0.12f).SetUpdate(true).SetLink(gameObject);
+            Lift(0f);
+        }
+
+        private Vector2? _labelRest;
+
+        private void Lift(float pixels)
+        {
+            if (label == null) return;
+            RectTransform rt = label.rectTransform;
+            _labelRest ??= rt.anchoredPosition;
+            rt.DOKill();
+            DOTween.To(() => rt.anchoredPosition, v => rt.anchoredPosition = v, _labelRest.Value + new Vector2(0f, pixels), 0.08f)
+                .SetEase(Ease.OutQuad).SetTarget(rt).SetUpdate(true).SetLink(gameObject);
         }
 
         // The bulb behind the plaque stutters before it catches.
@@ -111,8 +126,12 @@ namespace Elevator.Menu
             if (plate != null) plate.color = plateHot;
             if (lampGlow != null) lampGlow.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0.9f);
             pressSound.Play();
+            // Press: squash to 0.94 in 40 ms, then overshoot to 1.08 and settle at 1.0 (160 ms, ease-out back).
+            transform.DOKill();
             return DOTween.Sequence()
-                .Append(transform.DOPunchScale(new Vector3(-0.06f, -0.1f, 0f), 0.25f, 8, 0.6f))
+                .Append(transform.DOScale(0.94f, 0.04f).SetEase(Ease.OutQuad))
+                .Append(transform.DOScale(1.08f, 0.06f).SetEase(Ease.OutQuad))
+                .Append(transform.DOScale(1f, 0.1f).SetEase(Ease.OutBack))
                 .SetUpdate(true).SetLink(gameObject);
         }
 

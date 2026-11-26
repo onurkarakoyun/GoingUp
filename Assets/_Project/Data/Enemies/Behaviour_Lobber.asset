@@ -24,6 +24,21 @@ MonoBehaviour:
   ImpactDamage: 15
   ImpactKnockback: 6
   LeadSeconds: 0.25
+  StandSprite: {fileID: 21300000, guid: a67483a5b11990b4083501a4e9cc4ebe, type: 3}
+  ShootSprite: {fileID: 21300000, guid: afa1c30b8bb515a4a90d9681d0a855a6, type: 3}
+  HorseSprite: {fileID: 21300000, guid: 40081bd297d0cd846aae95f91efdab63, type: 3}
+  StandSeconds: 1.6
+  ShotsPerVolley: 3
+  VolleyGap: 0.55
+  HorseAttack: 1
+  RiseSeconds: 0.45
+  RiseHeight: 9
+  HorseWarnSeconds: 0.9
+  DropSeconds: 0.22
+  HorseRadius: 1.4
+  HorseDamage: 18
+  HorseKnockback: 9
+  HorseRecoverSeconds: 0.8
   CorkSprite: {fileID: 6988135925287203172, guid: f51012fadf505534b89868b64ec9d0da, type: 3}
   CorkColor: {r: 0.78, g: 0.52, b: 0.3, a: 1}
   CorkSize: 0.3

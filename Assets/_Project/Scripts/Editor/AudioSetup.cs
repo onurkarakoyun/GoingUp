@@ -82,10 +82,13 @@ namespace Elevator.EditorTools
                 if (!custom) entry.Clip = generated;
                 entries.Add(entry);
             }
-            // Music loops (Audio/Music/Music_<Name>.ogg), stereo and streamed.
+            // Music loops (Audio/Music/Music_<Name>.ogg), stereo and streamed. Music_Main.ogg, when
+            // present, is the one soundtrack for the menu, the hub and the floors (not the death sting).
+            string mainTrack = $"{MusicDir}/Music_Main.ogg";
+            bool hasMain = AssetDatabase.LoadAssetAtPath<AudioClip>(mainTrack) != null;
             foreach ((SoundId id, string file, float volume) in Music)
             {
-                string path = $"{MusicDir}/{file}.ogg";
+                string path = hasMain && id != SoundId.MusicDeath ? mainTrack : $"{MusicDir}/{file}.ogg";
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
                 if (clip == null) continue;
                 ConfigureMusicImporter(path);

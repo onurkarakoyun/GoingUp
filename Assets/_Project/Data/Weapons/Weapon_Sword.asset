@@ -74,6 +74,10 @@ MonoBehaviour:
   PointBlankRadius: 0.45
   CanParry: 1
   BeamAtFullHealth: 0
+  AttackSide: []
+  AttackUp: []
+  AttackDown: []
+  AttackSideFacesLeft: 0
   ProjectilePrefab: {fileID: 0}
   ProjectileData: {fileID: 0}
   ShotsPerSecond: 1.6

@@ -374,6 +374,7 @@ namespace Elevator.EditorTools
             Set(health, "damageNumberChannel", a.DamageNumbers);
             Set(health, "diedChannel", a.PlayerDied);
 
+            player.AddComponent<EnemyDamageScale>(); // easier: enemies deal 65% damage
             var iFrames = player.AddComponent<InvulnerabilityWindow>();
             Set(iFrames, "blinkRenderer", sr);
 
@@ -398,6 +399,7 @@ namespace Elevator.EditorTools
             var motor = player.AddComponent<PlayerMotor2D>();
             Set(motor, "input", a.InputReader);
             Set(motor, "stats", a.PlayerStats);
+            Set(player.AddComponent<PlayerFeel>(), "body", sr); // footstep dust, dash afterimages, heal pluses
 
             // Weapon: pivot (rotates) -> holder (moves on thrusts) -> renderer; trails are separate.
             var vfxMat = AssetDatabase.LoadAssetAtPath<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");
@@ -618,6 +620,20 @@ namespace Elevator.EditorTools
 
             // ---------------- Bottom-left: health bar (Hades-style) ----------------
             BuildHealthBar(canvasGo.transform, a, amber);
+
+            // ---------------- Top-left: the run's items ----------------
+            var barGo = new GameObject("ItemBar", typeof(RectTransform));
+            barGo.transform.SetParent(canvasGo.transform, false);
+            var barRt = (RectTransform)barGo.transform;
+            barRt.anchorMin = barRt.anchorMax = barRt.pivot = new Vector2(0f, 1f);
+            barRt.anchoredPosition = new Vector2(28f, -28f);
+            barRt.sizeDelta = new Vector2(720f, 140f);
+            var itemBar = barGo.AddComponent<ItemBarHUD>();
+            Set(itemBar, "itemCollected", a.ItemCollected);
+            Set(itemBar, "runState", a.RunState);
+            Set(itemBar, "database", a.ItemDatabase);
+            Set(itemBar, "row", barRt);
+            Set(itemBar, "slotFrame", ProjectSetup.LoadUiSprite("UI_SlotFrame", new Vector4(70, 70, 70, 82)));
         }
 
         /// <summary>
@@ -626,6 +642,105 @@ namespace Elevator.EditorTools
         /// Plain white sprites for every filled image, so the ends stay square.
         /// </summary>
         private static void BuildHealthBar(Transform canvas, Assets a, Color amber)
+        {
+            Sprite heartFrame = ProjectSetup.LoadAiSprite("UI/Hud_HeartFrame", 1f, new Vector2(0.5f, 0.5f));
+            Sprite heartFill = ProjectSetup.LoadAiSprite("UI/Hud_HeartFill", 1f, new Vector2(0.5f, 0.5f));
+            if (heartFrame != null && heartFill != null) BuildHeartHealth(canvas, a, heartFrame, heartFill);
+            else BuildHealthBarPlain(canvas, a, amber);
+        }
+
+        /// <summary>Height of the painted health heart on the 1080p HUD.</summary>
+        internal const float HeartHeight = 196f;
+
+        /// <summary>Painted health heart (Art/AI/UI/Hud_Heart*): the red heart fills bottom-up inside the gold frame.</summary>
+        private static void BuildHeartHealth(Transform canvas, Assets a, Sprite frameSprite, Sprite fillSprite)
+        {
+            Sprite glowSprite = ProjectSetup.PaintSprite("Hud_SoftGlow", new ProjectSetup.IconCanvas(64, 64), PaintSoftGlow, new Vector2(0.5f, 0.5f), 64f);
+            Vector2 frameSize = frameSprite.rect.size * (HeartHeight / frameSprite.rect.height);
+
+            var root = new GameObject("HealthBar", typeof(RectTransform));
+            root.transform.SetParent(canvas, false);
+            var rootRt = (RectTransform)root.transform;
+            rootRt.anchorMin = rootRt.anchorMax = rootRt.pivot = Vector2.zero;
+            rootRt.anchoredPosition = new Vector2(18f, 18f);
+            rootRt.sizeDelta = frameSize;
+
+            var heartGo = new GameObject("Heart", typeof(RectTransform));
+            heartGo.transform.SetParent(root.transform, false);
+            var heart = (RectTransform)heartGo.transform;
+            Stretch(heart, 0f);
+
+            Image glow = CreateImage(heart, "Glow", glowSprite, new Color(1f, 0.2f, 0.1f, 0f), false);
+            glow.type = Image.Type.Simple;
+            Stretch(glow.rectTransform, -30f);
+
+            // The fill sits where it was painted (same 960x540 canvas: frame x339-621 y125-365, fill x380-584 y134-357).
+            var fillArea = new GameObject("FillArea", typeof(RectTransform));
+            fillArea.transform.SetParent(heart, false);
+            var fa = (RectTransform)fillArea.transform;
+            fa.anchorMin = new Vector2(41f / 282f, 8f / 240f);
+            fa.anchorMax = new Vector2(245f / 282f, 231f / 240f);
+            fa.offsetMin = fa.offsetMax = Vector2.zero;
+
+            Image Layer(string name, Color color, bool filled)
+            {
+                Image img = CreateImage(fa, name, fillSprite, color, false);
+                img.type = Image.Type.Simple;
+                Stretch(img.rectTransform, 0f);
+                if (filled)
+                {
+                    img.type = Image.Type.Filled;
+                    img.fillMethod = Image.FillMethod.Vertical;
+                    img.fillOrigin = (int)Image.OriginVertical.Bottom;
+                    img.fillAmount = 1f;
+                }
+                return img;
+            }
+            Layer("Empty", new Color(0.16f, 0.08f, 0.09f, 0.85f), false);
+            Image chip = Layer("Chip", new Color(1f, 0.85f, 0.75f), true);
+            Image fill = Layer("Fill", Color.white, true);
+
+            Image frame = CreateImage(heart, "Frame", frameSprite, Color.white, false);
+            frame.type = Image.Type.Simple;
+            Stretch(frame.rectTransform, 0f);
+
+            // HP numbers sit on the heart itself (in the lower bowl, under the gem).
+            var labelGo = new GameObject("Label", typeof(RectTransform));
+            labelGo.transform.SetParent(root.transform, false);
+            var label = labelGo.AddComponent<TextMeshProUGUI>();
+            label.text = "100/100";
+            label.fontSize = 30f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = new Color(1f, 0.96f, 0.9f);
+            label.outlineWidth = 0.25f;
+            label.outlineColor = new Color32(40, 6, 8, 255);
+            label.raycastTarget = false;
+            RectTransform lrt = label.rectTransform;
+            lrt.anchorMin = lrt.anchorMax = new Vector2(0.5f, 0.42f);
+            lrt.pivot = new Vector2(0.5f, 0.5f);
+            lrt.anchoredPosition = Vector2.zero;
+            lrt.sizeDelta = new Vector2(150f, 40f);
+
+            var hud = root.AddComponent<HealthBarHUD>();
+            Set(hud, "channel", a.PlayerHealthChanged);
+            Set(hud, "fill", fill);
+            Set(hud, "chip", chip);
+            Set(hud, "label", label);
+            Set(hud, "shakeTarget", rootRt);
+            Set(hud, "heart", heart);
+            Set(hud, "glow", glow);
+            // The art is already red: tint white when healthy, warm when low, pale red on a hit.
+            Set(hud, "healthyColor", Color.white);
+            Set(hud, "lowColor", new Color(1f, 0.72f, 0.5f));
+            Set(hud, "hitFlashColor", new Color(1f, 0.6f, 0.6f));
+            // Standard, calm HUD: still at full health, a soft beat only when low, small hit kick.
+            Set(hud, "idleHeartbeat", false);
+            Set(hud, "hitPunch", 0.12f);
+            Set(hud, "healPunch", 0.08f);
+            Set(hud, "shakeStrength", 3f);
+        }
+
+        private static void BuildHealthBarPlain(Transform canvas, Assets a, Color amber)
         {
             Sprite white = WhiteUiSprite();
             Sprite glowSprite = ProjectSetup.PaintSprite("Hud_SoftGlow", new ProjectSetup.IconCanvas(64, 64), PaintSoftGlow, new Vector2(0.5f, 0.5f), 64f);

@@ -1904,70 +1904,81 @@ MonoBehaviour:
     DefaultTr: Blingo
     DefaultEn: Blingo
   - Key: threat.blingo.attacks
-    Tr: "K\u0131p\u0131rdayan her \u015Feye dalar. \u015Earjdan \xF6nce kuyru\u011Fundaki
-      balon \u015Fi\u015Fer; duvara ya da sana \xE7arp\u0131nca patlar."
-    En: Charges at anything that moves. Its tail balloon inflates before a charge
-      and pops when it hits a wall or you.
-    DefaultTr: "K\u0131p\u0131rdayan her \u015Feye dalar. \u015Earjdan \xF6nce kuyru\u011Fundaki
-      balon \u015Fi\u015Fer; duvara ya da sana \xE7arp\u0131nca patlar."
-    DefaultEn: Charges at anything that moves. Its tail balloon inflates before a
-      charge and pops when it hits a wall or you.
+    Tr: "Kurmal\u0131 oyuncak araba. Seni kollar, titremeye ba\u015Flar ve d\xFCz
+      bir \xE7izgide \xFCst\xFCne h\xFCcum eder; duvara \xE7arpana kadar durmaz."
+    En: A wind-up toy car. It stalks you, starts to shake, then charges in a straight
+      line and does not stop until it hits a wall.
+    DefaultTr: "Kurmal\u0131 oyuncak araba. Seni kollar, titremeye ba\u015Flar ve
+      d\xFCz bir \xE7izgide \xFCst\xFCne h\xFCcum eder; duvara \xE7arpana kadar durmaz."
+    DefaultEn: A wind-up toy car. It stalks you, starts to shake, then charges in
+      a straight line and does not stop until it hits a wall.
   - Key: threat.blingo.tips
-    Tr: "Balon \u015Fi\u015Fince yana ka\xE7. Duvara \xE7arparsa bir s\xFCre sersemler:
-      vur."
-    En: 'Sidestep when the balloon swells. If it hits a wall it is dazed for a moment:
-      punish it.'
-    DefaultTr: "Balon \u015Fi\u015Fince yana ka\xE7. Duvara \xE7arparsa bir s\xFCre
-      sersemler: vur."
-    DefaultEn: 'Sidestep when the balloon swells. If it hits a wall it is dazed for
-      a moment: punish it.'
+    Tr: "Titremeye ba\u015Flay\u0131nca yana \xE7ekil. Duvara \xE7arparsa bir s\xFCre
+      sersemler: o an vur."
+    En: 'When it starts shaking, step aside. If it hits a wall it is dazed for a
+      moment: strike then.'
+    DefaultTr: "Titremeye ba\u015Flay\u0131nca yana \xE7ekil. Duvara \xE7arparsa
+      bir s\xFCre sersemler: o an vur."
+    DefaultEn: 'When it starts shaking, step aside. If it hits a wall it is dazed
+      for a moment: strike then.'
   - Key: threat.screwball.name
     Tr: Screwball
     En: Screwball
     DefaultTr: Screwball
     DefaultEn: Screwball
   - Key: threat.screwball.attacks
-    Tr: "Yerinden k\u0131p\u0131rdamayan bir kutudan yayl\u0131 eldiven f\u0131rlat\u0131r;
-      yakalarsa seni tutup kendine \xE7eker."
-    En: A jack-in-the-box that never moves. Shoots a spring glove out; if it grabs
-      you, it holds you and reels you in.
-    DefaultTr: "Yerinden k\u0131p\u0131rdamayan bir kutudan yayl\u0131 eldiven f\u0131rlat\u0131r;
-      yakalarsa seni tutup kendine \xE7eker."
-    DefaultEn: A jack-in-the-box that never moves. Shoots a spring glove out; if
-      it grabs you, it holds you and reels you in.
+    Tr: "Yerinden k\u0131p\u0131rdamayan bir kutudan yayl\u0131 eldiven f\u0131rlat\u0131r.
+      Yakalarsa seni b\u0131rakmaz: kendine \xE7eker ve s\u0131k\u0131\u015Ft\u0131rd\u0131k\xE7a
+      hasar verir."
+    En: 'A jack-in-the-box that never moves. Shoots a spring glove out; if it grabs
+      you it won''t let go: it reels you in and squeezes.'
+    DefaultTr: "Yerinden k\u0131p\u0131rdamayan bir kutudan yayl\u0131 eldiven f\u0131rlat\u0131r.
+      Yakalarsa seni b\u0131rakmaz: kendine \xE7eker ve s\u0131k\u0131\u015Ft\u0131rd\u0131k\xE7a
+      hasar verir."
+    DefaultEn: 'A jack-in-the-box that never moves. Shoots a spring glove out; if
+      it grabs you it won''t let go: it reels you in and squeezes.'
   - Key: threat.screwball.tips
-    Tr: "Menzilinin d\u0131\u015F\u0131nda kal ya da eldiveni geri \xE7ekerken yakla\u015F.
-      Tutulurken sald\u0131rabilirsin."
-    En: Stay out of reach, or close in while the glove retracts. You can still attack
-      while held.
-    DefaultTr: "Menzilinin d\u0131\u015F\u0131nda kal ya da eldiveni geri \xE7ekerken
-      yakla\u015F. Tutulurken sald\u0131rabilirsin."
-    DefaultEn: Stay out of reach, or close in while the glove retracts. You can still
-      attack while held.
+    Tr: "Yakalan\u0131nca E'ye art arda bas; halka dolunca kurtulursun. Eldiveni
+      d\u0131\u015Far\u0131dayken kutu daha \xE7ok hasar al\u0131r."
+    En: When caught, mash E; break free when the ring fills. While a glove is out,
+      the box takes extra damage.
+    DefaultTr: "Yakalan\u0131nca E'ye art arda bas; halka dolunca kurtulursun. Eldiveni
+      d\u0131\u015Far\u0131dayken kutu daha \xE7ok hasar al\u0131r."
+    DefaultEn: When caught, mash E; break free when the ring fills. While a glove
+      is out, the box takes extra damage.
   - Key: threat.bigshot.name
     Tr: Komiser Bigshot
     En: Dep. Bigshot
     DefaultTr: Komiser Bigshot
     DefaultEn: Dep. Bigshot
   - Key: threat.bigshot.attacks
-    Tr: "Mantar tabancas\u0131n\u0131 g\xF6\u011Fe s\u0131kar; mantar senin durdu\u011Fun
-      yere d\xFC\u015Fer. D\xFC\u015Fece\u011Fi yer yerde k\u0131rm\u0131z\u0131yla
-      i\u015Faretlenir."
-    En: Fires his popgun at the sky; the cork lands where you stood. The landing
-      spot is marked red on the floor.
-    DefaultTr: "Mantar tabancas\u0131n\u0131 g\xF6\u011Fe s\u0131kar; mantar senin
-      durdu\u011Fun yere d\xFC\u015Fer. D\xFC\u015Fece\u011Fi yer yerde k\u0131rm\u0131z\u0131yla
-      i\u015Faretlenir."
-    DefaultEn: Fires his popgun at the sky; the cork lands where you stood. The landing
-      spot is marked red on the floor.
+    Tr: "\u0130pli bir kukla \u015Ferif, \xFC\xE7 evresi var. \xD6nce iplerinde as\u0131l\u0131
+      bekler. Sonra tabancas\u0131n\u0131 kald\u0131r\u0131p arka arkaya \xFC\xE7
+      top atar; toplar havadan senin oldu\u011Fun yere d\xFC\u015Fer. Son olarak
+      iplerle yukar\u0131 \xE7ekilir ve at\u0131yla birlikte tepene iner."
+    En: A marionette sheriff with three phases. First he hangs on his strings. Then
+      he raises his popgun and fires three balls in a row that fall where you stand.
+      Last, the strings yank him up and he comes down on you riding his horse.
+    DefaultTr: "\u0130pli bir kukla \u015Ferif, \xFC\xE7 evresi var. \xD6nce iplerinde
+      as\u0131l\u0131 bekler. Sonra tabancas\u0131n\u0131 kald\u0131r\u0131p arka
+      arkaya \xFC\xE7 top atar; toplar havadan senin oldu\u011Fun yere d\xFC\u015Fer.
+      Son olarak iplerle yukar\u0131 \xE7ekilir ve at\u0131yla birlikte tepene iner."
+    DefaultEn: A marionette sheriff with three phases. First he hangs on his strings.
+      Then he raises his popgun and fires three balls in a row that fall where you
+      stand. Last, the strings yank him up and he comes down on you riding his horse.
   - Key: threat.bigshot.tips
-    Tr: "K\u0131rm\u0131z\u0131 i\u015Faretten \xE7\u0131k. Duvar onu durdurmaz;
-      yan\u0131na git."
-    En: Step off the red marker. Walls don't stop his corks; get close to him.
-    DefaultTr: "K\u0131rm\u0131z\u0131 i\u015Faretten \xE7\u0131k. Duvar onu durdurmaz;
-      yan\u0131na git."
-    DefaultEn: Step off the red marker. Walls don't stop his corks; get close to
-      him.
+    Tr: "Yerde beliren k\u0131rm\u0131z\u0131 g\xF6lgeden \xE7\u0131k: hem toplar
+      hem at oraya d\xFC\u015Fer. Yukar\u0131dayken ona vurulamaz; indi\u011Fi an
+      yan\u0131ndas\u0131n, vur."
+    En: 'Get off the red shadow on the floor: both the balls and the horse land there.
+      He can''t be hit while up in the strings; when he lands he''s right there,
+      strike.'
+    DefaultTr: "Yerde beliren k\u0131rm\u0131z\u0131 g\xF6lgeden \xE7\u0131k: hem
+      toplar hem at oraya d\xFC\u015Fer. Yukar\u0131dayken ona vurulamaz; indi\u011Fi
+      an yan\u0131ndas\u0131n, vur."
+    DefaultEn: 'Get off the red shadow on the floor: both the balls and the horse
+      land there. He can''t be hit while up in the strings; when he lands he''s right
+      there, strike.'
   - Key: threat.miniboss_circus.name
     Tr: Karl, Eurl ve Hawnk
     En: Karl, Eurl & Hawnk
@@ -2911,3 +2922,152 @@ MonoBehaviour:
       yazlar i\xE7in ideal."
     DefaultEn: Shoots laser beams that pierce through enemies. Perfect for bright
       summers.
+  - Key: ui.pause.guide
+    Tr: REHBER
+    En: GUIDE
+    DefaultTr: REHBER
+    DefaultEn: GUIDE
+  - Key: tut2.start
+    Tr: "Asans\xF6r\xFCn kap\u0131lar\u0131 a\xE7\u0131k. WASD ile y\xFCr\xFC ve
+      sa\u011Fdaki kap\u0131dan \xE7\u0131k."
+    En: The elevator doors are open. Walk with WASD and leave through the door on
+      the right.
+    DefaultTr: "Asans\xF6r\xFCn kap\u0131lar\u0131 a\xE7\u0131k. WASD ile y\xFCr\xFC
+      ve sa\u011Fdaki kap\u0131dan \xE7\u0131k."
+    DefaultEn: The elevator doors are open. Walk with WASD and leave through the
+      door on the right.
+  - Key: tut2.attack
+    Tr: "SOL TIK: sald\u0131r. Basmaya devam et: 3 vuru\u015Fluk kombo, sonuncusu
+      en sert ve seni \xF6ne atar. \xDC\xE7 mankeni y\u0131k, kap\u0131 a\xE7\u0131l\u0131r."
+    En: 'LEFT CLICK: attack. Keep clicking for a 3-hit combo; the last hit is the
+      strongest and lunges you forward. Break the three dummies to open the door.'
+    DefaultTr: "SOL TIK: sald\u0131r. Basmaya devam et: 3 vuru\u015Fluk kombo, sonuncusu
+      en sert ve seni \xF6ne atar. \xDC\xE7 mankeni y\u0131k, kap\u0131 a\xE7\u0131l\u0131r."
+    DefaultEn: 'LEFT CLICK: attack. Keep clicking for a 3-hit combo; the last hit
+      is the strongest and lunges you forward. Break the three dummies to open the
+      door.'
+  - Key: tut2.weapons
+    Tr: "Silah raf\u0131: bir silah\u0131n \xFCst\xFCne y\xFCr\xFC ve al, istedi\u011Fin
+      kadar de\u011Fi\u015Ftir. Mankenler kar\u015F\u0131l\u0131k vermez. Hepsini
+      dene, sonra sa\u011Fa devam et."
+    En: 'The weapon rack: walk onto a weapon to take it, swap as often as you like.
+      The dummies never fight back. Try them all, then go right.'
+    DefaultTr: "Silah raf\u0131: bir silah\u0131n \xFCst\xFCne y\xFCr\xFC ve al,
+      istedi\u011Fin kadar de\u011Fi\u015Ftir. Mankenler kar\u015F\u0131l\u0131k
+      vermez. Hepsini dene, sonra sa\u011Fa devam et."
+    DefaultEn: 'The weapon rack: walk onto a weapon to take it, swap as often as
+      you like. The dummies never fight back. Try them all, then go right.'
+  - Key: tut2.weapontips
+    Tr: "Adaletin Aleti: h\u0131zl\u0131 kombo, \xF6ne at\u0131l\u0131r  \xB7  Y\u0131k\u0131m
+      \xC7ekici: yava\u015F ama a\u011F\u0131r  \xB7  Muhaf\u0131z\u0131n K\u0131l\u0131c\u0131:
+      can\u0131n tamken \u0131\u015F\u0131n f\u0131rlat\u0131r\nSo\u011Fuk Silah:
+      d\xFC\u015Fmanlar\u0131 yava\u015Flat\u0131r  \xB7  Rockbuster: seri ve hafif
+      at\u0131\u015F  \xB7  Optik Viz\xF6r: yava\u015F, g\xFC\xE7l\xFC, delip ge\xE7en
+      at\u0131\u015F"
+    En: "Tool of Justice: quick combo, lunges forward  \xB7  Demolition Hammer: slow
+      but heavy  \xB7  Guardian's Blade: fires a beam while at full health\nCold
+      Gun: slows enemies down  \xB7  Rockbuster: rapid fire, light shots  \xB7  Optic
+      Visor: slow, strong shots that pierce"
+    DefaultTr: "Adaletin Aleti: h\u0131zl\u0131 kombo, \xF6ne at\u0131l\u0131r  \xB7 
+      Y\u0131k\u0131m \xC7ekici: yava\u015F ama a\u011F\u0131r  \xB7  Muhaf\u0131z\u0131n
+      K\u0131l\u0131c\u0131: can\u0131n tamken \u0131\u015F\u0131n f\u0131rlat\u0131r\nSo\u011Fuk
+      Silah: d\xFC\u015Fmanlar\u0131 yava\u015Flat\u0131r  \xB7  Rockbuster: seri
+      ve hafif at\u0131\u015F  \xB7  Optik Viz\xF6r: yava\u015F, g\xFC\xE7l\xFC,
+      delip ge\xE7en at\u0131\u015F"
+    DefaultEn: "Tool of Justice: quick combo, lunges forward  \xB7  Demolition Hammer:
+      slow but heavy  \xB7  Guardian's Blade: fires a beam while at full health\nCold
+      Gun: slows enemies down  \xB7  Rockbuster: rapid fire, light shots  \xB7  Optic
+      Visor: slow, strong shots that pierce"
+  - Key: tut2.blingo
+    Tr: "BLINGO, oyuncak araba: titremeye ba\u015Flarsa d\xFCz bir \xE7izgide h\xFCcum
+      edecek. Kenara \xE7ekil! Duvara \xE7arparsa sersemler: o an vur."
+    En: 'BLINGO, the toy car: when it shakes, it is about to charge in a straight
+      line. Step aside! If it hits a wall it is dazed: strike then.'
+    DefaultTr: "BLINGO, oyuncak araba: titremeye ba\u015Flarsa d\xFCz bir \xE7izgide
+      h\xFCcum edecek. Kenara \xE7ekil! Duvara \xE7arparsa sersemler: o an vur."
+    DefaultEn: 'BLINGO, the toy car: when it shakes, it is about to charge in a straight
+      line. Step aside! If it hits a wall it is dazed: strike then.'
+  - Key: tut2.bigshot
+    Tr: "BIGSHOT mantar tabancas\u0131n\u0131 havaya s\u0131kar. Yerdeki g\xF6lge
+      mantar\u0131n d\xFC\u015Fece\u011Fi yer: g\xF6lgeden \xE7\u0131k, sonra yakla\u015F
+      ve vur."
+    En: 'BIGSHOT fires corks at the sky. The shadow on the floor shows where one
+      will land: get out of it, then close in.'
+    DefaultTr: "BIGSHOT mantar tabancas\u0131n\u0131 havaya s\u0131kar. Yerdeki g\xF6lge
+      mantar\u0131n d\xFC\u015Fece\u011Fi yer: g\xF6lgeden \xE7\u0131k, sonra yakla\u015F
+      ve vur."
+    DefaultEn: 'BIGSHOT fires corks at the sky. The shadow on the floor shows where
+      one will land: get out of it, then close in.'
+  - Key: tut2.screwball
+    Tr: "SCREWBALL yayl\u0131 eldiven f\u0131rlat\u0131r. Seni yakalarsa E'ye art
+      arda bas\u0131p kurtul. Eldiveni d\u0131\u015Far\u0131dayken kutu daha \xE7ok
+      hasar al\u0131r."
+    En: SCREWBALL throws spring gloves. If one grabs you, mash E to break free. While
+      a glove is out, the box takes extra damage.
+    DefaultTr: "SCREWBALL yayl\u0131 eldiven f\u0131rlat\u0131r. Seni yakalarsa E'ye
+      art arda bas\u0131p kurtul. Eldiveni d\u0131\u015Far\u0131dayken kutu daha
+      \xE7ok hasar al\u0131r."
+    DefaultEn: SCREWBALL throws spring gloves. If one grabs you, mash E to break
+      free. While a glove is out, the box takes extra damage.
+  - Key: tut2.items
+    Tr: "E\u015Fyalar seni b\xFCt\xFCn ko\u015Fu boyunca g\xFC\xE7lendirir; ta\u015F\u0131d\u0131klar\u0131n
+      sol \xFCstte g\xF6r\xFCn\xFCr. Birini se\xE7."
+    En: Items make you stronger for the whole run; the ones you carry show at the
+      top left. Pick one.
+    DefaultTr: "E\u015Fyalar seni b\xFCt\xFCn ko\u015Fu boyunca g\xFC\xE7lendirir;
+      ta\u015F\u0131d\u0131klar\u0131n sol \xFCstte g\xF6r\xFCn\xFCr. Birini se\xE7."
+    DefaultEn: Items make you stronger for the whole run; the ones you carry show
+      at the top left. Pick one.
+  - Key: tut2.final
+    Tr: "Son s\u0131nav: hepsi bir arada. \xD6\u011Frendiklerini kullan!"
+    En: 'Final test: all of them at once. Use what you learned!'
+    DefaultTr: "Son s\u0131nav: hepsi bir arada. \xD6\u011Frendiklerini kullan!"
+    DefaultEn: 'Final test: all of them at once. Use what you learned!'
+  - Key: tut2.exit
+    Tr: "E\u011Fitim tamam! Asans\xF6re bin.   ESC: duraklat ve rehber   CAPS: harita  
+      TAB: e\u015Fyalar"
+    En: 'Training complete! Step into the elevator.   ESC: pause and guide   CAPS:
+      map   TAB: items'
+    DefaultTr: "E\u011Fitim tamam! Asans\xF6re bin.   ESC: duraklat ve rehber   CAPS:
+      harita   TAB: e\u015Fyalar"
+    DefaultEn: 'Training complete! Step into the elevator.   ESC: pause and guide  
+      CAPS: map   TAB: items'
+  - Key: tut2.finalexit
+    Tr: "Son s\u0131nav: hepsi bir arada. Bitince sa\u011Fdaki parlayan kap\u0131
+      seni asans\xF6re g\xF6t\xFCr\xFCr.   ESC: duraklat ve rehber"
+    En: 'Final test: all of them at once. When it is over, the glowing door on the
+      right takes you to the elevator.   ESC: pause and guide'
+    DefaultTr: "Son s\u0131nav: hepsi bir arada. Bitince sa\u011Fdaki parlayan kap\u0131
+      seni asans\xF6re g\xF6t\xFCr\xFCr.   ESC: duraklat ve rehber"
+    DefaultEn: 'Final test: all of them at once. When it is over, the glowing door
+      on the right takes you to the elevator.   ESC: pause and guide'
+  - Key: threat.ghostspawn.name
+    Tr: Hayalet Yavrusu
+    En: GhostSpawn
+    DefaultTr: Hayalet Yavrusu
+    DefaultEn: GhostSpawn
+  - Key: threat.ghostspawn.attacks
+    Tr: "Havada s\xFCz\xFClen par\xE7alar birle\u015Fip soytar\u0131 \u015Fapkal\u0131
+      bir hayalete d\xF6n\xFC\u015F\xFCr, sonra dosdo\u011Fru \xFCst\xFCne u\xE7ar.
+      Dokunu\u015Fu ac\u0131t\u0131r."
+    En: Floating blobs gather into a ghost in a jester's hat, then it flies straight
+      at you. Its touch hurts.
+    DefaultTr: "Havada s\xFCz\xFClen par\xE7alar birle\u015Fip soytar\u0131 \u015Fapkal\u0131
+      bir hayalete d\xF6n\xFC\u015F\xFCr, sonra dosdo\u011Fru \xFCst\xFCne u\xE7ar.
+      Dokunu\u015Fu ac\u0131t\u0131r."
+    DefaultEn: Floating blobs gather into a ghost in a jester's hat, then it flies
+      straight at you. Its touch hurts.
+  - Key: threat.ghostspawn.tips
+    Tr: "Olu\u015Furken ne vurabilirsin ne de sana vurur: o an uzakla\u015F ya da
+      haz\u0131rlan. Can\u0131 az, u\xE7arken birka\xE7 vuru\u015Fta d\xFC\u015Fer."
+    En: 'While it forms you can''t hit it and it can''t hurt you: back off or get
+      ready. It''s frail: a few hits bring it down once it flies.'
+    DefaultTr: "Olu\u015Furken ne vurabilirsin ne de sana vurur: o an uzakla\u015F
+      ya da haz\u0131rlan. Can\u0131 az, u\xE7arken birka\xE7 vuru\u015Fta d\xFC\u015Fer."
+    DefaultEn: 'While it forms you can''t hit it and it can''t hurt you: back off
+      or get ready. It''s frail: a few hits bring it down once it flies.'
+  - Key: room.boss.locked
+    Tr: "\xD6nce b\xFCt\xFCn odalar\u0131 temizle"
+    En: Clear every room first
+    DefaultTr: "\xD6nce b\xFCt\xFCn odalar\u0131 temizle"
+    DefaultEn: Clear every room first

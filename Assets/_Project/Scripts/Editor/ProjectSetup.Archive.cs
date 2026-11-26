@@ -94,6 +94,7 @@ namespace Elevator.EditorTools
                 Threat("blingo", ThreatTier.Enemy, "Enemy_Blingo"),
                 Threat("screwball", ThreatTier.Enemy, "Enemy_Screwball"),
                 Threat("bigshot", ThreatTier.Enemy, "Enemy_Bigshot"),
+                Threat("ghostspawn", ThreatTier.Enemy, "Enemy_GhostSpawn"),
                 Threat("miniboss_circus", ThreatTier.MiniBoss, "Enemy_MiniBoss_Circus"),
                 Threat("endboss_circus", ThreatTier.FloorBoss, "Enemy_EndBoss_Circus"),
                 Threat("final_operator", ThreatTier.FinalBoss, null, PaintIcon("Icon_Threat_Operator", PaintOperatorSilhouette))
@@ -493,13 +494,13 @@ namespace Elevator.EditorTools
             for (int i = 0; i < tabs.Length; i++)
             {
                 Button tab = CreateUiButton(root, $"Tab_{i}", tabFallback[i], uiSprite, new Color(0.25f, 0.2f, 0.17f));
-                TopLeft((RectTransform)tab.transform, new Vector2(40f + Mathf.Max(0, i - 1) * 299f, -114f), new Vector2(287f, 62f));
+                TopLeft((RectTransform)tab.transform, new Vector2(120f + Mathf.Max(0, i - 1) * 340f, -110f), new Vector2(300f, 76f));
                 if (i == 0) tab.gameObject.SetActive(false); // Skills
                 TMP_Text label = tab.GetComponentInChildren<TMP_Text>();
                 label.fontStyle = FontStyles.Bold;
                 label.enableAutoSizing = true;
-                label.fontSizeMin = 16f;
-                label.fontSizeMax = 25f;
+                label.fontSizeMin = 20f;
+                label.fontSizeMax = 26f;
                 label.margin = new Vector4(10f, 0f, 10f, 0f);
                 label.color = new Color(0.95f, 0.88f, 0.75f);
                 Localize(label, tabKeys[i]);
@@ -583,8 +584,8 @@ namespace Elevator.EditorTools
             TopLeft(stats.rectTransform, new Vector2(224f, -138f), new Vector2(552f, 118f));
             stats.alignment = TextAlignmentOptions.TopLeft;
             stats.enableAutoSizing = true;
-            stats.fontSizeMin = 15f;
-            stats.fontSizeMax = 22f;
+            stats.fontSizeMin = 19f;
+            stats.fontSizeMax = 26f;
             stats.lineSpacing = 4f;
             FontSetup.UseBody(stats); // small stat lines read better in the body serif
 
@@ -602,7 +603,7 @@ namespace Elevator.EditorTools
             bodyViewport.AddComponent<RectMask2D>();
             var bvImg = bodyViewport.AddComponent<Image>();
             bvImg.color = new Color(0f, 0f, 0f, 0f);
-            TextMeshProUGUI body = CreateUiText(bodyViewport.transform, "Body", "", 23f, new Color(0.84f, 0.79f, 0.7f));
+            TextMeshProUGUI body = CreateUiText(bodyViewport.transform, "Body", "", 27f, new Color(0.9f, 0.85f, 0.76f));
             FontSetup.UseBody(body);
             var bodyRt = body.rectTransform;
             bodyRt.anchorMin = new Vector2(0f, 1f);
@@ -686,11 +687,13 @@ namespace Elevator.EditorTools
             icon.raycastTarget = false;
 
             TextMeshProUGUI label = CreateUiText(go.transform, "Label", "Entry", 17f, new Color(0.9f, 0.84f, 0.74f));
-            TopLeft(label.rectTransform, new Vector2(6f, -118f), new Vector2(128f, 46f));
+            TopLeft(label.rectTransform, new Vector2(4f, -116f), new Vector2(132f, 50f));
             label.enableAutoSizing = true;
-            label.fontSizeMin = 12f;
-            label.fontSizeMax = 17f;
-            label.fontStyle = FontStyles.Bold;
+            label.fontSizeMin = 15f;
+            label.fontSizeMax = 20f;
+            label.fontStyle = FontStyles.Normal;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.Normal;
             FontSetup.UseBody(label);
 
             var view = go.AddComponent<CompendiumCardView>();

@@ -60,6 +60,9 @@ namespace Elevator.Enemies
 
         private float SlowScale => Time.time < _slowUntil ? _slowScale : 1f;
 
+        /// <summary>Under a Cold Gun slow right now.</summary>
+        public bool IsSlowed => Time.time < _slowUntil && _slowScale < 1f;
+
         public void Configure(float speed, float acceleration, float knockbackResistance, float radius)
         {
             _speed = speed;

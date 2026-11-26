@@ -8,38 +8,38 @@ using UnityEngine.UI;
 namespace Elevator.UI
 {
     /// <summary>
-    /// Scene transition overlay. Dark transitions close a pair of elevator doors over the screen
-    /// (and open them on the other side); coloured ones (the white flash into a floor) fade.
-    /// Lives in Bootstrap; driven by GameFlowController.
+    /// Scene transition overlay. Dark transitions close a circus iris: a gold-rimmed circle shrinks
+    /// to the middle of the screen (a little breath out first) and opens again on the other side;
+    /// coloured ones (the white flash into a floor) fade. Lives in Bootstrap; driven by GameFlowController.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class ScreenFader : ScreenFaderBase
     {
         [SerializeField] private Image overlay;
 
-        [Header("Elevator doors (optional)")]
-        [SerializeField] private RectTransform doorLeft;
-        [SerializeField] private RectTransform doorRight;
-        [SerializeField] private SoundCue doorSlam;
-        [Tooltip("Colours darker than this close the doors instead of fading.")]
-        [SerializeField, Range(0f, 1f)] private float doorMaxBrightness = 0.25f;
-        [Tooltip("Door timings (the flow's fade duration is too quick for heavy doors).")]
-        [SerializeField, Min(0.1f)] private float doorCloseSeconds = 1f;
-        [SerializeField, Min(0f)] private float doorHoldSeconds = 0.25f;
-        [SerializeField, Min(0.1f)] private float doorOpenSeconds = 1.1f;
+        [Header("Iris (optional)")]
+        [Tooltip("Black square with a see-through circle; black bands round it cover the rest.")]
+        [SerializeField] private RectTransform iris;
+        [SerializeField] private SoundCue closeSound;
+        [Tooltip("Colours darker than this close the iris instead of fading.")]
+        [SerializeField, Range(0f, 1f)] private float irisMaxBrightness = 0.25f;
+        [SerializeField, Min(0.1f)] private float closeSeconds = 0.7f;
+        [SerializeField, Min(0f)] private float holdSeconds = 0.15f;
+        [SerializeField, Min(0.1f)] private float openSeconds = 0.75f;
 
         private CanvasGroup _group;
         private Tween _tween;
-        private bool _doorsClosed;
+        private bool _closed;
+        private float _amount;
 
-        private bool HasDoors => doorLeft != null && doorRight != null;
+        private bool HasIris => iris != null;
 
         private void Awake()
         {
             _group = GetComponent<CanvasGroup>();
             _group.blocksRaycasts = false;
             _group.interactable = false;
-            SetDoors(0f);
+            SetIris(0f);
         }
 
         public override void SetOpaque(Color color)
@@ -47,24 +47,26 @@ namespace Elevator.UI
             _tween?.Kill();
             overlay.color = new Color(color.r, color.g, color.b, 1f);
             _group.alpha = 1f;
-            SetDoors(0f);
-            _doorsClosed = false;
+            SetIris(0f);
+            _closed = false;
         }
 
         public override Awaitable FadeOutAsync(Color color, float duration)
         {
             _tween?.Kill();
-            if (HasDoors && color.maxColorComponent <= doorMaxBrightness)
+            if (HasIris && color.maxColorComponent <= irisMaxBrightness)
             {
-                // Doors slide shut (slightly overshooting), thud, then the screen goes dark behind them.
-                _doorsClosed = true;
+                _closed = true;
                 overlay.color = new Color(color.r, color.g, color.b, 0f);
+                foreach (Image img in iris.GetComponentsInChildren<Image>(true))
+                    if (img.name != "Rim") img.color = new Color(color.r, color.g, color.b, 1f);
                 _group.alpha = 1f;
+                SetIris(0f);
                 _tween = DOTween.Sequence()
-                    .Append(DOTween.To(() => DoorAmount, SetDoors, 1f, Mathf.Max(duration, doorCloseSeconds)).SetEase(Ease.InQuad))
-                    .AppendCallback(() => doorSlam.Play())
-                    .Append(DOTween.To(() => overlay.color.a, a => overlay.color = new Color(color.r, color.g, color.b, a), 1f, 0.1f))
-                    .AppendInterval(doorHoldSeconds)
+                    .AppendCallback(() => closeSound.Play())
+                    .Append(DOTween.To(() => _amount, SetIris, 1f, Mathf.Max(duration, closeSeconds)).SetEase(Ease.InBack, 1.2f))
+                    .Append(DOTween.To(() => overlay.color.a, a => overlay.color = new Color(color.r, color.g, color.b, a), 1f, 0.05f))
+                    .AppendInterval(holdSeconds)
                     .SetUpdate(true).SetLink(gameObject);
                 return _tween.AwaitCompletion();
             }
@@ -77,14 +79,15 @@ namespace Elevator.UI
         public override Awaitable FadeInAsync(float duration)
         {
             _tween?.Kill();
-            if (_doorsClosed)
+            if (_closed)
             {
-                _doorsClosed = false;
+                _closed = false;
                 Color c = overlay.color;
+                SetIris(1f);
                 _tween = DOTween.Sequence()
-                    .AppendInterval(doorHoldSeconds)
-                    .Append(DOTween.To(() => overlay.color.a, a => overlay.color = new Color(c.r, c.g, c.b, a), 0f, 0.1f))
-                    .Append(DOTween.To(() => DoorAmount, SetDoors, 0f, Mathf.Max(duration, doorOpenSeconds)).SetEase(Ease.InOutSine))
+                    .AppendInterval(holdSeconds)
+                    .Append(DOTween.To(() => overlay.color.a, a => overlay.color = new Color(c.r, c.g, c.b, a), 0f, 0.05f))
+                    .Append(DOTween.To(() => _amount, SetIris, 0f, Mathf.Max(duration, openSeconds)).SetEase(Ease.OutCubic))
                     .AppendCallback(() => _group.alpha = 0f)
                     .SetUpdate(true).SetLink(gameObject);
                 return _tween.AwaitCompletion();
@@ -94,17 +97,16 @@ namespace Elevator.UI
             return _tween.AwaitCompletion();
         }
 
-        // 0 = doors open (off screen), 1 = shut in the middle.
-        private float _doorAmount;
-        private float DoorAmount => _doorAmount;
-
-        private void SetDoors(float amount)
+        // 0 = open (the circle is wider than the screen), 1 = shut to a point.
+        private void SetIris(float amount)
         {
-            _doorAmount = amount;
-            if (!HasDoors) return;
-            float w = ((RectTransform)doorLeft.parent).rect.width * 0.5f;
-            doorLeft.anchoredPosition = new Vector2(Mathf.Lerp(-w, 0f, amount), 0f);
-            doorRight.anchoredPosition = new Vector2(Mathf.Lerp(w, 0f, amount), 0f);
+            _amount = amount;
+            if (!HasIris) return;
+            var canvas = (RectTransform)iris.parent;
+            float open = canvas.rect.size.magnitude * 1.08f;
+            float d = Mathf.Max(0f, Mathf.LerpUnclamped(open, 0f, amount));
+            iris.sizeDelta = new Vector2(d, d);
+            iris.gameObject.SetActive(amount > 0.001f);
         }
     }
 }

@@ -3,7 +3,10 @@
     "rootNamespace": "Elevator.Enemies",
     "references": [
         "Elevator.Core",
-        "Elevator.Combat"
+        "Elevator.Combat",
+        "Elevator.Input",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

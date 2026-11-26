@@ -57,6 +57,11 @@ namespace Elevator.EditorTools
                 new MeleeStrike { Name = "Slash", Damage = 11f, Range = 1.4f, ArcDegrees = 110f, Knockback = 2f, SwingFrom = 75f, SwingTo = -75f },
                 new MeleeStrike { Name = "Back Slash", Damage = 11f, Range = 1.4f, ArcDegrees = 110f, Knockback = 2f, SwingFrom = -75f, SwingTo = 75f });
             guardian.BeamAtFullHealth = true;
+            // Hand-drawn swings with the flaming blade (Art/AI/Guardian_Atk*): same scale and feet as the body.
+            guardian.AttackSide = ProjectSetup.LoadAiFrames("Guardian_AtkSide", 1.554f, new Vector2(0.5f, 0.105f));
+            guardian.AttackUp = ProjectSetup.LoadAiFrames("Guardian_AtkUp", 1.554f, new Vector2(0.5f, 0.14f));
+            guardian.AttackDown = ProjectSetup.LoadAiFrames("Guardian_AtkDown", 1.554f, new Vector2(0.5f, 0.14f));
+            guardian.AttackSideFacesLeft = true;
             guardian.ProjectilePrefab = Shot("GuardianBeam", glow, new Color(1f, 0.82f, 0.3f), new Vector2(1.1f, 0.38f), 0.3f,
                 speed: 13f, damage: 12f, lifetime: 0.6f, knockback: 3f, pierce: true, out guardian.ProjectileData);
             EditorUtility.SetDirty(guardian);

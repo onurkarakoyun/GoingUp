@@ -20,7 +20,7 @@ MonoBehaviour:
   SpriteDown: {fileID: 0}
   FrameRate: 8
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Scale: 1.4
+  Scale: 3.3600001
   ColliderRadius: 0.36
   MaxHealth: 35
   MoveSpeed: 2

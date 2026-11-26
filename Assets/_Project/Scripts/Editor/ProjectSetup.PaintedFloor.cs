@@ -421,7 +421,7 @@ namespace Elevator.EditorTools
             pr.Arrivals[side] = arrival;
         }
 
-        private static void LinkPortal(PaintedRoom from, Side side, PaintedRoom to)
+        private static DoorPortal LinkPortal(PaintedRoom from, Side side, PaintedRoom to)
         {
             Vector2 at = DoorPoint(from.Floor, from.Center, from.Def, side);
             Vector2 outward = Outward(side);
@@ -441,6 +441,7 @@ namespace Elevator.EditorTools
             stop.transform.position = at + outward * 2.2f;
             var stopCol = stop.AddComponent<BoxCollider2D>();
             stopCol.size = horizontal ? new Vector2(DoorGap + 2f, 1f) : new Vector2(1f, DoorGap + 2f);
+            return portal;
         }
 
         /// <summary>Keep a spawner's points inside the (smaller) painted floor.</summary>

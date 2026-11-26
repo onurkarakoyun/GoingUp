@@ -18,7 +18,7 @@ namespace Elevator.EditorTools
         private const string SkinChild = "AiFrame";
 
         /// <summary>Imports Art/AI/name.png as a 9-sliced UI sprite (100 PPU); null when missing.</summary>
-        private static Sprite LoadUiSprite(string name, Vector4 border)
+        internal static Sprite LoadUiSprite(string name, Vector4 border)
         {
             string path = $"{ArtOverrides}/{name}.png";
             if (!File.Exists(path)) return null;
@@ -79,11 +79,16 @@ namespace Elevator.EditorTools
 
         private static void ApplyUiSkin(IEnumerable<string> scenes)
         {
-            Sprite frame = LoadUiSprite("UI_Frame", new Vector4(120, 120, 120, 120));
-            Sprite slot = LoadUiSprite("UI_SlotFrame", new Vector4(48, 48, 48, 48));
-            Sprite bar = LoadUiSprite("UI_BarFrame", new Vector4(70, 50, 70, 50));
-            Sprite plate = LoadUiSprite("UI_Plate", new Vector4(64, 64, 64, 64));
+            // Circus set (Gemini, after the hand-painted menu board): marquee-lit panel frame, gold slot
+            // and bar frames, striped button plate.
+            // UI_Frame and UI_Plate are compact 9-slices (corners + one repeat of each edge): drawn Tiled,
+            // so the bulbs repeat along any length instead of smearing.
+            Sprite frame = LoadUiSprite("UI_Frame", new Vector4(100, 100, 100, 100));
+            Sprite slot = LoadUiSprite("UI_SlotFrame", new Vector4(70, 70, 70, 82));
+            Sprite bar = LoadUiSprite("UI_BarFrame", new Vector4(60, 34, 60, 40));
+            Sprite plate = LoadUiSprite("UI_Plate", new Vector4(70, 70, 70, 70));
             if (frame == null) return;
+            Ui2Set ui2 = LoadUi2();
             Sprite builtin = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
 
             foreach (string scenePath in scenes)
@@ -101,8 +106,8 @@ namespace Elevator.EditorTools
                         if (img.GetComponent<Button>() != null && img.sprite == builtin && plate != null)
                         {
                             img.sprite = plate;
-                            img.type = Image.Type.Sliced;
-                            img.pixelsPerUnitMultiplier = 3.2f;
+                            img.type = Image.Type.Tiled;
+                            img.pixelsPerUnitMultiplier = 2.6f;
                             Color c = img.color;
                             img.color = new Color(Mathf.Lerp(c.r, 1f, 0.7f), Mathf.Lerp(c.g, 1f, 0.7f), Mathf.Lerp(c.b, 1f, 0.7f), c.a);
                             count++;
@@ -116,7 +121,7 @@ namespace Elevator.EditorTools
                         if (n == "Minimap_Panel")
                         {
                             // Thin brass rim: the full ornate frame swallowed the small map.
-                            AddSkinOverlay(rt, frame, 7f, new Vector2(4f, 4f)); count++;
+                            AddSkinOverlay(rt, frame, 5f, new Vector2(4f, 4f)); count++;
                         }
                         else if (n == "IconFrame")
                         {
@@ -124,7 +129,7 @@ namespace Elevator.EditorTools
                         }
                         else if (r.width >= 140f && r.height >= 70f && img.color.a > 0.3f && !HasSkinnedAncestor(rt))
                         {
-                            AddSkinOverlay(rt, frame, 3f, new Vector2(10f, 10f)); count++;
+                            AddSkinOverlay(rt, frame, 2.6f, new Vector2(10f, 10f)); count++;
                         }
                     }
 
@@ -141,6 +146,7 @@ namespace Elevator.EditorTools
                             AddSkinOverlay((RectTransform)t, bar, 2.5f, new Vector2(13f, 14f)); count++;
                         }
                 }
+                count += ApplyUi2(scene, ui2);
                 count += MakeTextsFlexible(scene);
                 if (count > 0)
                 {
@@ -171,7 +177,7 @@ namespace Elevator.EditorTools
             rt.offsetMax = outset;
             var img = go.AddComponent<Image>();
             img.sprite = sprite;
-            img.type = Image.Type.Sliced;
+            img.type = sprite.name == "UI_Frame" ? Image.Type.Tiled : Image.Type.Sliced;
             img.fillCenter = true;
             img.pixelsPerUnitMultiplier = ppuMultiplier;
             img.raycastTarget = false;
@@ -188,6 +194,7 @@ namespace Elevator.EditorTools
             foreach (GameObject root in scene.GetRootGameObjects())
             foreach (TMPro.TextMeshProUGUI t in root.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))
             {
+                if ((t.fontStyle & TMPro.FontStyles.Bold) != 0) { t.fontStyle &= ~TMPro.FontStyles.Bold; n++; }
                 if (t.enableAutoSizing) continue;
                 // Texts that drive their own box (content size fitters, scroll views) already grow.
                 if (t.GetComponent<ContentSizeFitter>() != null || t.GetComponentInParent<ContentSizeFitter>(true) != null) continue;

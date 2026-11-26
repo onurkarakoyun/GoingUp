@@ -33,6 +33,11 @@ namespace Elevator.UI
         [SerializeField, Min(1f)] private float tickEvery = 20f;
         [SerializeField] private Color tickColor = new Color(0f, 0f, 0f, 0.45f);
         [SerializeField, Min(0.5f)] private float gleamInterval = 4.5f;
+        [Tooltip("Beat all the time; off = still at full health, beats only when low.")]
+        [SerializeField] private bool idleHeartbeat = true;
+        [SerializeField, Min(0f)] private float hitPunch = 0.45f;
+        [SerializeField, Min(0f)] private float healPunch = 0.3f;
+        [SerializeField, Min(0f)] private float shakeStrength = 8f;
 
         [Header("Timing")]
         [SerializeField, Min(0f)] private float chipDelay = 0.35f;
@@ -83,7 +88,10 @@ namespace Elevator.UI
         private void OnHealthChanged(HealthChangedArgs args)
         {
             float target = args.Normalized;
-            fill.fillAmount = target;
+            DOTween.Kill(fill);
+            if (args.Delta > 0f && Time.timeSinceLevelLoad > 1f)
+                DOTween.To(() => fill.fillAmount, v => fill.fillAmount = v, target, 0.3f).SetEase(Ease.OutQuad).SetTarget(fill).SetLink(gameObject);
+            else fill.fillAmount = target;
             if (fillShine != null) fillShine.fillAmount = target;
             if (label != null) label.text = $"{Mathf.CeilToInt(args.Current)} / {Mathf.CeilToInt(args.Max)}";
             if (!Mathf.Approximately(args.Max, _lastMax)) BuildTicks(args.Max);
@@ -105,7 +113,7 @@ namespace Elevator.UI
                 }
                 FlashFill();
                 Shake();
-                PunchHeart(0.45f);
+                PunchHeart(hitPunch);
             }
             else
             {
@@ -113,7 +121,7 @@ namespace Elevator.UI
                 if (args.Delta > 0f)
                 {
                     Glow(healGlowColor, 0.6f);
-                    PunchHeart(0.3f);
+                    PunchHeart(healPunch);
                 }
             }
         }
@@ -137,7 +145,7 @@ namespace Elevator.UI
             shakeTarget.anchoredPosition = _shakeRest;
             DOTween.Shake(() => (Vector3)shakeTarget.anchoredPosition,
                           v => shakeTarget.anchoredPosition = v,
-                          0.25f, 8f, 25, 90f, true, true)
+                          0.25f, shakeStrength, 25, 90f, true, true)
                 .SetTarget(shakeTarget)
                 .SetLink(gameObject)
                 .OnKill(() => shakeTarget.anchoredPosition = _shakeRest);
@@ -145,7 +153,7 @@ namespace Elevator.UI
 
         private void PunchHeart(float strength)
         {
-            if (heart == null) return;
+            if (heart == null || strength <= 0f) return;
             _heartBeat?.Pause();
             heart.localScale = Vector3.one;
             heart.DOPunchScale(Vector3.one * strength, 0.3f, 6, 0.5f).SetLink(gameObject)
@@ -171,11 +179,11 @@ namespace Elevator.UI
         {
             _heartBeat?.Kill();
             _lowPulse?.Kill();
-            if (heart != null)
+            if (heart != null) heart.localScale = Vector3.one;
+            if (heart != null && (low || idleHeartbeat))
             {
-                heart.localScale = Vector3.one;
-                float period = low ? 0.45f : 1.1f;
-                float amount = low ? 1.22f : 1.08f;
+                float period = low ? 0.6f : 1.1f;
+                float amount = low ? (idleHeartbeat ? 1.22f : 1.08f) : 1.08f;
                 _heartBeat = DOTween.Sequence()
                     .Append(heart.DOScale(amount, period * 0.18f).SetEase(Ease.OutQuad))
                     .Append(heart.DOScale(1f, period * 0.22f).SetEase(Ease.InQuad))

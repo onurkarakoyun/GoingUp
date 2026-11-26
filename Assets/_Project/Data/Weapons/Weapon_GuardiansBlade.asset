@@ -58,6 +58,20 @@ MonoBehaviour:
   PointBlankRadius: 0.45
   CanParry: 1
   BeamAtFullHealth: 1
+  AttackSide:
+  - {fileID: 21300000, guid: 34c066bf067642c4585b7ce30862215a, type: 3}
+  - {fileID: 21300000, guid: de180466a386e0d4cbff00a800313f1e, type: 3}
+  - {fileID: 21300000, guid: 31a27b7f197151746a035969555a639d, type: 3}
+  - {fileID: 21300000, guid: e9615caf99d3ca94fbcff1ba79f2862e, type: 3}
+  - {fileID: 21300000, guid: ccd2840e143af4a44a4caba4c1a62a8a, type: 3}
+  AttackUp:
+  - {fileID: 21300000, guid: 90343feca9d217641ae1e8e41d2dcd0e, type: 3}
+  - {fileID: 21300000, guid: 20f8498cf9817ff48ad4ddcc0906debe, type: 3}
+  - {fileID: 21300000, guid: d7cea5e50d48ed340ab54b7917d95989, type: 3}
+  AttackDown:
+  - {fileID: 21300000, guid: 9b3d9a7ca38fd4342813a828f6e33519, type: 3}
+  - {fileID: 21300000, guid: 8697008164115074eb4a531d9a3ee982, type: 3}
+  AttackSideFacesLeft: 1
   ProjectilePrefab: {fileID: 8215984513879945884, guid: b39faa004bb1f6442baef6e516890e77, type: 3}
   ProjectileData: {fileID: 11400000, guid: 24e4a21abaa71a646b39bfa5e5f71d09, type: 2}
   ShotsPerSecond: 1.6

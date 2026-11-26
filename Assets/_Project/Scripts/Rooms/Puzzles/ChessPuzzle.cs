@@ -39,13 +39,21 @@ namespace Elevator.Rooms
         [SerializeField] private SpriteRenderer[] buttons = new SpriteRenderer[0];
         [SerializeField] private float carryHeight = 1.2f;
 
+        [Header("Targeting")]
+        [Tooltip("The cushion E would pick up glows between these.")]
+        [SerializeField] private Color litColor = new Color(1f, 0.93f, 0.55f);
+        [SerializeField, Min(0.1f)] private float litPulseHz = 2.2f;
+        [Tooltip("Ghost of the carried cushion where E would put it down (red where it cannot go).")]
+        [SerializeField] private Color ghostColor = new Color(0.9f, 0.95f, 1f, 0.72f);
+        [SerializeField] private Color ghostBlockedColor = new Color(1f, 0.35f, 0.3f, 0.45f);
+
         [Header("King")]
         [SerializeField] private Transform king;
         [SerializeField] private SpriteRenderer star;
         [SerializeField] private Sprite[] starFrames = new Sprite[0];
         [SerializeField] private float starFps = 14f;
         [Tooltip("Seconds on bare floor before he wakes.")]
-        [SerializeField] private float wakeAfter = 0.4f;
+        [SerializeField] private float wakeAfter = 2f;
 
         [Header("Audio")]
         [SerializeField] private SoundCue pickSound;
@@ -65,6 +73,8 @@ namespace Elevator.Rooms
         private bool _playerNear;
         private Vector3 _kingRest;
         private Sequence _breath;
+        private SpriteRenderer _lit;
+        private SpriteRenderer _ghost;
 
         private float CellW => board.width / columns;
         private float CellH => board.height / rows;
@@ -118,7 +128,8 @@ namespace Elevator.Rooms
 
             // Noise: bare squares wake him, cushions and the buttons don't. The door sill (off the board) is safe.
             bool loud = onBoard && !IsSoft(at);
-            _noise = Mathf.Clamp(_noise + (loud ? Time.deltaTime : -Time.deltaTime * 1.5f), 0f, wakeAfter);
+            // Back on a cushion the king settles again quickly.
+            _noise = Mathf.Clamp(_noise + (loud ? Time.deltaTime : -Time.deltaTime * 2.5f), 0f, wakeAfter);
             if (king != null)
             {
                 float stir = _noise / wakeAfter;
@@ -242,6 +253,7 @@ namespace Elevator.Rooms
 
         private void ResetBoard(bool instant)
         {
+            if (_lit != null) { _lit.color = Color.white; _lit = null; }
             _held = null;
             _cushionAt.Clear();
             for (int i = 0; i < cushions.Length && i < cushionStart.Length; i++)
@@ -319,6 +331,56 @@ namespace Elevator.Rooms
         {
             // The target square changes as the player moves; keep the prompt honest.
             if (_playerNear) InteractFocus.Refresh();
+            UpdateTargeting();
+        }
+
+        // Which cushion E would take (it glows), or a ghost of the carried one where E would drop it.
+        private void UpdateTargeting()
+        {
+            bool active = IsRunning && !_busy && _playerNear && Player != null;
+            Vector2Int t = Target;
+
+            SpriteRenderer lit = null;
+            if (active && _held == null && _cushionAt.TryGetValue(t, out Transform c) && PieceIndexAt(t) < 0)
+                lit = c.GetComponentInChildren<SpriteRenderer>();
+            if (lit != _lit)
+            {
+                if (_lit != null) _lit.color = Color.white;
+                _lit = lit;
+            }
+            if (_lit != null)
+            {
+                float k = Mathf.Sin(Time.time * litPulseHz * Mathf.PI * 2f) * 0.5f + 0.5f;
+                _lit.color = Color.Lerp(Color.white, litColor, 0.35f + 0.65f * k);
+            }
+
+            bool showGhost = active && _held != null && InBoard(t) && t != CellOf(Feet);
+            if (!showGhost)
+            {
+                if (_ghost != null) _ghost.enabled = false;
+                return;
+            }
+            SpriteRenderer src = _held.GetComponentInChildren<SpriteRenderer>();
+            if (src == null) return;
+            if (_ghost == null)
+            {
+                var go = new GameObject("CushionGhost");
+                go.transform.SetParent(transform, false);
+                _ghost = go.AddComponent<SpriteRenderer>();
+            }
+            _ghost.enabled = true;
+            _ghost.sprite = src.sprite;
+            _ghost.sortingLayerID = src.sortingLayerID;
+            _ghost.sortingOrder = src.sortingOrder;
+            _ghost.transform.localScale = Vector3.one;
+            Vector3 parentScale = transform.lossyScale;
+            Vector3 s = src.transform.lossyScale;
+            _ghost.transform.localScale = new Vector3(s.x / parentScale.x, s.y / parentScale.y, 1f);
+            Vector2 to = CellCenter(t);
+            _ghost.transform.position = new Vector3(to.x, to.y + Mathf.Sin(Time.time * 4f) * 0.03f, src.transform.position.z);
+            bool ok = IsFree(t) && !HasCushion(t) && !IsButton(t);
+            Color gc = ok ? ghostColor : ghostBlockedColor;
+            _ghost.color = new Color(gc.r, gc.g, gc.b, gc.a * (0.75f + 0.25f * Mathf.Sin(Time.time * 6f)));
         }
 
         private void OnTriggerEnter2D(Collider2D other)

@@ -48,6 +48,8 @@ namespace Elevator.UI
         [Tooltip("Panel size while following. Zero = always show the whole map.")]
         [SerializeField] private Vector2 windowSize = new Vector2(330f, 200f);
         [SerializeField, Min(0f)] private float padding = 14f;
+        [Tooltip("Width / height the panel always keeps (a painted frame drawn at one shape); 0 = follow the grid.")]
+        [SerializeField, Min(0f)] private float panelAspect;
 
         [Header("Icons (optional; a coloured dot otherwise)")]
         [SerializeField] private Sprite startIcon;
@@ -201,7 +203,14 @@ namespace Elevator.UI
         {
             _overview = on;
             Vector2 full = FullSize;
-            Panel.sizeDelta = Windowed ? Vector2.Min(windowSize, full) : full;
+            Vector2 size = Windowed ? Vector2.Min(windowSize, full) : full;
+            if (panelAspect > 0f)
+            {
+                // Grow the short side so the painted frame is never stretched; the grid stays centred.
+                if (size.x / size.y < panelAspect) size.x = size.y * panelAspect;
+                else size.y = size.x / panelAspect;
+            }
+            Panel.sizeDelta = size;
             Frame(instant: true);
         }
 

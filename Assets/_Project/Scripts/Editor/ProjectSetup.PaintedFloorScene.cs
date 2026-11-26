@@ -97,10 +97,24 @@ namespace Elevator.EditorTools
                     }
                 }
             }
+            // The way into the end boss stays shut until every fight on the floor is won
+            // (arenas, puzzle rooms and the mini-boss; the optional cup game and secrets don't count).
+            var mustClear = new List<RoomController>();
+            foreach (MapRoom r in map.Rooms)
+            {
+                RoomController rc = shells[r.Cell].Room;
+                bool fight = rc.Type == RoomType.Arena || rc.Type == RoomType.MiniBoss || rc.Type == RoomType.Combat;
+                if (fight && r.Kind != MapRoomKind.EndBoss && r.Console != "cup" && r.Kind != MapRoomKind.Hidden) mustClear.Add(rc);
+            }
+            void Gate(DoorPortal portal, Vector2Int into)
+            {
+                if (map.Rooms.Find(m => m.Cell == into)?.Kind != MapRoomKind.EndBoss) return;
+                SetArray(portal, "requiredCleared", mustClear.ToArray());
+            }
             foreach (MapLink link in map.Links)
             {
-                LinkPortal(shells[link.A], SideToward(link.A, link.B), shells[link.B]);
-                LinkPortal(shells[link.B], SideToward(link.B, link.A), shells[link.A]);
+                Gate(LinkPortal(shells[link.A], SideToward(link.A, link.B), shells[link.B]), link.B);
+                Gate(LinkPortal(shells[link.B], SideToward(link.B, link.A), shells[link.A]), link.A);
             }
 
             // ---------------- contents
@@ -372,7 +386,9 @@ namespace Elevator.EditorTools
             Vector2Int[] cushionCells =
             {
                 new Vector2Int(0, 2), new Vector2Int(7, 2), new Vector2Int(2, 3), new Vector2Int(5, 3),
-                new Vector2Int(1, 2), new Vector2Int(6, 2), new Vector2Int(3, 4)
+                new Vector2Int(1, 2), new Vector2Int(6, 2), new Vector2Int(3, 4),
+                // Three more: the routes to the buttons were too tight to cross.
+                new Vector2Int(4, 4), new Vector2Int(1, 3), new Vector2Int(6, 3)
             };
             var cushions = new Transform[cushionCells.Length];
             for (int i = 0; i < cushionCells.Length; i++)
@@ -401,6 +417,7 @@ namespace Elevator.EditorTools
             // The burst plays on the king's eye (the orb in his crown).
             SpriteRenderer star = AlignedProp(king.transform, "WakeStar", "Chess/Star/CStar1", Px(pr, 1500, 400), 0.45f, 16);
 
+            Set(puzzle, "wakeAfter", 2f); // two seconds off the cushions before he wakes
             SetCells(puzzle, "blockedCells", blocked);
             SetCells(puzzle, "buttonCells", buttonCells);
             SetCells(puzzle, "entryCells", new[] { new Vector2Int(0, 2), new Vector2Int(7, 2) });

@@ -36,11 +36,6 @@ MonoBehaviour:
   - Id: Tutorial_4_0
     Cell: {x: 4, y: 0}
     Kind: 1
-    Content: 2
-    Console: 
-  - Id: Tutorial_4_1
-    Cell: {x: 4, y: 1}
-    Kind: 2
     Content: 1
     Console: 
   - Id: Tutorial_5_0
@@ -50,6 +45,11 @@ MonoBehaviour:
     Console: 
   - Id: Tutorial_6_0
     Cell: {x: 6, y: 0}
+    Kind: 1
+    Content: 1
+    Console: 
+  - Id: Tutorial_7_0
+    Cell: {x: 7, y: 0}
     Kind: 1
     Content: 1
     Console: 
@@ -72,6 +72,6 @@ MonoBehaviour:
   - A: {x: 5, y: 0}
     B: {x: 6, y: 0}
     Type: 0
-  - A: {x: 4, y: 0}
-    B: {x: 4, y: 1}
-    Type: 1
+  - A: {x: 6, y: 0}
+    B: {x: 7, y: 0}
+    Type: 0
