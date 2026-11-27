@@ -17,7 +17,7 @@ MonoBehaviour:
   DisplayName: Floor 2
   PreRunOnly: 0
   RequiredRepairItemId: repair_button_floor2
-  UnderConstruction: 0
+  UnderConstruction: 1
   MirrorTint: {r: 0.7, g: 0.4, b: 0.95, a: 1}
   MirrorFog: {r: 0.1, g: 0.04, b: 0.18, a: 1}
   MirrorDoorFrame: {fileID: 3295849965854480376, guid: fd5a39c12c36dc74db6442d9099485c2, type: 3}

@@ -68,7 +68,11 @@ namespace Elevator.Combat
             if (flashRenderer == null) return;
 
             bool flashing = _flashTween != null && _flashTween.IsActive();
-            if (!flashing) _baseColor = flashRenderer.color; // tint may be set at runtime (enemy definitions)
+            // Tint may be set at runtime (enemy definitions), but never take the flash colour itself as
+            // the base: that is how the body used to stay red after overlapping hits / heals.
+            Color now = flashRenderer.color;
+            bool looksFlashed = Mathf.Abs(now.r - flashColor.r) < 0.05f && Mathf.Abs(now.g - flashColor.g) < 0.05f && Mathf.Abs(now.b - flashColor.b) < 0.05f;
+            if (!flashing && !looksFlashed) _baseColor = now;
             _flashTween?.Kill();
             float alpha = flashRenderer.color.a; // keep alpha owned by i-frame blink
             Color flash = new Color(flashColor.r, flashColor.g, flashColor.b, alpha);
@@ -79,7 +83,7 @@ namespace Elevator.Combat
                 Color restore = _baseColor;
                 restore.a = flashRenderer.color.a;
                 flashRenderer.color = restore;
-            }).SetLink(gameObject);
+            }, ignoreTimeScale: true).SetLink(gameObject); // also ends during pauses and hit stops
         }
 
         private static float SafeScale(float v) => Mathf.Abs(v) < 0.2f ? (v < 0f ? -0.2f : 0.2f) : v;

@@ -680,10 +680,14 @@ namespace Elevator.EditorTools
             AddLocalizedLabel(room, "ARMORY: SWAP YOUR WEAPON", "room.weapon", c + new Vector2(0f, 3.8f));
             var holder = new GameObject("WeaponChoice");
             holder.transform.SetParent(room, false);
-            var pedestals = new WeaponPedestal[3];
-            for (int i = 0; i < 3; i++)
+            // For now the armory holds only the Guardian's Blade.
+            WeaponDataSO guardianBlade = null;
+            foreach (WeaponDataSO w in Load<WeaponDatabaseSO>(WeaponSetup.DatabasePath).Weapons)
+                if (w != null && w.Id == "guardians_blade") guardianBlade = w;
+            var pedestals = new WeaponPedestal[1];
+            for (int i = 0; i < 1; i++)
             {
-                GameObject plinth = Plinth(holder.transform, $"Pedestal_{i}", c + new Vector2(-4f + i * 4f, 0.6f));
+                GameObject plinth = Plinth(holder.transform, $"Pedestal_{i}", c + new Vector2(0f, 0.6f));
                 var iconGo = new GameObject("Icon");
                 iconGo.transform.SetParent(plinth.transform, false);
                 iconGo.transform.localPosition = new Vector3(0f, 0.35f, 0f);
@@ -708,10 +712,8 @@ namespace Elevator.EditorTools
                 AudioSetup.SetCue(pedestal, "equipSound", SoundId.SwordParry);
                 pedestals[i] = pedestal;
             }
-            var spawner = holder.AddComponent<WeaponChoiceSpawner>();
-            Set(spawner, "database", Load<WeaponDatabaseSO>(WeaponSetup.DatabasePath));
-            SetArray(spawner, "pedestals", pedestals);
-            holder.AddComponent<ChoiceGroup>();
+            Set(pedestals[0], "weapon", guardianBlade);
+            Set(pedestals[0], "reusable", true); // swap back and forth with what you carry
         }
 
         private static void BuildHiddenReward(Transform room, Vector2 c, bool itemRoom, FloorAssets f)

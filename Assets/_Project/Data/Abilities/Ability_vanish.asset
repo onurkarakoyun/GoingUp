@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: ability_vanish
   ItemName: Vanish
   Icon: {fileID: 21300000, guid: 47a0e1586b731ed469a1f5a99159bf95, type: 3}
-  Description: Become invisible for a while after taking the first damage.
+  Description: Taking damage turns you invisible for a moment.
   Modifiers: []
   Tags: 0
-  Effects: 0
+  Effects: 4

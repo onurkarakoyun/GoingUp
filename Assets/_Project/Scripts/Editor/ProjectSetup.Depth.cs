@@ -176,6 +176,31 @@ namespace Elevator.EditorTools
 
         // =============================================================== prefab / scene decoration
 
+        /// <summary>Small heart enemies drop now and then (heals 15).</summary>
+        private static GameObject CreateHealDropPrefab()
+        {
+            string path = PrefabsItems + "/HealDrop.prefab";
+            var go = new GameObject("HealDrop");
+            try
+            {
+                var visual = new GameObject("Visual");
+                visual.transform.SetParent(go.transform, false);
+                visual.transform.localScale = Vector3.one * 0.7f;
+                var sr = visual.AddComponent<SpriteRenderer>();
+                sr.sprite = LoadSprite("Assets/Sprites/heart_full.png");
+                sr.sortingOrder = 8;
+                var col = go.AddComponent<CircleCollider2D>();
+                col.isTrigger = true;
+                col.radius = 0.35f;
+                var pickup = go.AddComponent<Elevator.Items.HealthPickup>();
+                Set(pickup, "visual", visual.transform);
+                Set(pickup, "healAmount", 15f);
+                EnsureFolder(PrefabsItems);
+                return PrefabUtility.SaveAsPrefabAsset(go, path);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>Enemy prefab: soft shadow, Y-sorted group, elite settings.</summary>
         private static void DecorateEnemyPrefab(GameObject go, SpriteRenderer body)
         {
@@ -184,6 +209,7 @@ namespace Elevator.EditorTools
             var enemy = go.GetComponent<EnemyBase>();
             Set(enemy, "shadow", shadow);
             Set(enemy, "elites", Elites);
+            Set(enemy, "healDrop", CreateHealDropPrefab());
         }
 
         /// <summary>Player: shadow, Y-sorted group, sparks and synergies.</summary>

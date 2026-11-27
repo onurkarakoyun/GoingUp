@@ -267,7 +267,8 @@ namespace Elevator.Enemies
                             UpdatePrompt();
                         }
                         // Dashing tears free of the glove.
-                        if (_heldBody != null && _heldBody.linearVelocity.magnitude > _cfg.BreakFreeSpeed) { BreakFree(); break; }
+                        if (!Mashable && _heldBody != null && _heldBody.linearVelocity.magnitude > _cfg.BreakFreeSpeed) { BreakFree(); break; }
+                        if (_heldBody != null) _heldBody.linearVelocity = Vector2.zero; // only E gets you out
                         _heldStun?.Stun(0.12f); // re-applied each frame so letting go frees it at once
                         Reel(dt);
                         break;
@@ -345,6 +346,7 @@ namespace Elevator.Enemies
                 _heldBody = target.GetComponent<Rigidbody2D>();
                 _phase = Phase.Hold;
                 _phaseEnds = Time.time + _cfg.HoldSeconds;
+                if (Mashable) stunnable.Stun(0.3f); // stun at once: the attack press that triggered nothing else
                 _tugs = 0f;
                 _nextSqueeze = Time.time + _cfg.SqueezeInterval;
                 if (Mashable) ShowPrompt(true);

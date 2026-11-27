@@ -46,6 +46,12 @@ namespace Elevator.Menu
         private void Init()
         {
             _ready = true;
+            // Keep the drawing's proportions (a sprite swapped after build used to come out squashed).
+            if (side != null)
+            {
+                float h = _rt.sizeDelta.y;
+                _rt.sizeDelta = new Vector2(h * side.rect.width / side.rect.height, h);
+            }
             _corner = startCorner;
             _pos = PointIn(_corner);
             _phase = Random.value * 10f;

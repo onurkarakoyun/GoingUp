@@ -129,7 +129,7 @@ namespace Elevator.Player
             }
             if (body != null && healTint > 0f)
             {
-                Color baseColor = body.color;
+                Color baseColor = new Color(1f, 1f, 1f, body.color.a); // the art's own colour, not whatever tint is showing
                 body.color = Color.Lerp(baseColor, mint, healTint);
                 DOTween.To(() => body.color, c => body.color = c, baseColor, 0.2f).SetLink(gameObject);
             }

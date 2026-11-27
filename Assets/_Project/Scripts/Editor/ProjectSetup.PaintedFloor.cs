@@ -407,12 +407,13 @@ namespace Elevator.EditorTools
             glowGo.transform.position = at + outward * glowOut;
             var glow = glowGo.AddComponent<SpriteRenderer>();
             glow.sprite = PuzzleSprite("Generic/DoorGlow");
-            glow.color = new Color(1f, 0.78f, 0.5f, 0f);
+            glow.color = new Color(1f, 0.86f, 0.55f, 0f);
             glow.sortingOrder = pr.Def.Arches ? -93 : -97;
             Vector2 size = glow.sprite.bounds.size;
-            Vector2 want = horizontal ? new Vector2(DoorGap * 1.6f, 2.2f) : new Vector2(2.2f, DoorGap * 1.6f);
+            Vector2 want = horizontal ? new Vector2(DoorGap * 1.9f, 2.8f) : new Vector2(2.8f, DoorGap * 1.9f);
             glowGo.transform.localScale = new Vector3(want.x / size.x, want.y / size.y, 1f);
             Set(door, "glow", glow);
+            Set(door, "glowAlpha", 1f); // a clear "this way is open" light
             pr.Doors[side] = door;
 
             var arrival = new GameObject($"Arrival_{side}").transform;

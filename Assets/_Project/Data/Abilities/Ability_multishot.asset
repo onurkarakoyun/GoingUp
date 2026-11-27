@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: ability_multishot
   ItemName: Multishot
   Icon: {fileID: 21300000, guid: ba39196445e44554b8efa368b05fce0a, type: 3}
-  Description: Multiplies your weapon's bullets.
+  Description: Ranged weapons fire two extra side shots.
   Modifiers: []
   Tags: 0
-  Effects: 0
+  Effects: 1

@@ -28,6 +28,10 @@ namespace Elevator.Enemies
             if (contactDamage != null) contactDamage.Arm(seconds);
         }
         [SerializeField] private SpriteRenderer shadow;
+        [Header("Drops")]
+        [Tooltip("Small heart left behind now and then (not by bosses or dummies).")]
+        [SerializeField] private GameObject healDrop;
+        [SerializeField, Range(0f, 1f)] private float healDropChance = 0.12f;
         [Tooltip("Burst played when a spawner brings this enemy in (smoke + confetti).")]
         [SerializeField] private GameObject spawnVfx;
 
@@ -335,6 +339,20 @@ namespace Elevator.Enemies
             }
         }
 
+        private void TryDropHeal()
+        {
+            if (healDrop == null || definition == null) return;
+            string id = definition.Id ?? "";
+            if (id.Contains("boss") || id.Contains("dummy") || id.Contains("practice")) return;
+            if (UnityEngine.Random.value > healDropChance * (IsElite ? 2f : 1f)) return;
+            GameObject drop = Instantiate(healDrop, transform.position, Quaternion.identity);
+            // Pops out of the body and lands.
+            Vector3 to = transform.position + (Vector3)(UnityEngine.Random.insideUnitCircle * 0.5f);
+            drop.transform.localScale = Vector3.zero;
+            drop.transform.DOScale(1f, 0.25f).SetEase(Ease.OutBack).SetLink(drop);
+            drop.transform.DOJump(to, 0.6f, 1, 0.35f).SetLink(drop);
+        }
+
         private void OnDied()
         {
             _motor.EndDash();
@@ -342,6 +360,7 @@ namespace Elevator.Enemies
             if (contactDamage != null) contactDamage.Active = false;
             if (shadow != null) shadow.enabled = false;
             if (IsElite && Trait == EliteTrait.Explosive) Explode();
+            TryDropHeal();
             Died?.Invoke(this);
             if (enemyDiedChannel != null) enemyDiedChannel.Raise();
         }

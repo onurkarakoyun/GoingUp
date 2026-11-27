@@ -68,6 +68,24 @@ namespace Elevator.Hub
             if (outline != null && state != FloorButtonState.Available) outline.Show(false);
         }
 
+        private void ComingSoon()
+        {
+            var go = new GameObject("ComingSoon");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            var t = go.AddComponent<TextMeshPro>();
+            t.text = Elevator.Core.Localization.Loc.Get("hub.comingsoon", "COMING SOON");
+            t.fontSize = 6f;
+            t.alignment = TextAlignmentOptions.Center;
+            t.color = new Color(1f, 0.85f, 0.45f);
+            t.outlineWidth = 0.25f;
+            t.outlineColor = new Color32(30, 10, 20, 255);
+            t.rectTransform.sizeDelta = new Vector2(6f, 1.4f);
+            t.sortingOrder = 700;
+            go.transform.DOLocalMoveY(1.4f, 1.2f).SetEase(Ease.OutQuad).SetLink(go);
+            DOTween.To(() => t.alpha, a => t.alpha = a, 0f, 1.2f).SetEase(Ease.InQuad).SetLink(go).OnComplete(() => Destroy(go));
+        }
+
         public void OnPointerEnter()
         {
             HoverChanged?.Invoke(this, true);
@@ -95,7 +113,8 @@ namespace Elevator.Hub
 
             if (_state != FloorButtonState.Available)
             {
-                // Denied: short rattle.
+                // Denied: short rattle (an installed floor that isn't built yet says so).
+                if (floor != null && floor.UnderConstruction && _state == FloorButtonState.Locked) ComingSoon();
                 deniedSound.Play();
                 transform.DOShakePosition(0.25f, new Vector3(0.05f, 0f, 0f), 30, 0f, false, true).SetLink(gameObject);
                 return;

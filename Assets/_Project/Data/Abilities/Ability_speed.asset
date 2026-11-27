@@ -15,7 +15,10 @@ MonoBehaviour:
   Id: ability_speed
   ItemName: Speed
   Icon: {fileID: 21300000, guid: c6e2977f1025b6a488d4fba17d3619e0, type: 3}
-  Description: Increases the character's speed.
-  Modifiers: []
+  Description: Move faster.
+  Modifiers:
+  - Stat: 0
+    Type: 1
+    Value: 20
   Tags: 0
   Effects: 0

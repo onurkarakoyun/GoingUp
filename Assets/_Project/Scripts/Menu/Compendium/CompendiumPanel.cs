@@ -27,6 +27,9 @@ namespace Elevator.Menu.Compendium
         [SerializeField] private Button[] tabButtons = new Button[5];
         [SerializeField] private Color tabSelected = new Color(0.85f, 0.47f, 0.14f);
         [SerializeField] private Color tabIdle = new Color(0.25f, 0.2f, 0.17f);
+        [Tooltip("Optional drawn tab states (sprite swap instead of a tint).")]
+        [SerializeField] private Sprite tabIdleSprite;
+        [SerializeField] private Sprite tabSelectedSprite;
 
         [Header("Grid")]
         [SerializeField] private ScrollRect scroll;
@@ -143,7 +146,10 @@ namespace Elevator.Menu.Compendium
             _tab = tab;
             for (int i = 0; i < tabButtons.Length; i++)
             {
-                if (tabButtons[i] != null) tabButtons[i].image.color = i == (int)tab ? tabSelected : tabIdle;
+                if (tabButtons[i] == null) continue;
+                tabButtons[i].image.color = i == (int)tab ? tabSelected : tabIdle;
+                if (tabIdleSprite != null && tabSelectedSprite != null)
+                    tabButtons[i].image.sprite = i == (int)tab ? tabSelectedSprite : tabIdleSprite;
             }
 
             _entries = CompendiumEntries.Build(database, tab);

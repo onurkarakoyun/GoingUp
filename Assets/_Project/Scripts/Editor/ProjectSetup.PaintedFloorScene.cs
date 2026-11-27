@@ -97,7 +97,7 @@ namespace Elevator.EditorTools
                     }
                 }
             }
-            // The way into the end boss stays shut until every fight on the floor is won
+            // The end boss only appears once every fight on the floor is won (the door itself is open)
             // (arenas, puzzle rooms and the mini-boss; the optional cup game and secrets don't count).
             var mustClear = new List<RoomController>();
             foreach (MapRoom r in map.Rooms)
@@ -106,15 +106,12 @@ namespace Elevator.EditorTools
                 bool fight = rc.Type == RoomType.Arena || rc.Type == RoomType.MiniBoss || rc.Type == RoomType.Combat;
                 if (fight && r.Kind != MapRoomKind.EndBoss && r.Console != "cup" && r.Kind != MapRoomKind.Hidden) mustClear.Add(rc);
             }
-            void Gate(DoorPortal portal, Vector2Int into)
-            {
-                if (map.Rooms.Find(m => m.Cell == into)?.Kind != MapRoomKind.EndBoss) return;
-                SetArray(portal, "requiredCleared", mustClear.ToArray());
-            }
+            foreach (MapRoom r in map.Rooms)
+                if (r.Kind == MapRoomKind.EndBoss) SetArray(shells[r.Cell].Room, "requiredCleared", mustClear.ToArray());
             foreach (MapLink link in map.Links)
             {
-                Gate(LinkPortal(shells[link.A], SideToward(link.A, link.B), shells[link.B]), link.B);
-                Gate(LinkPortal(shells[link.B], SideToward(link.B, link.A), shells[link.A]), link.A);
+                LinkPortal(shells[link.A], SideToward(link.A, link.B), shells[link.B]);
+                LinkPortal(shells[link.B], SideToward(link.B, link.A), shells[link.A]);
             }
 
             // ---------------- contents
@@ -156,12 +153,23 @@ namespace Elevator.EditorTools
                         // Item room: the planned abilities stand in for items for now.
                         // Plinths in the upper half, clear of the side doors' arrival spots.
                         BuildUpgradeRoom(t, c, f, spread: 3f, plinthY: 1.5f, labelY: 3.1f);
-                        Set(t.GetComponentInChildren<ItemChoiceSpawner>(), "pool", Load<ItemDatabaseSO>(AbilityDatabasePath));
+                        // Pool: every item that does something (the run database).
                         break;
                     case MapRoomKind.MiniBoss:
                         AddLocalizedLabel(t, "MINI-BOSS", "room.miniboss", c + new Vector2(0f, pr.Floor.height * 0.5f + 0.6f));
                         var (miniDef, miniPos) = spec.MiniBoss(r.Cell, c);
                         boss = SpawnBoss(scene, t, miniPos, miniDef, f);
+                        {
+                            var holder = new GameObject("MiniBossReward");
+                            holder.transform.SetParent(t, false);
+                            GameObject plinth = Plinth(holder.transform, "Plinth", c);
+                            var reward = holder.AddComponent<ItemChoiceSpawner>();
+                            Set(reward, "pool", f.A.ItemDatabase);
+                            Set(reward, "pickupPrefab", f.PickupPrefab);
+                            Set(reward, "runState", f.A.RunState);
+                            SetArray(reward, "points", new[] { plinth.transform });
+                            reveal.Add(holder); // shows up (and rolls its item) when the room is cleared
+                        }
                         break;
                     case MapRoomKind.Weapon:
                         BuildWeaponRoom(t, c);

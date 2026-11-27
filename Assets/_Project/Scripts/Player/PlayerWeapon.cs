@@ -197,6 +197,7 @@ namespace Elevator.Player
         {
             if (_weapon == null || GameTime.IsPaused) return;
             bool pressed = TryGetAttackDirection(out Vector2 direction);
+            if (_motor != null && _motor.IsStunned) pressed = false; // held / stunned: no attacks
 
             if (_weapon.Kind == WeaponKind.Ranged)
             {

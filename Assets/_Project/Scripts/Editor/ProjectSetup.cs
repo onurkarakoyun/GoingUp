@@ -410,7 +410,7 @@ namespace Elevator.EditorTools
                 so.DisplayName = f.name;
                 so.PreRunOnly = f.preRun;
                 so.RequiredRepairItemId = f.repair;
-                so.UnderConstruction = f.floor >= 3; // floors 3-5 have no scene yet
+                so.UnderConstruction = f.floor >= 2; // floor 2 on: the button appears, but "coming soon"
                 so.MirrorTint = f.tint;
                 so.MirrorFog = f.fog;
                 so.MirrorDoorFrame = LoadSprite(f.door);
@@ -541,8 +541,7 @@ namespace Elevator.EditorTools
                 // Same hub as before, new art: painted interior, the mirror in its window, the panel
                 // on the left wall, the Conductor in the operator's place and the player beside him.
                 BuildHub2Interior(cabin);
-                mirror = BuildMirror(cabin);
-                FitHub2Mirror(mirror);
+                // No mirror for now: nothing in the old style fits the new art.
                 panel = BuildHub2Panel(cabin, a);
                 operatorGo = BuildHub2Conductor(cabin);
                 BuildHub2Player(cabin);

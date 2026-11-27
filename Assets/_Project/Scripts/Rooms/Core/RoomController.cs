@@ -1,3 +1,4 @@
+using DG.Tweening;
 using System;
 using System.Collections.Generic;
 using Elevator.Core.Events;
@@ -113,6 +114,8 @@ namespace Elevator.Rooms
         {
             if (_state != RoomState.Dormant || _escapeMode || !IsPlayer(other)) return;
             if (type == RoomType.EndBoss && seal != null && !seal.IsOpen) return; // walk-through until unsealed (no seal = open)
+            // The boss only shows up once every listed room is cleared; until then the room stays an empty walk-through.
+            if (!PrerequisitesCleared) { BossNotYet(); return; }
 
             Rect inner = Bounds;
             inner.xMin += lockInset;
@@ -120,6 +123,39 @@ namespace Elevator.Rooms
             inner.yMin += lockInset;
             inner.yMax -= lockInset;
             if (inner.Contains(other.transform.position)) Activate();
+        }
+
+        [Tooltip("This room stays dormant (boss hidden, doors open) until all of these rooms are cleared.")]
+        [SerializeField] private RoomController[] requiredCleared = new RoomController[0];
+        private float _nextNotice;
+
+        private bool PrerequisitesCleared
+        {
+            get
+            {
+                foreach (RoomController r in requiredCleared)
+                    if (r != null && r != this && r.State != RoomState.Cleared) return false;
+                return true;
+            }
+        }
+
+        private void BossNotYet()
+        {
+            if (Time.time < _nextNotice) return;
+            _nextNotice = Time.time + 6f;
+            var go = new GameObject("BossNotYet");
+            go.transform.position = (Vector2)transform.position + Vector2.up * 1.5f;
+            var t = go.AddComponent<TMPro.TextMeshPro>();
+            t.text = Elevator.Core.Localization.Loc.Get("room.boss.locked", "Clear every room first");
+            t.fontSize = 6f;
+            t.alignment = TMPro.TextAlignmentOptions.Center;
+            t.color = new Color(1f, 0.85f, 0.55f);
+            t.outlineWidth = 0.25f;
+            t.outlineColor = new Color32(30, 8, 12, 255);
+            t.rectTransform.sizeDelta = new Vector2(14f, 2f);
+            t.sortingOrder = 400;
+            DOTween.To(() => t.alpha, a => t.alpha = a, 0f, 2.5f).SetDelay(1f).SetLink(go)
+                .OnComplete(() => Destroy(go));
         }
 
         public void Activate()

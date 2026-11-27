@@ -39,30 +39,27 @@ namespace Elevator.EditorTools
             // Weapons
             db.Weapons = new List<Elevator.Player.WeaponDataSO>(Load<Elevator.Player.WeaponDatabaseSO>(WeaponSetup.DatabasePath).Weapons);
 
-            // Items are out of the game for now: the tab shows the planned abilities (design list),
-            // with the icons already painted for the old skills and items.
-            db.Items = new List<ItemData>
+            // Items: only things that actually do something. The planned abilities that already have
+            // a working effect (speed, multishot, vanish) are in; the ones not built yet (ice, shield,
+            // slow time, traps, bell, dash) and the leftovers of removed systems (double rewards, the
+            // Golden Ticket's scrap bonus) are out of the pool and the field manual.
+            var working = new List<ItemData>
             {
-                Ability("ice", "Ice", "First hit freezes, the second one shatters.", SkillIcon("Skill_IceNova")),
-                Ability("shield", "Shield", "Sends incoming bullets and abilities back to the enemy.", SkillIcon("Skill_ReflectShield")),
-                Ability("multishot", "Multishot", "Multiplies your weapon's bullets.", ItemIcon("Item_JugglersGloves")),
-                Ability("speed", "Speed", "Increases the character's speed.", ItemIcon("Item_OiledBoots")),
-                Ability("slow_time", "Slow Time", "Slows down time (could be for the boss level).", SkillIcon("Skill_SlowTime")),
-                Ability("traps", "Traps", "Set traps in rooms to neutralize enemies.", SkillIcon("Skill_SnapTrap")),
-                Ability("double_rewards", "Double Rewards", "Doubles the rewards dropped from enemies.", ItemIcon("Item_GoldenTicket")),
-                Ability("bell", "Whistle / Bell", "Distracts enemies.", SkillIcon("Skill_BellLure")),
-                Ability("dash", "Dash", "A quick dash.", SkillIcon("Skill_MirrorDash")),
-                Ability("vanish", "Vanish", "Become invisible for a while after taking the first damage.", ItemIcon("Item_VanishingAct")),
+                Ability("speed", "Speed", "Move faster.", ItemIcon("Item_OiledBoots"),
+                        new[] { new StatModifier { Stat = StatType.MoveSpeed, Type = (ModifierType)1, Value = 20f } }, ItemEffect.None),
+                Ability("multishot", "Multishot", "Ranged weapons fire two extra side shots.", ItemIcon("Item_JugglersGloves"),
+                        new StatModifier[0], ItemEffect.ExtraProjectiles),
+                Ability("vanish", "Vanish", "Taking damage turns you invisible for a moment.", ItemIcon("Item_VanishingAct"),
+                        new StatModifier[0], ItemEffect.VanishOnHit),
             };
-
-            // The item room offers these; they also live in the run's item database so a picked one
-            // survives the trip between scenes (they carry no stats yet).
             var abilityDb = GetOrCreate<ItemDatabaseSO>(DataAbilities, "AbilityDatabase");
-            abilityDb.Items = new List<ItemData>(db.Items);
+            abilityDb.Items = new List<ItemData>(working);
             EditorUtility.SetDirty(abilityDb);
             var runItems = Load<ItemDatabaseSO>(DataItems + "/ItemDatabase.asset");
-            foreach (ItemData a in db.Items) if (!runItems.Items.Contains(a)) runItems.Items.Add(a);
+            runItems.Items.RemoveAll(i => i == null || DoesNothing(i));
+            foreach (ItemData a in working) if (!runItems.Items.Contains(a)) runItems.Items.Add(a);
             EditorUtility.SetDirty(runItems);
+            db.Items = new List<ItemData>(runItems.Items);
 
             // Repair parts: one per floor button that needs one.
             db.RepairParts = new List<RepairPartInfoSO>();
@@ -111,7 +108,16 @@ namespace Elevator.EditorTools
         private static Sprite ItemIcon(string asset) => Load<ItemData>($"{DataItems}/{asset}.asset")?.Icon;
 
         /// <summary>A planned ability shown in the manual's items tab (not in the item pool).</summary>
-        private static ItemData Ability(string id, string name, string description, Sprite icon)
+        // Neither stats nor a known effect: picking it up would change nothing.
+        private static bool DoesNothing(ItemData i)
+        {
+            bool stats = i.Modifiers != null && i.Modifiers.Length > 0;
+            bool effect = (i.Effects & (ItemEffect.ExtraProjectiles | ItemEffect.VanishOnHit)) != 0;
+            return !stats && !effect;
+        }
+
+        private static ItemData Ability(string id, string name, string description, Sprite icon,
+                                        StatModifier[] modifiers, ItemEffect effects)
         {
             EnsureFolder(DataAbilities);
             var a = GetOrCreate<ItemData>(DataAbilities, "Ability_" + id);
@@ -119,8 +125,8 @@ namespace Elevator.EditorTools
             a.ItemName = name;
             a.Description = description;
             a.Icon = icon;
-            a.Modifiers = new StatModifier[0];
-            a.Effects = ItemEffect.None;
+            a.Modifiers = modifiers;
+            a.Effects = effects;
             EditorUtility.SetDirty(a);
             return a;
         }
@@ -528,8 +534,8 @@ namespace Elevator.EditorTools
             content.pivot = new Vector2(0.5f, 1f);
             content.sizeDelta = Vector2.zero;
             var grid = contentGo.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(140f, 168f);
-            grid.spacing = new Vector2(14f, 14f);
+            grid.cellSize = new Vector2(132f, 160f);
+            grid.spacing = new Vector2(10f, 12f);
             grid.padding = new RectOffset(8, 8, 8, 8);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 4;

@@ -46,10 +46,10 @@ namespace Elevator.EditorTools
         };
 
         // Weapon tips under the rack (one line each).
+        private const bool WithSignBacking = false;
         private const string WeaponTipsKey = "tut2.weapontips";
         private const string WeaponTipsFallback =
-            "Tool of Justice: quick combo, lunges forward  ·  Demolition Hammer: slow but heavy  ·  Guardian's Blade: fires a beam while at full health\n" +
-            "Cold Gun: slows enemies down  ·  Rockbuster: rapid fire, light shots  ·  Optic Visor: slow, strong shots that pierce";
+            "Tool of Justice: quick combo, lunges forward  ·  Guardian's Blade: fires a beam while at full health";
 
         // =============================================================== assets
 
@@ -188,7 +188,7 @@ namespace Elevator.EditorTools
                         break;
                     case 2: // weapon rack with standing dummies that come back
                     {
-                        BuildWeaponRack(room, c + new Vector2(0f, 0.9f), 2.35f);
+                        BuildWeaponRack(room, c + new Vector2(0f, 0.9f), 5f, new[] { "sword", "guardians_blade" });
                         AddTutorialSign(room, WeaponTipsKey, WeaponTipsFallback, new Vector2(c.x, pr.Floor.yMin + 0.75f), pr.Floor.width - 0.6f, 2.6f, 1.5f);
                         var respawnGo = new GameObject("Dummies");
                         respawnGo.transform.SetParent(room, false);
@@ -338,17 +338,22 @@ namespace Elevator.EditorTools
             FontSetup.UseBody(tmp);
             Localize(tmp, key);
 
+            // Readable without a board: a dark edge round the letters.
+            tmp.outlineWidth = 0.22f;
+            tmp.outlineColor = new Color32(20, 10, 25, 255);
+            if (!WithSignBacking) return; // plain text on the wall
             var back = new GameObject("Backing");
             back.transform.SetParent(go.transform, false);
             var sr = back.AddComponent<SpriteRenderer>();
             sr.sortingOrder = -21;
             // The hand-drawn information board (UI2/Sign), sliced to the sign's size.
-            Sprite board = LoadUiSprite("UI2/Sign", new Vector4(60, 60, 60, 60));
+            Sprite board = LoadAiSprite("UI2/Sign", 1f, new Vector2(0.5f, 0.5f));
             if (board != null)
             {
+                // Drawn whole (not sliced), stretched to the sign.
                 sr.sprite = board;
-                sr.drawMode = SpriteDrawMode.Sliced;
-                sr.size = new Vector2(width + 1.2f, height + 0.6f);
+                Vector2 bs = board.bounds.size;
+                back.transform.localScale = new Vector3((width + 1.2f) / bs.x, (height + 0.6f) / bs.y, 1f);
                 sr.color = Color.white;
             }
             else
@@ -360,15 +365,18 @@ namespace Elevator.EditorTools
         }
 
         /// <summary>Practice range: every weapon on its own plinth, reusable.</summary>
-        private static void BuildWeaponRack(Transform parent, Vector2 center, float spacing = 3.1f)
+        private static void BuildWeaponRack(Transform parent, Vector2 center, float spacing = 3.1f, string[] only = null)
         {
             var db = Load<WeaponDatabaseSO>(WeaponSetup.DatabasePath);
             var holder = new GameObject("WeaponRack");
             holder.transform.SetParent(parent, false);
-            int n = db.Weapons.Count;
+            var weapons = new List<WeaponDataSO>();
+            foreach (WeaponDataSO w in db.Weapons)
+                if (w != null && (only == null || System.Array.IndexOf(only, w.Id) >= 0)) weapons.Add(w);
+            int n = weapons.Count;
             for (int i = 0; i < n; i++)
             {
-                GameObject plinth = Plinth(holder.transform, $"Rack_{db.Weapons[i].Id}",
+                GameObject plinth = Plinth(holder.transform, $"Rack_{weapons[i].Id}",
                                            center + new Vector2((i - (n - 1) / 2f) * spacing, 0f));
                 var iconGo = new GameObject("Icon");
                 iconGo.transform.SetParent(plinth.transform, false);
@@ -389,7 +397,7 @@ namespace Elevator.EditorTools
                 col.isTrigger = true;
                 col.radius = 0.6f;
                 var pedestal = plinth.AddComponent<WeaponPedestal>();
-                Set(pedestal, "weapon", db.Weapons[i]);
+                Set(pedestal, "weapon", weapons[i]);
                 Set(pedestal, "icon", icon);
                 Set(pedestal, "label", label);
                 Set(pedestal, "reusable", true);
