@@ -10,14 +10,14 @@ using static Elevator.EditorTools.FoundationSetup;
 namespace Elevator.EditorTools
 {
     /// <summary>
-    /// Temporary elevator hub (Art/AI/Hub2, hand-drawn): one painted interior instead of the
+    /// Temporary elevator hub (Art/Hub2, hand-drawn): one painted interior instead of the
     /// perspective cabin and mirror, the Conductor in place of the operator, and a parchment button
     /// panel on the right wall. Clicking it opens the big parchment with the floor buttons
     /// (1, -1, -2 drawn; empty sockets for floors not yet installed).
     /// </summary>
     public static partial class ProjectSetup
     {
-        private static bool HasHub2 => File.Exists($"{ArtOverrides}/Hub2/Elevator.png");
+        private static bool HasHub2 => File.Exists(ArtPath("Hub2/Elevator"));
 
         // The painted interior covers the hub view (camera ortho HubCamOrtho at HubCamCenter).
         private static float Hub2Height => HubCamOrtho * 2f;
@@ -35,7 +35,7 @@ namespace Elevator.EditorTools
             bg.transform.SetParent(cabin, false);
             bg.transform.position = HubCamCenter;
             var sr = bg.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadAiSprite("Hub2/Elevator", Hub2Height, new Vector2(0.5f, 0.5f));
+            sr.sprite = LoadArtSprite("Hub2/Elevator", Hub2Height, new Vector2(0.5f, 0.5f));
             sr.sortingOrder = -110;
         }
 
@@ -46,7 +46,7 @@ namespace Elevator.EditorTools
             go.transform.SetParent(cabin, false);
             go.transform.position = new Vector2(Hub2Point(606f, 0f).x, HubCamCenter.y - HubCamOrtho - 0.4f);
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadAiSprite("Hub2/Conductor", 4.6f, new Vector2(0.5f, 0f));
+            sr.sprite = LoadArtSprite("Hub2/Conductor", 4.6f, new Vector2(0.5f, 0f));
             sr.sortingOrder = -40;
             go.AddComponent<HubCharacterIdle>();
             return go;
@@ -66,12 +66,12 @@ namespace Elevator.EditorTools
             root.position = new Vector3((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f, root.position.z);
         }
 
-        /// <summary>The player, seen from behind (Art/AI/Player_Up), beside the Conductor.</summary>
+        /// <summary>The player, seen from behind (Art/Player_Up), beside the Conductor.</summary>
         private static void BuildHub2Player(Transform cabin)
         {
             // The in-game sprite as imported for the player (never re-imported here, or the floors'
             // player would change size); scaled up on the transform instead.
-            Sprite back = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtOverrides}/Player_Up.png");
+            Sprite back = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath("Player_Up"));
             if (back == null) return;
             const float height = 3.2f;
             float k = height / Mathf.Max(0.01f, back.bounds.size.y);
@@ -92,7 +92,7 @@ namespace Elevator.EditorTools
             panelGo.transform.SetParent(cabin, false);
 
             // ---- On the wall: the small parchment on the right inner wall; click to open.
-            Sprite wallSprite = LoadAiSprite("Hub2/Panel_Wall", 1.66f, new Vector2(0.5f, 0.5f));
+            Sprite wallSprite = LoadArtSprite("Hub2/Panel_Wall", 1.66f, new Vector2(0.5f, 0.5f));
             var wallHit = new GameObject("Wall_Surface") { layer = LayerMask.NameToLayer(InteractableLayer) };
             wallHit.transform.SetParent(panelGo.transform, false);
             wallHit.transform.position = Hub2Point(307f, 384f); // left wall, where the old panel was
@@ -129,7 +129,7 @@ namespace Elevator.EditorTools
             content.SetParent(closeUp.transform, false);
             content.localPosition = new Vector3(-5.2f, 0f, 0f); // left of the screen, like the old panel
             const float panelHeight = 8.6f;
-            Sprite big = LoadAiSprite("Hub2/Panel_Big", panelHeight, new Vector2(0.5f, 0.5f));
+            Sprite big = LoadArtSprite("Hub2/Panel_Big", panelHeight, new Vector2(0.5f, 0.5f));
             float panelWidth = panelHeight * big.rect.width / big.rect.height;
             var plate = new GameObject("Plate");
             plate.transform.SetParent(content, false);
@@ -149,16 +149,15 @@ namespace Elevator.EditorTools
 
             Vector2 PanelPoint(float u, float vTop) => new Vector2((u - 0.5f) * panelWidth, (0.5f - vTop) * panelHeight);
 
-            Sprite blank = LoadAiSprite("Hub2/Button_Blank", 1f, new Vector2(0.5f, 0.5f));
+            Sprite blank = LoadArtSprite("Hub2/Button_Blank", 1f, new Vector2(0.5f, 0.5f));
             var drawn = new Dictionary<string, Sprite>
             {
-                ["Floor_1"] = LoadAiSprite("Hub2/Button_1", 1f, new Vector2(0.5f, 0.5f)),
-                ["Floor_M1"] = LoadAiSprite("Hub2/Button_M1", 1f, new Vector2(0.5f, 0.5f)),
-                ["Floor_M2"] = LoadAiSprite("Hub2/Button_M2", 1f, new Vector2(0.5f, 0.5f)),
+                ["Floor_1"] = LoadArtSprite("Hub2/Button_1", 1f, new Vector2(0.5f, 0.5f)),
+                ["Floor_M2"] = LoadArtSprite("Hub2/Button_M2", 1f, new Vector2(0.5f, 0.5f)),
             };
             float[] cols = { 0.31f, 0.69f };
             float[] rows = { 0.28f, 0.44f, 0.6f, 0.76f };
-            string[] slotFloors = { "Floor_5", "Floor_4", "Floor_3", "Floor_2", "Floor_1", "Floor_M1", "Floor_M2" };
+            string[] slotFloors = { "Floor_5", "Floor_4", "Floor_3", "Floor_2", "Floor_1", "Floor_M2" };
             var buttons = new List<ElevatorButton>();
             for (int i = 0; i < slotFloors.Length; i++)
             {

@@ -90,6 +90,8 @@ namespace Elevator.UI
             card.sizeDelta = new Vector2(width, -y - gap + pad);
         }
 
+        private string _lastKey, _lastVerb;
+
         private void LateUpdate()
         {
             if (_target == null || card == null) return;
@@ -98,7 +100,18 @@ namespace Elevator.UI
                 OnChanged(null);
                 return;
             }
-            if (action != null) action.text = $"<color=#D9B36A>{KeyHints.Get("Interact", "E")}</color>  ·  {_target.PromptAction}";
+            if (action != null)
+            {
+                // Rebuilt only when the key or the action changes (no new string every frame).
+                string key = KeyHints.Get("Interact", "E");
+                string verb = _target.PromptAction;
+                if (!ReferenceEquals(key, _lastKey) || verb != _lastVerb)
+                {
+                    _lastKey = key;
+                    _lastVerb = verb;
+                    action.text = $"<color=#D9B36A>{key}</color>  ·  {verb}";
+                }
+            }
             Camera cam = Camera.main;
             if (cam == null) return;
             Vector2 screen = (Vector2)cam.WorldToScreenPoint(_target.PromptAnchor) + screenOffset * (_canvas != null ? _canvas.scaleFactor : 1f);

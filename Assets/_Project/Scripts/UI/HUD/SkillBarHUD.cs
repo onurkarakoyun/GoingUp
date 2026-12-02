@@ -57,9 +57,26 @@ namespace Elevator.UI
             if (view.SecondsLabel != null) view.SecondsLabel.text = string.Empty;
         }
 
+        private int[] _shownSeconds = new int[0];
+        private static readonly string[] Numbers = BuildNumbers();
+
+        private static string[] BuildNumbers()
+        {
+            var n = new string[100];
+            for (int i = 0; i < n.Length; i++) n[i] = i.ToString();
+            return n;
+        }
+
+        private static string SecondsText(int s) => s < Numbers.Length ? Numbers[s] : s.ToString();
+
         private void Update()
         {
             if (loadout == null) return;
+            if (_shownSeconds.Length != slots.Length)
+            {
+                _shownSeconds = new int[slots.Length];
+                for (int i = 0; i < _shownSeconds.Length; i++) _shownSeconds[i] = int.MinValue;
+            }
             for (int i = 0; i < slots.Length; i++)
             {
                 SkillSlotView view = slots[i];
@@ -70,8 +87,13 @@ namespace Elevator.UI
                 view.CooldownFill.fillAmount = fill;
                 if (view.SecondsLabel != null)
                 {
-                    float remaining = loadout.GetRemaining(i);
-                    view.SecondsLabel.text = cooling ? Mathf.CeilToInt(remaining).ToString() : string.Empty;
+                    // Text only changes when the whole second does.
+                    int seconds = cooling ? Mathf.CeilToInt(loadout.GetRemaining(i)) : -1;
+                    if (seconds != _shownSeconds[i])
+                    {
+                        _shownSeconds[i] = seconds;
+                        view.SecondsLabel.text = seconds >= 0 ? SecondsText(seconds) : string.Empty;
+                    }
                 }
                 bool flashing = _flashUntil[i] > Time.unscaledTime;
                 if (view.Frame != null && !flashing) view.Frame.color = cooling || loadout.GetSkill(i) == null ? coolingFrameColor : readyFrameColor;

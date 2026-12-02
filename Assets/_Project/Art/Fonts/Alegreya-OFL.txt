@@ -1,5 +1,0 @@
-Alegreya (Medium instance of Alegreya[wght].ttf from github.com/google/fonts, ofl/alegreya)
-Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-Full license text and FAQ: https://openfontlicense.org

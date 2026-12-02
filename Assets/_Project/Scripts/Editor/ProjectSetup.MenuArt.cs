@@ -35,7 +35,7 @@ namespace Elevator.EditorTools
         private static Vector2 MenuPx(float px, float py) =>
             new Vector2((px - MenuArtPxW / 2f) * MenuArtHeight / MenuArtPxH, (MenuArtPxH / 2f - py) * MenuArtHeight / MenuArtPxH);
 
-        private static Sprite[] MenuFrames(string prefix, float worldHeight, Vector2 pivot) => LoadAiFrames($"{MenuArt}/{prefix}", worldHeight, pivot);
+        private static Sprite[] MenuFrames(string prefix, float worldHeight, Vector2 pivot) => LoadArtFrames($"{MenuArt}/{prefix}", worldHeight, pivot);
 
         private static void SetClips(SpriteSheetAnimator anim, string defaultClip,
                                      params (string name, Sprite[] frames, float fps, bool loop, bool hold)[] clips)

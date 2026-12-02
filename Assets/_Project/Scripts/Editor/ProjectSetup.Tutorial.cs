@@ -57,7 +57,7 @@ namespace Elevator.EditorTools
         {
             var shot = Load<GameObject>(PrefabsDir + "/EnemyShot.prefab").GetComponent<Projectile>();
             var shotData = Load<ProjectileDataSO>(DataCombat + "/EnemyShotData.asset");
-            Define("Enemy_TutorialDummy", "tutorial_dummy", "Assets/Sprites/enemy_chaser.png", new Color(0.62f, 0.7f, 0.82f), 1.1f, 0.38f,
+            Define("Enemy_TutorialDummy", "tutorial_dummy", "Assets/_Project/Art/Basic/enemy_chaser.png", new Color(0.62f, 0.7f, 0.82f), 1.1f, 0.38f,
                    hp: 45f, speed: 0f, accel: 0f, resist: 1f, contact: 0f, knock: 0f,
                    Load<ChaserBehaviourSO>(DataEnemies + "/Behaviour_Chaser.asset"), null, null);
             // Dodging lesson: a Bigshot that never walks lobs telegraphed corks at you.
@@ -69,7 +69,7 @@ namespace Elevator.EditorTools
             tutorialLob.StandSprite = tutorialLob.ShootSprite = tutorialLob.HorseSprite = null;
             tutorialLob.FireInterval = 2.8f;
             EditorUtility.SetDirty(tutorialLob);
-            Define("Enemy_TutorialTurret", "bigshot", "Assets/Sprites/enemy_chaser.png", Color.white, 2.8f, 0.36f,
+            Define("Enemy_TutorialTurret", "bigshot", "Assets/_Project/Art/Basic/enemy_chaser.png", Color.white, 2.8f, 0.36f,
                    hp: 90f, speed: 0f, accel: 0f, resist: 1f, contact: 0f, knock: 0f, tutorialLob, null, null);
             Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_TutorialTurret.asset").Id = "tutorial_turret";
             var blingo = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Blingo.asset");
@@ -347,7 +347,7 @@ namespace Elevator.EditorTools
             var sr = back.AddComponent<SpriteRenderer>();
             sr.sortingOrder = -21;
             // The hand-drawn information board (UI2/Sign), sliced to the sign's size.
-            Sprite board = LoadAiSprite("UI2/Sign", 1f, new Vector2(0.5f, 0.5f));
+            Sprite board = LoadArtSprite("UI2/Sign", 1f, new Vector2(0.5f, 0.5f));
             if (board != null)
             {
                 // Drawn whole (not sliced), stretched to the sign.

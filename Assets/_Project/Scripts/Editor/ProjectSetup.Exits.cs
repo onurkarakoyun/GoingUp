@@ -39,7 +39,7 @@ namespace Elevator.EditorTools
                 go.transform.SetParent(root.transform, false);
                 go.transform.localPosition = new Vector3(x, h * 0.5f, 0f);
                 var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtOverrides}/Mirror/{file}.png");
+                sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath($"Mirror/{file}"));
                 sr.sortingOrder = -34;
                 if (sr.sprite == null)
                 {

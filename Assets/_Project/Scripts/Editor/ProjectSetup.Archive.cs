@@ -260,17 +260,58 @@ namespace Elevator.EditorTools
 
         private static readonly Vector2 IconCanvas128Pivot = new Vector2(0.5f, 0.5f);
 
-        /// <summary>Paints a canvas to Art/Generated/name.png and imports it as a sprite (PPU = canvas height).</summary>
-        /// <summary>Hand-made / AI art that replaces a generated sprite of the same name.</summary>
-        internal const string ArtOverrides = Root + "/Art/AI";
+        /// <summary>Paints a canvas to Art/Common/name.png and imports it as a sprite (PPU = canvas height).</summary>
+        internal const string ArtRoot = Root + "/Art";
+
+        // Old short folder names still used by the setup code, and where that art lives now.
+        private static readonly Dictionary<string, string> ArtFolders = new Dictionary<string, string>
+        {
+            {"UI", "UI/Menu"}, {"UI2", "UI/Skin"}, {"Hub2", "Hub/Panel"}, {"Operator", "Hub/Conductor"},
+            {"Mirror", "Hub/Mirror"}, {"Console", "Props/Console"}, {"Rooms", "Rooms/Painted"},
+        };
+        private static Dictionary<string, string> _artIndex;
 
         /// <summary>
-        /// Imports Art/AI/<name>.png as a sprite <paramref name="worldHeight"/> units tall with the
+        /// Path of a hand-drawn art file by name: "Player_Down_Walk0", "UI2/Panel_Pause", "Hub2/Elevator".
+        /// Names without a folder are looked up anywhere under Art (except the code-painted Art/Common).
+        /// The path may not exist (File.Exists tells).
+        /// </summary>
+        internal static string ArtPath(string name, string ext = ".png")
+        {
+            int slash = name.LastIndexOf('/');
+            if (slash >= 0)
+            {
+                string folder = name.Substring(0, slash);
+                if (ArtFolders.TryGetValue(folder, out string moved)) folder = moved;
+                return $"{ArtRoot}/{folder}/{name.Substring(slash + 1)}{ext}";
+            }
+            string file = name + ext;
+            if (_artIndex == null || !_artIndex.ContainsKey(file)) BuildArtIndex();
+            return _artIndex.TryGetValue(file, out string path) ? path : $"{ArtRoot}/{name}{ext}";
+        }
+
+        private static void BuildArtIndex()
+        {
+            _artIndex = new Dictionary<string, string>();
+            if (!Directory.Exists(ArtRoot)) return;
+            var all = new List<string>(Directory.GetFiles(ArtRoot, "*", SearchOption.AllDirectories));
+            all.Sort(System.StringComparer.Ordinal);
+            foreach (string full in all)
+            {
+                string path = full.Replace(Path.DirectorySeparatorChar, '/');
+                if (path.EndsWith(".meta") || path.StartsWith(Generated + "/") || path.Contains("/Rooms/Puzzle/")) continue;
+                string file = Path.GetFileName(path);
+                if (!_artIndex.ContainsKey(file)) _artIndex[file] = path;
+            }
+        }
+
+        /// <summary>
+        /// Imports Art/<name>.png as a sprite <paramref name="worldHeight"/> units tall with the
         /// given pivot; null when there is no such file.
         /// </summary>
-        internal static Sprite LoadAiSprite(string name, float worldHeight, Vector2 pivot)
+        internal static Sprite LoadArtSprite(string name, float worldHeight, Vector2 pivot)
         {
-            string path = $"{ArtOverrides}/{name}.png";
+            string path = ArtPath(name);
             if (!File.Exists(path)) return null;
             AssetDatabase.ImportAsset(path);
             var imp = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -295,13 +336,13 @@ namespace Elevator.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        /// <summary>Animation frames Art/AI/<prefix>0.png, <prefix>1.png ... (empty when none).</summary>
-        internal static Sprite[] LoadAiFrames(string prefix, float worldHeight, Vector2 pivot)
+        /// <summary>Animation frames Art/<prefix>0.png, <prefix>1.png ... (empty when none).</summary>
+        internal static Sprite[] LoadArtFrames(string prefix, float worldHeight, Vector2 pivot)
         {
             var list = new List<Sprite>();
             for (int i = 0; i < 16; i++)
             {
-                Sprite s = LoadAiSprite(prefix + i, worldHeight, pivot);
+                Sprite s = LoadArtSprite(prefix + i, worldHeight, pivot);
                 if (s == null) break;
                 list.Add(s);
             }
@@ -310,8 +351,8 @@ namespace Elevator.EditorTools
 
         internal static Sprite PaintSprite(string name, IconCanvas canvas, System.Action<IconCanvas> paint, Vector2 pivot, float ppu)
         {
-            // Art override: Art/AI/<name>.png wins. It keeps the painted sprite's world height and pivot.
-            Sprite ai = LoadAiSprite(name, canvas.H / ppu, pivot);
+            // Art override: Art/<name>.png wins. It keeps the painted sprite's world height and pivot.
+            Sprite ai = LoadArtSprite(name, canvas.H / ppu, pivot);
             if (ai != null) return ai;
 
             string path = $"{Generated}/{name}.png";

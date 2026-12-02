@@ -36,10 +36,10 @@ namespace Elevator.EditorTools
         private const string DataHub = Root + "/Data/Hub";
         private const string PrefabsEnemies = Root + "/Prefabs/Enemies";
         private const string PrefabsVfx = Root + "/Prefabs/VFX";
-        private const string Generated = Root + "/Art/Generated";
+        private const string Generated = Root + "/Art/Common"; // art painted by the setup code
         private const string EnemyLayer = "Enemy";
 
-        private const string ButtonSheet = "Assets/Assets/dügme.png";
+        private const string ButtonSheet = "Assets/_Project/Art/Hub/Cabin/dügme.png";
         private const string ButtonInstalled = "dügme_11";
         private const string ButtonMissing = "dügme_10";
         private const string ButtonBell = "dügme_7";
@@ -89,7 +89,6 @@ namespace Elevator.EditorTools
             CreateFloor01Assets();
             CreateFloor01MapAssets();
             CreateCircusEnemies();
-            CreateFloor02Assets();
             CreateAbilityAssets();
             UpgradeVfxPrefabs();
             CreateJuiceAssets();
@@ -118,15 +117,12 @@ namespace Elevator.EditorTools
             string bootstrap = Scene("Bootstrap", BuildBootstrapScene);
             // Partial build without Bootstrap: work from the saved Bootstrap, not the untitled scene.
             if (OnlyScenes != null && !OnlyScenes.Contains("Bootstrap")) EditorSceneManager.OpenScene(bootstrap, OpenSceneMode.Single);
-            string sandbox = Scene("Sandbox_Player", CreateSandboxScene);
             // The hub is hand-tuned in the editor too: kept unless a rebuild is asked for.
             string hubPath = ScenesDir + "/ElevatorHub.unity";
             bool keepHub = !RebuildHub && File.Exists(hubPath);
             string hub = keepHub ? hubPath : Scene("ElevatorHub", BuildHubScene);
             RebuildHub = false;
             string floor01 = Scene("Floor_01", BuildFloor01Scene);
-            string floor02 = Scene("Floor_02", BuildFloor02Scene);
-            string practice = Scene("Floor_M1_Practice", BuildPracticeScene);
             // The main menu is hand-tuned in the editor: kept as it is unless a rebuild is asked for.
             string menuPath = ScenesDir + "/MainMenu.unity";
             bool keepMenu = !RebuildMainMenu && File.Exists(menuPath);
@@ -140,19 +136,21 @@ namespace Elevator.EditorTools
                 new EditorBuildSettingsScene(mainMenu, true),
                 new EditorBuildSettingsScene(hub, true),
                 new EditorBuildSettingsScene(floor01, true),
-                new EditorBuildSettingsScene(floor02, true),
-                new EditorBuildSettingsScene(practice, true),
-                new EditorBuildSettingsScene(tutorial, true),
-                new EditorBuildSettingsScene(sandbox, true)
+                new EditorBuildSettingsScene(tutorial, true)
             };
 
-            var skinned = new List<string> { floor01, floor02, practice, tutorial, sandbox };
+            var skinned = new List<string> { floor01, tutorial };
             if (!keepHub) skinned.Insert(0, hub);
             if (!keepMenu) skinned.Insert(0, mainMenu);
             if (OnlyScenes != null) skinned.RemoveAll(scenePath => !OnlyScenes.Contains(Path.GetFileNameWithoutExtension(scenePath)));
+            HashSet<string> OnlyScenesBuilt = OnlyScenes;
             OnlyScenes = null;
             ApplyUiSkin(skinned);
             ApplyPostFx(skinned);
+            // Last step: Turkish object names in every scene this build produced.
+            var built = new List<string>(skinned);
+            if (OnlyScenesBuilt == null || OnlyScenesBuilt.Contains("Bootstrap")) built.Insert(0, bootstrap);
+            SceneOrganizer.OrganizeScenes(built);
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(bootstrap, OpenSceneMode.Single);
             Debug.Log(rebuildScenes ? "[Elevator] Build All complete. Open Bootstrap and press Play."
@@ -172,7 +170,7 @@ namespace Elevator.EditorTools
             var entries = new List<(int, string)>
             {
                 // Tutorial has no scene yet: it uses the old player sandbox for now.
-                (-2, TutorialScene), (-1, "Floor_M1_Practice"),
+                (-2, TutorialScene),
                 (1, "Floor_01"), (2, "Floor_02"), (3, "Floor_03"), (4, "Floor_04"), (5, "Floor_05_Boss")
             };
             SerializedProperty floors = so.FindProperty("floors");
@@ -286,9 +284,9 @@ namespace Elevator.EditorTools
             var d = GetOrCreate<EnemyDefinitionSO>(DataEnemies, asset);
             d.Id = id;
             d.Sprite = LoadSprite(sprite);
-            // Hand-made animation (Art/AI/Enemy_<id>_0.png ...) at the same on-screen height.
+            // Hand-made animation (Art/Enemy_<id>_0.png ...) at the same on-screen height.
             float height = d.Sprite != null ? d.Sprite.bounds.size.y : 1f;
-            d.Frames = LoadAiFrames($"Enemy_{id}_", height, new Vector2(0.5f, 0.5f));
+            d.Frames = LoadArtFrames($"Enemy_{id}_", height, new Vector2(0.5f, 0.5f));
             if (d.Frames.Length > 0)
             {
                 d.Sprite = d.Frames[0];
@@ -315,7 +313,7 @@ namespace Elevator.EditorTools
             try
             {
                 var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = LoadSprite("Assets/Sprites/tear_projectile.png");
+                sr.sprite = LoadSprite("Assets/_Project/Art/Basic/tear_projectile.png");
                 sr.color = tint;
                 sr.sortingOrder = 20;
                 go.transform.localScale = Vector3.one * scale;
@@ -391,13 +389,12 @@ namespace Elevator.EditorTools
 
         private static readonly (string asset, int floor, string label, string name, bool preRun, string repair, Color tint, Color fog, string door)[] FloorTable =
         {
-            ("Floor_5", 5, "5", "The Elevator Chamber", false, "repair_button_floor5", new Color(1f, 0.2f, 0.15f), new Color(0.2f, 0.02f, 0.02f), "Assets/Sprites/door_demon_gate.png"),
-            ("Floor_4", 4, "4", "Floor 4", false, "repair_button_floor4", new Color(0.9f, 0.55f, 0.2f), new Color(0.2f, 0.1f, 0.03f), "Assets/Sprites/door_frame.png"),
-            ("Floor_3", 3, "3", "Floor 3", false, "repair_button_floor3", new Color(0.4f, 0.9f, 0.5f), new Color(0.03f, 0.15f, 0.06f), "Assets/Sprites/door_frame.png"),
-            ("Floor_2", 2, "2", "Floor 2", false, "repair_button_floor2", new Color(0.7f, 0.4f, 0.95f), new Color(0.1f, 0.04f, 0.18f), "Assets/Sprites/door_frame.png"),
-            ("Floor_1", 1, "1", "Floor 1", false, "", new Color(0.35f, 0.65f, 1f), new Color(0.04f, 0.08f, 0.2f), "Assets/Sprites/door_frame.png"),
-            ("Floor_M1", -1, "-1", "Practice Range", true, "", new Color(0.85f, 0.85f, 0.7f), new Color(0.12f, 0.12f, 0.1f), "Assets/Sprites/door_frame.png"),
-            ("Floor_M2", -2, "-2", "Tutorial", true, "", new Color(0.6f, 0.9f, 0.9f), new Color(0.05f, 0.12f, 0.12f), "Assets/Sprites/door_frame.png"),
+            ("Floor_5", 5, "5", "The Elevator Chamber", false, "repair_button_floor5", new Color(1f, 0.2f, 0.15f), new Color(0.2f, 0.02f, 0.02f), "Assets/_Project/Art/Basic/door_demon_gate.png"),
+            ("Floor_4", 4, "4", "Floor 4", false, "repair_button_floor4", new Color(0.9f, 0.55f, 0.2f), new Color(0.2f, 0.1f, 0.03f), "Assets/_Project/Art/Basic/door_frame.png"),
+            ("Floor_3", 3, "3", "Floor 3", false, "repair_button_floor3", new Color(0.4f, 0.9f, 0.5f), new Color(0.03f, 0.15f, 0.06f), "Assets/_Project/Art/Basic/door_frame.png"),
+            ("Floor_2", 2, "2", "Floor 2", false, "repair_button_floor2", new Color(0.7f, 0.4f, 0.95f), new Color(0.1f, 0.04f, 0.18f), "Assets/_Project/Art/Basic/door_frame.png"),
+            ("Floor_1", 1, "1", "Floor 1", false, "", new Color(0.35f, 0.65f, 1f), new Color(0.04f, 0.08f, 0.2f), "Assets/_Project/Art/Basic/door_frame.png"),
+            ("Floor_M2", -2, "-2", "Tutorial", true, "", new Color(0.6f, 0.9f, 0.9f), new Color(0.05f, 0.12f, 0.12f), "Assets/_Project/Art/Basic/door_frame.png"),
         };
 
         private static void CreateHubAssets()
@@ -529,10 +526,11 @@ namespace Elevator.EditorTools
             cam.orthographicSize = HubCamOrtho;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
+            camGo.AddComponent<Elevator.Core.KeepDesignWidth>(); // 4:3 / 16:10 screens see the whole cabin
             camGo.AddComponent<AudioListener>();
             camGo.transform.SetParent(GameObject.Find("--- Cameras").transform, true);
 
-            // The hand-drawn temporary elevator (Art/AI/Hub2) replaces the cabin, mirror and operator.
+            // The hand-drawn temporary elevator (Art/Hub2) replaces the cabin, mirror and operator.
             MirrorPortal mirror = null;
             ElevatorPanel panel;
             GameObject operatorGo;
@@ -598,11 +596,11 @@ namespace Elevator.EditorTools
             float wallLen = SideWallLength;
             float ext = FloorExtent;
 
-            // AI art (Art/AI/Hub_Face_*.png) replaces a face when present; it is a flat texture
+            // AI art (Art/Hub_Face_*.png) replaces a face when present; it is a flat texture
             // that fills its whole image, so the whole image is used.
             string Face(string aiName, string fallback, ref RectInt rect)
             {
-                string ai = $"{ArtOverrides}/{aiName}.png";
+                string ai = ArtPath(aiName);
                 if (!System.IO.File.Exists(ai)) return fallback;
                 AssetDatabase.ImportAsset(ai);
                 var imp = (TextureImporter)AssetImporter.GetAtPath(ai);
@@ -612,18 +610,18 @@ namespace Elevator.EditorTools
                     imp.npotScale = TextureImporterNPOTScale.None;
                     imp.mipmapEnabled = false;
                     imp.wrapMode = TextureWrapMode.Clamp;
-                    imp.textureCompression = TextureImporterCompression.Uncompressed;
+                    imp.textureCompression = TextureImporterCompression.CompressedHQ;
                     imp.SaveAndReimport();
                 }
                 imp.GetSourceTextureWidthAndHeight(out int w, out int hh);
                 rect = new RectInt(0, 0, w, hh);
                 return ai;
             }
-            string frontTex = Face("Hub_Face_Front", "Assets/Assets/ön.png", ref front);
-            string leftTex = Face("Hub_Face_Left", "Assets/Assets/sol.png", ref left);
-            string rightTex = Face("Hub_Face_Right", "Assets/Assets/sag.png", ref right);
-            string floorTex = Face("Hub_Face_Floor", "Assets/Assets/taban.png", ref floor);
-            string ceilingTex = Face("Hub_Face_Ceiling", "Assets/Assets/tavan.png", ref ceiling);
+            string frontTex = Face("Hub_Face_Front", "Assets/_Project/Art/Hub/Cabin/ön.png", ref front);
+            string leftTex = Face("Hub_Face_Left", "Assets/_Project/Art/Hub/Cabin/sol.png", ref left);
+            string rightTex = Face("Hub_Face_Right", "Assets/_Project/Art/Hub/Cabin/sag.png", ref right);
+            string floorTex = Face("Hub_Face_Floor", "Assets/_Project/Art/Hub/Cabin/taban.png", ref floor);
+            string ceilingTex = Face("Hub_Face_Ceiling", "Assets/_Project/Art/Hub/Cabin/tavan.png", ref ceiling);
 
             CreateFace(cabin, "Wall_Front", frontTex, front, -95,
                 (s, t) => new Vector3(Mathf.Lerp(-1f, 1f, s), Mathf.Lerp(-h, h, t), FarZ));
@@ -710,7 +708,7 @@ namespace Elevator.EditorTools
         [Serializable] private sealed class MirrorLayout { public int size; public int[] hole; public int seam; public int[] dial; public int needleLen; public int[] focus; }
 
         /// <summary>
-        /// The cabin mirror reflects the elevator's own doors (Art/AI/Mirror, see Mirror_Layout.json).
+        /// The cabin mirror reflects the elevator's own doors (Art/Mirror, see Mirror_Layout.json).
         /// Layers, back to front: open doorway, floor glow, door panels, frame + wall, dial needle, shaft streaks, haze.
         /// </summary>
         private static MirrorPortal BuildMirror(Transform cabin)
@@ -738,7 +736,7 @@ namespace Elevator.EditorTools
             reflection.transform.SetParent(root.transform, false);
             var portal = root.AddComponent<MirrorPortal>();
 
-            string layoutPath = ArtOverrides + "/Mirror/Mirror_Layout.json";
+            string layoutPath = ArtPath("Mirror/Mirror_Layout", ".json");
             if (!File.Exists(layoutPath))
             {
                 Debug.LogWarning("[Elevator] Mirror art missing; the mirror stays plain glass.");
@@ -755,7 +753,7 @@ namespace Elevator.EditorTools
                 go.transform.SetParent(parent != null ? parent : reflection.transform, false);
                 go.transform.localPosition = Local(px.x + px.width * pivot.x, px.y + px.height * (1f - pivot.y));
                 var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = LoadAiSprite("Mirror/" + file, px.height / ppu, pivot);
+                sr.sprite = LoadArtSprite("Mirror/" + file, px.height / ppu, pivot);
                 sr.sortingOrder = order;
                 sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                 return sr;
@@ -850,7 +848,7 @@ namespace Elevator.EditorTools
 
             var panelGo = new GameObject("ElevatorPanel");
             panelGo.transform.SetParent(cabin, false);
-            Sprite plateSprite = LoadSprite("Assets/Assets/panel.png");
+            Sprite plateSprite = LoadSprite("Assets/_Project/Art/Hub/Cabin/panel.png");
 
             // ---- On the wall: the plate drawn in the left wall's perspective (same mapping as the
             // wall art), clickable; the outline is a slightly larger silhouette of the same plate.
@@ -937,7 +935,7 @@ namespace Elevator.EditorTools
 
             float[] cols = { 0.323f, 0.672f };
             float[] rows = { 0.434f, 0.502f, 0.573f, 0.644f };
-            string[] slotFloors = { "Floor_5", "Floor_4", "Floor_3", "Floor_2", "Floor_1", "Floor_M1", "Floor_M2", null };
+            string[] slotFloors = { "Floor_5", "Floor_4", "Floor_3", "Floor_2", "Floor_1", "", "Floor_M2", null }; // "" = empty socket (practice range removed)
 
             var buttons = new List<ElevatorButton>();
             for (int i = 0; i < slotFloors.Length; i++)
@@ -956,6 +954,17 @@ namespace Elevator.EditorTools
                     continue;
                 }
 
+                if (slotFloors[i] == "")
+                {
+                    var emptyGo = new GameObject("Socket_Empty");
+                    emptyGo.transform.SetParent(face, false);
+                    emptyGo.transform.localPosition = local;
+                    emptyGo.transform.localScale = Vector3.one * 0.097f;
+                    var esr = emptyGo.AddComponent<SpriteRenderer>();
+                    esr.sprite = missing;
+                    esr.sortingOrder = 5;
+                    continue;
+                }
                 var floorSo = Load<ElevatorFloorSO>($"{DataHub}/Floors/{slotFloors[i]}.asset");
                 buttons.Add(CreateFloorButton(face, floorSo, local, installed, missing));
             }
@@ -1147,13 +1156,13 @@ namespace Elevator.EditorTools
             }
             else
             {
-                floorSr.sprite = LoadSprite("Assets/Sprites/isaac_dungeon_floor.png");
+                floorSr.sprite = LoadSprite("Assets/_Project/Art/Basic/isaac_dungeon_floor.png");
                 FitSprite(floorSr, RoomW, RoomH);
             }
             if (type == RoomType.MiniBoss) floorSr.color = new Color(1f, 0.8f, 0.8f);
 
             int obstacles = LayerMask.NameToLayer(ObstaclesLayer);
-            Sprite wallSprite = LoadSprite("Assets/Sprites/dungeon_wall.png");
+            Sprite wallSprite = LoadSprite("Assets/_Project/Art/Basic/dungeon_wall.png");
             var sides = new HashSet<Side>(doorSides);
             BuildWallSide(root.transform, center, Side.North, sides.Contains(Side.North), obstacles, wallSprite);
             BuildWallSide(root.transform, center, Side.South, sides.Contains(Side.South), obstacles, wallSprite);
@@ -1631,6 +1640,8 @@ namespace Elevator.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
+            // Expand: the 1920x1080 layout always fits, whatever the aspect ratio.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             // Curse-of-the-Dead-Gods style: one long, thin blood-red line across the top with an emblem
             // on the left end, the name small above it.
@@ -1675,7 +1686,7 @@ namespace Elevator.EditorTools
             rule.rectTransform.sizeDelta = new Vector2(0f, 1f);
             rule.rectTransform.anchoredPosition = new Vector2(0f, -4f);
 
-            // Gold bar frame (Art/AI/UI_BarFrame, 9-sliced) with its heart gem on top, outside the fill.
+            // Gold bar frame (Art/UI_BarFrame, 9-sliced) with its heart gem on top, outside the fill.
             Sprite barFrame = LoadUiSprite("UI_BarFrame", new Vector4(60, 34, 60, 40));
             if (barFrame != null)
             {
@@ -1690,7 +1701,7 @@ namespace Elevator.EditorTools
                 fr.rectTransform.anchorMax = Vector2.one;
                 fr.rectTransform.offsetMin = new Vector2(-53f / m, -32f / m);
                 fr.rectTransform.offsetMax = new Vector2(54f / m, 37f / m);
-                Sprite gem = LoadAiSprite("UI/Bar_Heart", 1f, new Vector2(0.5f, 1f));
+                Sprite gem = LoadArtSprite("UI/Bar_Heart", 1f, new Vector2(0.5f, 1f));
                 if (gem != null)
                 {
                     Image g = CreateImage(bar.transform, "Gem", gem, Color.white, false);
@@ -1702,7 +1713,7 @@ namespace Elevator.EditorTools
                 }
             }
 
-            Sprite emblemSprite = LoadAiSprite("UI/Boss_Emblem", 1f, new Vector2(0.5f, 0.5f));
+            Sprite emblemSprite = LoadArtSprite("UI/Boss_Emblem", 1f, new Vector2(0.5f, 0.5f));
             Image emblem = CreateImage(bar.transform, "Emblem", emblemSprite != null ? emblemSprite : GetCircleSprite(),
                                        emblemSprite != null ? Color.white : new Color(0.7f, 0.08f, 0.06f), false);
             emblem.preserveAspect = true;
@@ -1748,6 +1759,8 @@ namespace Elevator.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
+            // Expand: the 1920x1080 layout always fits, whatever the aspect ratio.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             canvasGo.AddComponent<GraphicRaycaster>();
 
             var modalGo = new GameObject("SkillRewardModal", typeof(RectTransform));
@@ -1923,7 +1936,7 @@ namespace Elevator.EditorTools
             rock.transform.SetParent(parent, false);
             rock.transform.position = position;
             var sr = rock.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadSprite("Assets/Sprites/dungeon_rock.png");
+            sr.sprite = LoadSprite("Assets/_Project/Art/Basic/dungeon_rock.png");
             sr.sortingOrder = -10;
             FitSprite(sr, 1.1f, 1.1f);
             var col = rock.AddComponent<BoxCollider2D>();
@@ -2022,91 +2035,6 @@ namespace Elevator.EditorTools
             cable.LineMaterial = GetUnlitMaterial("Mat_Particle", GetWhiteSprite().texture);
             EditorUtility.SetDirty(cable);
 
-            // Practice / tutorial targets never hurt the player.
-            Define("Enemy_PracticeDummy", "practice_dummy", "Assets/Sprites/enemy_chaser.png", new Color(0.6f, 0.75f, 0.9f), 1.1f, 0.38f,
-                   hp: 300f, speed: 1f, accel: 10f, resist: 0f, contact: 0f, knock: 0f,
-                   Load<ChaserBehaviourSO>(DataEnemies + "/Behaviour_Chaser.asset"), null, null);
-        }
-
-        // =============================================================== practice room (-1)
-
-        private static string BuildPracticeScene()
-        {
-            string path = ScenesDir + "/Floor_M1_Practice.unity";
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            SceneManager.SetActiveScene(scene);
-            Assets a = CreateAssets();
-            var enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsEnemies + "/Enemy.prefab");
-
-            Transform systems = new GameObject("--- Systems").transform;
-            Transform environment = new GameObject("--- Environment").transform;
-            Transform actors = new GameObject("--- Actors").transform;
-            Transform pickups = new GameObject("--- Pickups").transform;
-            Transform cameras = new GameObject("--- Cameras").transform;
-            Transform ui = new GameObject("--- UI").transform;
-            AudioSetup.AddSceneAmbience(systems, SoundId.MusicExplore);
-
-            BuildArena(environment, 10f, 6f);
-            AddGlobalLight(environment);
-            CreateRock(environment, new Vector2(8f, -4f));
-            CreateRock(environment, new Vector2(-8f, -4.2f));
-            BuildReturnDoor(environment, new Vector2(-7f, 4.9f), a);
-
-            var sign = new GameObject("Sign");
-            sign.transform.SetParent(environment, false);
-            sign.transform.position = new Vector2(0f, 5.2f);
-            var signText = sign.AddComponent<TextMeshPro>();
-            signText.text = "PRACTICE RANGE  -1";
-            Localize(signText, "room.practice");
-            signText.fontSize = 6f;
-            signText.alignment = TextAlignmentOptions.Center;
-            signText.color = new Color(1f, 0.8f, 0.45f, 0.8f);
-            signText.rectTransform.sizeDelta = new Vector2(10f, 1.2f);
-            signText.sortingOrder = -5;
-
-            GameObject player = BuildPlayer(actors, a);
-            player.transform.position = new Vector2(0f, -2.6f);
-            BuildCamera(cameras, a, player.transform);
-            BuildHud(ui, a);
-            BuildPolishUi(ui, a, withSummary: true);
-            if (Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null) BuildEventSystem(systems);
-
-            var numbers = new GameObject("DamageNumberSpawner").AddComponent<DamageNumberSpawner>();
-            numbers.transform.SetParent(systems, false);
-            Set(numbers, "channel", a.DamageNumbers);
-
-            // Items on the floor
-            CreateItemPickup(pickups, Load<ItemData>(DataItems + "/Item_MagicCloak.asset"), new Vector2(-3f, -3.5f));
-            CreateItemPickup(pickups, Load<ItemData>(DataItems + "/Item_OverchargedBattery.asset"), new Vector2(0f, -3.5f));
-            CreateItemPickup(pickups, Load<ItemData>(DataItems + "/Item_BrokenWatch.asset"), new Vector2(3f, -3.5f));
-            CreatePickup<HealthPickup>(pickups, "Pickup_Heal", new Vector2(7.5f, -1.5f), new Color(0.5f, 1f, 0.5f));
-
-            // Harmless dummies (no contact damage, no shots) that come back after dying.
-            var dummy = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_PracticeDummy.asset");
-            var respawnGo = new GameObject("Dummies");
-            respawnGo.transform.SetParent(actors, false);
-            var dummyPoints = new List<Transform>();
-            foreach (Vector2 pos in new[] { new Vector2(-7f, -1f), new Vector2(7f, -1f), new Vector2(-4f, -0.6f), new Vector2(4f, -0.6f) })
-            {
-                var point = new GameObject("Point").transform;
-                point.SetParent(respawnGo.transform, false);
-                point.position = pos;
-                dummyPoints.Add(point);
-            }
-            var respawner = respawnGo.AddComponent<DummyRespawner>();
-            Set(respawner, "enemyPrefab", enemyPrefab.GetComponent<EnemyBase>());
-            Set(respawner, "definition", dummy);
-            Set(respawner, "targets", a.TargetRegistry);
-            SetArray(respawner, "points", dummyPoints.ToArray());
-
-            // Weapon rack: every weapon, take any of them as often as you like.
-            BuildWeaponRack(environment, new Vector2(0f, 2.9f));
-            AddTutorialSign(environment, "tut.practice", "Touch a weapon to take it; swap any time. The dummies never fight back.",
-                            new Vector2(0f, 4.3f), 12f);
-
-            EditorSceneManager.SaveScene(scene, path);
-            EditorSceneManager.CloseScene(scene, true);
-            return path;
         }
 
         private static void CreateItemPickup(Transform parent, ItemData item, Vector2 position)
@@ -2229,8 +2157,8 @@ namespace Elevator.EditorTools
             }
 
             // ---------------- the elevator (painted entrance + operator + gate, all sprite sheets)
-            // Behind the menu: a few of the floor's painted rooms side by side, blurred (Art/AI/UI/Menu_Rooms).
-            Sprite roomsBg = LoadAiSprite("UI/Menu_Rooms", cam.orthographicSize * 2.06f, new Vector2(0.5f, 0.5f));
+            // Behind the menu: a few of the floor's painted rooms side by side, blurred (Art/UI/Menu_Rooms).
+            Sprite roomsBg = LoadArtSprite("UI/Menu_Rooms", cam.orthographicSize * 2.06f, new Vector2(0.5f, 0.5f));
             if (roomsBg != null)
             {
                 var bd = new GameObject("Menu_Rooms");
@@ -2238,10 +2166,11 @@ namespace Elevator.EditorTools
                 var bdr = bd.AddComponent<SpriteRenderer>();
                 bdr.sprite = roomsBg;
                 bdr.sortingOrder = -500;
+                bd.AddComponent<Elevator.Core.CoverCameraView>(); // fills 21:9 / 4:3 screens too
                 global.intensity = 1f;
                 global.color = Color.white;
             }
-            Sprite board = LoadAiSprite("UI/Menu_Backdrop", 1f, new Vector2(0.5f, 0.5f));
+            Sprite board = LoadArtSprite("UI/Menu_Backdrop", 1f, new Vector2(0.5f, 0.5f));
             bool painted = board != null;
 
             // ---------------- UI
@@ -2253,6 +2182,8 @@ namespace Elevator.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
+            // Expand: the 1920x1080 layout always fits, whatever the aspect ratio.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             canvasGo.AddComponent<GraphicRaycaster>();
             Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             Sprite knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
@@ -2308,8 +2239,8 @@ namespace Elevator.EditorTools
             }
 
             // Title: the painted GOING UP (WITHOUT YOU)! logo (falls back to a text plate when the art is missing).
-            Sprite logo = painted ? null : LoadAiSprite("UI/Logo", 1f, new Vector2(0.5f, 0.5f));
-            Sprite banner = painted ? LoadAiSprite("UI/Menu_Banner", 1f, new Vector2(0.5f, 0.5f)) : null;
+            Sprite logo = painted ? null : LoadArtSprite("UI/Logo", 1f, new Vector2(0.5f, 0.5f));
+            Sprite banner = painted ? LoadArtSprite("UI/Menu_Banner", 1f, new Vector2(0.5f, 0.5f)) : null;
             float buttonTop = -260f;
             if (banner != null)
             {
@@ -2347,8 +2278,8 @@ namespace Elevator.EditorTools
                 logoImg.rectTransform.anchoredPosition = new Vector2(0f, -22f);
                 buttonTop = -398f;
 
-                // Purple ribbon brackets either side of the title (Art/AI/UI/Menu_Headline is the left half).
-                Sprite headline = LoadAiSprite("UI/Menu_Headline", 1f, new Vector2(0.5f, 0.5f));
+                // Purple ribbon brackets either side of the title (Art/UI/Menu_Headline is the left half).
+                Sprite headline = LoadArtSprite("UI/Menu_Headline", 1f, new Vector2(0.5f, 0.5f));
                 if (headline != null)
                 {
                     float h = 300f, w = h * headline.rect.width / headline.rect.height;
@@ -2378,7 +2309,7 @@ namespace Elevator.EditorTools
                 title.outlineColor = new Color32(60, 20, 5, 255);
             }
 
-            Sprite buttonPlate = LoadAiSprite("UI/Menu_Button", 1f, new Vector2(0.5f, 0.5f));
+            Sprite buttonPlate = LoadArtSprite("UI/Menu_Button", 1f, new Vector2(0.5f, 0.5f));
             MenuButtonView MakeButton(string name, string text, string key, float y)
             {
                 var go = new GameObject(name, typeof(RectTransform));

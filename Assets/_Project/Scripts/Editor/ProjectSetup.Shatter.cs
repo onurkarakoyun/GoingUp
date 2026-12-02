@@ -87,8 +87,8 @@ namespace Elevator.EditorTools
         {
             GameObject root = BuildConsoleShell(slot, "Console_Lamps", position, new Vector2(3.1f, 3.0f), "LAMP BOARD", out SpriteRenderer light);
             var game = root.AddComponent<LampGridMiniGame>();
-            Sprite on = LoadAiSprite("Console/Lamp_On", 0.82f, new Vector2(0.5f, 0.5f));
-            Sprite off = LoadAiSprite("Console/Lamp_Off", 0.82f, new Vector2(0.5f, 0.5f));
+            Sprite on = LoadArtSprite("Console/Lamp_On", 0.82f, new Vector2(0.5f, 0.5f));
+            Sprite off = LoadArtSprite("Console/Lamp_Off", 0.82f, new Vector2(0.5f, 0.5f));
             Sprite fallback = GetCircleSprite();
             Sprite glowSprite = GetSoftDiscSprite();
             const int size = 3;

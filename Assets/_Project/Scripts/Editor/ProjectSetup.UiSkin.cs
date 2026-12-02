@@ -9,7 +9,7 @@ using static Elevator.EditorTools.FoundationSetup;
 namespace Elevator.EditorTools
 {
     /// <summary>
-    /// Painted UI skin (Art/AI/UI_*.png): iron frames over panels, framed skill slots,
+    /// Painted UI skin (Art/UI_*.png): iron frames over panels, framed skill slots,
     /// a pipe frame around the health bar and brass plates on buttons. Runs on the built
     /// scenes as a last pass; without the art files nothing changes.
     /// </summary>
@@ -17,10 +17,10 @@ namespace Elevator.EditorTools
     {
         private const string SkinChild = "AiFrame";
 
-        /// <summary>Imports Art/AI/name.png as a 9-sliced UI sprite (100 PPU); null when missing.</summary>
+        /// <summary>Imports Art/name.png as a 9-sliced UI sprite (100 PPU); null when missing.</summary>
         internal static Sprite LoadUiSprite(string name, Vector4 border)
         {
-            string path = $"{ArtOverrides}/{name}.png";
+            string path = ArtPath(name);
             if (!File.Exists(path)) return null;
             AssetDatabase.ImportAsset(path);
             var imp = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -43,10 +43,10 @@ namespace Elevator.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        /// <summary>Tiled floor sprite (Art/AI/Floor_Tile.png, <paramref name="tileSize"/> units); null when missing.</summary>
+        /// <summary>Tiled floor sprite (Art/Floor_Tile.png, <paramref name="tileSize"/> units); null when missing.</summary>
         internal static Sprite LoadFloorTile(float tileSize)
         {
-            string path = $"{ArtOverrides}/Floor_Tile.png";
+            string path = ArtPath("Floor_Tile");
             if (!File.Exists(path)) return null;
             AssetDatabase.ImportAsset(path);
             var imp = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -69,12 +69,12 @@ namespace Elevator.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        /// <summary>AI icon Art/AI/name.png at the fallback icon's size, else the fallback.</summary>
+        /// <summary>AI icon Art/name.png at the fallback icon's size, else the fallback.</summary>
         private static Sprite IconOrAi(string aiName, string fallbackPath)
         {
             Sprite fallback = LoadSprite(fallbackPath);
             float h = fallback != null ? fallback.bounds.size.y : 1f;
-            return LoadAiSprite(aiName, h, new Vector2(0.5f, 0.5f)) ?? fallback;
+            return LoadArtSprite(aiName, h, new Vector2(0.5f, 0.5f)) ?? fallback;
         }
 
         private static void ApplyUiSkin(IEnumerable<string> scenes)

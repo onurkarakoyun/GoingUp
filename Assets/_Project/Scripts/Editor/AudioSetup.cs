@@ -10,7 +10,7 @@ namespace Elevator.EditorTools
     /// <summary>Generated sounds + SoundLibrary + Resources/AudioConfig + sound channels.</summary>
     internal static class AudioSetup
     {
-        internal const string GeneratedAudio = Root + "/Audio/Generated";
+        internal const string GeneratedAudio = Root + "/Audio/Sfx";
         internal const string DataAudio = Root + "/Data/Audio";
         internal const string ResourcesDir = Root + "/Resources";
         internal const string MusicDir = Root + "/Audio/Music";

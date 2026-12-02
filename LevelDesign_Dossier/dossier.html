@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Going Up - Level Design Dossier (example)</title>
+<style>
+@page { size: A4; margin: 14mm 14mm 16mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; color: #241b2e; line-height: 1.42; margin: 0; }
+h1, h2, h3 { font-family: Georgia, serif; color: #3a2350; margin: 0; }
+h2 { font-size: 19pt; border-bottom: 3px solid #c8323f; padding-bottom: 4px; margin-bottom: 10px; }
+h3 { font-size: 12.5pt; margin: 12px 0 5px; }
+p { margin: 0 0 7px; }
+.page { page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.note { background: #f4eef9; border-left: 4px solid #7a4fa6; padding: 6px 10px; font-size: 9.5pt; margin: 6px 0 10px; }
+img { display: block; max-width: 100%; }
+.cover { height: 262mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.cover h1 { font-size: 40pt; letter-spacing: 1px; }
+.cover .sub { font-size: 15pt; color: #7a4fa6; margin: 6px 0 22px; font-family: Georgia, serif; }
+.cover img { width: 100%; border-radius: 8px; border: 3px solid #3a2350; }
+.cover table { margin: 18px auto 0; font-size: 10pt; text-align: left; }
+.cover td { padding: 2px 10px; }
+.grid { display: grid; gap: 8px; }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g2 { grid-template-columns: 1fr 1fr; }
+.card { border: 1.5px solid #cfc3dc; border-radius: 7px; padding: 6px; background: #fbf9fd; break-inside: avoid; }
+.card .pic { height: 68px; display: flex; align-items: center; justify-content: center; background: #2a1f35; border-radius: 5px; margin-bottom: 5px; }
+.card .pic img { max-height: 62px; max-width: 90%; }
+.card b { font-size: 9.5pt; display: block; }
+.card span { font-size: 8.4pt; color: #4a3e57; display: block; }
+.tag { display: inline-block; font-size: 7.5pt; padding: 0 5px; border-radius: 3px; background: #e6dcf1; margin-top: 3px; }
+table.t { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+table.t th { background: #3a2350; color: #fff; text-align: left; padding: 4px 5px; }
+table.t td { border-bottom: 1px solid #ddd3e7; padding: 3.5px 5px; vertical-align: top; }
+table.t tr:nth-child(even) td { background: #f8f5fb; }
+.lvl { font-weight: 700; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.pair figure { margin: 0; }
+.pair img { width: 100%; height: 43mm; object-fit: cover; border-radius: 5px; border: 1.5px solid #3a2350; }
+.pair figcaption { font-size: 8pt; font-weight: 700; color: #7a4fa6; margin-top: 2px; }
+.pairtext { font-size: 9.3pt; margin: 0 0 11px; }
+.pm p { text-align: justify; }
+.cols { columns: 2; column-gap: 7mm; }
+.cols h3:first-child { margin-top: 0; }
+</style></head><body>
+
+<!-- =========================================================== COVER -->
+<section class="page cover">
+  <h1>GOING UP</h1>
+  <div class="sub">Level Design Dossier &mdash; Floor 1</div>
+  <img src="img/menu_enemies.png" alt="Main menu">
+  <table>
+    <tr><td><b>Genre</b></td><td>Top-down 2D action roguelite</td></tr>
+    <tr><td><b>Engine</b></td><td>Unity 6 (URP 2D)</td></tr>
+    <tr><td><b>Level covered</b></td><td>Tutorial + Floor 1 (25 rooms, 1 final boss)</td></tr>
+    <tr><td><b>Document</b></td><td>Learning example in the format of a course dossier</td></tr>
+  </table>
+</section>
+
+<!-- =========================================================== 1. LEVEL KIT -->
+<section class="page">
+  <h2>1. Level Kit</h2>
+  <p>The kit is every building block a Floor 1 room is made of. Each piece has one clear job, so a room can be read in a second: who is the threat, where is the way out, what is the reward.</p>
+
+  <h3>Enemies (threats)</h3>
+  <div class="grid g3">
+    <div class="card"><div class="pic"><img src="img/Enemy_blingo_0.png"></div><b>Blingo</b><span>Wind-up toy car. Shakes, then charges in a straight line until it hits a wall and is dazed.</span><span class="tag">teaches: sidestep, punish</span></div>
+    <div class="card"><div class="pic"><img src="img/Screwball_Menu.png"></div><b>Screwball</b><span>Stationary jack-in-the-box. Its spring glove grabs and holds the player; mash E to escape.</span><span class="tag">teaches: spacing, escape</span></div>
+    <div class="card"><div class="pic"><img src="img/Enemy_bigshot_0.png"></div><b>Dep. Bigshot</b><span>Marionette sheriff, 3 phases: hangs, lobs 3 balls at your spot, then drops on you with a horse.</span><span class="tag">teaches: read floor shadows</span></div>
+    <div class="card"><div class="pic"><img src="img/Enemy_ghostspawn_0.png"></div><b>GhostSpawn</b><span>Blobs gather into a ghost, then it flies straight at you. Frail, but hurts on touch.</span><span class="tag">teaches: anticipation</span></div>
+    <div class="card"><div class="pic"><img src="img/Enemy_miniboss_circus_0.png"></div><b>Karl, Eurl &amp; Hawnk</b><span>Mini-boss trio: belly slides, juggled balls, a honk that pushes back and heals. Drops a random item.</span><span class="tag">exam of beats 2&ndash;3</span></div>
+    <div class="card"><div class="pic"><img src="img/Enemy_endboss_circus_0.png"></div><b>Amorphioso</b><span>Final boss. Slams a marked spot, dives into goo and rises under you. Only appears once every room is cleared.</span><span class="tag">final exam</span></div>
+  </div>
+
+  <h3>Weapons, pickups and room props</h3>
+  <div class="grid g4">
+    <div class="card"><div class="pic"><img src="img/tool_of_justice.png"></div><b>Tool of Justice</b><span>Starting weapon. Quick combo, lunges forward.</span></div>
+    <div class="card"><div class="pic"><img src="img/guardians_blade.png"></div><b>Guardian's Blade</b><span>Armory weapon. Fires a beam while at full health.</span></div>
+    <div class="card"><div class="pic"><img src="img/King.png"></div><b>Chess pieces</b><span>Chess room puzzle: move the king to the marked square.</span></div>
+    <div class="card"><div class="pic"><img src="img/Cup.png"></div><b>Cups &amp; bunny</b><span>Cup room shell game: follow the bunny.</span></div>
+    <div class="card"><div class="pic"><img src="img/Longlamp_lit.png"></div><b>Lamps</b><span>Bedroom puzzle: light the lamps while the room fights back.</span></div>
+    <div class="card"><div class="pic" style="background:#d9cfe4"><img src="img/Abdnd_piece.png"></div><b>Torn pieces</b><span>Abandoned room: collect the pieces to unlock the secret wall.</span></div>
+    <div class="card"><div class="pic" style="font:700 26pt Georgia;color:#f0cd50">?</div><b>Item pedestal</b><span>Item room: pick 1 of 3 passive items.</span></div>
+    <div class="card"><div class="pic" style="font:700 26pt Georgia;color:#ff6b7a">+</div><b>Heal drop</b><span>12% chance from any enemy; keeps long runs fair.</span></div>
+  </div>
+  <div class="note"><b>Door rule:</b> doors lock when a fight starts and open with a light glow when the room is cleared. The glow is the &ldquo;room done&rdquo; signal; no text is needed.</div>
+</section>
+
+<!-- =========================================================== 2. BEAT CHART -->
+<section class="page">
+  <h2>2. Beat Chart</h2>
+  <p>Beats follow the critical path on the level map (numbers 1&ndash;9). Each beat adds <b>one</b> new idea, tests it, then gives a breather. Intensity is a 1&ndash;5 design target, not a measurement.</p>
+
+  <svg viewBox="0 0 720 210" width="100%" style="margin:4px 0 10px">
+    <g font-family="Segoe UI" font-size="11" fill="#241b2e">
+      <line x1="40" y1="170" x2="710" y2="170" stroke="#3a2350" stroke-width="1.5"/>
+      <line x1="40" y1="20" x2="40" y2="170" stroke="#3a2350" stroke-width="1.5"/>
+      <text x="6" y="34">5</text><text x="6" y="64">4</text><text x="6" y="94">3</text><text x="6" y="124">2</text><text x="6" y="154">1</text>
+      <g stroke="#e6dcf1" stroke-width="1"><line x1="40" y1="30" x2="710" y2="30"/><line x1="40" y1="60" x2="710" y2="60"/><line x1="40" y1="90" x2="710" y2="90"/><line x1="40" y1="120" x2="710" y2="120"/><line x1="40" y1="150" x2="710" y2="150"/></g>
+      <polyline fill="none" stroke="#c8323f" stroke-width="3" points="70,150 140,120 210,90 280,40 350,135 420,95 490,75 560,120 650,22"/>
+      <g fill="#c8323f">
+        <circle cx="70" cy="150" r="5"/><circle cx="140" cy="120" r="5"/><circle cx="210" cy="90" r="5"/><circle cx="280" cy="40" r="5"/><circle cx="350" cy="135" r="5"/><circle cx="420" cy="95" r="5"/><circle cx="490" cy="75" r="5"/><circle cx="560" cy="120" r="5"/><circle cx="650" cy="22" r="5"/>
+      </g>
+      <g text-anchor="middle" font-weight="700">
+        <text x="70" y="188">1</text><text x="140" y="188">2</text><text x="210" y="188">3</text><text x="280" y="188">4</text><text x="350" y="188">5</text><text x="420" y="188">6</text><text x="490" y="188">7</text><text x="560" y="188">8</text><text x="650" y="188">9</text>
+      </g>
+      <g text-anchor="middle" font-size="9.5" fill="#4a3e57">
+        <text x="70" y="203">Lobby</text><text x="140" y="203">First wave</text><text x="210" y="203">Mix</text><text x="280" y="203">Mini-boss</text><text x="350" y="203">Hub room</text><text x="420" y="203">Pressure</text><text x="490" y="203">Bedroom</text><text x="560" y="203">Calm</text><text x="650" y="203">Final boss</text>
+      </g>
+      <text x="300" y="14" font-size="10" fill="#7a4fa6">tension rises, drops after each exam, peaks at the end</text>
+    </g>
+  </svg>
+
+  <table class="t">
+    <tr><th>#</th><th>Beat / room</th><th>New mechanic or idea</th><th>Threat</th><th>Reward / release</th><th>Int.</th></tr>
+    <tr><td class="lvl">T</td><td>Tutorial (8 rooms)</td><td>Move, attack, dash, swap weapon, mash E, read shadows</td><td>Dummies, one of each enemy</td><td>Tool of Justice + Guardian's Blade to try</td><td>1</td></tr>
+    <tr><td class="lvl">1</td><td>Elevator lobby</td><td>Safe start, map and timer on screen</td><td>none</td><td>Orientation</td><td>1</td></tr>
+    <tr><td class="lvl">2</td><td>First wave</td><td>Doors lock, clear to open (glow)</td><td>Blingo</td><td>Doors glow open</td><td>2</td></tr>
+    <tr><td class="lvl">3</td><td>Mixed room</td><td>Two threats at once</td><td>Blingo + GhostSpawn</td><td>Heal drops possible</td><td>3</td></tr>
+    <tr><td class="lvl">4</td><td>Mini-boss</td><td>Pattern reading under pressure</td><td>Karl, Eurl &amp; Hawnk</td><td>Random item</td><td>4.5</td></tr>
+    <tr><td class="lvl">5</td><td>Crossroads</td><td>Player choice: 3 exits</td><td>light wave</td><td>Breather; item room is next door</td><td>1.5</td></tr>
+    <tr><td class="lvl">6</td><td>Pressure room</td><td>Grab-and-escape</td><td>Screwball + Blingo</td><td>&mdash;</td><td>3</td></tr>
+    <tr><td class="lvl">7</td><td>Bedroom (puzzle)</td><td>Solve while being attacked</td><td>Bigshot (3 phases)</td><td>Opens the east wing</td><td>3.5</td></tr>
+    <tr><td class="lvl">8</td><td>Calm room</td><td>Last check before the boss</td><td>small wave</td><td>Breather</td><td>2</td></tr>
+    <tr><td class="lvl">9</td><td>Final boss</td><td>Everything together</td><td>Amorphioso</td><td>Floor complete, button 2 lights up</td><td>5</td></tr>
+    <tr><td class="lvl">opt</td><td>North loop: Chess, Armory</td><td>Spatial puzzle; weapon swap</td><td>waves</td><td>Guardian's Blade</td><td>2&ndash;3</td></tr>
+    <tr><td class="lvl">opt</td><td>South: Item, Cup, Abandoned, Secret</td><td>Shell game; hidden wall</td><td>waves</td><td>Item, secret room</td><td>2&ndash;3</td></tr>
+  </table>
+  <div class="note">Gating rule: the boss door is open from the start (the player can see the goal), but Amorphioso only appears once every combat room is cleared. This turns the map into a checklist instead of a corridor.</div>
+</section>
+
+<!-- =========================================================== 3. LEVEL MAP -->
+<section class="page">
+  <h2>3. Level Map</h2>
+  <p>Floor 1 is drawn from the game's own map data (25 rooms, 28 doorways). <b>Start</b> is the elevator lobby on the west edge; <b>End</b> is the final boss room. The red line is the teaching sequence; grey corridors are optional loops that hold the rewards.</p>
+  <img src="img/map.png" style="border:1.5px solid #cfc3dc;border-radius:6px">
+  <img src="img/legend.png" style="margin-top:2px">
+  <h3>Landmarks</h3>
+  <p><b>Chess room</b> (north, checkerboard floor) &middot; <b>Bedroom</b> (centre, pink curtains, on the critical path) &middot; <b>Cup room</b> (south, blue stage with giant hands) &middot; <b>Abandoned room</b> (south, torn bat-shaped walls). The four painted rooms are the player's mental anchors: &ldquo;the boss is past the bedroom, the secret is under the abandoned room&rdquo;.</p>
+  <h3>Teaching sequence</h3>
+  <p>1 safe start &rarr; 2 one enemy type &rarr; 3 two types &rarr; 4 mini-boss tests both &rarr; 5 release + choice &rarr; 6 new threat (grab) &rarr; 7 puzzle under fire &rarr; 8 calm &rarr; 9 final exam.</p>
+</section>
+
+<!-- =========================================================== 4. PLAN VS FINAL -->
+<section class="page">
+  <h2>4. Plan vs Final</h2>
+
+  <div class="pair">
+    <figure><img src="img/sketch.jpg" style="object-position:50% 45%"><figcaption>PLAN &mdash; floor sketch</figcaption></figure>
+    <figure><img src="img/map.png" style="object-fit:contain;background:#faf7f0"><figcaption>FINAL &mdash; floor 1 map</figcaption></figure>
+  </div>
+  <p class="pairtext">The hand-drawn grid survived almost cell for cell; the boss block became a single room with an extra wing behind it, and the secret room moved under the abandoned room so the torn walls hint at it.</p>
+
+  <div class="pair">
+    <figure><img src="img/f1_room1.png"><figcaption>PLAN &mdash; early metal room</figcaption></figure>
+    <figure><img src="img/f1_arena.png"><figcaption>FINAL &mdash; painted circus room</figcaption></figure>
+  </div>
+  <p class="pairtext">Early rooms were wide metal boxes that all looked the same, so players lost track of where they were. Smaller painted rooms with a strong floor pattern made each screen readable and fit the circus theme.</p>
+
+  <div class="pair">
+    <figure><img src="img/console_room.png"><figcaption>PLAN &mdash; console colour puzzle</figcaption></figure>
+    <figure><img src="img/f1_bed.png"><figcaption>FINAL &mdash; bedroom puzzle</figcaption></figure>
+  </div>
+  <p class="pairtext">The abstract console puzzle was swapped for puzzles built into the room art (lamps, chess, cups), so the solution is part of the world instead of a pop-up panel.</p>
+
+  <div class="pair">
+    <figure><img src="img/hub_now.png"><figcaption>PLAN &mdash; elevator hub</figcaption></figure>
+    <figure><img src="img/hub_hints.png"><figcaption>FINAL &mdash; hub with hover hints</figcaption></figure>
+  </div>
+  <p class="pairtext">In testing it was not obvious what was clickable in the hub. The final hub keeps the same layout but outlines the conductor and the panel and labels them (&ldquo;Talk&rdquo;, &ldquo;Pick floor&rdquo;).</p>
+</section>
+
+<!-- =========================================================== 5. POST-MORTEM -->
+<section class="page pm">
+  <h2>5. Post-Mortem</h2>
+  <div class="cols">
+    <h3>What went right</h3>
+    <p><b>Painted rooms as landmarks.</b> Giving four rooms a unique look (chess, bedroom, cups, abandoned) gives the player fixed points to navigate by, so routes can be described as &ldquo;past the bedroom&rdquo; instead of &ldquo;third room right&rdquo;.</p>
+    <p><b>One idea per beat.</b> The tutorial and the first four rooms introduce enemies one at a time, and the mini-boss mixes only what the player has already seen. Nothing in the first half should kill the player with something they have not seen yet.</p>
+    <p><b>Clear room states.</b> Locked doors during a fight and a light glow when they open made &ldquo;am I done here?&rdquo; disappear as a question.</p>
+
+    <h3>What went wrong</h3>
+    <p><b>Difficulty spike.</b> The first version hit too hard: enemies dealt more damage and were small and hard to read. We lowered damage, scaled enemies up by 20% and added heal drops (12%).</p>
+    <p><b>Boss reachable too early.</b> Players could walk straight to the boss and skip most of the floor. The fix keeps the door open (the goal stays visible) but the boss only appears after every combat room is cleared.</p>
+    <p><b>Grab felt unfair.</b> The Screwball grab could be dashed out of by accident or left the player stuck. It now locks movement and only mashing E breaks free, with a ring that shows progress.</p>
+    <p><b>UI readability.</b> Frames drawn as 9-slice stretched badly and some text sat outside its panel. Panels are now drawn whole, opaque, and content is centred on each drawing's real interior.</p>
+
+    <h3>What we would do differently</h3>
+    <p>Prototype the room graph in greybox and playtest it before painting rooms, so a layout change never costs finished art. Write the beat chart first, then pick enemies for each beat, instead of placing enemies and naming beats afterwards. Keep a short changelog of each balance change with the playtest that caused it.</p>
+
+    <h3>Next floor</h3>
+    <p>Floor 2 is marked &ldquo;coming soon&rdquo; in the elevator. It will reuse the kit but add one new rule (moving hazards) taught in its own short beat sequence, following the same 1&ndash;9 structure.</p>
+
+    <h3>AI use</h3>
+    <p>Example statement: AI was used only for language support (grammar and wording). All level layouts, beats and decisions are the team's own.</p>
+  </div>
+</section>
+</body></html>

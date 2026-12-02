@@ -589,7 +589,7 @@ namespace Elevator.EditorTools
             var wall = new GameObject("Wall");
             wall.transform.SetParent(go.transform, false);
             var wallSr = wall.AddComponent<SpriteRenderer>();
-            wallSr.sprite = LoadSprite("Assets/Sprites/dungeon_wall.png");
+            wallSr.sprite = LoadSprite("Assets/_Project/Art/Basic/dungeon_wall.png");
             // Darkened to sit in the painted room walls: a slightly odd patch is the hint.
             wallSr.color = new Color(0.52f, 0.4f, 0.32f);
             wallSr.sortingOrder = -40;
@@ -852,6 +852,8 @@ namespace Elevator.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
+            // Expand: the 1920x1080 layout always fits, whatever the aspect ratio.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             // Alarm overlay (escape) under everything else on this canvas.
             Image alarm = CreateImage(canvasGo.transform, "AlarmOverlay", null, new Color(0.8f, 0f, 0f, 0f), false);
@@ -868,7 +870,7 @@ namespace Elevator.EditorTools
             prt.anchoredPosition = new Vector2(24f, 116f); // bottom-left, above the health bar
             // The painted marquee frame, drawn whole: the panel keeps the shape of its paper
             // (x60-730, y45-440 of 790x486) so the art is never stretched; the lights hang outside.
-            Sprite mapFrame = LoadAiSprite("UI/Map_Frame", 1f, new Vector2(0.5f, 0.5f));
+            Sprite mapFrame = LoadArtSprite("UI/Map_Frame", 1f, new Vector2(0.5f, 0.5f));
             if (mapFrame != null)
             {
                 panel.sprite = null;
@@ -908,7 +910,7 @@ namespace Elevator.EditorTools
                                                  ("upgradeIcon", "Map_Upgrade"), ("weaponIcon", "Map_Weapon"), ("challengeIcon", "Map_Challenge"),
                                                  ("hiddenIcon", "Map_Hidden") })
             {
-                Sprite icon = LoadAiSprite("UI/" + art, 1f, new Vector2(0.5f, 0.5f));
+                Sprite icon = LoadArtSprite("UI/" + art, 1f, new Vector2(0.5f, 0.5f));
                 if (icon != null) Set(minimap, field, icon);
             }
 

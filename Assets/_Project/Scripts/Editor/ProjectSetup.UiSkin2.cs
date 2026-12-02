@@ -8,7 +8,7 @@ using static Elevator.EditorTools.FoundationSetup;
 namespace Elevator.EditorTools
 {
     /// <summary>
-    /// Second hand-drawn UI set (Art/AI/UI2): diamond-patterned panels for pause / options / the field
+    /// Second hand-drawn UI set (Art/UI2): diamond-patterned panels for pause / options / the field
     /// manual, a ticket headline behind panel titles, the timer box, and one star-rimmed button drawn
     /// in four states (normal red, hover pink, pressed violet, disabled navy). Everything is drawn
     /// whole (Simple), never sliced. Small key caps use the timer box instead of the star button.
@@ -26,7 +26,7 @@ namespace Elevator.EditorTools
 
         private static Ui2Set LoadUi2()
         {
-            Sprite S(string n) => LoadAiSprite("UI2/" + n, 1f, new Vector2(0.5f, 0.5f));
+            Sprite S(string n) => LoadArtSprite("UI2/" + n, 1f, new Vector2(0.5f, 0.5f));
             return new Ui2Set
             {
                 PanelPause = S("Panel_Pause"), PanelOptions = S("Panel_Options"), PanelGuide = S("Panel_Guide"),
@@ -53,26 +53,26 @@ namespace Elevator.EditorTools
                 if (img == null) continue; // removed earlier in this loop
                 Transform t = img.transform;
                 string parent = t.parent != null ? t.parent.name : "";
-                if (img.name == "Card" && t.parent != null && t.parent.GetComponent<Elevator.UI.PauseMenu>() != null)
+                if (SceneOrganizer.Is(img, "Card") && t.parent != null && t.parent.GetComponent<Elevator.UI.PauseMenu>() != null)
                 {
                     Panel(img, ui.PanelPause); n++;
                     float shift = img.rectTransform.sizeDelta.x * PauseInnerShift;
-                    Headline(t.Find("Title") ?? t.Find("Headline/Title"), ui.Headline, shift); n++;
-                    CenterStack(t.Find("Main"), img.rectTransform.sizeDelta.y, shift);
+                    Headline(SceneOrganizer.Find(t, "Title") ?? SceneOrganizer.Find(t, "Headline/Title"), ui.Headline, shift); n++;
+                    CenterStack(SceneOrganizer.Find(t, "Main"), img.rectTransform.sizeDelta.y, shift);
                 }
-                else if (img.name == "Plate" && parent == "OptionsPanel")
+                else if (SceneOrganizer.Is(img, "Plate") && SceneOrganizer.Is(t.parent, "OptionsPanel"))
                 {
                     Panel(img, ui.PanelOptions); n++;
-                    Headline(t.Find("Header") ?? t.Find("Headline/Header"), ui.Headline, img.rectTransform.sizeDelta.x * OptionsInnerShift); n++;
-                    Transform rule = t.Find("Rule");
+                    Headline(SceneOrganizer.Find(t, "Header") ?? SceneOrganizer.Find(t, "Headline/Header"), ui.Headline, img.rectTransform.sizeDelta.x * OptionsInnerShift); n++;
+                    Transform rule = SceneOrganizer.Find(t, "Rule");
                     if (rule != null) rule.gameObject.SetActive(false);
                 }
-                else if (img.name == "Compendium_Panel")
+                else if (SceneOrganizer.Is(img, "Compendium_Panel"))
                 {
                     Panel(img, ui.PanelGuide); n++;
                     Guide(t, ui); n++;
                 }
-                else if (img.name == "FloorTimer")
+                else if (SceneOrganizer.Is(img, "FloorTimer"))
                 {
                     Timer(img, ui); n++;
                 }
@@ -80,9 +80,9 @@ namespace Elevator.EditorTools
 
             foreach (Button b in root.GetComponentsInChildren<Button>(true))
             {
-                if (b.transform.parent != null && b.transform.parent.name == "Choices") continue; // dialogue lines stay text-only
+                if (b.transform.parent != null && SceneOrganizer.Is(b.transform.parent, "Choices")) continue; // dialogue lines stay text-only
                 if (b.GetComponent<Elevator.Menu.MenuButtonView>() != null) continue;             // main menu board buttons
-                if (b.name.StartsWith("Card_") || b.name == "Card_Template") continue;             // guide cards
+                if (SceneOrganizer.Starts(b, "Card_") || SceneOrganizer.Is(b, "Card_Template")) continue;             // guide cards
                 if (!(b.targetGraphic is Image) && b.GetComponentInParent<Elevator.UI.OptionsPanel>(true) == null) continue;
                 Image img = b.GetComponent<Image>();
                 if (img == null) continue;
@@ -91,7 +91,7 @@ namespace Elevator.EditorTools
                 bool optionsText = b.GetComponentInParent<Elevator.UI.OptionsPanel>(true) != null; // options list (text buttons)
                 if (!known && !textOnly && !optionsText) continue;
                 var rt = (RectTransform)b.transform;
-                if (b.name == "Key" || rt.sizeDelta.y < 46f) KeyCap(b, img, ui);
+                if (SceneOrganizer.Is(b, "Key") || rt.sizeDelta.y < 46f) KeyCap(b, img, ui);
                 else Btn(b, img, ui);
                 n++;
             }
@@ -134,7 +134,7 @@ namespace Elevator.EditorTools
                 b.anchoredPosition = new Vector2(shiftX, first - i * step);
             }
             // The hint line under the buttons follows the same centre.
-            Transform hint = page.Find("Hint");
+            Transform hint = SceneOrganizer.Find(page, "Hint");
             if (hint is RectTransform hr) hr.anchoredPosition = new Vector2(shiftX, hr.anchoredPosition.y);
         }
 
@@ -148,7 +148,7 @@ namespace Elevator.EditorTools
             {
                 tx.color = new Color(0.14f, 0.1f, 0.3f);
                 tx.outlineWidth = 0f;
-                bool title = tx.name == "Title";
+                bool title = SceneOrganizer.Is(tx, "Title");
                 RectTransform r = tx.rectTransform;
                 // Inside the pale face (the jagged rim takes ~12% around).
                 r.anchorMin = new Vector2(0.16f, title ? 0.6f : 0.2f);
@@ -168,7 +168,7 @@ namespace Elevator.EditorTools
         {
             if (titleT == null || !(titleT is RectTransform title) || ticket == null) return;
             RectTransform rt;
-            if (title.parent != null && title.parent.name == "Headline") rt = (RectTransform)title.parent;
+            if (title.parent != null && SceneOrganizer.Is(title.parent, "Headline")) rt = (RectTransform)title.parent;
             else
             {
                 var go = new GameObject("Headline", typeof(RectTransform));
@@ -302,7 +302,7 @@ namespace Elevator.EditorTools
                 srt.sizeDelta = new Vector2(220f, srt.sizeDelta.y);
                 srt.anchoredPosition -= new Vector2(cut * (1f - srt.pivot.x) + 20f, 0f);
             }
-            Transform bg = s.transform.Find("Background");
+            Transform bg = SceneOrganizer.Find(s.transform, "Background");
             if (bg != null && bg.TryGetComponent(out Image bgi)) bgi.color = new Color(0.12f, 0.06f, 0.16f, 0.9f);
             if (s.fillRect != null && s.fillRect.TryGetComponent(out Image fill)) fill.color = new Color(0.9f, 0.4f, 0.65f);
             if (s.handleRect != null && s.handleRect.TryGetComponent(out Image h)) h.color = new Color(1f, 0.85f, 0.35f);
@@ -313,10 +313,10 @@ namespace Elevator.EditorTools
         {
             foreach (Transform c in panel)
             {
-                if (c.name.StartsWith("Rivet_") || c.name.StartsWith("Chain_") || c.name == "Title_Rule") c.gameObject.SetActive(false);
-                if (c.name == "Inner" && c.TryGetComponent(out Image inner)) inner.color = new Color(0f, 0f, 0f, 0f);
+                if (SceneOrganizer.Starts(c, "Rivet_") || SceneOrganizer.Starts(c, "Chain_") || SceneOrganizer.Is(c, "Title_Rule")) c.gameObject.SetActive(false);
+                if (SceneOrganizer.Is(c, "Inner") && c.TryGetComponent(out Image inner)) inner.color = new Color(0f, 0f, 0f, 0f);
             }
-            Headline(panel.Find("Title") ?? panel.Find("Headline/Title"), ui.Headline,
+            Headline(SceneOrganizer.Find(panel, "Title") ?? SceneOrganizer.Find(panel, "Headline/Title"), ui.Headline,
                      ((RectTransform)panel).sizeDelta.x * GuideInnerShift);
 
             foreach (string name in new[] { "List_Panel", "Inspector_Panel" })
@@ -332,7 +332,7 @@ namespace Elevator.EditorTools
                     if (child.name != "Scroll" && child.name != "Detail" && child.name != "Empty_Label") continue;
                     cr.anchorMin = Vector2.zero; cr.anchorMax = Vector2.one;
                     cr.pivot = new Vector2(0.5f, 0.5f);
-                    float inset = child.name == "Detail" ? 22f : 30f;
+                    float inset = SceneOrganizer.Is(child, "Detail") ? 22f : 30f;
                     cr.offsetMin = new Vector2(inset, inset);
                     cr.offsetMax = new Vector2(-inset, -inset);
                     cr.localScale = Vector3.one;
@@ -369,12 +369,12 @@ namespace Elevator.EditorTools
 
             foreach (Transform t in panel.GetComponentsInChildren<Transform>(true))
             {
-                if (t.name == "Card_Template" && t.TryGetComponent(out Image outline))
+                if (SceneOrganizer.Is(t, "Card_Template") && t.TryGetComponent(out Image outline))
                 {
                     Panel(outline, ui.PanelOptions);
-                    Transform innerT = t.Find("Inner");
+                    Transform innerT = SceneOrganizer.Find(t, "Inner");
                     if (innerT != null && innerT.TryGetComponent(out Image ii)) ii.color = new Color(1f, 1f, 1f, 0f);
-                    Transform bg = t.Find("Icon_Bg");
+                    Transform bg = SceneOrganizer.Find(t, "Icon_Bg");
                     if (bg != null && bg.TryGetComponent(out Image bi)) bi.color = new Color(0.06f, 0.03f, 0.09f, 0.55f);
                     void Top(Transform x, float size, float down)
                     {
@@ -385,8 +385,8 @@ namespace Elevator.EditorTools
                         r.sizeDelta = new Vector2(size, size);
                     }
                     Top(bg, 92f, 16f);
-                    Top(t.Find("Icon"), 74f, 25f);
-                    Transform lab = t.Find("Label");
+                    Top(SceneOrganizer.Find(t, "Icon"), 74f, 25f);
+                    Transform lab = SceneOrganizer.Find(t, "Label");
                     if (lab != null && lab.TryGetComponent(out TMP_Text lt))
                     {
                         // Name strip under the icon, large enough to read, dark plum behind it.
@@ -410,14 +410,14 @@ namespace Elevator.EditorTools
                         Set(view, "outlineSelected", new Color(1f, 0.7f, 0.9f));
                     }
                 }
-                else if (t.name == "Icon_Frame" && t.TryGetComponent(out Image frame))
+                else if (SceneOrganizer.Is(t, "Icon_Frame") && t.TryGetComponent(out Image frame))
                 {
                     Panel(frame, ui.PanelOptions);
-                    Transform bg = t.Find("Icon_Bg");
+                    Transform bg = SceneOrganizer.Find(t, "Icon_Bg");
                     if (bg != null && bg.TryGetComponent(out Image bi)) bi.color = new Color(0.06f, 0.03f, 0.09f, 0.55f);
                     // Breathing room inside the frame's jagged rim.
                     if (bg is RectTransform bgr) { bgr.anchorMin = Vector2.zero; bgr.anchorMax = Vector2.one; bgr.offsetMin = Vector2.one * 20f; bgr.offsetMax = -Vector2.one * 20f; }
-                    if (t.Find("Icon") is RectTransform ir) { ir.anchorMin = Vector2.zero; ir.anchorMax = Vector2.one; ir.offsetMin = Vector2.one * 34f; ir.offsetMax = -Vector2.one * 34f; }
+                    if (SceneOrganizer.Find(t, "Icon") is RectTransform ir) { ir.anchorMin = Vector2.zero; ir.anchorMax = Vector2.one; ir.offsetMin = Vector2.one * 34f; ir.offsetMax = -Vector2.one * 34f; }
                 }
             }
         }
@@ -427,28 +427,28 @@ namespace Elevator.EditorTools
             Transform root = null;
             foreach (GameObject g in menu.GetRootGameObjects())
                 foreach (Transform t in g.GetComponentsInChildren<Transform>(true))
-                    if (t.name == "Menu_Wanderers") root = t;
+                    if (SceneOrganizer.Is(t, "Menu_Wanderers")) root = t;
             if (root == null) return;
-            Sprite screwArms = LoadAiSprite("Screwball_Menu", 1f, new Vector2(0.5f, 0.5f));
+            Sprite screwArms = LoadArtSprite("Screwball_Menu", 1f, new Vector2(0.5f, 0.5f));
             Transform template = null;
             bool hasGhost = false;
             foreach (Transform w in root)
             {
                 var img = w.GetComponent<Image>();
                 if (img == null) continue;
-                if (w.name.StartsWith("Screwball") && screwArms != null)
+                if (SceneOrganizer.Starts(w, "Screwball") && screwArms != null)
                 {
                     img.sprite = screwArms;
                     Set(w.GetComponent<Elevator.Menu.MenuWanderer>(), "side", screwArms);
                 }
-                if (w.name.StartsWith("Bigshot"))
+                if (SceneOrganizer.Starts(w, "Bigshot"))
                 {
                     var rt = (RectTransform)w;
                     float h = 190f; // strings and all, as tall as the others read
                     rt.sizeDelta = new Vector2(h * img.sprite.rect.width / img.sprite.rect.height, h);
                 }
-                if (w.name.StartsWith("GhostSpawn")) hasGhost = true;
-                if (template == null && w.name.StartsWith("Bigshot")) template = w;
+                if (SceneOrganizer.Starts(w, "GhostSpawn")) hasGhost = true;
+                if (template == null && SceneOrganizer.Starts(w, "Bigshot")) template = w;
             }
             var ghostDef = Load<Elevator.Enemies.EnemyDefinitionSO>(DataEnemies + "/Enemy_GhostSpawn.asset");
             if (!hasGhost && template != null && ghostDef != null)
@@ -486,8 +486,9 @@ namespace Elevator.EditorTools
             var menu = EditorSceneManager.OpenScene(ScenesDir + "/MainMenu.unity", OpenSceneMode.Single);
             foreach (GameObject root in menu.GetRootGameObjects())
                 foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
-                    if (t != null && (t.name == "OptionsPanel" || t.name == "Compendium_Panel")) ApplyUi2To(t, ui);
+                    if (t != null && (SceneOrganizer.Is(t, "OptionsPanel") || SceneOrganizer.Is(t, "Compendium_Panel"))) ApplyUi2To(t, ui);
             FixMenuWanderers(menu);
+            SceneOrganizer.Organize(menu);
             EditorSceneManager.MarkSceneDirty(menu);
             EditorSceneManager.SaveScene(menu);
 
@@ -497,15 +498,16 @@ namespace Elevator.EditorTools
                 foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
                 {
                     if (t == null) continue;
-                    if (t.name == "Mirror" && t.GetComponent<Elevator.Hub.MirrorPortal>() != null)
+                    if (SceneOrganizer.Is(t, "Mirror") && t.GetComponent<Elevator.Hub.MirrorPortal>() != null)
                     {
                         foreach (var c in Object.FindObjectsByType<Elevator.Hub.ElevatorHubController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                             Set(c, "mirror", null);
                         Object.DestroyImmediate(t.gameObject);
                     }
                 }
-                if (root.name == "--- UI") ApplyUi2To(root.transform, ui);
+                if (SceneOrganizer.Is(root, "--- UI")) ApplyUi2To(root.transform, ui);
             }
+            SceneOrganizer.Organize(hub);
             EditorSceneManager.MarkSceneDirty(hub);
             EditorSceneManager.SaveScene(hub);
             Debug.Log("[Elevator] Menu and hub UI reskinned in place.");

@@ -10,6 +10,8 @@ namespace Elevator.UI
     /// <summary>Escape countdown with a red alarm pulse. Hidden outside the escape phase.</summary>
     public sealed class EscapeTimerHUD : MonoBehaviour
     {
+        private int _shownSeconds = int.MinValue;
+
         [SerializeField] private FloatEventChannelSO timeLeft;
         [SerializeField] private CanvasGroup group;
         [SerializeField] private TMP_Text timerText;
@@ -54,8 +56,9 @@ namespace Elevator.UI
             if (!_shown) Show(true);
 
             int s = Mathf.CeilToInt(seconds);
-            if (timerText != null)
+            if (timerText != null && s != _shownSeconds)
             {
+                _shownSeconds = s; // new text only once a second
                 timerText.text = $"{s / 60}:{s % 60:00}";
                 timerText.color = seconds <= urgentBelow ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.85f, 0.6f);
             }

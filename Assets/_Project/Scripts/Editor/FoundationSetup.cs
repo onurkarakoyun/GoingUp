@@ -174,7 +174,7 @@ namespace Elevator.EditorTools
             {
                 var entries = new List<(int, string)>
                 {
-                    (-2, "Floor_M2_Tutorial"), (-1, "Floor_M1_Practice"),
+                    (-2, "Floor_M2_Tutorial"),
                     (1, "Floor_01"), (2, "Floor_02"), (3, "Floor_03"), (4, "Floor_04"), (5, "Floor_05_Boss")
                 };
                 floors.arraySize = entries.Count;
@@ -195,7 +195,7 @@ namespace Elevator.EditorTools
             try
             {
                 var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = LoadSprite("Assets/Sprites/tear_projectile.png");
+                sr.sprite = LoadSprite("Assets/_Project/Art/Basic/tear_projectile.png");
                 sr.sortingOrder = 20;
                 go.transform.localScale = Vector3.one * 0.6f;
 
@@ -280,12 +280,12 @@ namespace Elevator.EditorTools
             var floor = new GameObject("Floor");
             floor.transform.SetParent(parent, false);
             var floorSr = floor.AddComponent<SpriteRenderer>();
-            floorSr.sprite = LoadSprite("Assets/Sprites/isaac_dungeon_floor.png");
+            floorSr.sprite = LoadSprite("Assets/_Project/Art/Basic/isaac_dungeon_floor.png");
             floorSr.sortingOrder = -100;
             FitSprite(floorSr, halfW * 2f, halfH * 2f);
 
             int obstacles = LayerMask.NameToLayer(ObstaclesLayer);
-            Sprite wallSprite = LoadSprite("Assets/Sprites/dungeon_wall.png");
+            Sprite wallSprite = LoadSprite("Assets/_Project/Art/Basic/dungeon_wall.png");
             CreateWall(parent, "Wall_Top", new Vector2(0f, halfH + thickness / 2f), new Vector2(halfW * 2f + thickness * 2f, thickness), obstacles, wallSprite);
             CreateWall(parent, "Wall_Bottom", new Vector2(0f, -halfH - thickness / 2f), new Vector2(halfW * 2f + thickness * 2f, thickness), obstacles, wallSprite);
             CreateWall(parent, "Wall_Left", new Vector2(-halfW - thickness / 2f, 0f), new Vector2(thickness, halfH * 2f), obstacles, wallSprite);
@@ -310,10 +310,10 @@ namespace Elevator.EditorTools
             col.size = new Vector2(size.x / s.x, size.y / s.y);
         }
 
-        /// <summary>Star on the face: follows the face per body frame (Art/AI/Player_Face.txt), hidden from behind.</summary>
+        /// <summary>Star on the face: follows the face per body frame (Art/Player_Face.txt), hidden from behind.</summary>
         private static void AddFaceStar(GameObject player, SpriteRenderer body, PlayerArt.Sprites art)
         {
-            string table = $"{ProjectSetup.ArtOverrides}/Player_Face.txt";
+            string table = ProjectSetup.ArtPath("Player_Face", ".txt");
             if (art.Star == null || art.Star.Length == 0 || !System.IO.File.Exists(table)) return;
             var byName = new System.Collections.Generic.Dictionary<string, Sprite>();
             foreach (Sprite[] set in new[] { new[] { art.Down, art.Up, art.Side }, art.WalkDown, art.WalkUp, art.WalkSide, art.IdleDown, art.IdleUp, art.IdleSide, art.AtkDown, art.AtkSideA, art.AtkSideB })
@@ -529,8 +529,8 @@ namespace Elevator.EditorTools
 
         internal static void BuildTestProps(Transform parent, Assets a)
         {
-            CreateDummy(parent, "Dummy_Hits20", new Vector2(-4f, 2f), "Assets/Sprites/enemy_chaser.png", 20f, 60f, a);
-            CreateDummy(parent, "Dummy_Hits10", new Vector2(4f, 2f), "Assets/Sprites/enemy_floating_heart.png", 10f, 40f, a);
+            CreateDummy(parent, "Dummy_Hits20", new Vector2(-4f, 2f), "Assets/_Project/Art/Basic/enemy_chaser.png", 20f, 60f, a);
+            CreateDummy(parent, "Dummy_Hits10", new Vector2(4f, 2f), "Assets/_Project/Art/Basic/enemy_floating_heart.png", 10f, 40f, a);
 
             CreatePickup<MaxHealthPickup>(parent, "Pickup_MaxHealth", new Vector2(-4f, -3f), Color.white);
             CreatePickup<HealthPickup>(parent, "Pickup_Heal", new Vector2(4f, -3f), new Color(0.5f, 1f, 0.5f));
@@ -540,7 +540,7 @@ namespace Elevator.EditorTools
             console.transform.SetParent(parent, false);
             console.transform.position = new Vector2(0f, 3.5f);
             var sr = console.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadSprite("Assets/Sprites/door_frame.png");
+            sr.sprite = LoadSprite("Assets/_Project/Art/Basic/door_frame.png");
             sr.color = new Color(0.3f, 0.8f, 1f);
             sr.sortingOrder = 5;
             var box = console.AddComponent<BoxCollider2D>();
@@ -587,7 +587,7 @@ namespace Elevator.EditorTools
             var visual = new GameObject("Visual");
             visual.transform.SetParent(go.transform, false);
             var sr = visual.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadSprite("Assets/Sprites/heart_full.png");
+            sr.sprite = LoadSprite("Assets/_Project/Art/Basic/heart_full.png");
             sr.color = tint;
             sr.sortingOrder = 8;
 
@@ -609,6 +609,8 @@ namespace Elevator.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
+            // Expand: the 1920x1080 layout always fits, whatever the aspect ratio.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             Sprite knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
@@ -643,8 +645,8 @@ namespace Elevator.EditorTools
         /// </summary>
         private static void BuildHealthBar(Transform canvas, Assets a, Color amber)
         {
-            Sprite heartFrame = ProjectSetup.LoadAiSprite("UI/Hud_HeartFrame", 1f, new Vector2(0.5f, 0.5f));
-            Sprite heartFill = ProjectSetup.LoadAiSprite("UI/Hud_HeartFill", 1f, new Vector2(0.5f, 0.5f));
+            Sprite heartFrame = ProjectSetup.LoadArtSprite("UI/Hud_HeartFrame", 1f, new Vector2(0.5f, 0.5f));
+            Sprite heartFill = ProjectSetup.LoadArtSprite("UI/Hud_HeartFill", 1f, new Vector2(0.5f, 0.5f));
             if (heartFrame != null && heartFill != null) BuildHeartHealth(canvas, a, heartFrame, heartFill);
             else BuildHealthBarPlain(canvas, a, amber);
         }
@@ -652,7 +654,7 @@ namespace Elevator.EditorTools
         /// <summary>Height of the painted health heart on the 1080p HUD.</summary>
         internal const float HeartHeight = 196f;
 
-        /// <summary>Painted health heart (Art/AI/UI/Hud_Heart*): the red heart fills bottom-up inside the gold frame.</summary>
+        /// <summary>Painted health heart (Art/UI/Hud_Heart*): the red heart fills bottom-up inside the gold frame.</summary>
         private static void BuildHeartHealth(Transform canvas, Assets a, Sprite frameSprite, Sprite fillSprite)
         {
             Sprite glowSprite = ProjectSetup.PaintSprite("Hud_SoftGlow", new ProjectSetup.IconCanvas(64, 64), PaintSoftGlow, new Vector2(0.5f, 0.5f), 64f);

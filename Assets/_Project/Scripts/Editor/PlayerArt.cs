@@ -35,11 +35,11 @@ namespace Elevator.EditorTools
         internal static Sprites Create()
         {
             var bodyPivot = new Vector2(0.5f, 0.3f);
-            // Hand-drawn (Art/AI) bodies are slimmer than the painted chibi, so they stand taller.
+            // Hand-drawn (Art) bodies are slimmer than the painted chibi, so they stand taller.
             const float aiHeight = 1.45f;
             var aiPivot = new Vector2(0.5f, 0.2f);
             Sprite Body(string name, System.Action<PCanvas> paint) =>
-                ProjectSetup.LoadAiSprite(name, aiHeight, aiPivot) ?? ProjectSetup.PaintSprite(name, new PCanvas(128, 128), paint, bodyPivot);
+                ProjectSetup.LoadArtSprite(name, aiHeight, aiPivot) ?? ProjectSetup.PaintSprite(name, new PCanvas(128, 128), paint, bodyPivot);
             return new Sprites
             {
                 Down = Body("Player_Down", PaintDown),
@@ -57,22 +57,22 @@ namespace Elevator.EditorTools
                 Daggers = ProjectSetup.PaintSprite("Weapon_Daggers", new PCanvas(96, 48), PaintDaggers, new Vector2(0.12f, 0.5f), 128f),
                 Crossbow = ProjectSetup.PaintSprite("Weapon_Crossbow", new PCanvas(128, 80), PaintCrossbow, new Vector2(0.25f, 0.5f), 128f),
                 Bolt = ProjectSetup.PaintSprite("Weapon_Bolt", new PCanvas(64, 16), PaintBolt, new Vector2(0.5f, 0.5f), 128f),
-                // Hand-drawn walk cycles (Art/AI), empty when there are none.
-                WalkDown = ProjectSetup.LoadAiFrames("Player_Down_Walk", aiHeight, aiPivot),
-                WalkUp = ProjectSetup.LoadAiFrames("Player_Up_Walk", aiHeight, aiPivot),
-                WalkSide = ProjectSetup.LoadAiFrames("Player_Side_Walk", aiHeight, aiPivot),
+                // Hand-drawn walk cycles (Art), empty when there are none.
+                WalkDown = ProjectSetup.LoadArtFrames("Player_Down_Walk", aiHeight, aiPivot),
+                WalkUp = ProjectSetup.LoadArtFrames("Player_Up_Walk", aiHeight, aiPivot),
+                WalkSide = ProjectSetup.LoadArtFrames("Player_Side_Walk", aiHeight, aiPivot),
                 // Breathing idle (frames derived from the still poses, so they match pixel for pixel).
-                IdleDown = ProjectSetup.LoadAiFrames("Player_Down_Idle", aiHeight, aiPivot),
-                IdleUp = ProjectSetup.LoadAiFrames("Player_Up_Idle", aiHeight, aiPivot),
-                IdleSide = ProjectSetup.LoadAiFrames("Player_Side_Idle", aiHeight, aiPivot),
+                IdleDown = ProjectSetup.LoadArtFrames("Player_Down_Idle", aiHeight, aiPivot),
+                IdleUp = ProjectSetup.LoadArtFrames("Player_Up_Idle", aiHeight, aiPivot),
+                IdleSide = ProjectSetup.LoadArtFrames("Player_Side_Idle", aiHeight, aiPivot),
                 // Face star (sits on the face, see PlayerFaceStar).
-                Star = ProjectSetup.LoadAiFrames("Player_Star", 0.45f, new Vector2(0.5f, 0.5f)),
+                Star = ProjectSetup.LoadArtFrames("Player_Star", 0.45f, new Vector2(0.5f, 0.5f)),
                 // Attack frames: wider 1194x540 canvas (slash arcs), same scale and feet as the body.
-                AtkDown = ProjectSetup.LoadAiFrames("Player_AtkDown", AtkHeight, AtkPivot),
-                AtkSideA = ProjectSetup.LoadAiFrames("Player_AtkSideA", AtkHeight, AtkPivot),
-                AtkSideB = ProjectSetup.LoadAiFrames("Player_AtkSideB", AtkHeight, AtkPivot),
-                AtkUpA = ProjectSetup.LoadAiFrames("Player_AtkUpA", AtkHeight, AtkPivot),
-                AtkUpB = ProjectSetup.LoadAiFrames("Player_AtkUpB", AtkHeight, AtkPivot)
+                AtkDown = ProjectSetup.LoadArtFrames("Player_AtkDown", AtkHeight, AtkPivot),
+                AtkSideA = ProjectSetup.LoadArtFrames("Player_AtkSideA", AtkHeight, AtkPivot),
+                AtkSideB = ProjectSetup.LoadArtFrames("Player_AtkSideB", AtkHeight, AtkPivot),
+                AtkUpA = ProjectSetup.LoadArtFrames("Player_AtkUpA", AtkHeight, AtkPivot),
+                AtkUpB = ProjectSetup.LoadArtFrames("Player_AtkUpB", AtkHeight, AtkPivot)
             };
         }
 

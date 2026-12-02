@@ -187,7 +187,7 @@ namespace Elevator.EditorTools
                 visual.transform.SetParent(go.transform, false);
                 visual.transform.localScale = Vector3.one * 0.7f;
                 var sr = visual.AddComponent<SpriteRenderer>();
-                sr.sprite = LoadSprite("Assets/Sprites/heart_full.png");
+                sr.sprite = LoadSprite("Assets/_Project/Art/Basic/heart_full.png");
                 sr.sortingOrder = 8;
                 var col = go.AddComponent<CircleCollider2D>();
                 col.isTrigger = true;
@@ -215,7 +215,7 @@ namespace Elevator.EditorTools
         /// <summary>Player: shadow, Y-sorted group, sparks and synergies.</summary>
         internal static void DecoratePlayer(GameObject player, PlayerWeapon sword, SpriteRenderer body, Assets a)
         {
-            bool aiBody = System.IO.File.Exists($"{ArtOverrides}/Player_Down.png");
+            bool aiBody = System.IO.File.Exists(ArtPath("Player_Down"));
             AddShadow(player.transform, new Vector3(0f, aiBody ? -0.24f : -0.06f, 0f) * PlayerScale,
                 new Vector3(aiBody ? 0.8f : 0.7f, 0.26f, 1f) * PlayerScale, body.sortingOrder - 3);
             AddSortingGroup(player);

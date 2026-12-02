@@ -177,7 +177,7 @@ namespace Elevator.EditorTools
         /// <summary>The wall machine that holds the room's puzzle (E opens the close-up).</summary>
         private static void BuildConsoleMachine(Transform room, ConsoleSlot slot, float wallX)
         {
-            Sprite sprite = LoadAiSprite("Props/Puzzle_Machine", MachineHeight, new Vector2(0.5f, 0f));
+            Sprite sprite = LoadArtSprite("Props/Puzzle_Machine", MachineHeight, new Vector2(0.5f, 0f));
             if (sprite == null) return;
             Vector2 c = room.position;
             var root = new GameObject("ConsoleMachine");
@@ -486,6 +486,8 @@ namespace Elevator.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
+            // Expand: the 1920x1080 layout always fits, whatever the aspect ratio.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             if (raycast) go.AddComponent<GraphicRaycaster>();
             return canvas;
         }
@@ -717,7 +719,7 @@ namespace Elevator.EditorTools
             ornament.type = Image.Type.Sliced;
             Anchor(ornament.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(980f, 110f));
             ornament.raycastTarget = false;
-            Sprite banner = LoadAiSprite("UI/Death_Banner", 1f, new Vector2(0.5f, 0.5f));
+            Sprite banner = LoadArtSprite("UI/Death_Banner", 1f, new Vector2(0.5f, 0.5f));
             if (banner != null)
             {
                 ornament.sprite = banner;

@@ -25,9 +25,9 @@ namespace Elevator.EditorTools
         private static Sprite RoomBackground(string theme, int variant)
         {
             string name = $"Rooms/{theme}_Room{variant}";
-            if (!File.Exists($"{ArtOverrides}/{name}.png")) name = $"Rooms/{theme}_Room0";
-            if (!File.Exists($"{ArtOverrides}/{name}.png")) return null;
-            return LoadAiSprite(name, ArtY1 - ArtY0, new Vector2(0.5f, 0.5f));
+            if (!File.Exists(ArtPath(name))) name = $"Rooms/{theme}_Room0";
+            if (!File.Exists(ArtPath(name))) return null;
+            return LoadArtSprite(name, ArtY1 - ArtY0, new Vector2(0.5f, 0.5f));
         }
 
         /// <summary>Swap the room's floor + wall strips for the painted room, then add doorways.</summary>
@@ -41,7 +41,7 @@ namespace Elevator.EditorTools
             var floor = t.Find("Floor").GetComponent<SpriteRenderer>();
             floor.drawMode = SpriteDrawMode.Simple;
             floor.sprite = bg;
-            floor.transform.localScale = Vector3.one; // LoadAiSprite already sized it (height = ArtY1 - ArtY0)
+            floor.transform.localScale = Vector3.one; // LoadArtSprite already sized it (height = ArtY1 - ArtY0)
             float w = bg.bounds.size.x;
             floor.transform.localScale = new Vector3((ArtX1 - ArtX0) / w, 1f, 1f);
             floor.transform.localPosition = new Vector3((ArtX0 + ArtX1) / 2f, (ArtY0 + ArtY1) / 2f, 0f);
@@ -50,7 +50,7 @@ namespace Elevator.EditorTools
             foreach (SpriteRenderer sr in t.GetComponentsInChildren<SpriteRenderer>(true))
                 if (sr.gameObject.name.StartsWith("Wall_")) sr.enabled = false;
 
-            Sprite doorway = LoadAiSprite("Rooms/Doorway", 1.9f, new Vector2(0.5f, 0f));
+            Sprite doorway = LoadArtSprite("Rooms/Doorway", 1.9f, new Vector2(0.5f, 0f));
             if (doorway == null) return;
             float sx = 3.6f / doorway.bounds.size.x; // wide and squat like Isaac's doors; opening ~ the door gap
             foreach (Side side in doors)
@@ -108,8 +108,8 @@ namespace Elevator.EditorTools
             float h = (DoorOpenBottom - DoorOpenTop) / ppu;
             float halfW = (DoorOpenX1 - DoorOpenX0) * 0.5f / ppu;
             float y = (DoorwayPxH - DoorOpenBottom) / ppu;
-            Sprite left = LoadAiSprite("Rooms/Door_Leaf_L", h, new Vector2(0f, 0f));
-            Sprite right = LoadAiSprite("Rooms/Door_Leaf_R", h, new Vector2(1f, 0f));
+            Sprite left = LoadArtSprite("Rooms/Door_Leaf_L", h, new Vector2(0f, 0f));
+            Sprite right = LoadArtSprite("Rooms/Door_Leaf_R", h, new Vector2(1f, 0f));
             if (left == null || right == null) return;
 
             Transform bars = door.transform.Find("Bars");

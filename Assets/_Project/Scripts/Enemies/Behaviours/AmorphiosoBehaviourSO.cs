@@ -47,9 +47,11 @@ namespace Elevator.Enemies
         [Header("Second form (below the enrage threshold)")]
         [Min(0f)] public float TransformSeconds = 1.6f;
         [Min(1f)] public float SecondFormScale = 1.2f;
-        public Color SecondFormTint = new Color(0.86f, 1f, 0.78f);
-        [Tooltip("Optional art for the second form (swapped in mid-melt). Tint is then left white.")]
-        public Sprite SecondFormSprite;
+        [Tooltip("Body colour once enraged.")]
+        public Color SecondFormTint = new Color(1f, 0.55f, 0.5f);
+        [Tooltip("Pulsing glow behind the body once enraged.")]
+        public Color EnrageGlowColor = new Color(1f, 0.12f, 0.08f, 0.42f);
+        [Min(0.5f)] public float EnrageGlowSize = 1.25f;
         [Min(3)] public int TransformRingBullets = 20;
         [Header("Second form: stretch punch")]
         [Min(0f)] public float StretchTelegraph = 0.75f;
@@ -83,6 +85,7 @@ namespace Elevator.Enemies
             private int _attackIndex;
             private bool _secondForm;
             private Color _tint = Color.white;
+            private SpriteRenderer _glow;
             private Vector2 _stretchDir;
             private float _phaseEnds;
             private int _slamsLeft;
@@ -178,7 +181,7 @@ namespace Elevator.Enemies
 
             // ---------------------------------------------------------------- second form
 
-            // Melts down, then reforms bigger and sickly green; untouchable while reshaping.
+            // Melts down, then reforms bigger and angry red with a glow behind it; untouchable while reshaping.
             private void BeginTransform()
             {
                 _secondForm = true;
@@ -190,22 +193,51 @@ namespace Elevator.Enemies
                 Vector3 bigger = _baseScale * _cfg.SecondFormScale;
                 BodyT.DOKill();
                 SpriteRenderer body = _owner.Body;
-                Sprite art = _cfg.SecondFormSprite;
                 DOTween.Sequence().SetLink(_owner.gameObject)
                     .Append(BodyT.DOScale(new Vector3(_baseScale.x * 1.5f, _baseScale.y * 0.1f, 1f), half).SetEase(Ease.InBack))
-                    .AppendCallback(() => { if (art != null && body != null) body.sprite = art; })
+                    .AppendCallback(AddEnrageGlow)
                     .Append(BodyT.DOScale(bigger, half).SetEase(Ease.OutElastic));
-                _tint = art != null ? Color.white : _cfg.SecondFormTint;
+                _tint = _cfg.SecondFormTint;
                 Color tint = _tint;
                 if (body != null) DOTween.To(() => body.color, c => body.color = c, tint, _cfg.TransformSeconds).SetTarget(body).SetLink(_owner.gameObject);
                 _baseScale = bigger;
+            }
+
+            // Soft red disc behind the body, parented to it so it follows every squash and dive.
+            private void AddEnrageGlow()
+            {
+                SpriteRenderer body = _owner.Body;
+                if (body == null || body.sprite == null || _cfg.MarkerSprite == null) return;
+                var glow = new GameObject("EnrageGlow").AddComponent<SpriteRenderer>();
+                _glow = glow;
+                glow.sprite = _cfg.MarkerSprite;
+                if (_cfg.MarkerMaterial != null) glow.sharedMaterial = _cfg.MarkerMaterial;
+                glow.sortingLayerID = body.sortingLayerID;
+                glow.sortingOrder = body.sortingOrder - 1;
+                Transform t = glow.transform;
+                t.SetParent(body.transform, false);
+                Bounds art = body.sprite.bounds;
+                t.localPosition = new Vector3(art.center.x, art.center.y, 0f);
+                float size = Mathf.Max(art.size.x, art.size.y) * _cfg.EnrageGlowSize;
+                Vector2 disc = _cfg.MarkerSprite.bounds.size;
+                Vector3 full = new Vector3(size / disc.x, size / disc.y, 1f);
+                t.localScale = full * 0.85f;
+                Color c = _cfg.EnrageGlowColor;
+                glow.color = new Color(c.r, c.g, c.b, 0f);
+                // Fade in, then breathe: grow and dim, shrink and brighten.
+                DOTween.Sequence().SetLink(glow.gameObject)
+                    .Append(DOTween.To(() => glow.color, v => glow.color = v, c, 0.4f))
+                    .Append(DOTween.Sequence()
+                        .Append(t.DOScale(full * 1.08f, 0.6f).SetEase(Ease.InOutSine))
+                        .Join(DOTween.To(() => glow.color, v => glow.color = v, new Color(c.r, c.g, c.b, c.a * 0.55f), 0.6f).SetEase(Ease.InOutSine))
+                        .SetLoops(-1, LoopType.Yoyo));
             }
 
             private void EndTransform()
             {
                 _damage.Scale = 1f;
                 Vector2 at = _owner.Motor.Position;
-                BossFx.Shockwave(_owner, _cfg.MarkerSprite, at, 3f, new Color(0.85f, 1f, 0.7f, 0.7f), _cfg.MarkerMaterial, 0.5f);
+                BossFx.Shockwave(_owner, _cfg.MarkerSprite, at, 3f, new Color(1f, 0.25f, 0.15f, 0.7f), _cfg.MarkerMaterial, 0.5f);
                 Ring(_cfg.TransformRingBullets, 0f);
                 if (_cfg.CameraShake != null) _cfg.CameraShake.Raise(_cfg.SlamShake);
                 BeginShowOff();
@@ -301,6 +333,7 @@ namespace Elevator.Enemies
                 _phase = Phase.Hunt;
                 _phaseEnds = Time.time + _cfg.HuntSeconds;
                 if (_owner.Body != null) _owner.Body.enabled = false;
+                if (_glow != null) _glow.enabled = false;
                 SetSolid(false); // no invisible contact damage where he sank
                 ClearMarker();
                 _marker = BossFx.Marker(_owner, _cfg.MarkerSprite, _owner.Motor.Position, _cfg.RiseRadius * 0.8f, _cfg.PuddleColor, _cfg.MarkerMaterial);
@@ -322,6 +355,7 @@ namespace Elevator.Enemies
                 if (_owner.TryGetComponent(out Rigidbody2D rb)) rb.position = at;
                 _owner.transform.position = at;
                 if (_owner.Body != null) _owner.Body.enabled = true;
+                if (_glow != null) _glow.enabled = true;
                 SetSolid(true);
                 BodyT.DOKill();
                 BodyT.localScale = new Vector3(_baseScale.x * 0.6f, _baseScale.y * 1.4f, 1f);

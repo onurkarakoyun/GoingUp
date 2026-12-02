@@ -11,7 +11,7 @@ namespace Elevator.EditorTools
 {
     /// <summary>
     /// Circus floor enemies from the concept sheets: Blingo (balloon charger), Screwball (grabbing
-    /// jack-in-the-box) and Dep. Bigshot (popgun lobber). Art: Art/AI/Enemy_&lt;id&gt;_0.png cut from the drawings.
+    /// jack-in-the-box) and Dep. Bigshot (popgun lobber). Art: Art/Enemy_&lt;id&gt;_0.png cut from the drawings.
     /// </summary>
     public static partial class ProjectSetup
     {
@@ -45,14 +45,14 @@ namespace Elevator.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        /// <summary>Another view of an enemy (Art/AI/name.png) at the same pixel density as its main sprite.</summary>
+        /// <summary>Another view of an enemy (Art/name.png) at the same pixel density as its main sprite.</summary>
         private static Sprite SameDensity(string name, Sprite main)
         {
-            string path = $"{ArtOverrides}/{name}.png";
+            string path = ArtPath(name);
             if (main == null || !File.Exists(path)) return null;
             AssetDatabase.ImportAsset(path);
             ((TextureImporter)AssetImporter.GetAtPath(path)).GetSourceTextureWidthAndHeight(out int _, out int h);
-            return LoadAiSprite(name, h / main.pixelsPerUnit, new Vector2(0.5f, 0.5f));
+            return LoadArtSprite(name, h / main.pixelsPerUnit, new Vector2(0.5f, 0.5f));
         }
 
         // GLSL-style smoothstep (Mathf.SmoothStep interpolates between its first two arguments instead).
@@ -65,7 +65,7 @@ namespace Elevator.EditorTools
         private static void CreateCircusEnemies()
         {
             var shake = Load<CameraShakeChannelSO>(DataEvents + "/CameraShake.asset");
-            const string baseSprite = "Assets/Sprites/enemy_chaser.png";
+            const string baseSprite = "Assets/_Project/Art/Basic/enemy_chaser.png";
 
             // Blingo: charges at anything that moves; the tail balloon inflates on the wind-up and pops on impact.
             var blingo = GetOrCreate<ChargerBehaviourSO>(DataEnemies, "Behaviour_Blingo");
@@ -92,7 +92,7 @@ namespace Elevator.EditorTools
             Define("Enemy_Screwball", "screwball", baseSprite, Color.white, 1.6f, 0.5f,
                    hp: 70f, speed: 0f, accel: 0f, resist: 1f, contact: 10f, knock: 8f, screw, null, null);
             Vector2 sSize = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Screwball.asset").Sprite.bounds.size * 1.6f;
-            screw.GloveSprite = LoadAiSprite("Screwball_Glove", 1f, new Vector2(0.5f, 0.5f));
+            screw.GloveSprite = LoadArtSprite("Screwball_Glove", 1f, new Vector2(0.5f, 0.5f));
             screw.GloveHeight = sSize.y * 0.34f;
             screw.LeftRest = new Vector2(-sSize.x * 0.62f, sSize.y * 0.02f);
             screw.RightRest = new Vector2(sSize.x * 0.62f, -sSize.y * 0.18f);
@@ -105,7 +105,7 @@ namespace Elevator.EditorTools
 
             // Dep. Bigshot: popgun at the sky, corks land on a floor marker.
             var bigshot = GetOrCreate<LobberBehaviourSO>(DataEnemies, "Behaviour_Lobber");
-            bigshot.CorkSprite = LoadSprite("Assets/Sprites/tear_projectile.png");
+            bigshot.CorkSprite = LoadSprite("Assets/_Project/Art/Basic/tear_projectile.png");
             bigshot.ImpactShake = shake;
             Sprite disc = GetSoftDiscSprite();
             Material unlit = GetUnlitMaterial("Mat_Backdrop", GetWhiteSprite().texture);
@@ -150,11 +150,11 @@ namespace Elevator.EditorTools
                    hp: 480f, speed: 2.4f, accel: 20f, resist: 0.9f, contact: 18f, knock: 12f, trio, shot, shotData);
             // Hawnk was cut out of the trio art so he can be shot off on his own (same pixel density).
             Sprite trioSprite = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_MiniBoss_Circus.asset").Sprite;
-            if (trioSprite != null && File.Exists(ArtOverrides + "/Hawnk.png"))
+            if (trioSprite != null && File.Exists(ArtPath("Hawnk")))
             {
-                AssetDatabase.ImportAsset(ArtOverrides + "/Hawnk.png");
-                ((TextureImporter)AssetImporter.GetAtPath(ArtOverrides + "/Hawnk.png")).GetSourceTextureWidthAndHeight(out int _, out int hh);
-                trio.HawnkSprite = LoadAiSprite("Hawnk", hh / trioSprite.pixelsPerUnit, new Vector2(0.5f, 0.5f));
+                AssetDatabase.ImportAsset(ArtPath("Hawnk"));
+                ((TextureImporter)AssetImporter.GetAtPath(ArtPath("Hawnk"))).GetSourceTextureWidthAndHeight(out int _, out int hh);
+                trio.HawnkSprite = LoadArtSprite("Hawnk", hh / trioSprite.pixelsPerUnit, new Vector2(0.5f, 0.5f));
             }
             trio.HawnkOffset = new Vector2(0.858f, 0.466f);
             trio.HawnkHealth = 60f;
@@ -171,15 +171,6 @@ namespace Elevator.EditorTools
             EditorUtility.SetDirty(amor);
             Define("Enemy_EndBoss_Circus", "endboss_circus", baseSprite, Color.white, 3.6f, 0.45f,
                    hp: 1500f, speed: 1.8f, accel: 16f, resist: 1f, contact: 22f, knock: 14f, amor, shot, shotData);
-            // Second form art: same canvas height and pivot as the first, so the swap doesn't jump.
-            Sprite amorSprite = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_EndBoss_Circus.asset").Sprite;
-            if (amorSprite != null)
-            {
-                amor.SecondFormSprite = LoadAiSprite("Amorphioso_Phase2", amorSprite.rect.height / amorSprite.pixelsPerUnit,
-                                                     new Vector2(amorSprite.pivot.x / amorSprite.rect.width, amorSprite.pivot.y / amorSprite.rect.height));
-                EditorUtility.SetDirty(amor);
-            }
-
             // Walkers face where they move (art faces left); the box and the blob stay as drawn.
             foreach (string id in new[] { "Enemy_Blingo", "Enemy_Bigshot", "Enemy_MiniBoss_Circus" })
             {

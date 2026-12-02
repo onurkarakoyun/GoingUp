@@ -13,13 +13,13 @@ using Object = UnityEngine.Object;
 namespace Elevator.EditorTools
 {
     /// <summary>
-    /// Cut-out rig of the elevator operator, built from Art/AI/Operator (parts + Operator_Rig.json; body from
+    /// Cut-out rig of the elevator operator, built from Art/Operator (parts + Operator_Rig.json; body from
     /// a T-pose drawing so raised arms uncover a full torso, arms from a matching arms-down drawing),
     /// with its Animator clips (Idle, Talk, Wave, Pull). Part names: L/R are screen left/right.
     /// </summary>
     public static partial class ProjectSetup
     {
-        private const string OperatorArt = ArtOverrides + "/Operator";
+        private const string OperatorArt = Root + "/Art/Hub/Conductor";
         private const string OperatorAnimDir = Root + "/Animation/Operator";
         private const string OperatorRigPrefab = Root + "/Prefabs/Hub/Operator_Rig.prefab";
 
@@ -55,7 +55,7 @@ namespace Elevator.EditorTools
             Sprite Part(string name)
             {
                 RigPart p = byName[name];
-                return LoadAiSprite("Operator/Operator_" + name, p.size[1] / ppu, new Vector2(p.pivot[0], p.pivot[1]));
+                return LoadArtSprite("Operator/Operator_" + name, p.size[1] / ppu, new Vector2(p.pivot[0], p.pivot[1]));
             }
             Vector3 Offset(int[] from, int[] to) => new Vector3((to[0] - from[0]) / ppu, -(to[1] - from[1]) / ppu, 0f);
 

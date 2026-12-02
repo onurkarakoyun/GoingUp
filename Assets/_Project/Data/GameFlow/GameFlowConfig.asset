@@ -17,8 +17,6 @@ MonoBehaviour:
   floors:
   - FloorNumber: -2
     SceneName: Floor_M2_Tutorial
-  - FloorNumber: -1
-    SceneName: Floor_M1_Practice
   - FloorNumber: 1
     SceneName: Floor_01
   - FloorNumber: 2

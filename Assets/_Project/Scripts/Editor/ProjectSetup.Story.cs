@@ -7,7 +7,7 @@ using static Elevator.EditorTools.FoundationSetup;
 
 namespace Elevator.EditorTools
 {
-    /// <summary>Story cutscenes: panel art from Art/AI/Cutscenes, captions from localization.</summary>
+    /// <summary>Story cutscenes: panel art from Art/Cutscenes, captions from localization.</summary>
     public static partial class ProjectSetup
     {
         private const string DataCutscenes = Root + "/Data/Cutscenes";
@@ -44,7 +44,7 @@ namespace Elevator.EditorTools
             for (int i = 0; i < count; i++)
             {
                 string art = $"Cutscenes/{artPrefix}_{i + 1}";
-                Sprite sprite = File.Exists($"{ArtOverrides}/{art}.png") ? LoadAiSprite(art, 10f, new Vector2(0.5f, 0.5f)) : null;
+                Sprite sprite = File.Exists(ArtPath(art)) ? LoadArtSprite(art, 10f, new Vector2(0.5f, 0.5f)) : null;
                 var m = moves[Mathf.Min(i, moves.Length - 1)];
                 panels.Add(new CutsceneSO.Panel
                 {

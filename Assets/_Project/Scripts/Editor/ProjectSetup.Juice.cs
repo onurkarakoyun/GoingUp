@@ -147,6 +147,8 @@ namespace Elevator.EditorTools
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(1920f, 1080f);
                 scaler.matchWidthOrHeight = 0.5f;
+                // Expand: the 1920x1080 layout always fits, whatever the aspect ratio.
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             }
             Sprite hole = PaintSprite("Fader_IrisHole", new IconCanvas(512, 512), c =>
             {

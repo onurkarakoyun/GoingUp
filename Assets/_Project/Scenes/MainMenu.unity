@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 4880040}
   - component: {fileID: 4880041}
   m_Layer: 0
-  m_Name: Bind_Move_right
+  m_Name: "Atama_Hareket_sa\u011F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -186,7 +186,7 @@ GameObject:
   - component: {fileID: 5603372}
   - component: {fileID: 5603371}
   m_Layer: 0
-  m_Name: Master_Label
+  m_Name: "Ana_Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -374,7 +374,7 @@ GameObject:
   - component: {fileID: 43894792}
   - component: {fileID: 43894791}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -511,7 +511,7 @@ GameObject:
   - component: {fileID: 56772983}
   - component: {fileID: 56772982}
   m_Layer: 0
-  m_Name: Title_Rule
+  m_Name: "Ba\u015Fl\u0131k_\xC7izgi"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -584,7 +584,7 @@ GameObject:
   m_Component:
   - component: {fileID: 57748944}
   m_Layer: 0
-  m_Name: --- UI
+  m_Name: "--- Aray\xFCz"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -762,7 +762,7 @@ GameObject:
   - component: {fileID: 80073192}
   - component: {fileID: 80073191}
   m_Layer: 0
-  m_Name: Stats
+  m_Name: "\u0130statistik"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -898,7 +898,7 @@ GameObject:
   - component: {fileID: 80124587}
   - component: {fileID: 80124588}
   m_Layer: 0
-  m_Name: Frame
+  m_Name: "\xC7er\xE7eve"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -951,7 +951,7 @@ GameObject:
   - component: {fileID: 105074691}
   - component: {fileID: 105074690}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1087,7 +1087,7 @@ GameObject:
   - component: {fileID: 106695331}
   - component: {fileID: 106695332}
   m_Layer: 0
-  m_Name: Music
+  m_Name: "M\xFCzik"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1180,7 +1180,7 @@ GameObject:
   - component: {fileID: 112740138}
   - component: {fileID: 112740137}
   m_Layer: 0
-  m_Name: Button_Quit
+  m_Name: "Buton_\xC7\u0131k\u0131\u015F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1441,7 +1441,7 @@ GameObject:
   - component: {fileID: 137929819}
   - component: {fileID: 137929818}
   m_Layer: 0
-  m_Name: Key
+  m_Name: "Tu\u015F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1562,7 +1562,7 @@ GameObject:
   - component: {fileID: 140368890}
   - component: {fileID: 140368889}
   m_Layer: 0
-  m_Name: Sfx_Label
+  m_Name: "Efekt_Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1716,7 +1716,7 @@ GameObject:
   - component: {fileID: 145097063}
   - component: {fileID: 145097062}
   m_Layer: 0
-  m_Name: Button_Settings
+  m_Name: Buton_Ayarlar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1866,7 +1866,7 @@ GameObject:
   - component: {fileID: 148124498}
   - component: {fileID: 148124497}
   m_Layer: 0
-  m_Name: Tab_3
+  m_Name: Sekme_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1984,7 +1984,7 @@ GameObject:
   m_Component:
   - component: {fileID: 153588747}
   m_Layer: 0
-  m_Name: SettingsPage
+  m_Name: "AyarlarSayfas\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2066,7 +2066,7 @@ GameObject:
   - component: {fileID: 186774253}
   - component: {fileID: 186774252}
   m_Layer: 0
-  m_Name: Menu_Canvas
+  m_Name: "Men\xFC_Tuval"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2129,7 +2129,7 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
-  m_ScreenMatchMode: 0
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -2207,7 +2207,7 @@ GameObject:
   - component: {fileID: 210421506}
   - component: {fileID: 210421505}
   m_Layer: 0
-  m_Name: Chain_1
+  m_Name: Zincir_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2394,7 +2394,7 @@ GameObject:
   - component: {fileID: 245308625}
   - component: {fileID: 245308624}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2582,7 +2582,7 @@ GameObject:
   - component: {fileID: 258369346}
   - component: {fileID: 258369345}
   m_Layer: 0
-  m_Name: SkipRing
+  m_Name: "AtlamaHalkas\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2657,7 +2657,7 @@ GameObject:
   - component: {fileID: 260300943}
   - component: {fileID: 260300942}
   m_Layer: 0
-  m_Name: Hint
+  m_Name: "\u0130pucu"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2871,7 +2871,7 @@ GameObject:
   - component: {fileID: 292023011}
   - component: {fileID: 292023010}
   m_Layer: 0
-  m_Name: Menu_Control_Panel
+  m_Name: "Men\xFC_Kontrol_Panel"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2965,7 +2965,7 @@ GameObject:
   - component: {fileID: 309571363}
   - component: {fileID: 309571362}
   m_Layer: 0
-  m_Name: Key
+  m_Name: "Tu\u015F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3086,7 +3086,7 @@ GameObject:
   - component: {fileID: 309611634}
   - component: {fileID: 309611633}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3239,7 +3239,7 @@ GameObject:
   - component: {fileID: 345617965}
   - component: {fileID: 345617964}
   m_Layer: 0
-  m_Name: Back_Button
+  m_Name: Geri_Buton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3360,7 +3360,7 @@ GameObject:
   - component: {fileID: 350261946}
   - component: {fileID: 350261945}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3513,7 +3513,7 @@ GameObject:
   - component: {fileID: 356444156}
   - component: {fileID: 356444155}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3911,7 +3911,7 @@ GameObject:
   - component: {fileID: 414477931}
   - component: {fileID: 414477930}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4063,7 +4063,7 @@ GameObject:
   - component: {fileID: 422336347}
   - component: {fileID: 422336346}
   m_Layer: 0
-  m_Name: Headline
+  m_Name: "Ba\u015Fl\u0131k\u015Eeridi"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4140,7 +4140,7 @@ GameObject:
   - component: {fileID: 441084393}
   - component: {fileID: 441084392}
   m_Layer: 0
-  m_Name: Controls
+  m_Name: Kontroller
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4260,7 +4260,7 @@ GameObject:
   - component: {fileID: 443392317}
   - component: {fileID: 443392316}
   m_Layer: 0
-  m_Name: Board
+  m_Name: Tahta
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4471,7 +4471,7 @@ GameObject:
   - component: {fileID: 464748320}
   - component: {fileID: 464748321}
   m_Layer: 0
-  m_Name: Sfx
+  m_Name: Efekt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4562,7 +4562,7 @@ GameObject:
   - component: {fileID: 478618395}
   - component: {fileID: 478618394}
   m_Layer: 0
-  m_Name: Icon_Frame
+  m_Name: "Simge_\xC7er\xE7eve"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4640,7 +4640,7 @@ GameObject:
   - component: {fileID: 478637978}
   - component: {fileID: 478637977}
   m_Layer: 0
-  m_Name: Shake_Label
+  m_Name: "Sars\u0131nt\u0131_Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4793,7 +4793,7 @@ GameObject:
   - component: {fileID: 496684076}
   - component: {fileID: 496684075}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4943,7 +4943,7 @@ GameObject:
   m_Component:
   - component: {fileID: 509088856}
   m_Layer: 0
-  m_Name: List
+  m_Name: Liste
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5061,7 +5061,7 @@ GameObject:
   - component: {fileID: 521870052}
   - component: {fileID: 521870051}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5214,7 +5214,7 @@ GameObject:
   - component: {fileID: 531953083}
   - component: {fileID: 531953082}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5367,7 +5367,7 @@ GameObject:
   - component: {fileID: 534232348}
   - component: {fileID: 534232347}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5520,7 +5520,7 @@ GameObject:
   - component: {fileID: 545125489}
   - component: {fileID: 545125488}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5673,7 +5673,7 @@ GameObject:
   - component: {fileID: 549778818}
   - component: {fileID: 549778817}
   m_Layer: 0
-  m_Name: Reset
+  m_Name: "S\u0131f\u0131rla"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5794,7 +5794,7 @@ GameObject:
   - component: {fileID: 583867925}
   - component: {fileID: 583867924}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5947,7 +5947,7 @@ GameObject:
   - component: {fileID: 602395153}
   - component: {fileID: 602395152}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6097,7 +6097,7 @@ GameObject:
   m_Component:
   - component: {fileID: 632141962}
   m_Layer: 0
-  m_Name: --- World
+  m_Name: "--- D\xFCnya"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6131,7 +6131,7 @@ GameObject:
   - component: {fileID: 640039462}
   - component: {fileID: 640039461}
   m_Layer: 0
-  m_Name: List_Panel
+  m_Name: Liste_Panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6208,7 +6208,7 @@ GameObject:
   - component: {fileID: 644723252}
   - component: {fileID: 644723251}
   m_Layer: 0
-  m_Name: Cutscene_Canvas
+  m_Name: AraSahne_Tuval
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6267,7 +6267,7 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
-  m_ScreenMatchMode: 0
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -6408,7 +6408,7 @@ GameObject:
   - component: {fileID: 665301005}
   - component: {fileID: 665301004}
   m_Layer: 0
-  m_Name: Inspector_Panel
+  m_Name: "Ayr\u0131nt\u0131_Panel"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6485,7 +6485,7 @@ GameObject:
   - component: {fileID: 676470194}
   - component: {fileID: 676470193}
   m_Layer: 0
-  m_Name: Body_Rule
+  m_Name: "G\xF6vde_\xC7izgi"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6561,7 +6561,7 @@ GameObject:
   - component: {fileID: 697442931}
   - component: {fileID: 697442930}
   m_Layer: 0
-  m_Name: Key
+  m_Name: "Tu\u015F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6679,7 +6679,7 @@ GameObject:
   m_Component:
   - component: {fileID: 701390726}
   m_Layer: 0
-  m_Name: LanguagesPage
+  m_Name: "DillerSayfas\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6720,7 +6720,7 @@ GameObject:
   - component: {fileID: 706544173}
   - component: {fileID: 706544172}
   m_Layer: 0
-  m_Name: Card_Template
+  m_Name: "Kart_\u015Eablon"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6865,7 +6865,7 @@ GameObject:
   - component: {fileID: 707133238}
   - component: {fileID: 707133237}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7017,7 +7017,7 @@ GameObject:
   - component: {fileID: 709532094}
   - component: {fileID: 709532093}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7153,7 +7153,7 @@ GameObject:
   - component: {fileID: 712418061}
   - component: {fileID: 712418062}
   m_Layer: 0
-  m_Name: Bind_Interact_
+  m_Name: "Atama_Etkile\u015Fim_"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7207,7 +7207,7 @@ GameObject:
   - component: {fileID: 734429445}
   - component: {fileID: 734429446}
   m_Layer: 0
-  m_Name: Bind_Fire_
+  m_Name: "Atama_Ate\u015F_"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7338,7 +7338,7 @@ GameObject:
   - component: {fileID: 779053819}
   - component: {fileID: 779053818}
   m_Layer: 0
-  m_Name: Turkish
+  m_Name: "T\xFCrk\xE7e"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7458,7 +7458,7 @@ GameObject:
   - component: {fileID: 779260669}
   - component: {fileID: 779260668}
   m_Layer: 0
-  m_Name: Icon
+  m_Name: Simge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7534,7 +7534,7 @@ GameObject:
   - component: {fileID: 784349285}
   - component: {fileID: 784349284}
   m_Layer: 0
-  m_Name: Key
+  m_Name: "Tu\u015F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7768,7 +7768,7 @@ GameObject:
   - component: {fileID: 844622769}
   - component: {fileID: 844622768}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7918,7 +7918,7 @@ GameObject:
   m_Component:
   - component: {fileID: 850112104}
   m_Layer: 0
-  m_Name: CreditsPage
+  m_Name: "Eme\u011FiGe\xE7enlerSayfas\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7955,7 +7955,7 @@ GameObject:
   - component: {fileID: 859317550}
   - component: {fileID: 859317549}
   m_Layer: 0
-  m_Name: Empty_Label
+  m_Name: "Bo\u015F_Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8091,7 +8091,7 @@ GameObject:
   - component: {fileID: 860223324}
   - component: {fileID: 860223325}
   m_Layer: 0
-  m_Name: Bind_Map_
+  m_Name: Atama_Harita_
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8285,7 +8285,7 @@ GameObject:
   - component: {fileID: 884423264}
   - component: {fileID: 884423263}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8438,7 +8438,7 @@ GameObject:
   - component: {fileID: 907376061}
   - component: {fileID: 907376060}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8591,7 +8591,7 @@ GameObject:
   - component: {fileID: 918407899}
   - component: {fileID: 918407898}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8744,7 +8744,7 @@ GameObject:
   - component: {fileID: 951948468}
   - component: {fileID: 951948467}
   m_Layer: 0
-  m_Name: Tab_4
+  m_Name: Sekme_4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8954,7 +8954,7 @@ GameObject:
   - component: {fileID: 962447254}
   - component: {fileID: 962447255}
   m_Layer: 0
-  m_Name: Master
+  m_Name: Ana
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9217,7 +9217,7 @@ GameObject:
   m_Component:
   - component: {fileID: 993560628}
   m_Layer: 0
-  m_Name: Menu_Wanderers
+  m_Name: "Men\xFC_Gezginler"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9262,7 +9262,7 @@ GameObject:
   - component: {fileID: 1026441002}
   - component: {fileID: 1026441001}
   m_Layer: 0
-  m_Name: Languages
+  m_Name: Diller
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9382,7 +9382,7 @@ GameObject:
   - component: {fileID: 1041708601}
   - component: {fileID: 1041708600}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9618,7 +9618,7 @@ GameObject:
   - component: {fileID: 1071956523}
   - component: {fileID: 1071956522}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9755,7 +9755,7 @@ GameObject:
   - component: {fileID: 1096297509}
   - component: {fileID: 1096297508}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9992,7 +9992,7 @@ GameObject:
   - component: {fileID: 1106440694}
   - component: {fileID: 1106440693}
   m_Layer: 0
-  m_Name: Tab_2
+  m_Name: Sekme_2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10112,7 +10112,7 @@ GameObject:
   - component: {fileID: 1114224044}
   - component: {fileID: 1114224043}
   m_Layer: 0
-  m_Name: Rivet_0
+  m_Name: "Per\xE7in_0"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10187,7 +10187,7 @@ GameObject:
   - component: {fileID: 1118144419}
   - component: {fileID: 1118144418}
   m_Layer: 0
-  m_Name: Icon
+  m_Name: Simge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10262,7 +10262,7 @@ GameObject:
   - component: {fileID: 1124452887}
   - component: {fileID: 1124452886}
   m_Layer: 0
-  m_Name: ImageA
+  m_Name: "G\xF6rselA"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10335,7 +10335,7 @@ GameObject:
   - component: {fileID: 1129746132}
   - component: {fileID: 1129746131}
   m_Layer: 0
-  m_Name: Close
+  m_Name: Kapat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10545,7 +10545,7 @@ GameObject:
   - component: {fileID: 1134607504}
   - component: {fileID: 1134607505}
   m_Layer: 0
-  m_Name: Shake
+  m_Name: "Sars\u0131nt\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10704,7 +10704,7 @@ GameObject:
   - component: {fileID: 1156302563}
   - component: {fileID: 1156302562}
   m_Layer: 0
-  m_Name: Title
+  m_Name: "Ba\u015Fl\u0131k"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10854,7 +10854,7 @@ GameObject:
   - component: {fileID: 1157938460}
   - component: {fileID: 1157938459}
   m_Layer: 0
-  m_Name: Plate
+  m_Name: Plaka
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10939,7 +10939,7 @@ GameObject:
   - component: {fileID: 1169090307}
   - component: {fileID: 1169090306}
   m_Layer: 0
-  m_Name: Button_Archive
+  m_Name: "Buton_Ar\u015Fiv"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11088,7 +11088,7 @@ GameObject:
   - component: {fileID: 1185687325}
   - component: {fileID: 1185687324}
   m_Layer: 0
-  m_Name: Inner
+  m_Name: "\u0130\xE7"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11338,7 +11338,7 @@ GameObject:
   - component: {fileID: 1206146106}
   - component: {fileID: 1206146105}
   m_Layer: 0
-  m_Name: Key
+  m_Name: "Tu\u015F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11534,7 +11534,7 @@ GameObject:
   - component: {fileID: 1217934425}
   - component: {fileID: 1217934424}
   m_Layer: 0
-  m_Name: English
+  m_Name: "\u0130ngilizce"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11719,7 +11719,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1248960299}
   m_Layer: 0
-  m_Name: ControlsPage
+  m_Name: "KontrollerSayfas\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11766,7 +11766,7 @@ GameObject:
   - component: {fileID: 1257836722}
   - component: {fileID: 1257836721}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11918,7 +11918,7 @@ GameObject:
   - component: {fileID: 1272285573}
   - component: {fileID: 1272285572}
   m_Layer: 0
-  m_Name: Blackout
+  m_Name: Karartma
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11994,7 +11994,7 @@ GameObject:
   - component: {fileID: 1290010155}
   - component: {fileID: 1290010154}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12222,7 +12222,7 @@ GameObject:
   - component: {fileID: 1345642369}
   - component: {fileID: 1345642368}
   m_Layer: 0
-  m_Name: Tab_1
+  m_Name: Sekme_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12342,7 +12342,7 @@ GameObject:
   - component: {fileID: 1346566521}
   - component: {fileID: 1346566520}
   m_Layer: 0
-  m_Name: Badge
+  m_Name: Rozet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12418,7 +12418,7 @@ GameObject:
   - component: {fileID: 1356906983}
   - component: {fileID: 1356906982}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12553,8 +12553,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1388226936}
   - component: {fileID: 1388226937}
+  - component: {fileID: 1388226938}
   m_Layer: 0
-  m_Name: Menu_Rooms
+  m_Name: "Men\xFC_Odalar"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12634,6 +12635,20 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1388226938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1388226935}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a469fe8614885f418fa0104543c9eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.Core::Elevator.Core.CoverCameraView
+  targetCamera: {fileID: 0}
+  margin: 1.04
 --- !u!1 &1393739642
 GameObject:
   m_ObjectHideFlags: 0
@@ -12646,7 +12661,7 @@ GameObject:
   - component: {fileID: 1393739645}
   - component: {fileID: 1393739644}
   m_Layer: 0
-  m_Name: ImageB
+  m_Name: "G\xF6rselB"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12719,7 +12734,7 @@ GameObject:
   - component: {fileID: 1420803425}
   - component: {fileID: 1420803424}
   m_Layer: 0
-  m_Name: Settings
+  m_Name: Ayarlar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12839,7 +12854,7 @@ GameObject:
   - component: {fileID: 1469336358}
   - component: {fileID: 1469336357}
   m_Layer: 0
-  m_Name: Rule
+  m_Name: "\xC7izgi"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12914,7 +12929,7 @@ GameObject:
   - component: {fileID: 1488416308}
   - component: {fileID: 1488416307}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13127,7 +13142,7 @@ GameObject:
   - component: {fileID: 1511806068}
   - component: {fileID: 1511806067}
   m_Layer: 0
-  m_Name: Credits
+  m_Name: "Eme\u011FiGe\xE7enler"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13247,7 +13262,7 @@ GameObject:
   - component: {fileID: 1528482096}
   - component: {fileID: 1528482095}
   m_Layer: 0
-  m_Name: Inner
+  m_Name: "\u0130\xE7"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13322,7 +13337,7 @@ GameObject:
   - component: {fileID: 1539958881}
   - component: {fileID: 1539958880}
   m_Layer: 0
-  m_Name: Icon_Bg
+  m_Name: Simge_Arkaplan
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13397,7 +13412,7 @@ GameObject:
   - component: {fileID: 1553070949}
   - component: {fileID: 1553070948}
   m_Layer: 0
-  m_Name: Icon_Bg
+  m_Name: Simge_Arkaplan
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13471,7 +13486,7 @@ GameObject:
   - component: {fileID: 1565401510}
   - component: {fileID: 1565401511}
   m_Layer: 0
-  m_Name: Detail
+  m_Name: "Ayr\u0131nt\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13602,7 +13617,7 @@ GameObject:
   - component: {fileID: 1596875445}
   - component: {fileID: 1596875444}
   m_Layer: 0
-  m_Name: Body
+  m_Name: "G\xF6vde"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13752,7 +13767,7 @@ GameObject:
   - component: {fileID: 1601743242}
   - component: {fileID: 1601743241}
   m_Layer: 0
-  m_Name: PostFx_Volume
+  m_Name: SonEfekt_Hacmi
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13803,7 +13818,7 @@ GameObject:
   - component: {fileID: 1641117523}
   - component: {fileID: 1641117522}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13955,7 +13970,7 @@ GameObject:
   - component: {fileID: 1651083649}
   - component: {fileID: 1651083648}
   m_Layer: 0
-  m_Name: Banner
+  m_Name: "Afi\u015F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14146,7 +14161,7 @@ GameObject:
   - component: {fileID: 1684568279}
   - component: {fileID: 1684568280}
   m_Layer: 0
-  m_Name: Scroll
+  m_Name: "Kayd\u0131rma"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14214,7 +14229,7 @@ GameObject:
   - component: {fileID: 1693472941}
   - component: {fileID: 1693472940}
   m_Layer: 0
-  m_Name: Chain_0
+  m_Name: Zincir_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14290,7 +14305,7 @@ GameObject:
   - component: {fileID: 1694296449}
   - component: {fileID: 1694296448}
   m_Layer: 0
-  m_Name: Tab_0
+  m_Name: Sekme_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14411,7 +14426,7 @@ GameObject:
   - component: {fileID: 1701075989}
   - component: {fileID: 1701075988}
   m_Layer: 0
-  m_Name: Caption
+  m_Name: "Altyaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14561,7 +14576,7 @@ GameObject:
   - component: {fileID: 1704033767}
   - component: {fileID: 1704033768}
   m_Layer: 0
-  m_Name: Bind_Move_left
+  m_Name: Atama_Hareket_sol
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14615,7 +14630,7 @@ GameObject:
   - component: {fileID: 1715018009}
   - component: {fileID: 1715018010}
   m_Layer: 0
-  m_Name: Bind_MapZoom_
+  m_Name: "Atama_HaritaYak\u0131nla\u015Ft\u0131rma_"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14736,7 +14751,7 @@ GameObject:
   - component: {fileID: 1740970723}
   - component: {fileID: 1740970724}
   m_Layer: 0
-  m_Name: Bind_Move_up
+  m_Name: "Atama_Hareket_yukar\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14827,7 +14842,7 @@ GameObject:
   - component: {fileID: 1749367223}
   - component: {fileID: 1749367222}
   m_Layer: 0
-  m_Name: Title
+  m_Name: "Ba\u015Fl\u0131k"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14965,7 +14980,7 @@ GameObject:
   - component: {fileID: 1758208194}
   - component: {fileID: 1758208193}
   m_Layer: 0
-  m_Name: Back
+  m_Name: Geri
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15169,7 +15184,7 @@ GameObject:
   - component: {fileID: 1783646302}
   - component: {fileID: 1783646301}
   m_Layer: 0
-  m_Name: Rivet_1
+  m_Name: "Per\xE7in_1"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15244,7 +15259,7 @@ GameObject:
   - component: {fileID: 1827190938}
   - component: {fileID: 1827190937}
   m_Layer: 0
-  m_Name: Header
+  m_Name: "Ba\u015Fl\u0131k"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15381,7 +15396,7 @@ GameObject:
   - component: {fileID: 1830293539}
   - component: {fileID: 1830293538}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15618,7 +15633,7 @@ GameObject:
   - component: {fileID: 1865292381}
   - component: {fileID: 1865292380}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15881,7 +15896,7 @@ GameObject:
   - component: {fileID: 1878071847}
   - component: {fileID: 1878071846}
   m_Layer: 0
-  m_Name: CaptionBar
+  m_Name: "Altyaz\u0131\u015Eeridi"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15958,7 +15973,7 @@ GameObject:
   - component: {fileID: 1898175816}
   - component: {fileID: 1898175817}
   m_Layer: 0
-  m_Name: Body_Scroll
+  m_Name: "G\xF6vde_Kayd\u0131rma"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16026,7 +16041,7 @@ GameObject:
   - component: {fileID: 1899198418}
   - component: {fileID: 1899198417}
   m_Layer: 0
-  m_Name: Headline
+  m_Name: "Ba\u015Fl\u0131k\u015Eeridi"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16103,7 +16118,7 @@ GameObject:
   - component: {fileID: 1907755552}
   - component: {fileID: 1907755551}
   m_Layer: 0
-  m_Name: Key
+  m_Name: "Tu\u015F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16222,7 +16237,7 @@ GameObject:
   - component: {fileID: 1908907337}
   - component: {fileID: 1908907338}
   m_Layer: 0
-  m_Name: Bind_Move_down
+  m_Name: "Atama_Hareket_a\u015Fa\u011F\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16278,7 +16293,7 @@ GameObject:
   - component: {fileID: 1939040282}
   - component: {fileID: 1939040281}
   m_Layer: 0
-  m_Name: Music_Label
+  m_Name: "M\xFCzik_Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16430,7 +16445,7 @@ GameObject:
   - component: {fileID: 1949659262}
   - component: {fileID: 1949659261}
   m_Layer: 0
-  m_Name: Ambient_Motes
+  m_Name: Ortam_Tozu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21266,7 +21281,7 @@ GameObject:
   - component: {fileID: 1965650744}
   - component: {fileID: 1965650743}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21404,7 +21419,7 @@ GameObject:
   - component: {fileID: 1977334092}
   - component: {fileID: 1977334091}
   m_Layer: 0
-  m_Name: Title
+  m_Name: "Ba\u015Fl\u0131k"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21558,7 +21573,7 @@ GameObject:
   - component: {fileID: 1993325025}
   - component: {fileID: 1993325024}
   m_Layer: 0
-  m_Name: Button_Play
+  m_Name: Buton_Oyna
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21708,7 +21723,7 @@ GameObject:
   - component: {fileID: 1998282352}
   - component: {fileID: 1998282351}
   m_Layer: 0
-  m_Name: Key
+  m_Name: "Tu\u015F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21988,7 +22003,7 @@ GameObject:
   - component: {fileID: 2027697866}
   - component: {fileID: 2027697865}
   m_Layer: 0
-  m_Name: Rivet_3
+  m_Name: "Per\xE7in_3"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22064,7 +22079,7 @@ GameObject:
   - component: {fileID: 2042506966}
   - component: {fileID: 2042506965}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22217,7 +22232,7 @@ GameObject:
   - component: {fileID: 2043925827}
   - component: {fileID: 2043925826}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22370,7 +22385,7 @@ GameObject:
   - component: {fileID: 2071349659}
   - component: {fileID: 2071349658}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22522,7 +22537,7 @@ GameObject:
   - component: {fileID: 2078836670}
   - component: {fileID: 2078836669}
   m_Layer: 0
-  m_Name: Rivet_2
+  m_Name: "Per\xE7in_2"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22597,7 +22612,7 @@ GameObject:
   - component: {fileID: 2085599306}
   - component: {fileID: 2085599305}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22732,7 +22747,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2090891563}
   m_Layer: 0
-  m_Name: --- Systems
+  m_Name: --- Sistemler
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22770,7 +22785,7 @@ GameObject:
   - component: {fileID: 2101048307}
   - component: {fileID: 2101048306}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22923,7 +22938,7 @@ GameObject:
   - component: {fileID: 2107966886}
   - component: {fileID: 2107966885}
   m_Layer: 0
-  m_Name: Key
+  m_Name: "Tu\u015F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23043,7 +23058,7 @@ GameObject:
   - component: {fileID: 2117312599}
   - component: {fileID: 2117312598}
   m_Layer: 0
-  m_Name: Label
+  m_Name: "Yaz\u0131"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
