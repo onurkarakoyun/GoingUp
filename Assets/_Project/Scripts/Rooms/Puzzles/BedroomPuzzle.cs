@@ -37,6 +37,8 @@ namespace Elevator.Rooms
             foreach (PillowChaser p in pillows) if (p != null) p.Init(this);
         }
 
+        protected override string GuideId => "bedroom_lamps";
+
         protected override void OnBegin()
         {
             // Hint: each lamp flashes in turn, twice, then the pillows get up.

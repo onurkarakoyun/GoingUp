@@ -76,6 +76,8 @@ namespace Elevator.Rooms
             ShowBunny(1);
         }
 
+        protected override string GuideId => "shell_game";
+
         protected override void OnBegin() { }
 
         protected override void OnAbort() => DOTween.Kill(this);

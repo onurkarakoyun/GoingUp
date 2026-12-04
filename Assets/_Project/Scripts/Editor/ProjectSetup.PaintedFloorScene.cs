@@ -379,12 +379,8 @@ namespace Elevator.EditorTools
             Set(puzzle, "columns", cols);
             Set(puzzle, "rows", rows);
 
-            // Under the king's robe: walled off.
-            var blocked = new[] { new Vector2Int(2, 0), new Vector2Int(3, 0), new Vector2Int(4, 0), new Vector2Int(5, 0) };
-            var robe = new GameObject("RobeBlock") { layer = LayerMask.NameToLayer(ObstaclesLayer) };
-            robe.transform.SetParent(root, false);
-            robe.transform.position = (Cell(2, 0) + Cell(5, 0)) * 0.5f;
-            robe.AddComponent<BoxCollider2D>().size = new Vector2(cw * 4f, ch);
+            // The king sits back behind the board: every square is reachable.
+            var blocked = new Vector2Int[0];
 
             Vector2Int[] buttonCells = { new Vector2Int(0, 0), new Vector2Int(7, 0) };
             var buttons = new SpriteRenderer[buttonCells.Length];
@@ -424,6 +420,9 @@ namespace Elevator.EditorTools
                 "Chess/Star/CStar5", "Chess/Star/CStar6", "Chess/Star/CStar7");
             // The burst plays on the king's eye (the orb in his crown).
             SpriteRenderer star = AlignedProp(king.transform, "WakeStar", "Chess/Star/CStar1", Px(pr, 1500, 400), 0.45f, 16);
+            // Smaller and a little lower so the whole king fits on screen (the star child follows).
+            king.transform.position += new Vector3(-0.04f, -0.64f, 0f);
+            king.transform.localScale = new Vector3(0.82f, 0.82f, 1f);
 
             Set(puzzle, "wakeAfter", 2f); // two seconds off the cushions before he wakes
             SetCells(puzzle, "blockedCells", blocked);
@@ -514,10 +513,49 @@ namespace Elevator.EditorTools
                 block.AddComponent<BoxCollider2D>().size = collider;
                 AddDepthSort(sr.gameObject, -sr.bounds.size.y * 0.3f, sr);
             }
-            Piece("Crates", "Abandoned/Abdnd_object1", 820, 1250, 4.2f, new Vector2(3.4f, 1.6f));
-            Piece("Drum", "Abandoned/Abdnd_object2", 2500, 1350, 3.4f, new Vector2(2.4f, 1.4f));
-            Piece("Balls", "Abandoned/Abdnd_object3", 2250, 2150, 3f, new Vector2(2.4f, 1.2f));
+            // Balls top-left, crates top-right, the drum low in the middle (the layout drawing).
+            Piece("Balls", "Abandoned/Abdnd_object3", 770, 1268, 3f, new Vector2(2.4f, 1.2f));
+            Piece("Crates", "Abandoned/Abdnd_object1", 2358, 1210, 4.2f, new Vector2(3.4f, 1.6f));
+            Piece("Drum", "Abandoned/Abdnd_object2", 1895, 1857, 3.4f, new Vector2(2.4f, 1.4f));
             Piece("TornFlap", "Abandoned/Abdnd_piece", 560, 2050, 0.8f, Vector2.zero);
+            if (pr.Doors.ContainsKey(Side.South)) MoveDoorIntoTear(pr);
+        }
+
+        /// <summary>
+        /// The way down is the tear in the lower-left wall, not the bottom wall: the doorway, its light,
+        /// the portal and the arrival spot move into the tear and face down-left, and the west wall
+        /// opens there instead of the south wall.
+        /// </summary>
+        private static void MoveDoorIntoTear(PaintedRoom pr)
+        {
+            Transform room = pr.Room.transform;
+            Vector2 tear = Px(pr, 684, 2062);                       // middle of the hole in Abandoned_base
+            Vector2 outward = new Vector2(-0.7f, -0.72f).normalized; // out through the diagonal wall
+            Quaternion turn = Quaternion.Euler(0f, 0f, Mathf.Atan2(outward.x, -outward.y) * Mathf.Rad2Deg); // "down" onto outward
+
+            int obstacles = LayerMask.NameToLayer(ObstaclesLayer);
+            foreach (string wall in new[] { "Wall_South_A", "Wall_South_B", "Wall_West" })
+            {
+                Transform w = room.Find(wall);
+                if (w != null) Object.DestroyImmediate(w.gameObject);
+            }
+            BuildFloorWall(room, pr.Floor, Side.South, null, obstacles);
+            BuildFloorWall(room, pr.Floor, Side.West, tear, obstacles);
+
+            Transform door = pr.Doors[Side.South].transform;
+            door.SetPositionAndRotation(tear + outward * 0.4f, turn);
+            Transform glow = door.Find("Glow");
+            if (glow != null && glow.TryGetComponent(out SpriteRenderer glowSr) && glowSr.sprite != null)
+            {
+                glow.position = tear + outward * 0.15f;
+                Vector2 size = glowSr.sprite.bounds.size;
+                glow.localScale = new Vector3(2.6f / size.x, 2.2f / size.y, 1f); // fills the tear, not the whole wall
+            }
+            Transform portal = room.Find("Portal_South");
+            if (portal != null) portal.SetPositionAndRotation(tear + outward * 1.3f, turn);
+            Transform stop = room.Find("PortalBackstop_South");
+            if (stop != null) stop.SetPositionAndRotation(tear + outward * 2.2f, turn);
+            if (pr.Arrivals.TryGetValue(Side.South, out Transform arrival)) arrival.position = tear - outward * 1.5f;
         }
     }
 }

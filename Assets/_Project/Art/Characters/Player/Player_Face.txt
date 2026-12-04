@@ -44,3 +44,10 @@ Player_AtkSideB0 667.0 204.8
 Player_AtkSideB2 677.7 236.6
 Player_AtkSideB3 677.7 236.6
 Player_AtkSideB4 677.7 236.6
+Guardian_AtkSide0 735.0 162.0
+Guardian_AtkSide1 701.0 175.0
+Guardian_AtkSide2 855.0 255.0
+Guardian_AtkSide3 874.0 242.0
+Guardian_AtkSide4 861.0 247.0
+Guardian_AtkDown0 340.0 265.0
+Guardian_AtkDown1 345.0 255.0

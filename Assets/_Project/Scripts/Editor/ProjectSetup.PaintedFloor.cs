@@ -70,11 +70,10 @@ namespace Elevator.EditorTools
             {
                 Layers = new[] { "Abandoned/Abandoned_base", "Abandoned/Abandoned_door" },
                 Canvas = new Vector2Int(3138, 2703),
-                // The tear in the lower-left corner is the way down to the secret room: the south doorway
-                // sits at the left end of the bottom wall and its light shows inside the tear.
+                // The tear in the lower-left corner is the way down to the secret room: BuildAbandoned
+                // moves the south doorway, its light and portal into the tear (MoveDoorIntoTear).
                 Floor = new RectInt(700, 980, 2020, 1380),
-                Doors = new Dictionary<Side, int> { [Side.North] = 1553, [Side.South] = 760 },
-                GlowOut = new Dictionary<Side, float> { [Side.South] = -0.6f }
+                Doors = new Dictionary<Side, int> { [Side.North] = 1553, [Side.South] = 760 }
             },
             ["elevator"] = new PaintedRoomDef
             {

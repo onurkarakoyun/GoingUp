@@ -632,27 +632,12 @@ namespace Elevator.EditorTools
 
         // ---------------- special rooms
 
+        /// <summary>Spot an item or weapon floats over. No stand under it: the pickup hangs in the air on its own.</summary>
         private static GameObject Plinth(Transform parent, string name, Vector2 position)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.position = position;
-            var baseGo = new GameObject("Plinth");
-            baseGo.transform.SetParent(go.transform, false);
-            baseGo.transform.localPosition = new Vector3(0f, -0.45f, 0f);
-            baseGo.transform.localScale = new Vector3(1.2f, 0.5f, 1f);
-            var sr = baseGo.AddComponent<SpriteRenderer>();
-            sr.sprite = GetWhiteSprite();
-            sr.color = new Color(0.32f, 0.27f, 0.22f);
-            sr.sortingOrder = 5;
-            var top = new GameObject("Top");
-            top.transform.SetParent(go.transform, false);
-            top.transform.localPosition = new Vector3(0f, -0.2f, 0f);
-            top.transform.localScale = new Vector3(1.35f, 0.14f, 1f);
-            var topSr = top.AddComponent<SpriteRenderer>();
-            topSr.sprite = GetWhiteSprite();
-            topSr.color = new Color(0.5f, 0.42f, 0.32f);
-            topSr.sortingOrder = 6;
             return go;
         }
 

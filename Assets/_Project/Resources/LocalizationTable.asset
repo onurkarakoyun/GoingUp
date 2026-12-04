@@ -2843,17 +2843,25 @@ MonoBehaviour:
     DefaultEn: The room opens.
   - Key: minigame.sleeping_king.steps
     Tr: "Kral\u0131 uyand\u0131rmadan iki ta\u015F\u0131 k\u0131rm\u0131z\u0131 d\xFC\u011Fmelere
-      getir. \xC7\u0131plak kareler ses yapar: minderlerin \xFCst\xFCnden y\xFCr\xFC,
-      E ile minder al ve koy, ta\u015Flar\u0131 iterek ilerlet."
+      getir. \xC7\u0131plak kareler ses yapar: minderlerin \xFCst\xFCnden y\xFCr\xFC.
+      \xD6n\xFCndeki kare alt\u0131n \xE7er\xE7eveyle g\xF6sterilir: E ile minder
+      al ya da koy, ta\u015Fa bakarken E ile bir kare ittir. Tak\u0131l\u0131rsan
+      kap\u0131 karesinde kap\u0131ya d\xF6n\xFCp E ile tahtay\u0131 s\u0131f\u0131rla."
     En: 'Get both pieces onto the red buttons without waking the king. Bare squares
-      are loud: walk on cushions, pick them up and put them down with E, and push
-      the pieces along.'
+      are loud: walk on cushions. A gold frame marks the square in front of you:
+      E picks up or puts down a cushion, and E while facing a piece pushes it one
+      square. Stuck? Stand on a door square, face the door and press E to reset the
+      board.'
     DefaultTr: "Kral\u0131 uyand\u0131rmadan iki ta\u015F\u0131 k\u0131rm\u0131z\u0131
       d\xFC\u011Fmelere getir. \xC7\u0131plak kareler ses yapar: minderlerin \xFCst\xFCnden
-      y\xFCr\xFC, E ile minder al ve koy, ta\u015Flar\u0131 iterek ilerlet."
+      y\xFCr\xFC. \xD6n\xFCndeki kare alt\u0131n \xE7er\xE7eveyle g\xF6sterilir:
+      E ile minder al ya da koy, ta\u015Fa bakarken E ile bir kare ittir. Tak\u0131l\u0131rsan
+      kap\u0131 karesinde kap\u0131ya d\xF6n\xFCp E ile tahtay\u0131 s\u0131f\u0131rla."
     DefaultEn: 'Get both pieces onto the red buttons without waking the king. Bare
-      squares are loud: walk on cushions, pick them up and put them down with E,
-      and push the pieces along.'
+      squares are loud: walk on cushions. A gold frame marks the square in front
+      of you: E picks up or puts down a cushion, and E while facing a piece pushes
+      it one square. Stuck? Stand on a door square, face the door and press E to
+      reset the board.'
   - Key: minigame.shell_game.name
     Tr: Bardak Oyunu
     En: The Shell Game
@@ -3074,3 +3082,45 @@ MonoBehaviour:
     En: COMING SOON
     DefaultTr: YAKINDA
     DefaultEn: COMING SOON
+  - Key: puzzle.chess.piece_title
+    Tr: "TA\u015E"
+    En: PIECE
+    DefaultTr: "TA\u015E"
+    DefaultEn: PIECE
+  - Key: puzzle.chess.push
+    Tr: "\u0130ttir"
+    En: Push
+    DefaultTr: "\u0130ttir"
+    DefaultEn: Push
+  - Key: puzzle.chess.push_body
+    Tr: "Ta\u015F bir kare ileri gider. \xC7\u0131plak kareye d\xFC\u015Ferse kral
+      uyan\u0131r."
+    En: Moves one square. If it lands on a bare square the king wakes.
+    DefaultTr: "Ta\u015F bir kare ileri gider. \xC7\u0131plak kareye d\xFC\u015Ferse
+      kral uyan\u0131r."
+    DefaultEn: Moves one square. If it lands on a bare square the king wakes.
+  - Key: puzzle.chess.reset_title
+    Tr: TAHTA
+    En: BOARD
+    DefaultTr: TAHTA
+    DefaultEn: BOARD
+  - Key: puzzle.chess.reset
+    Tr: "Tahtay\u0131 s\u0131f\u0131rla"
+    En: Reset board
+    DefaultTr: "Tahtay\u0131 s\u0131f\u0131rla"
+    DefaultEn: Reset board
+  - Key: puzzle.chess.reset_body
+    Tr: "Ta\u015Flar ve minderler ba\u015Fa d\xF6ner."
+    En: Pieces and cushions go back to the start.
+    DefaultTr: "Ta\u015Flar ve minderler ba\u015Fa d\xF6ner."
+    DefaultEn: Pieces and cushions go back to the start.
+  - Key: ui.puzzle_guide.reward
+    Tr: "\xD6d\xFCl"
+    En: Reward
+    DefaultTr: "\xD6d\xFCl"
+    DefaultEn: Reward
+  - Key: ui.controls.dash
+    Tr: "At\u0131lma"
+    En: Dash
+    DefaultTr: "At\u0131lma"
+    DefaultEn: Dash

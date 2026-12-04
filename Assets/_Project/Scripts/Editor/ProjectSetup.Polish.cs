@@ -554,8 +554,53 @@ namespace Elevator.EditorTools
             Set(toastHud, "description", toastDesc);
             AudioSetup.SetCue(toastHud, "pickupSound", SoundId.ItemPickup);
 
+            BuildPuzzleGuide(hud.transform);
+
             BuildPauseMenu(ui, a, uiSprite, amber);
             if (withSummary) BuildRunSummary(ui, a, uiSprite, amber);
+        }
+
+        /// <summary>Mini-game rules card on the right edge, in the interact prompt's look (dark card, bulb frame).</summary>
+        internal static PuzzleGuideHUD BuildPuzzleGuide(Transform hud)
+        {
+            var amber = new Color(1f, 0.8f, 0.45f);
+            Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            Image card = CreateImage(hud, "Puzzle_Guide", uiSprite, new Color(0.07f, 0.06f, 0.05f, 0.94f), false);
+            card.type = Image.Type.Sliced;
+            Anchor(card.rectTransform, new Vector2(1f, 0.5f), new Vector2(-34f, 90f), new Vector2(460f, 330f));
+            card.gameObject.AddComponent<CanvasGroup>();
+            Sprite frame = LoadUiSprite("UI_Frame", new Vector4(100, 100, 100, 100));
+            if (frame != null) AddSkinOverlay(card.rectTransform, frame, 2.6f, new Vector2(10f, 10f));
+
+            TextMeshProUGUI title = CreateUiText(card.transform, "Title", "MINI-GAME", 30f, amber);
+            title.fontStyle = FontStyles.Bold;
+            title.alignment = TextAlignmentOptions.Top;
+            title.enableAutoSizing = true; title.fontSizeMin = 18f; title.fontSizeMax = 30f;
+            RectTransform trt = title.rectTransform;
+            trt.anchorMin = new Vector2(0f, 1f); trt.anchorMax = new Vector2(1f, 1f); trt.pivot = new Vector2(0.5f, 1f);
+            trt.anchoredPosition = new Vector2(0f, -22f);
+            trt.sizeDelta = new Vector2(-48f, 40f);
+
+            TextMeshProUGUI body = CreateUiText(card.transform, "Body", "", 22f, new Color(0.92f, 0.89f, 0.84f));
+            var bodyFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/_Project/Art/Fonts/Alegreya SDF.asset");
+            if (bodyFont != null) body.font = bodyFont; else FontSetup.UseBody(body);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.overflowMode = TextOverflowModes.Truncate;
+            body.richText = true;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            body.alignment = TextAlignmentOptions.TopLeft;
+            body.enableAutoSizing = true;
+            body.fontSizeMin = 15f;
+            body.fontSizeMax = 22f;
+            RectTransform brt = body.rectTransform;
+            brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one; brt.pivot = new Vector2(0.5f, 0.5f);
+            brt.offsetMin = new Vector2(28f, 22f);
+            brt.offsetMax = new Vector2(-28f, -70f);
+
+            var guide = card.gameObject.AddComponent<PuzzleGuideHUD>();
+            Set(guide, "title", title);
+            Set(guide, "body", body);
+            return guide;
         }
 
         private static void BuildPauseMenu(Transform ui, Assets a, Sprite uiSprite, Color amber, bool elevatorButton = true)

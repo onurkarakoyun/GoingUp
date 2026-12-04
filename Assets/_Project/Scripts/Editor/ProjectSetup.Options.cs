@@ -109,7 +109,8 @@ namespace Elevator.EditorTools
                 ("Fire", "", "ui.controls.attack", "Attack"),
                 ("Interact", "", "ui.controls.interact", "Interact / buy"),
                 ("Map", "", "ui.controls.items", "Items & stats (hold)"),
-                ("MapZoom", "", "ui.controls.map", "Big map (hold)")
+                ("MapZoom", "", "ui.controls.map", "Big map (hold)"),
+                ("Dash", "", "ui.controls.dash", "Dash")
             };
             var rows = new RebindRow[binds.Length];
             for (int i = 0; i < binds.Length; i++)

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Going Up UI Şablonu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Alegreya+SC:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an art-direction sheet the team builds the HUD from
+   IDEA the game's own circus-elevator brass plate: plum velvet, parchment, brass rivets
+   PICTURE the in-game screen at 16:9 with every HUD element boxed where it should go, now vs recommended
+   COLOUR plum night ground, parchment text, brass for structure, circus red for the dash accent
+   TYPE Alegreya SC for titles (close to the game's lettering) + Alegreya text
+   LAYOUT stage 70% + numbered legend 30% on a laptop; stacked title, stage, legend on a phone */
+:root{color-scheme:dark;--bg:#1a0f1e;--panel:#26172b;--line:#4a3350;--ink:#f1e4c8;--mute:#bfae92;--brass:#d6a54a;--red:#e0413f;--ok:#8fcf7a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Alegreya,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alegreya SC",Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px);color:var(--brass)}
+h2{font-size:clamp(26px,3vw,36px);color:var(--brass);margin-bottom:14px}
+h3{font-size:20px}
+p{margin:0 0 10px;max-width:70ch}
+a{color:var(--brass)}
+img{max-width:100%;display:block}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+.nav a{text-decoration:none;font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:24px;align-items:start;margin-top:22px}
+.stage{position:relative;aspect-ratio:16/9;border:3px solid var(--brass);border-radius:6px;overflow:hidden;background:#000}
+.stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(.8);transition:filter .3s}
+.stage.now>img{filter:none}
+.box{position:absolute;border:2px solid var(--brass);background:color-mix(in srgb,var(--brass) 18%,transparent);border-radius:5px;display:flex;align-items:center;justify-content:center;gap:5%}
+.box.t{border-style:dashed;background:transparent}
+.box.dash{border-color:var(--red);background:color-mix(in srgb,var(--red) 22%,transparent)}
+.num{position:absolute;top:-11px;left:-11px;width:22px;height:22px;border-radius:50%;background:var(--brass);color:#1a0f1e;font:700 13px/22px Alegreya,serif;text-align:center}
+.dash .num{background:var(--red);color:#fff}
+.pip{width:22%;aspect-ratio:1;border-radius:50%;border:2px solid #fff6;background:var(--red)}
+.pip.e{background:transparent}
+.slot{width:28%;aspect-ratio:1;border:2px solid var(--brass);border-radius:4px;background:#0006}
+.stage.now .box:not(.nowb),.stage:not(.now) .nowb{display:none}
+.toggle{display:inline-flex;border:2px solid var(--brass);border-radius:999px;overflow:hidden;margin-bottom:12px}
+.toggle button{font:700 16px Alegreya,serif;border:0;background:transparent;color:var(--ink);padding:10px 18px;min-height:44px;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--brass);color:#1a0f1e}
+.toggle button:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.legend li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;font-size:15px}
+.legend b{display:block}
+.legend i{display:block;color:var(--mute);font-style:normal}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--brass);color:#1a0f1e;font:700 13px/22px Alegreya,serif;text-align:center}
+.dot.r{background:var(--red);color:#fff}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.states{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.st{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center;font-size:14px}
+.st svg{width:100%;max-width:120px;height:auto;margin:0 auto 6px;display:block}
+ul.spec{margin:0;padding-left:20px}
+ul.spec li{margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--brass);font-family:"Alegreya SC",serif;font-size:15px}
+td.n{white-space:nowrap}
+.new{color:var(--red);font-weight:700}
+.keys td:first-child{white-space:nowrap}
+kbd{font:700 14px Alegreya,serif;border:1px solid var(--brass);border-bottom-width:3px;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:22px}
+.shot{background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.shot div{padding:12px 14px 14px}
+.shot h3{margin-bottom:6px}
+.shot p{font-size:15px;margin-bottom:6px}
+.good{color:var(--ok)}
+.fix{color:var(--brass)}
+.cat{margin-top:26px}
+.cat h3{margin-bottom:10px;color:var(--brass)}
+.els{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.el{background:#0004;border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center;font-size:13px;overflow-wrap:anywhere}
+.el img{height:84px;width:100%;object-fit:contain;margin-bottom:6px;background:repeating-conic-gradient(#ffffff0d 0 25%,transparent 0 50%) 0 0/14px 14px}
+.el span{display:block;color:var(--mute)}
+.gem{display:grid;gap:26px}
+.gem figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.gem figcaption{padding:14px 16px 16px}
+.gem figcaption h3{margin-bottom:6px;color:var(--brass)}
+.gem figcaption p{font-size:15px}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:6px}
+.why div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px}
+.why b{display:block;color:var(--brass)}
+@media print{
+ @page{size:A4 landscape;margin:8mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html,body{background:var(--bg)}
+ body{zoom:.72}
+ .toggle,.nav{display:none}
+ .band{padding:14px 10px}
+ .gem figure,.shot,.cat,.why div,table,.states,.legend li{break-inside:avoid}
+ section{break-before:page}
+ .hero{grid-template-columns:minmax(0,7fr) minmax(0,3fr)!important;margin-top:12px}
+ .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ .hero{break-before:auto!important}
+ .gem figure{break-before:page}
+ .gem figure:first-child{break-before:auto}
+ .gem figure img{max-height:600px;width:auto;margin:0 auto}
+ .gem figure:first-child img{max-height:470px}
+ .why{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .scr{break-before:page;border-top:0;grid-template-columns:minmax(0,62fr) minmax(0,38fr)!important}
+ .scr:first-of-type{break-before:auto}
+ .scr{grid-template-columns:minmax(0,1fr)!important;gap:10px;padding:6px 0}
+ .scr .big{width:max-content;max-width:100%;margin:0 auto}
+ .scr .big img{max-height:560px;width:auto}
+ .scr .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+ .scr .now{position:absolute;opacity:0;height:0;overflow:hidden}
+ .scr h3{margin:4px 0 0}
+ .states{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .shots{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .els{grid-template-columns:repeat(10,minmax(0,1fr))}
+}
+.scr{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:22px;align-items:start;padding:22px 0;border-top:1px solid var(--line)}
+.scr .big{border:3px solid var(--brass);border-radius:6px;overflow:hidden}
+.scr h3{font-size:26px;color:var(--brass);margin-bottom:10px}
+.scr h3 small{font:700 14px Alegreya,serif;color:var(--mute);margin-left:8px}
+.scr h4{font:700 16px "Alegreya SC",serif;color:var(--brass);margin:12px 0 4px}
+.scr ul{margin:0;padding-left:18px;font-size:14.5px}
+.scr li{margin-bottom:4px}
+.scr .now{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px}
+.scr .now img{border:1px solid var(--line);border-radius:4px}
+.scr ul.add li::marker{content:"+ ";color:var(--red);font-weight:700}
+@media(max-width:860px){.scr{grid-template-columns:minmax(0,1fr)}}
+.tree{font:15px/1.6 Alegreya,serif;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0;white-space:pre-wrap}
+@media(max-width:860px){.why{grid-template-columns:minmax(0,1fr)}.hero,.two{grid-template-columns:minmax(0,1fr)}.states{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.num{width:18px;height:18px;font-size:13px;line-height:18px;top:-9px;left:-9px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--brass);text-align:left}}
+@media(prefers-reduced-motion:reduce){.stage>img{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <h1>Going Up arayüz şablonu</h1>
+  <p>Her ekranın şu anki hali, HUD'un yeni yerleşimi ve dash için tasarım. Oyunda <b>yetenek yok</b>: yetenek çubuğu ve yetenek tuşları kaldırıldı, alt orta tamamen oyun alanına kalır. Ölçüler 1920×1080 referans çözünürlüğüne göre; Canvas Scaler <b>Expand</b>, kenar boşluğu 48 px.</p>
+  <nav class="nav"><a href="#gemini">Yeni tasarım</a><a href="#tasarim">Tüm ekranlar</a><a href="#hud">Oyun içi HUD</a><a href="#dash">Dash</a><a href="#yer">Yerleşim tablosu</a><a href="#tuslar">Tuşlar</a><a href="#ekranlar">Ekran ekran</a><a href="#tektek">Tek tek görseller</a><a href="#paket">Paket</a></nav>
+  <section class="hero" id="hud" aria-label="Oyun içi HUD yerleşimi">
+   <div>
+    <div class="toggle" role="group" aria-label="Görünüm">
+     <button type="button" id="b-rec" aria-pressed="true">Önerilen</button>
+     <button type="button" id="b-now" aria-pressed="false">Şu an</button>
+    </div>
+    <div class="stage" id="stage">
+     <img src="img/09_Oyun_HUD.jpg" alt="Kat 1 oyun ekranı">
+    </div>
+   </div>
+   <ol class="legend" id="legend"></ol>
+  </section>
+ </div>
+</header>
+
+<section class="band" id="gemini">
+ <div class="wrap">
+  <h2>Yeni HUD tasarımı: örnek ekranlar</h2>
+  <p>Oyunun kendi sirk dilinde (pirinç, ampullü marki, parşömen, kırmızı-krem çizgiler) Gemini ile, gerçek oyun ekranının üstüne çizdirildi. Şu anki UI yok sayıldı. Tam boy PNG'ler <b>04_Gemini</b> klasöründe (2720×1530).</p>
+  <div class="why">
+   <div><b>Uzun yatay can barı</b>Kalp tek başına küçük kalıyordu. Ekranın yaklaşık üçte biri kadar uzun bir marki barı, kaybedilen her vuruşu gözle görülür yapar; oyuncu canını "hisseder".</div>
+   <div><b>Dash biletleri barın üstünde</b>Can ve dash aynı köşede: tek bakışta "ne kadar canım, kaç kaçışım var". Bilet şekli sirk temasına uyar; altında küçük <kbd>SPACE</kbd>.</div>
+   <div><b>Alt orta boş</b>Yetenek olmadığı için alt orta tamamen oyun alanına kalır. Harita ve süre sağ üstte asılı tabelalar, eşyalar sağ altta.</div>
+  </div>
+  <div class="gem" style="margin-top:22px">
+   <figure><img src="img/gemini_hud_dusuk_can.jpg" alt="Sol altta uzun can barı 28/140, üstünde üç dash bileti, sağ üstte harita ve süre">
+    <figcaption><h3>Oyun içi: düşük can</h3><p>Can barı sol altta, 28 / 140. Kırmızı dolgu kısa ve parlıyor, ekran kenarlarında hafif kırmızı nabız. Üstte üç DASH bileti: biri dolu, ikisi boş (kesik çizgili). Sağ üstte ampullü parşömen harita ve altında 06:52 süre, sağ altta dört eşya yuvası.</p></figcaption></figure>
+   <figure><img src="img/gemini_hud_boss.jpg" alt="Üst ortada AMORPHIOSO yazılı uzun boss barı, sol altta 112/140 can barı">
+    <figcaption><h3>Boss dövüşü</h3><p>Üst ortada geniş pirinç marki boss barı, koyu kırmızı dolgu ve üstünde asılı <b>AMORPHIOSO</b> tabelası. Oyuncunun HUD'u aynı: can 112 / 140, üç bilet dolu. Boss barı oyuncu barıyla aynı dilde ama iki kat geniş, böylece hangisinin kime ait olduğu karışmaz.</p></figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="tasarim">
+ <div class="wrap">
+  <h2>Tüm ekranlar: yeni tasarım, ne nerede, ne eklenecek</h2>
+  <p>Her ekran Gemini ile oyunun kendi ekran görüntüsünün üstüne, aynı sirk-pirinç diliyle yeniden çizildi. Oyunda yetenek yok; tek özel hareket <kbd>SPACE</kbd> ile dash. Tam boy PNG'ler <b>04_Gemini/ekranlar</b> klasöründe. <span class="new">+</span> işaretli maddeler oyuna eklenmesi gereken UI parçaları.</p>
+  <div id="scrs"></div>
+  <div class="scr" style="display:block">
+   <h3>Toplu liste: çizilecek / yapılacak UI parçaları</h3>
+   <div class="two">
+    <div><h4>Görseller</h4><ul class="add">
+     <li>Uzun can barı (Hud_HealthBar_Long), dash bileti dolu/boş</li>
+     <li>Boss barı marki çerçevesi + asılı ad tabelası</li>
+     <li>Sekme butonu (normal/seçili), pirinç kaydırıcı, aç/kapa anahtarı, oklu seçici</li>
+     <li>Keycap (9-slice) ve gamepad tuş ikonları</li>
+     <li>Tuş ipucu şeridi / plakası, el imleci</li>
+     <li>Kart çerçevesi (normal/seçili/kilitli), kilitli silüet, asma kilit</li>
+     <li>Kat adı plakası, kat bilgi kartı, kat önizleme resimleri</li>
+     <li>Oval portre çerçevesi, isim kurdelesi, seçenek butonu</li>
+     <li>Kat başlığı kurdelesi, yeni rekor kurdelesi, DEFEAT/VICTORY tabelaları</li>
+     <li>Açıklama kutusu, 7 istatistik ikonu, sinerji rozeti</li>
+     <li>Harita lejantı, oyuncu iğnesi, zemin oku, eğitim plakası</li>
+    </ul></div>
+    <div><h4>Kod / sistem</h4><ul class="add">
+     <li>DashChargesHUD (şarj kanalı) ve HealthBarHUD yeni yerleşim</li>
+     <li>Ayarlarda sekmeli yapı; yeni ayarlar: tam ekran, çözünürlük, VSync, hasar sayıları</li>
+     <li>Tuş değiştirmede Dash satırı; yetenek tuşlarının kaldırılması</li>
+     <li>Kayıtta: ilk bulunduğu kat, kat başına en iyi süre/ilerleme, koşu sayısı</li>
+     <li>Duraklat: arka plan bulanıklığı, mevcut koşu kartı, ana menü onayı</li>
+     <li>Diyalog: daktilo efekti, seçenek gezintisi</li>
+     <li>Koşu özeti: Tekrar dene, yerelleştirilmiş silah adı, dash sayısı, zafer sürümü</li>
+     <li>Eğitim: adım sayacı, dash adımı, zemin oku</li>
+     <li>Tüm menülerde gamepad odak gezintisi</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="dash">
+ <div class="wrap two">
+  <div>
+   <h2>Dash: can barının üstünde, 3 bilet</h2>
+   <p>Dash, can ile aynı anda kontrol edilen bir beden kaynağı ve oyundaki tek özel hareket. Göz zaten sol alttaki can barına gidiyor; biletler barın hemen üstüne dizilince oyuncu tek bakışta "ne kadar canım ve kaç kaçışım var" görür.</p>
+   <div class="states" aria-label="Şarj durumları">
+    <div class="st"><svg viewBox="0 0 120 50" aria-hidden="true"><circle cx="20" cy="25" r="15" fill="#e0413f" stroke="#f1e4c8" stroke-width="3"/><circle cx="60" cy="25" r="15" fill="#e0413f" stroke="#f1e4c8" stroke-width="3"/><circle cx="100" cy="25" r="15" fill="#e0413f" stroke="#f1e4c8" stroke-width="3"/></svg>Dolu</div>
+    <div class="st"><svg viewBox="0 0 120 50" aria-hidden="true"><circle cx="20" cy="25" r="15" fill="#e0413f" stroke="#f1e4c8" stroke-width="3"/><circle cx="60" cy="25" r="15" fill="#e0413f" stroke="#f1e4c8" stroke-width="3"/><circle cx="100" cy="25" r="20" fill="#fff" opacity=".85"/></svg>Kullanıldı: patlar</div>
+    <div class="st"><svg viewBox="0 0 120 50" aria-hidden="true"><circle cx="20" cy="25" r="15" fill="#e0413f" stroke="#f1e4c8" stroke-width="3"/><circle cx="60" cy="25" r="15" fill="none" stroke="#f1e4c8" stroke-opacity=".5" stroke-width="3"/><path d="M60 25 L60 10 A15 15 0 0 1 73 32 Z" fill="#e0413f" opacity=".6"/><circle cx="100" cy="25" r="15" fill="none" stroke="#f1e4c8" stroke-opacity=".5" stroke-width="3"/></svg>Doluyor</div>
+    <div class="st"><svg viewBox="0 0 120 50" aria-hidden="true"><circle cx="20" cy="25" r="15" fill="none" stroke="#f1e4c8" stroke-opacity=".5" stroke-width="3"/><circle cx="60" cy="25" r="15" fill="none" stroke="#f1e4c8" stroke-opacity=".5" stroke-width="3"/><circle cx="100" cy="25" r="15" fill="none" stroke="#f1e4c8" stroke-opacity=".5" stroke-width="3"/></svg>Boş: titrer</div>
+   </div>
+  </div>
+  <div>
+   <h3>Ölçüler ve davranış</h3>
+   <ul class="spec">
+    <li><b>Yer:</b> HUD_Tuval, sol alt çapa (0,0). Soldan 60 px, alttan 150 px (can barının 16 px üstü).</li>
+    <li><b>Boyut:</b> her bilet 84×52 px, hafif eğik (−8°), arası 12 px; şarj sayısı kadar dizilir (2–3 öneri).</li>
+    <li><b>Dolma:</b> boş bilet kesik çizgili çerçeve; dolarken kırmızı dolgu soldan sağa (Filled, Horizontal), %50 saydam.</li>
+    <li><b>Kullanınca:</b> bilet 0.12 sn'de 1.25'e büyüyüp beyaz parlar, sonra boş haline döner.</li>
+    <li><b>Tamamen dolunca:</b> tüm biletlerden tek bir parıltı geçer ve kısa bir "tık" sesi.</li>
+    <li><b>Boşken basılırsa:</b> biletler 0.2 sn sağa sola titrer; dash çıkmaz.</li>
+    <li><b>Oyuncunun altında (isteğe bağlı):</b> isteğe bağlı ince bir halka dolarken görünür; göz ekran köşesine gitmeden takip edilir.</li>
+    <li><b>Tuş etiketi:</b> ilk iki katta biletlerin altında küçük <kbd>SPACE</kbd>; sonra gizlenir.</li>
+    <li><b>Çizilecek görseller:</b> Dash_Bilet_Dolu, Dash_Bilet_Bos (168×104, kırmızı sirk bileti, üstünde DASH ve üç yıldız), Hud_HealthBar_Long (pirinç marki, ampullü, 1240×172).</li>
+    <li><b>Kod:</b> DashChargesHUD bileşeni bir kanal dinler (şarj, en çok şarj, doluluk 0–1); can barındaki gibi.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="yer">
+ <div class="wrap">
+  <h2>HUD yerleşim tablosu</h2>
+  <p>Konumlar 1920×1080'de, çapa köşesinden. Kırmızı satırlar yeni eklenecekler.</p>
+  <div class="scroll">
+   <table class="stack">
+    <thead><tr><th>Öğe</th><th>Çapa</th><th>Konum</th><th>Boyut</th><th>Ne zaman</th><th>Değişiklik</th></tr></thead>
+    <tbody id="rows"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="tuslar">
+ <div class="wrap two">
+  <div>
+   <h2>Tuş önerisi</h2>
+   <p>Oyunda yetenek olmayacağı için tuş düzeni sadeleşir. Şu an <kbd>Space</kbd> hareket yeteneğine, <kbd>Q</kbd> ve <kbd>E</kbd> diğer yeteneklere bağlı; bunlar kalkar, <kbd>Space</kbd> doğrudan dash olur ve <kbd>E</kbd> yalnız etkileşim kalır.</p>
+   <p>Kontroller sayfasına Dash satırı eklenmeli.</p>
+  </div>
+  <div class="scroll">
+   <table class="keys">
+    <thead><tr><th>Eylem</th><th>Klavye</th><th>Gamepad</th><th>Not</th></tr></thead>
+    <tbody>
+     <tr><td class="new">Dash</td><td><kbd>Space</kbd></td><td>A / Güney</td><td>Yeni</td></tr>
+     <tr><td>Hareket</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Sol çubuk</td><td>Aynı</td></tr>
+     <tr><td>Ateş</td><td>Sol tık</td><td>RT</td><td>Aynı</td></tr>
+     <tr><td>Etkileşim</td><td><kbd>E</kbd></td><td>X / Batı</td><td>Artık çakışma yok</td></tr>
+     <tr><td>Eşyalar / büyük harita</td><td><kbd>Tab</kbd> / <kbd>Caps</kbd></td><td>Select / R3</td><td>Aynı</td></tr>
+     <tr><td>Duraklat</td><td><kbd>Esc</kbd></td><td>Start</td><td>Aynı</td></tr>
+     <tr><td>Yetenekler (<kbd>Q</kbd>, <kbd>E</kbd>, <kbd>Space</kbd>)</td><td>—</td><td>—</td><td>Kaldırılır</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="ekranlar">
+ <div class="wrap">
+  <h2>Ekran ekran</h2>
+  <p>Her ekran 1920×1080 tam boy olarak <b>02_Ekran_Ekran</b> klasöründe. <span class="good">Yeşil</span>: iyi olan, <span class="fix">pirinç</span>: önerilen düzeltme.</p>
+  <div class="shots" id="shots"></div>
+ </div>
+</section>
+
+<section class="band alt" id="tektek">
+ <div class="wrap">
+  <h2>Tek tek görseller</h2>
+  <p>Orijinal boyutlarıyla <b>01_Tek_Tek</b> klasöründe, ekranlara göre gruplu. Altındaki sayı kaynak boyutu.</p>
+  <div id="cats"></div>
+ </div>
+</section>
+
+<section class="band" id="paket">
+ <div class="wrap two">
+  <div>
+   <h2>Paketin içi</h2>
+<pre class="tree">UI_Paket/
+  01_Tek_Tek/        her UI görseli ayrı, 15 grup + fontlar
+  02_Ekran_Ekran/    her ekran 1920×1080
+  03_Sablon/         bu sayfa (index.html)
+  04_Gemini/         yeni HUD örnekleri + ekranlar/ (13 ekranın yeni tasarımı, PNG)
+  GoingUp_UI_Sablon.pdf     bu sayfanın PDF'i
+  GoingUp_UI.unitypackage   Unity'ye tek tıkla alınır</pre>
+  </div>
+  <div>
+   <h3>Her çözünürlükte doğru durması için</h3>
+   <ul class="spec">
+    <li>Tüm tuvaller: Scale With Screen Size, 1920×1080, Expand.</li>
+    <li>Her öğe en yakın köşeye çapalı; ortadakiler alt ya da üst ortaya.</li>
+    <li>Kenardan en az 48 px; 21:9'da HUD köşelere açılır, oyun alanı ortada kalır.</li>
+    <li>Metin en az 22 px (1080p'de); öğretici yazısı koyu bir plaka üstünde.</li>
+    <li>Geçici öğeler (bildirim, mühür, başlık) aynı anda en fazla iki tane.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const B=(n,l,t,w,h,cls,inner)=>`<div class="box ${cls||''}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%"><span class="num">${n}</span>${inner||''}</div>`;
+const pips='<i class="pip"></i><i class="pip"></i><i class="pip e"></i>';
+const rec=[
+ [1,'Mini harita','Sağ üst, asılı ampullü tabela.',78.5,3,19,26],
+ [2,'Süre','Haritanın hemen altında küçük plaka.',82.5,30,11,6.5],
+ [3,'Boss barı','Üst orta, yalnız boss dövüşünde; adı üstte asılı tabelada.',25,3,50,8,'t'],
+ [4,'Öğretici yazısı','Üst orta, boss barının altı; koyu plaka üstünde.',30,13,40,6,'t'],
+ [5,'Can barı','Sol alt, uzun yatay marki; kalp barın başında.',2,87,33,9],
+ [6,'Dash biletleri','Can barının hemen üstünde, 3 bilet + SPACE.',3,79,15,6.5,'dash',pips],
+ [7,'Etkileşim uyarısı','Alt orta; yetenek çubuğu olmadığı için burası boş.',43,85,14,5.5,'t'],
+ [8,'Eşya çubuğu','Sağ alt köşe, 4 yuva.',75,88,22.5,8],
+ [9,'Eşya bildirimi','Sağdan kayarak gelir.',74,62,23.5,9,'t'],
+ [10,'Kat başlığı, mühür','Ortada, birkaç saniyelik.',30,40,40,14,'t']
+];
+const now=[[1,1.9,52.8,19.7,22.2],[2,86.4,3.6,12.4,10.8],[3,18,2.2,64.8,3.9],[4,37.5,67.5,25,5.3],[5,1.2,80.5,11.3,17.3],[9,31,79.7,37.8,10.6]];
+const st=document.getElementById('stage');
+st.insertAdjacentHTML('beforeend',rec.map(r=>B(r[0],r[3],r[4],r[5],r[6],r[7],r[8])).join('')+now.map(r=>B(r[0],r[1],r[2],r[3],r[4],'nowb')).join(''));
+document.getElementById('legend').innerHTML=rec.map(r=>`<li><span class="dot ${r[7]==='dash'?'r':''}">${r[0]}</span><span><b>${r[1]}</b><i>${r[2]}</i></span></li>`).join('');
+const set=n=>{st.classList.toggle('now',n);document.getElementById('b-now').setAttribute('aria-pressed',n);document.getElementById('b-rec').setAttribute('aria-pressed',!n)};
+document.getElementById('b-now').addEventListener('click',()=>set(true));
+document.getElementById('b-rec').addEventListener('click',()=>set(false));
+
+const rows=[
+ ['Can barı (kalp + uzun bar)','Sol alt','48, 48','620×86','Hep','Kalpten uzun yatay bara',1],
+ ['Dash biletleri','Sol alt','60, 150','3 × 84×52','Hep','Yeni',1],
+ ['Etkileşim uyarısı','Alt orta','0, 120','auto × 56','Etkileşime yakınken','Biraz aşağı'],
+ ['Mini harita','Sağ üst','48, 32','360×280','Hep','Sol ortadan sağ üste',1],
+ ['Süre','Sağ üst','120, 330','210×70','Hep','Haritanın altına'],
+ ['Boss barı','Üst orta','0, 32','960×86 + ad tabelası','Boss dövüşü','Marki çerçeve, ad tabelası'],
+ ['Öğretici yazısı','Üst orta','0, 140','760×64','Eğitim katı','Alttan üste, plakalı'],
+ ['Eşya çubuğu','Sağ alt','48, 48','430×86','Eşya varsa','Aynı köşe'],
+ ['Eşya bildirimi','Sağ','48, 410','450×96','Eşya alınca, 3 sn','Alt ortadan sağa'],
+ ['Kat başlığı, temizlendi mührü','Orta','0, 0','770×150','Kat girişi, oda bitince','Aynı'],
+ ['Hasar / düşük can vinyeti','Tam ekran','—','—','Hasar alınca, can %30 altı','Düşük canda kırmızı nabız'],
+ ['Yetenek çubuğu','—','—','—','—','Kaldırıldı (oyunda yetenek yok)']
+];
+const L=['Öğe','Çapa','Konum','Boyut','Ne zaman','Değişiklik'];
+document.getElementById('rows').innerHTML=rows.map(r=>'<tr>'+r.slice(0,6).map((c,i)=>`<td data-l="${L[i]}" class="${i===0&&r[6]?'new':''} ${i>=2&&i<=3?'n':''}">${c}</td>`).join('')+'</tr>').join('');
+
+const SC=[{"g": "g_01_AnaMenu", "n": "01_AnaMenu", "t": "Ana menü", "w": ["Logo üst ortada büyük marki tabela; mor kurdele ve ampullerle.", "Dört bilet biçimli buton dikey ortada: Oyna, Arşiv, Seçenekler, Çıkış.", "Seçili buton parlak, ampulleri yanık; solunda işaret eden el.", "Sol alt köşede küçük sürüm (v0.1); sağ alt köşede tuş ipucu plakası.", "Arka plandaki karakterler kenarlarda kalır, menünün üstüne binmez."], "a": ["Seçili buton durumu: ampuller yanar + el imleci (Menu_Pointer_Hand).", "Tuş ipucu plakası ve keycap görseli (Enter seç, Esc geri); gamepad'de A/B.", "Sürüm yazısı (Application.version).", "Gamepad/klavye odak gezintisi (yukarı/aşağı ile butonlar arası)."]}, {"g": "g_02_Ayarlar_Ses_Goruntu", "n": "02b_Ayarlar_Ses_Goruntu", "t": "Ayarlar: ses ve görüntü", "w": ["Tek geniş pano ekranın yaklaşık %60'ı; üstte SETTINGS başlık plakası.", "Başlığın altında 5 sekme: Ses (seçili), Görüntü, Kontroller, Dil, Emeği geçenler.", "İki sütun: solda Ses (Ana, Müzik, Efekt), sağda Görüntü.", "Her kaydırıcının sağında yüzde değeri.", "Altta Sıfırla ve Geri; en altta küçük \"Esc geri\"."], "a": ["Sekme butonu (normal / seçili): şu an ayrı sayfalar var, sekmeye dönmeli.", "Pirinç kaydırıcı topuzu ve yolu; yüzde etiketi.", "Açık/Kapalı anahtarı (toggle) görseli.", "Çözünürlük seçici (sol/sağ oklu).", "Yeni ayarlar: Tam ekran, Çözünürlük, VSync, Hasar sayıları aç/kapa (GameSettings'e eklenmeli).", "Sıfırla butonu (varsayılan değerler)."]}, {"g": "g_03_Ayarlar_Kontroller", "n": "02c_Ayarlar_Kontroller", "t": "Ayarlar: kontroller", "w": ["Aynı pano, Kontroller sekmesi seçili.", "Üç sütunlu tablo: Eylem, Klavye, Gamepad.", "Dash satırı kırmızı vurgulu ve YENİ etiketli.", "Tuşlar pirinç keycap olarak çizilir.", "Değiştirilen satırda yanıp sönen \"bir tuşa basın…\".", "Altta Varsayılana dön ve Geri."], "a": ["Keycap görseli (9-slice, metin ortada) ve gamepad ikonları.", "Tuş değiştirme satırı prefabı (eylem adı + 2 tuş kutusu).", "Dash satırı (Space / A).", "\"Bir tuşa basın…\" durumu ve çakışma uyarısı.", "Yetenek tuşları (Q, E yeteneği, Space yeteneği) listeden kalkar."]}, {"g": "g_04_Arsiv", "n": "03_Arsiv", "t": "Arşiv (saha el kitabı)", "w": ["Ekranın %80'ini kaplayan açık kitap/pano; üstte ELEVATOR FIELD MANUAL plakası.", "Plakanın altında keşif sayacı: \"14 / 40 keşfedildi\".", "Sekmeler: Silahlar, Eşyalar, Düşmanlar, Mini oyunlar.", "Sol sayfa: 4×4 kart ızgarası; keşfedilmeyenler karanlık silüet ve soru işareti.", "Sağ sayfa: seçili girişin büyük posteri: görsel, tür, hasar, kısa yazı, \"ilk bulunduğu kat\".", "Altta Geri ve \"Q E sekme değiştir\"."], "a": ["Kart çerçevesi üç durum: normal, seçili (ampuller), kilitli.", "Kilitli giriş silüeti ve soru işareti.", "Keşif sayacı (kayıttan okunur).", "\"İlk bulunduğu kat\" bilgisi: kayıt sisteminde tutulmalı.", "Düşmanlar sekmesi (bestiary): şu an \"Tehditler ve bosslar\"."]}, {"g": "g_05_Hub", "n": "04_Hub", "t": "Hub (lobi)", "w": ["Lobi neredeyse UI'sız kalır; sahne kendini anlatır.", "Sol üstte girişte beliren ve solan konum plakası: THE ELEVATOR / Lobi.", "Kat panelinin üstünde küçük etkileşim balonu: E + \"Kat seç\".", "Kondüktörün üstünde: E + \"Konuş\".", "Sağ üstte küçük parşömen rekor etiketi: \"En iyi: Kat 1  Koşu: 7\"."], "a": ["Dünya uzayında pirinç etkileşim balonu (InteractPromptHUD'un yeni stili).", "Konum plakası (3 sn görünür, sonra solar).", "Rekor etiketi (RunHistory'den en iyi kat ve koşu sayısı)."]}, {"g": "g_06_Hub_KatPaneli", "n": "05_Hub_KatPaneli", "t": "Hub: kat paneli", "w": ["Büyük buton paneli solda kalır; üstünde SELECT FLOOR tabelası.", "Her yuvarlak düğmenin sağında kat adı plakası: \"1 The Big Top\".", "Kilitli kat: asma kilit ve \"???\"; eksi katlar gri.", "Seçili katta ampul halkası ve ok işareti.", "Sağda seçili katın bilgi kartı: önizleme resmi, boss, en iyi süre, en iyi ilerleme.", "Altta tuş şeridi: W S seç, E bin, Esc kapat."], "a": ["Kat adı plakası ve asma kilit ikonu.", "Kat bilgi kartı ve kat önizleme görseli (her kat için bir resim).", "En iyi süre / ilerleme verisi kat başına (kayıt).", "Seçili düğme halkası (ampullü).", "Tuş şeridi bileşeni (tüm ekranlarda aynı)."]}, {"g": "g_07_Duraklatma", "n": "06_Duraklatma", "t": "Duraklat", "w": ["Oyun arkada karartılmış ve bulanık.", "Ortada uzun pirinç kart: PAUSED; Devam (seçili), Rehber, Ayarlar, Ana menü.", "Ana menü butonu daha koyu ve altında küçük \"koşuyu bitirir\".", "Solda parşömen MEVCUT KOŞU kartı: kat, süre, öldürme, silah, eşya ikonları.", "Altta tuş şeridi: WASD, SPACE dash, sol tık, Tab, Caps, Esc."], "a": ["Arka plan bulanıklığı + karartma (UI blur ya da yarı saydam perde).", "Mevcut koşu kartı (RunStatsTracker'dan).", "Tuş şeridine Space dash eklenir.", "Ana menüye dönüşte onay penceresi (\"Koşu bitecek, emin misin?\")."]}, {"g": "g_08_Hub_Diyalog", "n": "07_Hub_Diyalog", "t": "Diyalog", "w": ["Altta ekranın %75'i genişliğinde pirinç çerçeveli parşömen kutu.", "Solda oval pirinç çerçevede portre, altında kırmızı isim kurdelesi.", "Ortada büyük, okunur metin (en az 28 px).", "Sağda alt alta seçenek butonları; seçili olan parlar.", "Metnin sağ altında yanıp sönen devam oku; altında \"E seç, Esc ayrıl\"."], "a": ["Oval portre çerçevesi ve isim kurdelesi.", "Seçenek butonu (normal / seçili).", "Devam oku animasyonu ve daktilo (harf harf) yazı efekti.", "Kutunun alttan kayarak gelmesi."]}, {"g": "g_09_Oyun_KatBasligi", "n": "08_Oyun_KatBasligi", "t": "Kat başlığı", "w": ["Üst ortada koyu kırmızı kadife kurdele; üstünde büyük pirinç FLOOR 1.", "Altında küçük plaka: THE BIG TOP; birkaç ampul parlar.", "Oyuncunun üstünü kapatmaz; oyuncu bannerın altında görünür.", "Yeni HUD aynı anda görünür (sol alt uzun bar + biletler, sağ üst harita + süre)."], "a": ["Kurdele banner görseli ve alt başlık plakası.", "Giriş animasyonu: yukarıdan sallanarak iner, 2.5 sn sonra yukarı çekilir.", "Kat adları yerelleştirme tablosunda."]}, {"g": "gemini_hud_dusuk_can", "n": "09_Oyun_HUD", "t": "Oyun içi HUD", "w": ["Sol altta uzun yatay marki can barı, başında kalp.", "Barın hemen üstünde 3 dash bileti ve küçük SPACE etiketi.", "Sağ üstte asılı ampullü parşömen harita, altında süre.", "Sağ altta eşya yuvaları.", "Alt orta tamamen boş: oyun alanı.", "Düşük canda (%30 altı) bar parlar, kenarlarda kırmızı nabız."], "a": ["Uzun can barı görseli (Hud_HealthBar_Long) ve HealthBarHUD'un yeni yerleşimi.", "Dash biletleri (dolu/boş) ve DashChargesHUD bileşeni.", "Asılı harita ve süre tabelaları.", "Düşük can vinyeti (HurtVignetteHUD'a nabız modu)."]}, {"g": "g_10_Oyun_Esya_Istatistik", "n": "10_Oyun_Sekme_Envanter", "t": "Eşyalar ve istatistik (Tab)", "w": ["Oyun karartılır; ortada yan yana iki panel.", "Sol ENVANTER: büyük silah yuvası + adı, altında 4×3 eşya ızgarası.", "Üstüne gelinen eşyada küçük açıklama kutusu.", "Sağ İSTATİSTİK: ikonlu satırlar (can, hasar, saldırı hızı, hız, dash şarjı, dash dolumu, dokunulmazlık).", "Altında SİNERJİLER: aktif sinerji rozetleri.", "HUD görünür kalır."], "a": ["Açıklama kutusu (tooltip).", "İstatistik ikonları (7 küçük ikon).", "Dash şarjı ve dolum süresi istatistikleri.", "Sinerji rozeti (ikon + ad + kısa etki)."]}, {"g": "g_11_Oyun_BuyukHarita", "n": "11_Oyun_BuyukHarita", "t": "Büyük harita (Caps Lock)", "w": ["Ortada ekranın %70'i: ampullü çerçevede parşömen harita.", "Üstte kat adı plakası: FLOOR 1 THE BIG TOP.", "Keşfedilen odalar mürekkepli, keşfedilmeyenler noktalı silik.", "Oyuncunun odasında kırmızı iğne.", "Sağda dar LEJANT kurdelesi: başlangıç, silah, geliştirme, meydan okuma, mini boss, boss, gizli.", "Sol altta \"Temizlenen oda 5 / 12\"; HUD kararır."], "a": ["Lejant şeridi.", "Oyuncu iğnesi ve keşfedilmemiş oda stili (noktalı).", "Oda sayacı.", "Harita keşfedilen alana göre ortalanır."]}, {"g": "gemini_hud_boss", "n": "12_Oyun_BossBari_EsyaBildirimi", "t": "Boss dövüşü", "w": ["Üst ortada geniş pirinç marki boss barı (oyuncu barının yaklaşık iki katı).", "Üstünde asılı ad tabelası: AMORPHIOSO.", "Oyuncunun HUD'u aynı yerde.", "Eşya bildirimi alt ortada değil, sağda kayarak gelir."], "a": ["Boss barı marki çerçevesi ve ad tabelası (BossHealthBarHUD yeni görünüm).", "Boss öfkelenince barın kırmızı nabzı.", "Eşya bildiriminin sağa taşınması (ItemToastHUD)."]}, {"g": "g_12_KosuOzeti_Olum", "n": "13_KosuOzeti_Olum", "t": "Koşu özeti (yenilgi)", "w": ["Üstte DEFEAT marki tabelası, birkaç ampulü sönük.", "Üç kart: NEMESIS (öldüren düşman portresi), KAT 1 (ilerleme, süre, öldürme, eşyalar), DETAYLAR.", "İlerleme barının yanında YENİ REKOR kurdelesi.", "Altta iki buton: Tekrar dene (seçili), Lobiye dön; \"Space devam\".", "Bu ekranda HUD yok."], "a": ["Tekrar dene butonu (şu an yalnız \"Next\" var).", "Yeni rekor kurdelesi ve ilerleme barı.", "Toplanan eşya ikon satırı.", "Silahın yerelleştirilmiş adı (şu an ham kimlik yazıyor).", "Dash kullanım sayısı (detaylara).", "Aynı düzende zafer sürümü: VICTORY, yeşil/altın tonlar."]}, {"g": "g_13_Egitim", "n": "14_Egitim", "t": "Eğitim", "w": ["Üst ortada koyu mor plaka, pirinç kenarlı; içinde büyük okunur talimat.", "Tuşlar metin içinde küçük keycap olarak.", "Plakanın sağında adım sayacı: 1 / 5.", "Zeminde gideceği kapıyı gösteren parlak ok.", "Alt orta boş; yeni HUD görünür."], "a": ["Eğitim plakası (Panel_Guide yeniden kullanılabilir).", "Adım sayacı.", "Zemin oku (dünya uzayında, nabız animasyonu).", "Metin içi keycap ikonları (TMP sprite asset).", "Dash adımı: \"SPACE ile atıl\" (yeni)."]}];
+document.getElementById('scrs').innerHTML=SC.map((x,i)=>`<article class="scr"><div class="big"><img src="img/${x.g}.jpg" alt="${x.t} yeni tasarım"></div><div><h3>${i+1}. ${x.t}<small>yeni tasarım</small></h3><div class="now"><img src="img/${x.n}.jpg" alt="${x.t} şu an"><span>Şu anki hali</span></div><div class="cols"><div><h4>Ne nerede</h4><ul>${x.w.map(t=>`<li>${t}</li>`).join('')}</ul></div><div><h4>Eklenmesi gereken UI</h4><ul class="add">${x.a.map(t=>`<li>${t}</li>`).join('')}</ul></div></div></div></article>`).join('');
+
+const shots=[
+ ['01_AnaMenu','Ana menü','Dört net buton, sirk çerçevesi güçlü.','Gamepad için seçili butona ok/parıltı; sağ alta küçük sürüm numarası.'],
+ ['02_Ayarlar','Ayarlar','Başlık plakası ve buton dili tutarlı.','Mor panel, arkadaki sirk çerçevesinin ortasında dar kalıyor; panel %15 genişleyebilir.'],
+ ['02b_Ayarlar_Ses_Goruntu','Ayarlar: ses ve görüntü','Kaydırıcılar okunur.','Yanına yüzde değeri; sesler 0 iken "Kapalı" yazsın.'],
+ ['02c_Ayarlar_Kontroller','Ayarlar: kontroller','Tuş değiştirme satırları net.','Dash satırı eksik; yetenek satırları yoksa tek satır yeter.'],
+ ['03_Arsiv','Arşiv','Sekmeler, ızgara ve detay paneli iyi kurulmuş.','Kilitli girişler gölge silüet olsun.'],
+ ['04_Hub','Hub','Ekranda UI yok, sahne kendini anlatıyor.','Panelin üstüne gelince küçük "Kat seç" ipucu.'],
+ ['05_Hub_KatPaneli','Hub: kat paneli','Pirinç düğmeler sahneye ait duruyor.','−1 kaldırıldı, sağ altta boşluk var: −2 düğmesi 1\'in yanına alınabilir.'],
+ ['06_Duraklatma','Duraklat','Kısa ve net; altta tuş ipuçları var.','İpuçlarına dash eklensin; yazı 22 px\'e çıksın.'],
+ ['07_Hub_Diyalog','Diyalog','Portre ve isim plakası güzel.','Seçenekler ortada küçük kalıyor: sağa, alt alta buton gibi, 28 px.'],
+ ['08_Oyun_KatBasligi','Kat başlığı','Büyük ve okunur.','Oyuncu alt yazının üstüne biniyor; başlığa koyu şerit ya da yukarı kaydırma.'],
+ ['09_Oyun_HUD','Oyun HUD','Az ve sade.','Kalp uzun yatay bara dönüşmeli, dash biletleri eklenmeli; örnek ekranlara bakın.'],
+ ['10_Oyun_Sekme_Envanter','Eşyalar ve istatistik','İki panel dengeli.','İstatistiklere dash şarjı ve dolum süresi eklensin.'],
+ ['11_Oyun_BuyukHarita','Büyük harita','Çerçeve ve ışıklar oyunun dilinde.','Harita keşfedilen alana ortalansın; köşeye simge açıklaması.'],
+ ['12_Oyun_BossBari_EsyaBildirimi','Boss barı ve bildirim','Boss barı doğru yerde.','Bildirim alt ortada oyun alanını kapatıyor: sağa taşınsın. Boss barı marki çerçeve + ad tabelası alsın.'],
+ ['13_KosuOzeti_Olum','Koşu özeti','Üç sütun, düşman portresi etkili.','Silah adı ham kimlik olarak yazıyor (tool_of_justice): yerelleştirilmiş ad gösterilsin.'],
+ ['14_Egitim','Eğitim','Adım adım anlatım var.','Yazı küçük ve halının üstünde kayboluyor: Panel_Guide plakası + üst orta; dash adımı eklensin.']
+];
+document.getElementById('shots').innerHTML=shots.map(s=>`<article class="shot"><img src="img/${s[0]}.jpg" alt="${s[1]}"><div><h3>${s[1]}</h3><p class="good">${s[2]}</p><p class="fix">${s[3]}</p></div></article>`).join('');
+
+const cats={"01_AnaMenu": [["01_Menu_Backdrop.webp", "Menu_Backdrop.png", 960, 540], ["01_Menu_Banner.webp", "Menu_Banner.png", 355, 213], ["01_Menu_Button.webp", "Menu_Button.png", 1000, 245], ["01_Menu_Rooms.webp", "Menu_Rooms.png", 1920, 1080]], "02_Butonlar": [["02_Button_Disabled.webp", "Button_Disabled.png", 678, 256], ["02_Button_Hover.webp", "Button_Hover.png", 678, 256], ["02_Button_Normal.webp", "Button_Normal.png", 678, 256], ["02_Button_Pressed.webp", "Button_Pressed.png", 678, 256]], "03_Paneller": [["03_Headline.webp", "Headline.png", 904, 206], ["03_Panel_Guide.webp", "Panel_Guide.png", 1090, 652], ["03_Panel_Options.webp", "Panel_Options.png", 652, 1090], ["03_Panel_Pause.webp", "Panel_Pause.png", 998, 1668], ["03_Sign.webp", "Sign.png", 1090, 652], ["03_UI_Frame.webp", "UI_Frame.png", 317, 324], ["03_UI_Plate.webp", "UI_Plate.png", 176, 171]], "04_HUD_Can": [["04_Bar_Heart.webp", "Bar_Heart.png", 99, 62], ["04_Hud_HeartFill.webp", "Hud_HeartFill.png", 204, 223], ["04_Hud_HeartFrame.webp", "Hud_HeartFrame.png", 282, 240]], "05_HUD_Sayac_Slot": [["05_Timer.webp", "Timer.png", 886, 524], ["05_UI_BarFrame.webp", "UI_BarFrame.png", 1400, 138], ["05_UI_SlotFrame.webp", "UI_SlotFrame.png", 400, 409]], "06_BossBari": [["06_Boss_Emblem.webp", "Boss_Emblem.png", 256, 256]], "07_Harita": [["07_DoorIcon_Challenge.webp", "DoorIcon_Challenge.png", 256, 256], ["07_DoorIcon_EndBoss.webp", "DoorIcon_EndBoss.png", 256, 256], ["07_DoorIcon_MiniBoss.webp", "DoorIcon_MiniBoss.png", 256, 256], ["07_DoorIcon_Upgrade.webp", "DoorIcon_Upgrade.png", 256, 256], ["07_DoorIcon_Weapon.webp", "DoorIcon_Weapon.png", 256, 256], ["07_Map_Challenge.webp", "Map_Challenge.png", 128, 128], ["07_Map_EndBoss.webp", "Map_EndBoss.png", 128, 128], ["07_Map_Frame.webp", "Map_Frame.png", 790, 486], ["07_Map_Hidden.webp", "Map_Hidden.png", 128, 128], ["07_Map_MiniBoss.webp", "Map_MiniBoss.png", 128, 128], ["07_Map_Start.webp", "Map_Start.png", 128, 128], ["07_Map_Upgrade.webp", "Map_Upgrade.png", 128, 128], ["07_Map_Weapon.webp", "Map_Weapon.png", 128, 128]], "08_Ikon_Esyalar": [["08_Icon_Item_FuseBox.webp", "Icon_Item_FuseBox.png", 256, 256], ["08_Icon_Item_GoldenTicket.webp", "Icon_Item_GoldenTicket.png", 256, 256], ["08_Icon_Item_JugglersGloves.webp", "Icon_Item_JugglersGloves.png", 256, 256], ["08_Icon_Item_OiledBoots.webp", "Icon_Item_OiledBoots.png", 256, 256], ["08_Icon_Item_RustyGear.webp", "Icon_Item_RustyGear.png", 256, 256], ["08_Icon_Item_ThickCoat.webp", "Icon_Item_ThickCoat.png", 256, 256], ["08_Icon_Item_VanishingAct.webp", "Icon_Item_VanishingAct.png", 256, 256], ["08_Item_BrokenWatch.webp", "Item_BrokenWatch.png", 256, 256], ["08_Item_MagicCloak.webp", "Item_MagicCloak.png", 256, 256], ["08_Item_OverchargedBattery.webp", "Item_OverchargedBattery.png", 256, 256]], "09_Ikon_Yetenekler": [["09_Skill_BellLure.webp", "Skill_BellLure.png", 256, 256], ["09_Skill_EMP.webp", "Skill_EMP.png", 256, 256], ["09_Skill_IceNova.webp", "Skill_IceNova.png", 256, 256], ["09_Skill_MirrorDash.webp", "Skill_MirrorDash.png", 256, 256], ["09_Skill_ReflectShield.webp", "Skill_ReflectShield.png", 256, 256], ["09_Skill_SlowTime.webp", "Skill_SlowTime.png", 256, 256], ["09_Skill_SnapTrap.webp", "Skill_SnapTrap.png", 256, 256], ["09_Skill_SteelCable.webp", "Skill_SteelCable.png", 256, 256]], "10_Ikon_Sinerjiler": [["10_Icon_Synergy_heavy_metal.webp", "Icon_Synergy_heavy_metal.png", 256, 256], ["10_Icon_Synergy_second_wind.webp", "Icon_Synergy_second_wind.png", 256, 256], ["10_Icon_Synergy_short_circuit.webp", "Icon_Synergy_short_circuit.png", 256, 256], ["10_Icon_Synergy_tailwind.webp", "Icon_Synergy_tailwind.png", 256, 256]], "11_Ikon_Konsol": [["11_Icon_Console_Fuses.webp", "Icon_Console_Fuses.png", 256, 256], ["11_Icon_Console_Lamps.webp", "Icon_Console_Lamps.png", 256, 256], ["11_Icon_Console_Memory.webp", "Icon_Console_Memory.png", 256, 256], ["11_Icon_Console_Pipes.webp", "Icon_Console_Pipes.png", 256, 256], ["11_Icon_Console_Valve.webp", "Icon_Console_Valve.png", 256, 256], ["11_Icon_Console_Wires.webp", "Icon_Console_Wires.png", 256, 256], ["11_Icon_Repair_Plate.webp", "Icon_Repair_Plate.png", 128, 128], ["11_Icon_Repair_Red.webp", "Icon_Repair_Red.png", 128, 128], ["11_Icon_Threat_Operator.webp", "Icon_Threat_Operator.png", 128, 128]], "12_Olum_Ozet": [["12_Death_Banner.webp", "Death_Banner.png", 1020, 165]], "13_Hub_KatPaneli": [["13_Button_1.webp", "Button_1.png", 303, 300], ["13_Button_Blank.webp", "Button_Blank.png", 300, 300], ["13_Button_M1.webp", "Button_M1.png", 303, 300], ["13_Button_M2.webp", "Button_M2.png", 300, 300], ["13_Conductor.webp", "Conductor.png", 673, 1100], ["13_Elevator.webp", "Elevator.png", 2035, 1080], ["13_Panel_Big.webp", "Panel_Big.png", 908, 1400], ["13_Panel_Wall.webp", "Panel_Wall.png", 257, 600]], "14_Efektler_Gecis": [["14_Circle.webp", "Circle.png", 64, 64], ["14_Fader_IrisHole.webp", "Fader_IrisHole.png", 512, 512], ["14_Fader_IrisRim.webp", "Fader_IrisRim.png", 512, 512], ["14_Hud_SoftGlow.webp", "Hud_SoftGlow.png", 64, 64], ["14_Hud_StampBox.webp", "Hud_StampBox.png", 64, 64], ["14_Hud_Vignette.webp", "Hud_Vignette.png", 256, 144], ["14_Ring.webp", "Ring.png", 128, 128]]};
+const names={'01_AnaMenu':'Ana menü','02_Butonlar':'Butonlar','03_Paneller':'Paneller','04_HUD_Can':'HUD: can','05_HUD_Sayac_Slot':'HUD: sayaç ve yuva','06_BossBari':'Boss barı','07_Harita':'Harita','08_Ikon_Esyalar':'İkonlar: eşyalar','09_Ikon_Yetenekler':'İkonlar: yetenekler (kullanılmayacak)','10_Ikon_Sinerjiler':'İkonlar: sinerjiler','11_Ikon_Konsol':'İkonlar: konsol','12_Olum_Ozet':'Ölüm ve özet','13_Hub_KatPaneli':'Hub kat paneli','14_Efektler_Gecis':'Efektler ve geçiş'};
+document.getElementById('cats').innerHTML=Object.keys(cats).map(k=>`<div class="cat"><h3>${names[k]||k} <small>(${cats[k].length})</small></h3><div class="els">${cats[k].map(e=>`<div class="el"><img src="el/${e[0]}" alt="">${e[1]}<span>${e[2]}×${e[3]}</span></div>`).join('')}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

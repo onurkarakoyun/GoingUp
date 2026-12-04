@@ -10,10 +10,11 @@ namespace Elevator.Rooms
 {
     /// <summary>
     /// Chess room: push both pieces onto the red buttons without waking the king. Bare squares
-    /// are loud, so the player (and the pieces) may only touch cushions. E picks up the cushion
-    /// in front of you or puts the carried one down there; walking into a piece pushes it one
-    /// square. Standing on bare floor fills a short noise meter (the king stirs) before he wakes:
-    /// that hurts and resets the board.
+    /// are loud, so the player (and the pieces) may only touch cushions. E acts on the square in
+    /// front of you (a gold frame marks it): pick up a cushion, put the carried one down, or push
+    /// a piece one square. Standing on bare floor fills a short noise meter (the king stirs)
+    /// before he wakes: that hurts and puts the player back on the last safe square, but the
+    /// board stays as it is. Facing the door from a door square offers a manual board reset.
     /// Grid: column 0 = left, row 0 = top.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
@@ -46,6 +47,9 @@ namespace Elevator.Rooms
         [Tooltip("Ghost of the carried cushion where E would put it down (red where it cannot go).")]
         [SerializeField] private Color ghostColor = new Color(0.9f, 0.95f, 1f, 0.72f);
         [SerializeField] private Color ghostBlockedColor = new Color(1f, 0.35f, 0.3f, 0.45f);
+        [Tooltip("Frame on the square E acts on.")]
+        [SerializeField] private Color frameColor = new Color(1f, 0.84f, 0.3f, 0.95f);
+        [SerializeField] private Color frameBlockedColor = new Color(1f, 0.3f, 0.25f, 0.9f);
 
         [Header("King")]
         [SerializeField] private Transform king;
@@ -68,7 +72,9 @@ namespace Elevator.Rooms
         private Transform _held;
         private Vector2Int _facing = Vector2Int.right;
         private float _noise;
-        private float _pushHold;
+        private bool _dirty; // anything moved since the last reset: the door squares offer a reset
+        private Vector2 _lastSafe;
+        private SpriteRenderer _frame;
         private bool _busy; // king awake / reset in progress
         private bool _playerNear;
         private Vector3 _kingRest;
@@ -94,7 +100,9 @@ namespace Elevator.Rooms
             ResetBoard(instant: true);
         }
 
-        protected override void OnBegin() { }
+        protected override void OnBegin() { if (Player != null) _lastSafe = Player.position; }
+
+        protected override string GuideId => "sleeping_king";
 
         // ------------------------------------------------------------------ grid
 
@@ -128,6 +136,7 @@ namespace Elevator.Rooms
 
             // Noise: bare squares wake him, cushions and the buttons don't. The door sill (off the board) is safe.
             bool loud = onBoard && !IsSoft(at);
+            if (!loud) _lastSafe = Player.position;
             // Back on a cushion the king settles again quickly.
             _noise = Mathf.Clamp(_noise + (loud ? Time.deltaTime : -Time.deltaTime * 2.5f), 0f, wakeAfter);
             if (king != null)
@@ -137,31 +146,23 @@ namespace Elevator.Rooms
             }
             if (_noise >= wakeAfter)
             {
-                Wake(Player.position);
+                Wake(Player.position, -1);
                 return;
             }
 
             if (_held != null)
-                _held.position = Vector3.Lerp(_held.position, Player.position + Vector3.up * carryHeight, 1f - Mathf.Exp(-Time.deltaTime * 18f));
-
-            TryPush(at, onBoard, move);
+            {
+                // Carried cushion bobs over the head so it is obvious you hold it.
+                Vector3 over = Player.position + Vector3.up * (carryHeight + Mathf.Sin(Time.time * 5f) * 0.06f);
+                _held.position = Vector3.Lerp(_held.position, over, 1f - Mathf.Exp(-Time.deltaTime * 18f));
+            }
         }
 
-        private void TryPush(Vector2Int at, bool onBoard, Vector2 move)
+        /// <summary>E on a piece: it slides one square away from the player (no walking into it).</summary>
+        private void DoPush(int piece, Vector2Int from)
         {
-            Vector2Int target = at + _facing;
-            int piece = onBoard && move.sqrMagnitude > 0.25f ? PieceIndexAt(target) : -1;
-            if (piece < 0 || Vector2.Distance(Feet, CellCenter(target)) > Mathf.Max(CellW, CellH) * 0.85f)
-            {
-                _pushHold = 0f;
-                return;
-            }
-            _pushHold += Time.deltaTime;
-            if (_pushHold < 0.12f) return;
-            _pushHold = -0.15f; // short gap before the next push
-
             Transform p = pieces[piece];
-            Vector2Int dest = target + _facing;
+            Vector2Int dest = from + _facing;
             if (!IsFree(dest))
             {
                 p.DOComplete();
@@ -169,20 +170,23 @@ namespace Elevator.Rooms
                 return;
             }
 
+            _dirty = true;
             _pieceAt[piece] = dest;
             pushSound.Play();
             p.DOKill();
             Vector2 to = CellCenter(dest);
             p.DOMove(new Vector3(to.x, to.y, p.position.z), 0.18f).SetEase(Ease.OutQuad).SetLink(gameObject)
-                .OnComplete(() => Landed(piece, dest));
+                .OnComplete(() => Landed(piece, dest, from));
         }
 
-        private void Landed(int piece, Vector2Int cell)
+        private void Landed(int piece, Vector2Int cell, Vector2Int from)
         {
             if (!IsRunning) return;
             if (!IsSoft(cell))
             {
-                Wake(pieces[piece].position); // the piece touched the floor
+                // The piece touched the floor: he wakes and the piece goes back where it was.
+                _pieceAt[piece] = from;
+                Wake(pieces[piece].position, piece);
                 return;
             }
             if (!IsButton(cell)) return;
@@ -205,7 +209,7 @@ namespace Elevator.Rooms
 
         // ------------------------------------------------------------------ king
 
-        private void Wake(Vector2 from)
+        private void Wake(Vector2 from, int pieceBack)
         {
             _busy = true;
             _noise = 0f;
@@ -220,8 +224,9 @@ namespace Elevator.Rooms
             FreezePlayer(0.9f);
             DOVirtual.DelayedCall(1f, () =>
             {
-                ResetBoard(instant: false);
-                MovePlayerToEntry();
+                // The board stays as it is: only the noisy thing goes back.
+                if (pieceBack >= 0 && pieces[pieceBack] != null) Place(pieces[pieceBack], CellCenter(_pieceAt[pieceBack]), false);
+                else MovePlayer(_lastSafe);
                 _busy = false;
             }).SetLink(gameObject);
         }
@@ -236,19 +241,6 @@ namespace Elevator.Rooms
                     starFrames.Length - 1, starFrames.Length / starFps)
                 .SetEase(Ease.Linear).SetLink(gameObject)
                 .OnComplete(() => DOVirtual.DelayedCall(0.15f, () => star.enabled = false).SetLink(gameObject));
-        }
-
-        private void MovePlayerToEntry()
-        {
-            if (Player == null || entryCells.Length == 0) return;
-            Vector2Int best = entryCells[0];
-            float bestD = float.MaxValue;
-            foreach (Vector2Int c in entryCells)
-            {
-                float d = Vector2.Distance(Player.position, CellCenter(c));
-                if (d < bestD) { bestD = d; best = c; }
-            }
-            MovePlayer(CellCenter(best) + new Vector2(0f, 0.15f));
         }
 
         private void ResetBoard(bool instant)
@@ -269,6 +261,7 @@ namespace Elevator.Rooms
                 if (pieces[i] != null) Place(pieces[i], CellCenter(_pieceAt[i]), instant);
             }
             foreach (SpriteRenderer b in buttons) if (b != null) b.color = Color.white;
+            _dirty = false;
             InteractFocus.Refresh();
         }
 
@@ -280,49 +273,122 @@ namespace Elevator.Rooms
             else t.DOMove(p, 0.35f).SetEase(Ease.OutCubic).SetLink(gameObject);
         }
 
-        // ------------------------------------------------------------------ E: pick up / put down
+        // ------------------------------------------------------------------ E: pick up / put down / push / reset
+
+        private enum Act { None, Pick, Place, Push, Reset }
 
         private Vector2Int Target => CellOf(Feet) + _facing;
+
+        /// <summary>What E would do right now (and whether it would work).</summary>
+        private Act Current(out bool blocked)
+        {
+            blocked = false;
+            if (!IsRunning || _busy || !_playerNear || Player == null) return Act.None;
+            Vector2Int at = CellOf(Feet);
+            Vector2Int t = at + _facing;
+            if (InBoard(at) && PieceIndexAt(t) >= 0)
+            {
+                blocked = !IsFree(t + _facing);
+                return Act.Push;
+            }
+            if (_held != null)
+            {
+                if (!InBoard(t) || t == at) return Act.None;
+                blocked = !IsFree(t) || HasCushion(t) || IsButton(t);
+                return Act.Place;
+            }
+            if (HasCushion(t) && PieceIndexAt(t) < 0) return Act.Pick;
+            // From a door square, facing the door: start the board over.
+            if (_dirty && System.Array.IndexOf(entryCells, at) >= 0 && !InBoard(t)) return Act.Reset;
+            return Act.None;
+        }
 
         public bool CanInteract
         {
             get
             {
-                if (!IsRunning || _busy || !_playerNear || Player == null) return false;
-                Vector2Int t = Target;
-                if (_held != null) return IsFree(t) && !HasCushion(t) && !IsButton(t) && t != CellOf(Feet);
-                return HasCushion(t) && PieceIndexAt(t) < 0;
+                Act a = Current(out bool blocked);
+                return a != Act.None && !(a == Act.Place && blocked);
             }
         }
 
         public float FocusDistance => 0.4f;
-        public string PromptTitle => Loc.Get("puzzle.chess.title", "Cushion");
-        public string PromptBody => Loc.Get("puzzle.chess.body", "Bare squares wake the king. Get both pieces onto the red buttons.");
-        public string PromptAction => _held != null ? Loc.Get("puzzle.chess.place", "Put down") : Loc.Get("puzzle.chess.pick", "Pick up");
+
+        public string PromptTitle
+        {
+            get
+            {
+                switch (Current(out _))
+                {
+                    case Act.Push: return Loc.Get("puzzle.chess.piece_title", "PIECE");
+                    case Act.Reset: return Loc.Get("puzzle.chess.reset_title", "BOARD");
+                    default: return Loc.Get("puzzle.chess.title", "Cushion");
+                }
+            }
+        }
+
+        public string PromptBody
+        {
+            get
+            {
+                switch (Current(out _))
+                {
+                    case Act.Push: return Loc.Get("puzzle.chess.push_body", "Moves one square. If it lands on a bare square the king wakes.");
+                    case Act.Reset: return Loc.Get("puzzle.chess.reset_body", "Pieces and cushions go back to the start.");
+                    default: return Loc.Get("puzzle.chess.body", "Bare squares wake the king. Get both pieces onto the red buttons.");
+                }
+            }
+        }
+
+        public string PromptAction
+        {
+            get
+            {
+                switch (Current(out _))
+                {
+                    case Act.Push: return Loc.Get("puzzle.chess.push", "Push");
+                    case Act.Reset: return Loc.Get("puzzle.chess.reset", "Reset board");
+                    case Act.Place: return Loc.Get("puzzle.chess.place", "Put down");
+                    default: return Loc.Get("puzzle.chess.pick", "Pick up");
+                }
+            }
+        }
+
         public Vector3 PromptAnchor => Player != null ? Player.position + Vector3.up * 2f : transform.position;
 
         public void Interact()
         {
-            if (!CanInteract) return;
-            Vector2Int t = Target;
-            if (_held == null)
+            Act act = Current(out bool blocked);
+            if (act == Act.None || (act == Act.Place && blocked)) return;
+            Vector2Int at = CellOf(Feet);
+            Vector2Int t = at + _facing;
+            switch (act)
             {
-                _held = _cushionAt[t];
-                _cushionAt.Remove(t);
-                _held.DOKill();
-                _held.DOPunchScale(new Vector3(0.15f, 0.15f, 0f), 0.2f, 6, 0.6f).SetLink(gameObject);
-                pickSound.Play();
-            }
-            else
-            {
-                Transform c = _held;
-                _held = null;
-                _cushionAt[t] = c;
-                Vector2 to = CellCenter(t);
-                c.DOKill();
-                c.DOMove(new Vector3(to.x, to.y, c.position.z), 0.16f).SetEase(Ease.InQuad).SetLink(gameObject)
-                    .OnComplete(() => c.DOPunchScale(new Vector3(0.18f, -0.14f, 0f), 0.22f, 6, 0.6f).SetLink(gameObject));
-                placeSound.Play();
+                case Act.Push:
+                    DoPush(PieceIndexAt(t), t);
+                    break;
+                case Act.Reset:
+                    ResetBoard(instant: false);
+                    placeSound.Play();
+                    break;
+                case Act.Pick:
+                    _dirty = true;
+                    _held = _cushionAt[t];
+                    _cushionAt.Remove(t);
+                    _held.DOKill();
+                    _held.DOPunchScale(new Vector3(0.25f, 0.25f, 0f), 0.25f, 6, 0.6f).SetLink(gameObject);
+                    pickSound.Play();
+                    break;
+                case Act.Place:
+                    Transform c = _held;
+                    _held = null;
+                    _cushionAt[t] = c;
+                    Vector2 to = CellCenter(t);
+                    c.DOKill();
+                    c.DOMove(new Vector3(to.x, to.y, c.position.z), 0.16f).SetEase(Ease.InQuad).SetLink(gameObject)
+                        .OnComplete(() => c.DOPunchScale(new Vector3(0.22f, -0.18f, 0f), 0.25f, 6, 0.6f).SetLink(gameObject));
+                    placeSound.Play();
+                    break;
             }
             InteractFocus.Refresh();
         }
@@ -339,6 +405,7 @@ namespace Elevator.Rooms
         {
             bool active = IsRunning && !_busy && _playerNear && Player != null;
             Vector2Int t = Target;
+            UpdateFrame(active, t);
 
             SpriteRenderer lit = null;
             if (active && _held == null && _cushionAt.TryGetValue(t, out Transform c) && PieceIndexAt(t) < 0)
@@ -351,7 +418,7 @@ namespace Elevator.Rooms
             if (_lit != null)
             {
                 float k = Mathf.Sin(Time.time * litPulseHz * Mathf.PI * 2f) * 0.5f + 0.5f;
-                _lit.color = Color.Lerp(Color.white, litColor, 0.35f + 0.65f * k);
+                _lit.color = Color.Lerp(Color.white, litColor, 0.55f + 0.45f * k);
             }
 
             bool showGhost = active && _held != null && InBoard(t) && t != CellOf(Feet);
@@ -381,6 +448,40 @@ namespace Elevator.Rooms
             bool ok = IsFree(t) && !HasCushion(t) && !IsButton(t);
             Color gc = ok ? ghostColor : ghostBlockedColor;
             _ghost.color = new Color(gc.r, gc.g, gc.b, gc.a * (0.75f + 0.25f * Mathf.Sin(Time.time * 6f)));
+        }
+
+        /// <summary>Gold frame on the square E acts on (red when the action can't happen there).</summary>
+        private void UpdateFrame(bool active, Vector2Int t)
+        {
+            Act act = active ? Current(out bool blocked) : Act.None;
+            bool show = act != Act.None && act != Act.Reset && InBoard(t);
+            if (!show)
+            {
+                if (_frame != null) _frame.enabled = false;
+                return;
+            }
+            if (_frame == null)
+            {
+                var go = new GameObject("HedefÇerçevesi");
+                go.transform.SetParent(transform, false);
+                _frame = go.AddComponent<SpriteRenderer>();
+                _frame.sprite = Elevator.Core.Utils.FxSprites.Frame;
+                SpriteRenderer any = cushions.Length > 0 && cushions[0] != null ? cushions[0].GetComponentInChildren<SpriteRenderer>() : null;
+                if (any != null)
+                {
+                    _frame.sortingLayerID = any.sortingLayerID;
+                    _frame.sortingOrder = any.sortingOrder + 1;
+                }
+            }
+            blocked = act == Act.Push ? !IsFree(t + _facing) : act == Act.Place && (!IsFree(t) || HasCushion(t) || IsButton(t));
+            _frame.enabled = true;
+            Vector3 ps = transform.lossyScale;
+            float pulse = 1f + Mathf.Sin(Time.time * 6f) * 0.03f;
+            _frame.transform.localScale = new Vector3(CellW * 0.98f / ps.x, CellH * 0.98f / ps.y, 1f) * pulse;
+            Vector2 c = CellCenter(t);
+            _frame.transform.position = new Vector3(c.x, c.y, transform.position.z);
+            Color fc = blocked ? frameBlockedColor : frameColor;
+            _frame.color = new Color(fc.r, fc.g, fc.b, fc.a * (0.75f + 0.25f * Mathf.Sin(Time.time * 6f)));
         }
 
         private void OnTriggerEnter2D(Collider2D other)

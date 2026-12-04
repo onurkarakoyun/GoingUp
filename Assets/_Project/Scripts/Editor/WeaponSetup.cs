@@ -61,7 +61,7 @@ namespace Elevator.EditorTools
             guardian.AttackSide = ProjectSetup.LoadArtFrames("Guardian_AtkSide", 1.554f, new Vector2(0.5f, 0.105f));
             guardian.AttackUp = ProjectSetup.LoadArtFrames("Guardian_AtkUp", 1.554f, new Vector2(0.5f, 0.14f));
             guardian.AttackDown = ProjectSetup.LoadArtFrames("Guardian_AtkDown", 1.554f, new Vector2(0.5f, 0.14f));
-            guardian.AttackSideFacesLeft = true;
+            guardian.AttackSideFacesLeft = false; // wind-up behind, the flaming cut lands on the right
             guardian.ProjectilePrefab = Shot("GuardianBeam", glow, new Color(1f, 0.82f, 0.3f), new Vector2(1.1f, 0.38f), 0.3f,
                 speed: 13f, damage: 12f, lifetime: 0.6f, knockback: 3f, pierce: true, out guardian.ProjectileData);
             EditorUtility.SetDirty(guardian);

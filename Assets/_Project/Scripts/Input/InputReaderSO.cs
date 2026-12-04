@@ -30,6 +30,7 @@ namespace Elevator.Input
         private InputAction _map;
         private InputAction _mapZoom;
         private InputAction _interact;
+        private InputAction _dash;
 
         /// <summary>The action asset (settings rebinding screen).</summary>
         public InputActionAsset Actions => actions;
@@ -58,6 +59,9 @@ namespace Elevator.Input
         /// <summary>Interact (E) pressed with nothing focused nearby.</summary>
         public event Action InteractPressed;
 
+        /// <summary>Dash (Space / Shift / pad A).</summary>
+        public event Action DashPressed;
+
         public event Action<SkillSlot> SkillPressed;
         public event Action PausePressed;
 
@@ -82,6 +86,7 @@ namespace Elevator.Input
             _pause.performed -= OnPause;
             _fire.started -= OnFireStarted;
             if (_interact != null) _interact.performed -= OnInteract;
+            if (_dash != null) _dash.performed -= OnDash;
 
             _gameplay.Disable();
             _gameplay = null;
@@ -112,6 +117,7 @@ namespace Elevator.Input
             _map = _gameplay.FindAction("Map", false);
             _mapZoom = _gameplay.FindAction("MapZoom", false);
             _interact = _gameplay.FindAction("Interact", false);
+            _dash = _gameplay.FindAction("Dash", false);
             LoadBindings();
 
             _skillMobility.performed += OnSkillMobility;
@@ -120,7 +126,10 @@ namespace Elevator.Input
             _pause.performed += OnPause;
             _fire.started += OnFireStarted;
             if (_interact != null) _interact.performed += OnInteract;
+            if (_dash != null) _dash.performed += OnDash;
         }
+
+        private void OnDash(InputAction.CallbackContext _) => DashPressed?.Invoke();
 
         private void OnSkillMobility(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Mobility);
         private void OnSkillControl(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Control);

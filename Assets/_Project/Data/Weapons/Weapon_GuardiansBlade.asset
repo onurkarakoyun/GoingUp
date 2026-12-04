@@ -71,7 +71,7 @@ MonoBehaviour:
   AttackDown:
   - {fileID: 21300000, guid: 9b3d9a7ca38fd4342813a828f6e33519, type: 3}
   - {fileID: 21300000, guid: 8697008164115074eb4a531d9a3ee982, type: 3}
-  AttackSideFacesLeft: 1
+  AttackSideFacesLeft: 0
   ProjectilePrefab: {fileID: 8215984513879945884, guid: b39faa004bb1f6442baef6e516890e77, type: 3}
   ProjectileData: {fileID: 11400000, guid: 24e4a21abaa71a646b39bfa5e5f71d09, type: 2}
   ShotsPerSecond: 1.6

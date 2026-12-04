@@ -8,7 +8,23 @@ namespace Elevator.Core.Utils
     /// </summary>
     public static class FxSprites
     {
-        private static Sprite _star, _plus, _disc, _ring;
+        private static Sprite _star, _plus, _disc, _ring, _square;
+
+        /// <summary>Hollow rounded square outline (grid cursor / target frame).</summary>
+        public static Sprite Frame => _frame != null ? _frame : (_frame = Make(96, FrameShape));
+        private static Sprite _frame;
+
+        private static float FrameShape(float x, float y)
+        {
+            // Rounded box distance, then a band 0.18 thick just inside the edge.
+            float r = 0.22f;
+            float qx = Mathf.Abs(x) - (0.96f - r), qy = Mathf.Abs(y) - (0.96f - r);
+            float d = Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f)) + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
+            return Edge(Mathf.Abs(d + 0.1f) - 0.09f, 0.04f);
+        }
+
+        /// <summary>Hard-edged square (death debris "pixels").</summary>
+        public static Sprite Square => _square != null ? _square : (_square = Make(8, (x, y) => 1f));
 
         public static Sprite Star => _star != null ? _star : (_star = Make(64, Star5));
         public static Sprite Plus => _plus != null ? _plus : (_plus = Make(48, PlusShape));

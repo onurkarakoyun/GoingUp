@@ -323,7 +323,10 @@ namespace Elevator.EditorTools
             foreach (string line in System.IO.File.ReadAllLines(table))
             {
                 string[] p = line.Split(' ');
-                if (p.Length < 3 || !byName.TryGetValue(p[0], out Sprite s)) continue;
+                if (p.Length < 3) continue;
+                // Weapon-drawn swings (Guardian_Atk*) aren't in the player's sets: load them by name.
+                if (!byName.TryGetValue(p[0], out Sprite s)) s = AssetDatabase.LoadAssetAtPath<Sprite>(ProjectSetup.ArtPath(p[0], ".png"));
+                if (s == null) continue;
                 float px = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture);
                 float py = float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture);
                 // Table is in pixels from the top-left of the 512 canvas; offsets are units from the pivot.
@@ -400,6 +403,9 @@ namespace Elevator.EditorTools
             Set(motor, "input", a.InputReader);
             Set(motor, "stats", a.PlayerStats);
             Set(player.AddComponent<PlayerFeel>(), "body", sr); // footstep dust, dash afterimages, heal pluses
+            var dash = player.AddComponent<PlayerDash>(); // Space / Shift / pad A
+            Set(dash, "input", a.InputReader);
+            AudioSetup.SetCue(dash, "dashSound", SoundId.SwordSwing);
 
             // Weapon: pivot (rotates) -> holder (moves on thrusts) -> renderer; trails are separate.
             var vfxMat = AssetDatabase.LoadAssetAtPath<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");

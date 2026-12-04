@@ -1,5 +1,8 @@
 using System;
+using System.Collections;
 using Elevator.Combat;
+using Elevator.Core.Interaction;
+using Elevator.Core.Localization;
 using UnityEngine;
 
 namespace Elevator.Rooms
@@ -47,6 +50,29 @@ namespace Elevator.Rooms
             if (IsRunning || IsSolved) return;
             IsRunning = true;
             OnBegin();
+            if (!string.IsNullOrEmpty(GuideId)) StartCoroutine(GuideLoop());
+        }
+
+        /// <summary>Archive id (minigame.&lt;id&gt;.*) of the rules shown on the side card; null = no card.</summary>
+        protected virtual string GuideId => null;
+
+        /// <summary>Rules card on the HUD while the player is inside this room and the puzzle runs.</summary>
+        private IEnumerator GuideLoop()
+        {
+            var room = GetComponentInParent<RoomController>();
+            Collider2D area = room != null ? room.GetComponent<Collider2D>() : null;
+            string title = Loc.Get($"minigame.{GuideId}.name", GuideId);
+            string body = Loc.Get($"minigame.{GuideId}.steps", "") + "\n\n<color=#E8C37A>"
+                + Loc.Get("ui.puzzle_guide.reward", "Reward") + ":</color> " + Loc.Get($"minigame.{GuideId}.reward", "");
+            var wait = new WaitForSeconds(0.25f);
+            while (IsRunning)
+            {
+                bool inside = Player != null && (area == null || area.OverlapPoint(Player.position));
+                if (inside) PuzzleGuide.Show(this, title.ToUpperInvariant(), body);
+                else PuzzleGuide.Hide(this);
+                yield return wait;
+            }
+            PuzzleGuide.Hide(this);
         }
 
         /// <summary>Escape phase: stop everything where it is.</summary>
@@ -54,6 +80,7 @@ namespace Elevator.Rooms
         {
             if (!IsRunning) return;
             IsRunning = false;
+            PuzzleGuide.Hide(this);
             OnAbort();
         }
 
@@ -65,6 +92,7 @@ namespace Elevator.Rooms
             if (IsSolved) return;
             IsSolved = true;
             IsRunning = false;
+            PuzzleGuide.Hide(this);
             Solved?.Invoke(this);
         }
 
@@ -84,6 +112,8 @@ namespace Elevator.Rooms
         {
             if (Player != null && _player.TryGetComponent(out IStunnable stun)) stun.Stun(seconds);
         }
+
+        protected virtual void OnDestroy() => PuzzleGuide.Hide(this);
 
         protected void MovePlayer(Vector2 to)
         {

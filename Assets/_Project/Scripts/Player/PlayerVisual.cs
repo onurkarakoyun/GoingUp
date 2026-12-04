@@ -109,7 +109,7 @@ namespace Elevator.Player
             if (_atk == null) return false;
             float t = (Time.time - _atkStart) / _atkLength;
             if (t >= 1f) { _atk = null; return false; }
-            body.sprite = _atk[Mathf.Min(_atk.Length - 1, (int)(t * _atk.Length))];
+            body.sprite = _atk[Mathf.Clamp((int)(t * _atk.Length), 0, _atk.Length - 1)];
             body.flipX = _atkFlip;
             body.transform.localPosition = _rest;
             return true;
