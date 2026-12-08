@@ -22,8 +22,8 @@ MonoBehaviour:
   Tint: {r: 1, g: 1, b: 1, a: 1}
   Scale: 1.86
   ColliderRadius: 0.38
-  MaxHealth: 18
-  MoveSpeed: 2.6
+  MaxHealth: 22
+  MoveSpeed: 2.9
   Acceleration: 10
   KnockbackResistance: 0.2
   ContactDamage: 8

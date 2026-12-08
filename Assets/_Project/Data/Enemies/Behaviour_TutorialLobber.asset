@@ -36,7 +36,7 @@ MonoBehaviour:
   HorseWarnSeconds: 0.9
   DropSeconds: 0.22
   HorseRadius: 1.4
-  HorseDamage: 18
+  HorseDamage: 16
   HorseKnockback: 9
   HorseRecoverSeconds: 0.8
   CorkSprite: {fileID: 6988135925287203172, guid: f51012fadf505534b89868b64ec9d0da, type: 3}

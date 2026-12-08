@@ -93,7 +93,7 @@ namespace Elevator.EditorTools
                 Threat("bigshot", ThreatTier.Enemy, "Enemy_Bigshot"),
                 Threat("ghostspawn", ThreatTier.Enemy, "Enemy_GhostSpawn"),
                 Threat("miniboss_circus", ThreatTier.MiniBoss, "Enemy_MiniBoss_Circus"),
-                Threat("endboss_circus", ThreatTier.FloorBoss, "Enemy_EndBoss_Circus"),
+                Threat("endboss_velour", ThreatTier.FloorBoss, "Enemy_EndBoss_Velour"),
                 Threat("final_operator", ThreatTier.FinalBoss, null, PaintIcon("Icon_Threat_Operator", PaintOperatorSilhouette))
             };
 

@@ -10,7 +10,7 @@ namespace Elevator.Player
     /// the damped feel while keeping physics collisions and knockback for free.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    public sealed class PlayerMotor2D : MonoBehaviour, IKnockbackReceiver, IStunnable
+    public sealed class PlayerMotor2D : MonoBehaviour, IKnockbackReceiver, IStunnable, ISlowable
     {
         [SerializeField] private InputReaderSO input;
         [SerializeField] private PlayerStatsSO stats;
@@ -29,6 +29,16 @@ namespace Elevator.Player
         public void Stun(float seconds) => _stunnedUntil = Mathf.Max(_stunnedUntil, Time.time + seconds);
 
         private float _ignoreSlowUntil;
+        private float _slowScale = 1f, _slowUntil;
+
+        /// <summary>Wading through something sticky (boss goo): slower walking for a while. Stronger/longer wins.</summary>
+        public void Slow(float speedScale, float seconds)
+        {
+            if (Time.time >= _slowUntil || speedScale < _slowScale) _slowScale = speedScale;
+            _slowUntil = Mathf.Max(_slowUntil, Time.time + seconds);
+        }
+
+        private float SlowFactor => Time.time < _slowUntil ? _slowScale : 1f;
 
         /// <summary>Keep full real-time speed through slow motion for a while (Slow Time skill).</summary>
         public void IgnoreSlowMotionFor(float realSeconds) => _ignoreSlowUntil = Time.unscaledTime + realSeconds;
@@ -83,7 +93,7 @@ namespace Elevator.Player
                 return;
             }
 
-            Vector2 desired = _canMove && !IsStunned ? input.Move * MoveSpeed * MoveSpeedScale : Vector2.zero;
+            Vector2 desired = _canMove && !IsStunned ? input.Move * MoveSpeed * MoveSpeedScale * SlowFactor : Vector2.zero;
             if (Time.unscaledTime < _ignoreSlowUntil && Time.timeScale > 0.05f) desired /= Time.timeScale;
             if (desired.sqrMagnitude > 0.0001f) LastMoveDirection = desired.normalized;
 

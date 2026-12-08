@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63566c789127abb419c99021735b403b, type: 3}
+  m_Name: Behaviour_Velour
+  m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.VelourBehaviourSO
+  IntroDelay: 1.6
+  RecoverSeconds: 1.1
+  EnragedRecoverSeconds: 0.75
+  EnrageHealthFraction: 0.5
+  EyeLeftNormal: {fileID: 21300000, guid: ab177d33110092b4ebbb8b1894cc182c, type: 3}
+  EyeLeftRed: {fileID: 21300000, guid: a5dcefa5a9db5bf459c134db76a6ebdc, type: 3}
+  EyeRightRed: {fileID: 21300000, guid: 885a80760c9a28a4aaa0ae30e844077c, type: 3}
+  EnrageFlashColor: {r: 1, g: 0.35, b: 0.3, a: 1}
+  LeftArmSprite: {fileID: 21300000, guid: dfaf3472f3fada64b85a8a2aa5be875d, type: 3}
+  RightArmSprite: {fileID: 21300000, guid: 45d5a5c3e5700c3458a0836fcfc13ca5, type: 3}
+  LeftArmReach: {x: 3.1262002, y: 11.2504}
+  RightArmReach: {x: 0.04089996, y: 8.4223995}
+  LeftArmShoulder: {x: 2.2, y: 0.3}
+  RightArmShoulder: {x: -2.2, y: 0.3}
+  ArmMinScale: 0.45
+  ArmMaxScale: 1.3
+  LaneWidth: 2.6
+  FarMargin: 1.4
+  WallMargin: 0.6
+  DragTelegraph: 0.95
+  EnragedDragTelegraph: 0.7
+  DragLandHold: 0.35
+  DragSeconds: 1.25
+  EnragedDragSeconds: 0.9
+  GrabReach: 1
+  CarryOffset: 0.55
+  LandDamage: 14
+  DragDamage: 5
+  DragTickSeconds: 0.35
+  WallSlamDamage: 14
+  WallStunSeconds: 1
+  WallKnockback: 7
+  BreakFreeDistance: 0.3
+  EnragedDrags: 2
+  SlamAreaColor: {r: 1, g: 0.15, b: 0.25, a: 0.26}
+  SlamEdgeColor: {r: 1, g: 0.32, b: 0.38, a: 0.95}
+  SlamHitStop: 0.12
+  DebrisCount: 12
+  DebrisColor: {r: 0.3, g: 0.16, b: 0.5, a: 1}
+  GooSprite: {fileID: 21300000, guid: e8a2f414f8707364986c7f6cf5e3acf2, type: 3}
+  GooWidth: 1.1
+  GooFlight: 0.9
+  GooArc: 3
+  GooShots: 1
+  EnragedGooShots: 3
+  GooSpread: 2.4
+  GooStagger: 0.2
+  GooRadius: 1
+  GooDamage: 12
+  GooKnockback: 5
+  PuddleSeconds: 5
+  PuddleRadius: 1.15
+  PuddleSlow: 0.45
+  GooMarkerColor: {r: 1, g: 0.6, b: 0.15, a: 0.4}
+  GooMouth: {x: 0, y: -0.8}
+  MarkerSprite: {fileID: 2685109006289814994, guid: 209a1118d9f0bea4aa87f7db7c5716e2, type: 3}
+  SquareSprite: {fileID: 21300000, guid: af8adc97307e97b4aa98f613f2fa36e8, type: 3}
+  MarkerMaterial: {fileID: 2100000, guid: 2acbc34b05bb1b1438bc948bae163134, type: 2}
+  CameraShake: {fileID: 11400000, guid: f93beabd8c24b1b47905d75e2061d5de, type: 2}
+  SlamShake:
+    Duration: 0.32
+    Strength: 0.45
+    Vibrato: 20
+    Kick: {x: 0, y: 0}
+  WallShake:
+    Duration: 0.45
+    Strength: 0.4
+    Vibrato: 20
+    Kick: {x: 0, y: 0}
+  GooShake:
+    Duration: 0.12
+    Strength: 0.15
+    Vibrato: 20
+    Kick: {x: 0, y: 0}
+  EnrageShake:
+    Duration: 0.5
+    Strength: 0.4
+    Vibrato: 20
+    Kick: {x: 0, y: 0}

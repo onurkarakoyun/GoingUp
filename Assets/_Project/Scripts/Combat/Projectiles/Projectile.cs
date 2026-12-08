@@ -1,4 +1,5 @@
 using System;
+using Elevator.Core.Feel;
 using UnityEngine;
 
 namespace Elevator.Combat
@@ -24,8 +25,17 @@ namespace Elevator.Combat
         private bool _active;
         private readonly System.Collections.Generic.HashSet<IDamageable> _hit = new System.Collections.Generic.HashSet<IDamageable>();
 
+        // Shared FxKit look: a soft glow behind, a bright core and a short fading trail.
+        private const int TrailLength = 5;
+        private SpriteRenderer _body;
+        private SpriteRenderer _halo;
+        private readonly SpriteRenderer[] _trail = new SpriteRenderer[TrailLength];
+        private readonly Vector3[] _history = new Vector3[TrailLength];
+        private float _nextTrailSample;
+
         private void Awake()
         {
+            BuildLook();
             _rb = GetComponent<Rigidbody2D>();
             _rb.bodyType = RigidbodyType2D.Kinematic;
             _rb.gravityScale = 0f;
@@ -75,11 +85,58 @@ namespace Elevator.Combat
             if (alignToDirection) transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg);
             _rb.position = position;
             _rb.linearVelocity = _direction * data.Speed;
+            ResetTrail();
         }
 
         private void Update()
         {
             if (_active && Time.time >= _despawnAt) Despawn();
+        }
+
+        private void BuildLook()
+        {
+            _body = GetComponent<SpriteRenderer>();
+            if (_body == null) return;
+            Color c = _body.color;
+            float size = _body.sprite != null ? Mathf.Max(_body.sprite.bounds.size.x, _body.sprite.bounds.size.y) : 0.5f;
+            _halo = FxKit.Halo(transform, FxKit.Alpha(c, 0.6f), size * 2.6f, _body.sortingLayerID, _body.sortingOrder - 1, 0.18f);
+            SpriteRenderer core = FxKit.Spawn("Core", FxKit.Disc, transform.position, FxKit.Alpha(FxKit.Cream, 0.85f),
+                                              _body.sortingLayerID, _body.sortingOrder + 1);
+            core.transform.SetParent(transform, false);
+            core.transform.localPosition = Vector3.zero;
+            core.transform.localScale = Vector3.one * size * 0.45f;
+            for (int i = 0; i < TrailLength; i++)
+            {
+                float k = 1f - (i + 1f) / (TrailLength + 1f);
+                _trail[i] = FxKit.Spawn("Trail", FxKit.Disc, transform.position, FxKit.Alpha(FxKit.Lighten(c, 0.2f), 0.45f * k),
+                                        _body.sortingLayerID, _body.sortingOrder - 2);
+                _trail[i].transform.SetParent(transform, false);
+                _trail[i].transform.localScale = Vector3.one * size * (0.35f + 0.6f * k);
+            }
+        }
+
+        private void ResetTrail()
+        {
+            for (int i = 0; i < TrailLength; i++) _history[i] = transform.position;
+            _nextTrailSample = 0f;
+        }
+
+        private void LateUpdate()
+        {
+            if (_trail[0] == null) return;
+            if (Time.time >= _nextTrailSample)
+            {
+                _nextTrailSample = Time.time + 0.025f;
+                for (int i = TrailLength - 1; i > 0; i--) _history[i] = _history[i - 1];
+                _history[0] = transform.position;
+            }
+            for (int i = 0; i < TrailLength; i++) _trail[i].transform.position = _history[i];
+        }
+
+        private void PopFx()
+        {
+            if (_body == null) return;
+            FxKit.Burst(transform.position, _body.color, 0.28f, _body.sortingLayerID, _body.sortingOrder + 2, 3);
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -99,12 +156,12 @@ namespace Elevator.Combat
                     ISlowable slow = body != null ? body.GetComponent<ISlowable>() : other.GetComponent<ISlowable>();
                     slow?.Slow(_data.SlowScale, _data.SlowSeconds);
                 }
-                if (!_data.Pierce) Despawn();
+                if (!_data.Pierce) { PopFx(); Despawn(); }
                 return;
             }
 
             bool isObstacle = !other.isTrigger && (_data.ObstacleMask.value & (1 << other.gameObject.layer)) != 0;
-            if (isObstacle) Despawn();
+            if (isObstacle) { PopFx(); Despawn(); }
         }
 
         private static IDamageable FindDamageable(Collider2D other)

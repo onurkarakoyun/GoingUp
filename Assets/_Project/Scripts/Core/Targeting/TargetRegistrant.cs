@@ -8,6 +8,9 @@ namespace Elevator.Core.Targeting
         [SerializeField] private TargetRegistrySO registry;
         [SerializeField] private int priority;
 
+        public TargetRegistrySO Registry => registry;
+        public int Priority => priority;
+
         private void OnEnable()
         {
             if (registry != null) registry.Register(transform, priority);

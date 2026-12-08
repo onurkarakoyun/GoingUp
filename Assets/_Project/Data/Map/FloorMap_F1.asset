@@ -138,6 +138,11 @@ MonoBehaviour:
     Kind: 2
     Content: 0
     Console: 
+  - Id: Hidden_7_0
+    Cell: {x: 7, y: 0}
+    Kind: 2
+    Content: 0
+    Console: fur
   Links:
   - A: {x: 0, y: 2}
     B: {x: 1, y: 2}
@@ -222,4 +227,7 @@ MonoBehaviour:
     Type: 0
   - A: {x: 5, y: 4}
     B: {x: 5, y: 5}
+    Type: 0
+  - A: {x: 7, y: 1}
+    B: {x: 7, y: 0}
     Type: 0

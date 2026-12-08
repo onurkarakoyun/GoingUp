@@ -18,7 +18,9 @@ namespace Elevator.Rooms
         [Tooltip("Soft glow behind the lamp while lit (optional).")]
         [SerializeField] private SpriteRenderer glow;
         [Tooltip("Seconds before going out that the bulb starts to stutter.")]
-        [SerializeField] private float warnSeconds = 1.6f;
+        [SerializeField] private float warnSeconds = 1.3f;
+        [Tooltip("A hit only switches it on from this close (no lighting lamps from across the room).")]
+        [SerializeField] private float hitReach = 2.4f;
 
         private BedroomPuzzle _puzzle;
         private float _litUntil = -1f;
@@ -41,6 +43,7 @@ namespace Elevator.Rooms
         public bool TakeDamage(in DamageInfo info)
         {
             if (info.SourceFaction != Faction.Player || !CanInteract) return false;
+            if (info.Source != null && Vector2.Distance(info.Source.transform.position, transform.position) > hitReach) return false;
             Interact();
             return true;
         }

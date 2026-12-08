@@ -101,10 +101,12 @@ MonoBehaviour:
     DefaultTr: BARDAK
     DefaultEn: CUP
   - Key: puzzle.cup.body
-    Tr: "Tav\u015Fan hangisinin alt\u0131nda?"
-    En: Which one hides the bunny?
-    DefaultTr: "Tav\u015Fan hangisinin alt\u0131nda?"
-    DefaultEn: Which one hides the bunny?
+    Tr: "Tav\u015Fan hangisinin alt\u0131nda? Parlayan barda\u011F\u0131 E ile ya
+      da vurarak kald\u0131r."
+    En: Which one hides the bunny? E or a hit lifts the glowing cup.
+    DefaultTr: "Tav\u015Fan hangisinin alt\u0131nda? Parlayan barda\u011F\u0131 E
+      ile ya da vurarak kald\u0131r."
+    DefaultEn: Which one hides the bunny? E or a hit lifts the glowing cup.
   - Key: puzzle.cup.action
     Tr: "Kald\u0131r"
     En: Lift
@@ -2845,23 +2847,28 @@ MonoBehaviour:
     Tr: "Kral\u0131 uyand\u0131rmadan iki ta\u015F\u0131 k\u0131rm\u0131z\u0131 d\xFC\u011Fmelere
       getir. \xC7\u0131plak kareler ses yapar: minderlerin \xFCst\xFCnden y\xFCr\xFC.
       \xD6n\xFCndeki kare alt\u0131n \xE7er\xE7eveyle g\xF6sterilir: E ile minder
-      al ya da koy, ta\u015Fa bakarken E ile bir kare ittir. Tak\u0131l\u0131rsan
+      al ya da koy, ta\u015Fa bakarken E ile bir kare ittir; ta\u015F duvara dayanm\u0131\u015Fsa
+      E onu sana do\u011Fru geri \xE7eker. Hayaletlere dikkat. Tak\u0131l\u0131rsan
       kap\u0131 karesinde kap\u0131ya d\xF6n\xFCp E ile tahtay\u0131 s\u0131f\u0131rla."
     En: 'Get both pieces onto the red buttons without waking the king. Bare squares
       are loud: walk on cushions. A gold frame marks the square in front of you:
       E picks up or puts down a cushion, and E while facing a piece pushes it one
-      square. Stuck? Stand on a door square, face the door and press E to reset the
-      board.'
+      square; a piece against a wall gets pulled back toward you instead. Watch out
+      for ghosts. Stuck? Stand on a door square, face the door and press E to reset
+      the board.'
     DefaultTr: "Kral\u0131 uyand\u0131rmadan iki ta\u015F\u0131 k\u0131rm\u0131z\u0131
       d\xFC\u011Fmelere getir. \xC7\u0131plak kareler ses yapar: minderlerin \xFCst\xFCnden
       y\xFCr\xFC. \xD6n\xFCndeki kare alt\u0131n \xE7er\xE7eveyle g\xF6sterilir:
-      E ile minder al ya da koy, ta\u015Fa bakarken E ile bir kare ittir. Tak\u0131l\u0131rsan
-      kap\u0131 karesinde kap\u0131ya d\xF6n\xFCp E ile tahtay\u0131 s\u0131f\u0131rla."
+      E ile minder al ya da koy, ta\u015Fa bakarken E ile bir kare ittir; ta\u015F
+      duvara dayanm\u0131\u015Fsa E onu sana do\u011Fru geri \xE7eker. Hayaletlere
+      dikkat. Tak\u0131l\u0131rsan kap\u0131 karesinde kap\u0131ya d\xF6n\xFCp E
+      ile tahtay\u0131 s\u0131f\u0131rla."
     DefaultEn: 'Get both pieces onto the red buttons without waking the king. Bare
       squares are loud: walk on cushions. A gold frame marks the square in front
       of you: E picks up or puts down a cushion, and E while facing a piece pushes
-      it one square. Stuck? Stand on a door square, face the door and press E to
-      reset the board.'
+      it one square; a piece against a wall gets pulled back toward you instead.
+      Watch out for ghosts. Stuck? Stand on a door square, face the door and press
+      E to reset the board.'
   - Key: minigame.shell_game.name
     Tr: Bardak Oyunu
     En: The Shell Game
@@ -2874,15 +2881,23 @@ MonoBehaviour:
     DefaultEn: The sealed door opens.
   - Key: minigame.shell_game.steps
     Tr: "Yerdeki karoya bas. Eller bardaklar\u0131 kar\u0131\u015Ft\u0131r\u0131r;
-      tav\u015Fan\u0131n oldu\u011Fu barda\u011F\u0131 E ile se\xE7. \xDC\xE7 tur,
-      her tur daha h\u0131zl\u0131."
-    En: Step on the tile. The hands shuffle the cups; pick the one hiding the bunny
-      with E. Three rounds, each one faster.
+      tav\u015Fan\u0131n oldu\u011Fu barda\u011Fa yakla\u015F (alt\u0131n halka hangi
+      barda\u011F\u0131 se\xE7ece\u011Fini g\xF6sterir) ve E'ye bas ya da vur. Oynarken
+      kap\u0131lar kapan\u0131r. \xDC\xE7 tur, her tur daha h\u0131zl\u0131; yanl\u0131\u015F
+      se\xE7im can yakar ve ba\u015Ftan ba\u015Flat\u0131r."
+    En: Step on the tile. The hands shuffle the cups; walk up to the one hiding the
+      bunny (a gold ring shows which cup you'd pick) and press E or hit it. The doors
+      shut while you play. Three rounds, each one faster; a wrong pick hurts and
+      starts over.
     DefaultTr: "Yerdeki karoya bas. Eller bardaklar\u0131 kar\u0131\u015Ft\u0131r\u0131r;
-      tav\u015Fan\u0131n oldu\u011Fu barda\u011F\u0131 E ile se\xE7. \xDC\xE7 tur,
-      her tur daha h\u0131zl\u0131."
-    DefaultEn: Step on the tile. The hands shuffle the cups; pick the one hiding
-      the bunny with E. Three rounds, each one faster.
+      tav\u015Fan\u0131n oldu\u011Fu barda\u011Fa yakla\u015F (alt\u0131n halka hangi
+      barda\u011F\u0131 se\xE7ece\u011Fini g\xF6sterir) ve E'ye bas ya da vur. Oynarken
+      kap\u0131lar kapan\u0131r. \xDC\xE7 tur, her tur daha h\u0131zl\u0131; yanl\u0131\u015F
+      se\xE7im can yakar ve ba\u015Ftan ba\u015Flat\u0131r."
+    DefaultEn: Step on the tile. The hands shuffle the cups; walk up to the one hiding
+      the bunny (a gold ring shows which cup you'd pick) and press E or hit it. The
+      doors shut while you play. Three rounds, each one faster; a wrong pick hurts
+      and starts over.
   - Key: weapon.guardians_blade.name
     Tr: Guardian's Blade
     En: Guardian's Blade
@@ -3124,3 +3139,63 @@ MonoBehaviour:
     En: Dash
     DefaultTr: "At\u0131lma"
     DefaultEn: Dash
+  - Key: room.endboss.velour
+    Tr: MADAM VELOUR
+    En: MADAM VELOUR
+    DefaultTr: MADAM VELOUR
+    DefaultEn: MADAM VELOUR
+  - Key: threat.endboss_velour.name
+    Tr: Madam Velour
+    En: Madam Velour
+    DefaultTr: Madam Velour
+    DefaultEn: Madam Velour
+  - Key: threat.endboss_velour.attacks
+    Tr: "Elini odan\u0131n en dibine indirir, sonra i\u015Faretli \u015Ferit boyunca
+      kendine do\u011Fru \xE7eker: yakalad\u0131\u011F\u0131n\u0131 s\xFCr\xFCkleyip
+      duvara \xE7arpar ve sersemletir. Arada turuncu yap\u0131\u015Fkan atar; d\xFC\u015Ft\xFC\u011F\xFC
+      yer seni yava\u015Flat\u0131r. Can\u0131 yar\u0131ya inince iki g\xF6z\xFC
+      de k\u0131zar\u0131r ve daha h\u0131zl\u0131 sald\u0131r\u0131r."
+    En: 'Slams a hand at the far end of the room, then drags it back along a marked
+      lane: whoever it catches gets hauled into her wall and stunned. Between drags
+      she lobs sticky orange goo that slows you where it lands. At half health both
+      eyes turn red and she attacks faster.'
+    DefaultTr: "Elini odan\u0131n en dibine indirir, sonra i\u015Faretli \u015Ferit
+      boyunca kendine do\u011Fru \xE7eker: yakalad\u0131\u011F\u0131n\u0131 s\xFCr\xFCkleyip
+      duvara \xE7arpar ve sersemletir. Arada turuncu yap\u0131\u015Fkan atar; d\xFC\u015Ft\xFC\u011F\xFC
+      yer seni yava\u015Flat\u0131r. Can\u0131 yar\u0131ya inince iki g\xF6z\xFC
+      de k\u0131zar\u0131r ve daha h\u0131zl\u0131 sald\u0131r\u0131r."
+    DefaultEn: 'Slams a hand at the far end of the room, then drags it back along
+      a marked lane: whoever it catches gets hauled into her wall and stunned. Between
+      drags she lobs sticky orange goo that slows you where it lands. At half health
+      both eyes turn red and she attacks faster.'
+  - Key: threat.endboss_velour.tips
+    Tr: "K\u0131rm\u0131z\u0131 \u015Feritten yana \xE7ekil. Yakalan\u0131rsan at\u0131larak
+      kurtul. Turuncu birikintilere basma. Yenince kafas\u0131n\u0131n alt\u0131ndan
+      s\u0131zan \u0131\u015F\u0131\u011Fa y\xFCr\xFC: gizli oda orada."
+    En: 'Step sideways out of the red lane; if she catches you, dash to break free.
+      Stay off the orange puddles. Once she falls, walk into the light seeping from
+      under her head: the secret room is there.'
+    DefaultTr: "K\u0131rm\u0131z\u0131 \u015Feritten yana \xE7ekil. Yakalan\u0131rsan
+      at\u0131larak kurtul. Turuncu birikintilere basma. Yenince kafas\u0131n\u0131n
+      alt\u0131ndan s\u0131zan \u0131\u015F\u0131\u011Fa y\xFCr\xFC: gizli oda orada."
+    DefaultEn: 'Step sideways out of the red lane; if she catches you, dash to break
+      free. Stay off the orange puddles. Once she falls, walk into the light seeping
+      from under her head: the secret room is there.'
+  - Key: puzzle.chess.pull
+    Tr: "Geri \xE7ek"
+    En: Pull back
+    DefaultTr: "Geri \xE7ek"
+    DefaultEn: Pull back
+  - Key: puzzle.chess.pull_body
+    Tr: "Daha ileri gidemiyor: bir ad\u0131m geri \xE7ekilip ta\u015F\u0131 kendine
+      do\u011Fru s\xFCr\xFCklersin."
+    En: 'It can''t go further: you step back and drag it one square toward you.'
+    DefaultTr: "Daha ileri gidemiyor: bir ad\u0131m geri \xE7ekilip ta\u015F\u0131
+      kendine do\u011Fru s\xFCr\xFCklersin."
+    DefaultEn: 'It can''t go further: you step back and drag it one square toward
+      you.'
+  - Key: ui.room.cleared_sub
+    Tr: "KAPILAR A\xC7ILDI"
+    En: DOORS OPEN
+    DefaultTr: "KAPILAR A\xC7ILDI"
+    DefaultEn: DOORS OPEN

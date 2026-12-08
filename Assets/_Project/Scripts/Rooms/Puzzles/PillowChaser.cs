@@ -14,11 +14,11 @@ namespace Elevator.Rooms
         [Tooltip("Hop cycle (the drawn 5-frame animation).")]
         [SerializeField] private Sprite[] frames = new Sprite[0];
         [SerializeField] private float fps = 10f;
-        [SerializeField] private float speed = 2.4f;
-        [SerializeField] private float acceleration = 9f;
+        [SerializeField] private float speed = 3f;
+        [SerializeField] private float acceleration = 12f;
         [SerializeField] private float touchRadius = 0.7f;
         [SerializeField] private float knockbackSpeed = 9f;
-        [SerializeField] private float dazeSeconds = 0.9f;
+        [SerializeField] private float dazeSeconds = 0.6f;
         [Tooltip("Drawn facing right? Flips toward the player.")]
         [SerializeField] private bool facesRight;
 
@@ -121,7 +121,7 @@ namespace Elevator.Rooms
             if (!dazed && player != null)
             {
                 Vector2 to = (Vector2)player.position - pos;
-                desired = to.normalized * speed + _puzzle.Separation(this) * 1.5f;
+                desired = to.normalized * speed * _puzzle.Rage + _puzzle.Separation(this) * 1.5f;
             }
             float accel = dazed ? 6f : acceleration;
             _velocity = Vector2.MoveTowards(_velocity, desired, accel * dt);

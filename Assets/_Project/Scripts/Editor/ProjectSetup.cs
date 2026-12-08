@@ -152,9 +152,23 @@ namespace Elevator.EditorTools
             if (OnlyScenesBuilt == null || OnlyScenesBuilt.Contains("Bootstrap")) built.Insert(0, bootstrap);
             SceneOrganizer.OrganizeScenes(built);
             AssetDatabase.SaveAssets();
+            // The build re-imports sprites; a stale atlas then hands some of them an empty texture
+            // (they render white, or as the whole atlas squeezed in). Repack every atlas at the end.
+            RepackAtlases();
             EditorSceneManager.OpenScene(bootstrap, OpenSceneMode.Single);
             Debug.Log(rebuildScenes ? "[Elevator] Build All complete. Open Bootstrap and press Play."
                                     : "[Elevator] Build Missing complete (existing scenes kept).");
+        }
+
+        private static void RepackAtlases()
+        {
+            var atlases = new List<UnityEngine.U2D.SpriteAtlas>();
+            foreach (string guid in AssetDatabase.FindAssets("t:SpriteAtlas"))
+            {
+                var atlas = AssetDatabase.LoadAssetAtPath<UnityEngine.U2D.SpriteAtlas>(AssetDatabase.GUIDToAssetPath(guid));
+                if (atlas != null) atlases.Add(atlas);
+            }
+            UnityEditor.U2D.SpriteAtlasUtility.PackAtlases(atlases.ToArray(), EditorUserBuildSettings.activeBuildTarget, false);
         }
 
         // =============================================================== flow config

@@ -386,6 +386,8 @@ namespace Elevator.EditorTools
             Set(hit, "flashColor", new Color(1f, 0.2f, 0.2f));
             Set(hit, "punchTarget", visual.transform);
             Set(hit, "cameraShakeChannel", a.CameraShake);
+            Set(hit, "kick", 0.35f);     // the camera jolts the way the hit pushed you
+            Set(hit, "hitStop", 0.06f);  // a beat to register the hit (x2 for heavy ones)
             AudioSetup.SetCue(hit, "hitSound", SoundId.PlayerHurt);
 
             var sync = player.AddComponent<PlayerHealthRunSync>();
@@ -405,6 +407,10 @@ namespace Elevator.EditorTools
             Set(player.AddComponent<PlayerFeel>(), "body", sr); // footstep dust, dash afterimages, heal pluses
             var dash = player.AddComponent<PlayerDash>(); // Space / Shift / pad A
             Set(dash, "input", a.InputReader);
+            Set(dash, "speed", 15f);        // 15 x 0.14 s = ~2.1 units (was ~3)
+            Set(dash, "duration", 0.14f);
+            Set(dash, "cooldown", 0.9f);
+            Set(dash, "invulnerableExtra", 0.08f);
             AudioSetup.SetCue(dash, "dashSound", SoundId.SwordSwing);
 
             // Weapon: pivot (rotates) -> holder (moves on thrusts) -> renderer; trails are separate.
@@ -1212,6 +1218,7 @@ namespace Elevator.EditorTools
                 case Vector2Int v2i: p.vector2IntValue = v2i; break;
                 case Vector2 v2: p.vector2Value = v2; break;
                 case Vector3 v3: p.vector3Value = v3; break;
+                case Rect r: p.rectValue = r; break;
                 case System.Enum e: p.enumValueIndex = System.Array.IndexOf(System.Enum.GetValues(e.GetType()), e); break;
                 case null: p.objectReferenceValue = null; break;
                 default: Debug.LogError($"[Elevator] Unsupported type for '{field}'."); break;

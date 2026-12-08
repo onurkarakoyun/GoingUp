@@ -59,6 +59,10 @@ namespace Elevator.Rooms
         [Tooltip("Seconds on bare floor before he wakes.")]
         [SerializeField] private float wakeAfter = 2f;
 
+        [Header("Haunting")]
+        [Tooltip("Streams the odd flying ghost while the board is being worked (stops and clears on solve).")]
+        [SerializeField] private Elevator.Enemies.ContinuousSpawner haunt;
+
         [Header("Audio")]
         [SerializeField] private SoundCue pickSound;
         [SerializeField] private SoundCue placeSound;
@@ -100,7 +104,16 @@ namespace Elevator.Rooms
             ResetBoard(instant: true);
         }
 
-        protected override void OnBegin() { if (Player != null) _lastSafe = Player.position; }
+        protected override void OnBegin()
+        {
+            if (Player != null) _lastSafe = Player.position;
+            if (haunt != null) haunt.StartSpawning();
+        }
+
+        protected override void OnAbort()
+        {
+            if (haunt != null) haunt.StopSpawning(true);
+        }
 
         protected override string GuideId => "sleeping_king";
 
@@ -158,6 +171,33 @@ namespace Elevator.Rooms
             }
         }
 
+        private bool CanPull(Vector2Int at)
+        {
+            Vector2Int behind = at - _facing;
+            return InBoard(behind) && IsFree(behind) && _held == null;
+        }
+
+        /// <summary>E on a stuck piece: the player steps back a square and drags it along.</summary>
+        private void DoPull(int piece, Vector2Int from)
+        {
+            Vector2Int at = from - _facing;   // the player's square: the piece comes here
+            Vector2Int behind = at - _facing; // the player steps back to here
+            Transform p = pieces[piece];
+            _dirty = true;
+            _pieceAt[piece] = at;
+            pushSound.Play();
+
+            Vector2 start = Player.position;
+            Vector2 end = CellCenter(behind) + new Vector2(0f, 0.15f);
+            float k = 0f;
+            DOTween.To(() => k, v => { k = v; MovePlayer(Vector2.Lerp(start, end, v)); }, 1f, 0.2f)
+                .SetEase(Ease.OutQuad).SetLink(gameObject);
+            p.DOKill();
+            Vector2 to = CellCenter(at);
+            p.DOMove(new Vector3(to.x, to.y, p.position.z), 0.22f).SetEase(Ease.OutQuad).SetLink(gameObject)
+                .OnComplete(() => Landed(piece, at, from));
+        }
+
         /// <summary>E on a piece: it slides one square away from the player (no walking into it).</summary>
         private void DoPush(int piece, Vector2Int from)
         {
@@ -204,6 +244,7 @@ namespace Elevator.Rooms
             solvedSound.Play();
             InteractFocus.Exit(this);
             if (king != null) king.localPosition = _kingRest;
+            if (haunt != null) haunt.StopSpawning(true);
             MarkSolved();
         }
 
@@ -275,7 +316,7 @@ namespace Elevator.Rooms
 
         // ------------------------------------------------------------------ E: pick up / put down / push / reset
 
-        private enum Act { None, Pick, Place, Push, Reset }
+        private enum Act { None, Pick, Place, Push, Pull, Reset }
 
         private Vector2Int Target => CellOf(Feet) + _facing;
 
@@ -288,6 +329,9 @@ namespace Elevator.Rooms
             Vector2Int t = at + _facing;
             if (InBoard(at) && PieceIndexAt(t) >= 0)
             {
+                // Against a wall or another piece it can't go forward: pull it back toward you
+                // instead (you step back one square), so a piece is never stuck in a corner.
+                if (!IsFree(t + _facing) && CanPull(at)) return Act.Pull;
                 blocked = !IsFree(t + _facing);
                 return Act.Push;
             }
@@ -320,7 +364,8 @@ namespace Elevator.Rooms
             {
                 switch (Current(out _))
                 {
-                    case Act.Push: return Loc.Get("puzzle.chess.piece_title", "PIECE");
+                    case Act.Push:
+                    case Act.Pull: return Loc.Get("puzzle.chess.piece_title", "PIECE");
                     case Act.Reset: return Loc.Get("puzzle.chess.reset_title", "BOARD");
                     default: return Loc.Get("puzzle.chess.title", "Cushion");
                 }
@@ -334,6 +379,7 @@ namespace Elevator.Rooms
                 switch (Current(out _))
                 {
                     case Act.Push: return Loc.Get("puzzle.chess.push_body", "Moves one square. If it lands on a bare square the king wakes.");
+                    case Act.Pull: return Loc.Get("puzzle.chess.pull_body", "It can't go further: you step back and drag it one square toward you.");
                     case Act.Reset: return Loc.Get("puzzle.chess.reset_body", "Pieces and cushions go back to the start.");
                     default: return Loc.Get("puzzle.chess.body", "Bare squares wake the king. Get both pieces onto the red buttons.");
                 }
@@ -347,6 +393,7 @@ namespace Elevator.Rooms
                 switch (Current(out _))
                 {
                     case Act.Push: return Loc.Get("puzzle.chess.push", "Push");
+                    case Act.Pull: return Loc.Get("puzzle.chess.pull", "Pull back");
                     case Act.Reset: return Loc.Get("puzzle.chess.reset", "Reset board");
                     case Act.Place: return Loc.Get("puzzle.chess.place", "Put down");
                     default: return Loc.Get("puzzle.chess.pick", "Pick up");
@@ -366,6 +413,9 @@ namespace Elevator.Rooms
             {
                 case Act.Push:
                     DoPush(PieceIndexAt(t), t);
+                    break;
+                case Act.Pull:
+                    DoPull(PieceIndexAt(t), t);
                     break;
                 case Act.Reset:
                     ResetBoard(instant: false);

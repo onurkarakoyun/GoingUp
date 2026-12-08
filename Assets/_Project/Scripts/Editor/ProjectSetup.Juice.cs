@@ -69,27 +69,54 @@ namespace Elevator.EditorTools
             Set(hurt, "vignette", vignette);
             AudioSetup.SetCue(hurt, "heartbeat", SoundId.Heartbeat);
 
-            // Cleared stamp: red ink in a box, slapped at an angle.
+            // Cleared marquee: a plum banner in the HUD's bulb frame, gold word, small subtitle,
+            // a shine sweeping across (masked to the banner). Stars are added at runtime.
             var stampRoot = new GameObject("ClearedStamp", typeof(RectTransform));
             stampRoot.transform.SetParent(canvas.transform, false);
             Stretch((RectTransform)stampRoot.transform, 0f);
             stampRoot.AddComponent<CanvasGroup>();
-            var red = new Color(0.82f, 0.14f, 0.12f, 0.95f);
-            Image box = CreateImage(stampRoot.transform, "Stamp", RingBoxSprite(), red, false);
+            Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            Image box = CreateImage(stampRoot.transform, "Banner", uiSprite, new Color(0.16f, 0.06f, 0.13f, 0.94f), false);
             box.type = Image.Type.Sliced;
-            Anchor(box.rectTransform, new Vector2(0.5f, 0.68f), Vector2.zero, new Vector2(700f, 140f));
-            TextMeshProUGUI word = CreateUiText(box.transform, "Word", "CLEARED", 74f, red);
+            Anchor(box.rectTransform, new Vector2(0.5f, 0.78f), Vector2.zero, new Vector2(640f, 150f));
+            Sprite frame = LoadUiSprite("UI_Frame", new Vector4(100, 100, 100, 100));
+            if (frame != null) AddSkinOverlay(box.rectTransform, frame, 2.6f, new Vector2(10f, 10f));
+
+            var maskGo = new GameObject("ShineMask", typeof(RectTransform));
+            maskGo.transform.SetParent(box.transform, false);
+            Stretch((RectTransform)maskGo.transform, 8f);
+            maskGo.AddComponent<RectMask2D>();
+            Image shine = CreateImage(maskGo.transform, "Shine", GetWhiteSprite(), new Color(1f, 0.95f, 0.8f, 0.16f), false);
+            shine.raycastTarget = false;
+            Anchor(shine.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(70f, 260f));
+            shine.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -22f);
+
+            TextMeshProUGUI word = CreateUiText(box.transform, "Word", "CLEARED", 78f, new Color(1f, 0.82f, 0.42f));
             word.textWrappingMode = TextWrappingModes.NoWrap;
             word.enableAutoSizing = true;
-            word.fontSizeMin = 36f;
-            word.fontSizeMax = 74f;
-            word.fontStyle = FontStyles.Bold;
-            word.characterSpacing = 12f;
+            word.fontSizeMin = 40f;
+            word.fontSizeMax = 78f;
+            word.characterSpacing = 10f;
             word.alignment = TextAlignmentOptions.Center;
-            Stretch(word.rectTransform, 18f);
+            word.outlineWidth = 0.22f;
+            word.outlineColor = new Color32(34, 12, 26, 255);
+            RectTransform wrt = word.rectTransform;
+            wrt.anchorMin = new Vector2(0f, 0.3f); wrt.anchorMax = new Vector2(1f, 1f);
+            wrt.offsetMin = new Vector2(70f, 0f); wrt.offsetMax = new Vector2(-70f, -12f);
+
+            TextMeshProUGUI clearSub = CreateUiText(box.transform, "Sub", "DOORS OPEN", 24f, new Color(0.95f, 0.88f, 0.74f));
+            clearSub.textWrappingMode = TextWrappingModes.NoWrap;
+            clearSub.alignment = TextAlignmentOptions.Center;
+            clearSub.characterSpacing = 16f;
+            RectTransform srt = clearSub.rectTransform;
+            srt.anchorMin = new Vector2(0f, 0f); srt.anchorMax = new Vector2(1f, 0.34f);
+            srt.offsetMin = new Vector2(70f, 14f); srt.offsetMax = new Vector2(-70f, 0f);
+
             var stamp = stampRoot.AddComponent<RoomClearStampHUD>();
             Set(stamp, "stamp", box.rectTransform);
             Set(stamp, "label", word);
+            Set(stamp, "subLabel", clearSub);
+            Set(stamp, "shine", shine.rectTransform);
             AudioSetup.SetCue(stamp, "stampSound", SoundId.Stamp);
 
             if (floorNumber <= 0) return;

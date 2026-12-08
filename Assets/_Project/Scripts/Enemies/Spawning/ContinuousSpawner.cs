@@ -151,16 +151,7 @@ namespace Elevator.Enemies
 
         private GameObject CreateMarker(Vector2 point)
         {
-            var marker = new GameObject("SpawnMarker");
-            marker.transform.SetParent(transform, false);
-            marker.transform.position = point;
-            var sr = marker.AddComponent<SpriteRenderer>();
-            sr.sprite = telegraphSprite;
-            sr.color = telegraphColor;
-            sr.sortingOrder = 1;
-            marker.transform.localScale = Vector3.one * 0.4f;
-            marker.transform.DOScale(1f, table.TelegraphSeconds * 0.5f).SetLoops(2, LoopType.Yoyo).SetLink(marker);
-            return marker;
+            return AttackFx.SpawnMarker(point, table.TelegraphSeconds, transform);
         }
 
         private void OnDrawGizmosSelected()

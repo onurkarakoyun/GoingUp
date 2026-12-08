@@ -61,6 +61,8 @@ namespace Elevator.Rooms
         private BoxCollider2D _area;
         private RoomState _state = RoomState.Dormant;
         private bool _escapeMode;
+        [Tooltip("Escape: entering an infested room shuts its doors for this long.")]
+        [SerializeField, Min(0f)] private float escapeAmbushSeconds = 3.5f;
 
         public string RoomId => roomId;
         public RoomType Type => type;
@@ -270,8 +272,16 @@ namespace Elevator.Rooms
         public void SetInfested(bool on)
         {
             if (escapeSpawner == null) return;
-            if (on) escapeSpawner.StartSpawning();
-            else escapeSpawner.StopSpawning(false);
+            if (!on)
+            {
+                escapeSpawner.StopSpawning(false);
+                return;
+            }
+            escapeSpawner.StartSpawning();
+            // Ambush: the doors slam for a moment, so the way back can't just be run through.
+            if (escapeAmbushSeconds <= 0f) return;
+            SetDoorsLocked(true);
+            DOVirtual.DelayedCall(escapeAmbushSeconds, () => { if (_escapeMode) SetDoorsLocked(false); }).SetLink(gameObject);
         }
 
         // ------------------------------------------------------------------ helpers

@@ -171,6 +171,9 @@ namespace Elevator.EditorTools
             EditorUtility.SetDirty(amor);
             Define("Enemy_EndBoss_Circus", "endboss_circus", baseSprite, Color.white, 3.6f, 0.45f,
                    hp: 1500f, speed: 1.8f, accel: 16f, resist: 1f, contact: 22f, knock: 14f, amor, shot, shotData);
+
+            // Floor 1 end boss: Madam Velour (hand slams on a marked rectangle, sticky goo; red eyes when enraged).
+            DefineVelour(disc, unlit, shake, shot, shotData);
             // Walkers face where they move (art faces left); the box and the blob stay as drawn.
             foreach (string id in new[] { "Enemy_Blingo", "Enemy_Bigshot", "Enemy_MiniBoss_Circus" })
             {
@@ -185,10 +188,16 @@ namespace Elevator.EditorTools
             DefineTable("SpawnTable_F1_Room1", 4, new Vector2(1.6f, 2.6f), (blingoDef, 2f), (bigshotDef, 1f));
             DefineTable("SpawnTable_F1_Room2", 4, new Vector2(1.8f, 2.8f), (bigshotDef, 2f), (blingoDef, 1.5f));
             DefineTable("SpawnTable_F1_Room3", 5, new Vector2(1.6f, 2.6f), (blingoDef, 2f), (bigshotDef, 1.5f), (screwDef, 0.6f));
-            DefineTable("SpawnTable_F1_Escape", 5, new Vector2(0.8f, 1.4f), (blingoDef, 3f), (bigshotDef, 1f));
+            DefineTable("SpawnTable_F1_Escape", 6, new Vector2(0.8f, 1.3f), (blingoDef, 3f), (bigshotDef, 1.3f), (ghostDef, 1.5f));
+            // The chess room's haunting: a ghost now and then while you work the board.
+            DefineTable("SpawnTable_F1_ChessGhosts", 2, new Vector2(6f, 9f), (ghostDef, 1f));
+            var chessGhosts = Load<SpawnTableSO>(DataEnemies + "/SpawnTable_F1_ChessGhosts.asset");
+            chessGhosts.InitialDelay = 4f;
+            chessGhosts.TelegraphSeconds = 0.9f;
+            EditorUtility.SetDirty(chessGhosts);
             var escape = Load<SpawnTableSO>(DataEnemies + "/SpawnTable_F1_Escape.asset");
-            escape.InitialDelay = 0.4f;
-            escape.TelegraphSeconds = 0.5f;
+            escape.InitialDelay = 0.2f;
+            escape.TelegraphSeconds = 0.45f;
             EditorUtility.SetDirty(escape);
 
             // The first-generation roster is retired: remove its assets so nothing can pick them up.
@@ -235,6 +244,42 @@ namespace Elevator.EditorTools
                 MakeWave(1.2f, (bigshot, 3), (screw, 2)),
                 MakeWave(1.4f, (screw, 2), (bigshot, 3), (blingo, 4))
             };
+        }
+
+        private static void DefineVelour(Sprite disc, Material unlit, CameraShakeChannelSO shake, Projectile shot, ProjectileDataSO shotData)
+        {
+            const string art = PuzzleArt + "/Boss/";
+            // Body and eye layers share the boss canvas pivot, so the eyes sit on the face at the body's origin.
+            Sprite body = PuzzleSprite("Boss/Boss_Body", canvasPivot: true);
+            var velour = GetOrCreate<VelourBehaviourSO>(DataEnemies, "Behaviour_Velour");
+            velour.EyeLeftNormal = PuzzleSprite("Boss/Eye_Left_Normal", canvasPivot: true);
+            velour.EyeLeftRed = PuzzleSprite("Boss/Eye_Left_Red", canvasPivot: true);
+            velour.EyeRightRed = PuzzleSprite("Boss/Eye_Right_Red", canvasPivot: true);
+            velour.GooSprite = PuzzleSprite("Boss/Goo");
+            // Arms pivot on the palm; the reach is palm -> shoulder as painted (world units at scale 1).
+            var leftPalm = new Vector2(0.51f, 0.1f);
+            var rightPalm = new Vector2(0.2f, 0.1f);
+            velour.LeftArmSprite = PuzzleSprite("Boss/Arm_Left", customPivot: leftPalm);
+            velour.RightArmSprite = PuzzleSprite("Boss/Arm_Right", customPivot: rightPalm);
+            RectInt la = ManifestBox("Boss/Arm_Left"), ra = ManifestBox("Boss/Arm_Right");
+            velour.LeftArmReach = Vector2.Scale(new Vector2(0.80f, 0.94f) - leftPalm, new Vector2(la.width, la.height)) / CanvasPxPerUnit;
+            velour.RightArmReach = Vector2.Scale(new Vector2(0.205f, 0.94f) - rightPalm, new Vector2(ra.width, ra.height)) / CanvasPxPerUnit;
+            velour.ArmMinScale = 0.45f;
+            velour.ArmMaxScale = 1.3f; // long enough to reach the far end of her room
+            velour.FarMargin = 1.4f;  // lands clear of the cage over the south door
+            velour.MarkerSprite = disc;
+            velour.SquareSprite = GetWhiteSprite();
+            velour.MarkerMaterial = unlit;
+            velour.CameraShake = shake;
+            EditorUtility.SetDirty(velour);
+
+            Define("Enemy_EndBoss_Velour", "endboss_velour", art + "Boss_Body.png", Color.white, 0.6f, 4.5f,
+                   hp: 1400f, speed: 0f, accel: 0f, resist: 1f, contact: 0f, knock: 0f, velour, shot, shotData);
+            var d = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_EndBoss_Velour.asset");
+            d.Sprite = body;
+            d.CanBeElite = false;
+            d.FlipWithMovement = false;
+            EditorUtility.SetDirty(d);
         }
     }
 }

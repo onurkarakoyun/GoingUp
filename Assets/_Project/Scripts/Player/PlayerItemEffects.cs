@@ -24,6 +24,7 @@ namespace Elevator.Player
         private SpriteRenderer[] _renderers;
         private float _readyAt;
         private float _visibleAt = -1f;
+        private Transform _decoy;
 
         public bool IsVanished => _visibleAt > 0f;
 
@@ -62,14 +63,26 @@ namespace Elevator.Player
         {
             _visibleAt = Time.time + vanishSeconds;
             _readyAt = Time.time + vanishCooldown;
-            if (_registrant != null) _registrant.enabled = false; // enemies lose their target
+            // Enemies lose track of you: they chase the spot where you vanished instead of
+            // freezing (a null target makes every behaviour stand still).
+            if (_registrant != null && _registrant.Registry != null)
+            {
+                _decoy = new GameObject("VanishDecoy").transform;
+                _decoy.position = transform.position;
+                _registrant.Registry.Register(_decoy, _registrant.Priority + 1);
+            }
             Fade(vanishAlpha);
         }
 
         private void Reappear()
         {
             _visibleAt = -1f;
-            if (_registrant != null) _registrant.enabled = true;
+            if (_decoy != null)
+            {
+                if (_registrant != null && _registrant.Registry != null) _registrant.Registry.Unregister(_decoy);
+                Destroy(_decoy.gameObject);
+                _decoy = null;
+            }
             Fade(1f);
         }
 

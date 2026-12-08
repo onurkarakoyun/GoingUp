@@ -60,7 +60,8 @@ namespace Elevator.EditorTools
             foreach (MapRoom r in map.Rooms)
             {
                 string key = r.Kind == MapRoomKind.Start ? "elevator"
-                    : r.Content == MapRoomContent.Puzzle ? r.Console
+                    : r.Console != null && PaintedRooms.ContainsKey(r.Console) ? r.Console
+                    : r.Kind == MapRoomKind.EndBoss ? "boss"
                     : (generic++ % 2 == 0 ? "generic_a" : "generic_b");
                 if (!PaintedRooms.ContainsKey(key)) key = "generic_a";
                 Vector2 center = new Vector2(r.Cell.x * PaintedStride.x, -r.Cell.y * PaintedStride.y);
@@ -84,7 +85,9 @@ namespace Elevator.EditorTools
                     PaintedRoom pr = shells[self];
                     Side side = SideToward(self, other);
                     bool crackHere = link.Type == MapLinkType.CrackedWall && !hiddenCells.Contains(self);
-                    bool sealedHere = pr.Def == PaintedRooms["cup"] && side == Side.South;
+                    // The cup game's seal, and the boss's fur passage (opens with the other doors once she falls).
+                    bool sealedHere = (pr.Def == PaintedRooms["cup"] && side == Side.South)
+                                      || (pr.Def == PaintedRooms["boss"] && side == Side.North);
                     AddDoorway(pr, side, $"Door_{side}", sealedHere);
                     if (crackHere)
                     {
@@ -146,6 +149,9 @@ namespace Elevator.EditorTools
                         waves = CreateWaveSpawner(t, c, spec.Arena(Mathf.Clamp(info.tier, 1, 3)), f);
                         FitSpawnPoints(waves, pr.Floor);
                         break;
+                    case MapRoomKind.Hidden when pr.Def == PaintedRooms["fur"]:
+                        BuildFurNest(pr, spec, f);
+                        break;
                     case MapRoomKind.Hidden:
                         BuildHiddenReward(t, c, System.Array.IndexOf(spec.ItemRooms, r.Cell) >= 0, f);
                         break;
@@ -176,6 +182,11 @@ namespace Elevator.EditorTools
                         break;
                     case MapRoomKind.EndBoss:
                         AddLocalizedLabel(t, spec.EndBossLabel, spec.EndBossKey, c + new Vector2(0f, pr.Floor.height * 0.5f + 0.6f));
+                        if (pr.Def == PaintedRooms["boss"])
+                        {
+                            boss = BuildVelourRoom(scene, pr, spec, f, reveal); // the button waits in the fur nest behind her
+                            break;
+                        }
                         boss = SpawnBoss(scene, t, c, spec.EndBossDef, f);
                         reveal.Add(BuildProgressionPickup(t, c + new Vector2(0f, 2f), spec.RepairItemId, f));
                         break;
@@ -351,6 +362,7 @@ namespace Elevator.EditorTools
                 Pillow("Blue", Px(pr, 1010, 1300)),
                 Pillow("Red", Px(pr, 1810, 1280)),
                 Pillow("Green", Px(pr, 1450, 1650)),
+                Pillow("Blue", Px(pr, 2150, 1500)),
             };
             SetArray(puzzle, "lamps", lamps);
             SetArray(puzzle, "pillows", pillows);
@@ -442,6 +454,10 @@ namespace Elevator.EditorTools
             AudioSetup.SetCue(puzzle, "buttonSound", SoundId.MiniGameComplete);
             AudioSetup.SetCue(puzzle, "wakeSound", SoundId.DoorSlam);
             AudioSetup.SetCue(puzzle, "solvedSound", SoundId.RoomClear);
+            ContinuousSpawner haunt = CreateRoomSpawner(pr.Room.transform, pr.Floor.center, "SpawnTable_F1_ChessGhosts", f, "GhostSpawner");
+            FitSpawnPoints(haunt, pr.Floor);
+            Set(haunt, "minDistanceFromTarget", 4f);
+            Set(puzzle, "haunt", haunt);
             return puzzle;
         }
 
@@ -490,6 +506,9 @@ namespace Elevator.EditorTools
             Set(puzzle, "rightHand", right);
             Set(puzzle, "presentHand", present);
             Set(puzzle, "sealedDoor", pr.Doors[Side.South]);
+            var others = new List<RoomDoor>();
+            foreach (KeyValuePair<Side, RoomDoor> d in pr.Doors) if (d.Key != Side.South) others.Add(d.Value);
+            SetArray(puzzle, "roomDoors", others.ToArray());
             AudioSetup.SetCue(puzzle, "startSound", SoundId.Stamp);
             AudioSetup.SetCue(puzzle, "swapSound", SoundId.MiniGameClick);
             AudioSetup.SetCue(puzzle, "rightSound", SoundId.MiniGameComplete);
@@ -556,6 +575,111 @@ namespace Elevator.EditorTools
             Transform stop = room.Find("PortalBackstop_South");
             if (stop != null) stop.SetPositionAndRotation(tear + outward * 2.2f, turn);
             if (pr.Arrivals.TryGetValue(Side.South, out Transform arrival)) arrival.position = tear - outward * 1.5f;
+        }
+
+        // ------------------------------------------------------------------ end boss: Madam Velour
+
+        /// <summary>Velour's face on the room canvas (she sits in the gap between the fur clumps).</summary>
+        private static readonly Vector2 VelourSeatPx = new Vector2(1440f, 640f);
+
+        /// <summary>
+        /// The boss room: the cages over the west and south doorways and Velour in the fur gap. Her
+        /// head is there from the start (a still copy until the fight), and once she falls her hooded
+        /// head slides up over a seam of light (<see cref="VelourArena"/>). The north door under her
+        /// head starts shut and opens with the others when the room is cleared.
+        /// </summary>
+        private static EnemyBase BuildVelourRoom(Scene scene, PaintedRoom pr, FloorSpec spec, FloorAssets f, List<GameObject> reveal)
+        {
+            Transform t = pr.Room.transform;
+            if (pr.Doors.ContainsKey(Side.West))
+                Cage(t, "Cage_West", "Boss/Cage_Side", DoorPoint(pr.Floor, pr.Center, pr.Def, Side.West) + new Vector2(-0.5f, 0.6f), 0.6f);
+            if (pr.Doors.ContainsKey(Side.South))
+                Cage(t, "Cage_South", "Boss/Cage_Bottom", DoorPoint(pr.Floor, pr.Center, pr.Def, Side.South) + new Vector2(0f, 0.9f), 0.55f);
+
+            Vector2 seat = Px(pr, VelourSeatPx.x, VelourSeatPx.y);
+            EnemyBase boss = SpawnBoss(scene, t, seat, spec.EndBossDef, f);
+
+            var def = Load<EnemyDefinitionSO>($"{DataEnemies}/{spec.EndBossDef}.asset");
+            float scale = def != null ? def.Scale : 1f;
+            int order = boss.Body != null ? boss.Body.sortingOrder : 10;
+
+            // Before the fight: her still head, eyes as they start (one red, one gold).
+            var idle = new GameObject("Boss_Idle");
+            idle.transform.SetParent(t, false);
+            idle.transform.position = seat;
+            idle.transform.localScale = Vector3.one * scale;
+            BossLayer(idle.transform, "Body", "Boss/Boss_Body", order);
+            BossLayer(idle.transform, "Eye_Left", "Boss/Eye_Left_Normal", order + 1);
+            BossLayer(idle.transform, "Eye_Right", "Boss/Eye_Right_Red", order + 1);
+
+            // After: the hooded head, and the light that seeps out from under it as it slides up.
+            var hooded = new GameObject("Boss_Hooded");
+            hooded.transform.SetParent(t, false);
+            hooded.transform.position = seat;
+            hooded.transform.localScale = Vector3.one * scale;
+            SpriteRenderer hoodedSr = BossLayer(hooded.transform, null, "Boss/Boss_Hooded", order);
+
+            Vector2 gap = DoorPoint(pr.Floor, pr.Center, pr.Def, Side.North);
+            SpriteRenderer behind = LeakLight(t, "Leak_Behind", gap + new Vector2(0f, 0.9f), new Vector2(5.2f, 3.6f), order - 1, new Color(1f, 0.85f, 0.5f, 1f));
+            SpriteRenderer front = LeakLight(t, "Leak_Front", gap + new Vector2(0f, 0.1f), new Vector2(6.5f, 2.2f), order + 2, new Color(1f, 0.8f, 0.45f, 1f));
+
+            var arena = pr.Room.gameObject.AddComponent<VelourArena>();
+            Set(arena, "floor", pr.Floor);
+            Set(arena, "idle", idle);
+            Set(arena, "defeated", hoodedSr);
+            Set(arena, "leakBehind", behind);
+            Set(arena, "leakFront", front);
+            return boss;
+        }
+
+        private static SpriteRenderer BossLayer(Transform parent, string name, string key, int order)
+        {
+            GameObject go = parent.gameObject;
+            if (name != null)
+            {
+                go = new GameObject(name);
+                go.transform.SetParent(parent, false);
+            }
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = PuzzleSprite(key, canvasPivot: true);
+            sr.sortingOrder = order;
+            return sr;
+        }
+
+        private static SpriteRenderer LeakLight(Transform room, string name, Vector2 at, Vector2 size, int order, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(room, false);
+            go.transform.position = at;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = PuzzleSprite("Generic/DoorGlow");
+            sr.color = color;
+            sr.sortingOrder = order;
+            Vector2 s = sr.sprite != null ? (Vector2)sr.sprite.bounds.size : Vector2.one;
+            go.transform.localScale = new Vector3(size.x / s.x, size.y / s.y, 1f);
+            return sr;
+        }
+
+        private static void Cage(Transform room, string name, string key, Vector2 position, float scale)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(room, false);
+            go.transform.position = position;
+            go.transform.localScale = Vector3.one * scale;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = PuzzleSprite(key);
+            sr.sortingOrder = 20; // the player walks in under the bars
+        }
+
+        /// <summary>The secret fur nest behind the boss: the floor-2 button and a little health.</summary>
+        private static void BuildFurNest(PaintedRoom pr, FloorSpec spec, FloorAssets f)
+        {
+            Transform t = pr.Room.transform;
+            Vector2 c = pr.Floor.center;
+            AddLocalizedLabel(t, "SECRET", "room.hidden", c + new Vector2(0f, pr.Floor.height * 0.5f + 0.4f));
+            BuildProgressionPickup(t, c + new Vector2(0f, 0.6f), spec.RepairItemId, f);
+            CreatePickup<HealthPickup>(t, "Secret_Heal_A", c + new Vector2(-2.6f, -1f), Color.white);
+            CreatePickup<HealthPickup>(t, "Secret_Heal_B", c + new Vector2(2.6f, -1f), Color.white);
         }
     }
 }

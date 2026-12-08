@@ -149,6 +149,9 @@ MonoBehaviour:
     Strength: 0.25
     Vibrato: 20
     Kick: {x: 0, y: 0}
+  kick: 0
+  hitStop: 0
+  heavyDamage: 18
   hitSound:
     Channel: {fileID: 11400000, guid: 16a96b425476cc645a85aa5dd9c6622a, type: 2}
     Id: 31
@@ -174,6 +177,11 @@ MonoBehaviour:
   deathHitStop: 0
   deathSlowSeconds: 0
   deathPopScale: 1.25
+  debrisPieces: 28
+  debrisSpeed: {x: 1.5, y: 3.4}
+  debrisGravity: 11
+  debrisLifetime: 0.6
+  debrisSize: 0.09
 --- !u!114 &151218196611887686
 MonoBehaviour:
   m_ObjectHideFlags: 0

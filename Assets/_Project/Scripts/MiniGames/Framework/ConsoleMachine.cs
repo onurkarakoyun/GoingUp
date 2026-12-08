@@ -49,6 +49,17 @@ namespace Elevator.MiniGames
         private void OnDestroy()
         {
             if (_game != null) _game.Solved -= OnSolved;
+            PuzzleGuide.Hide(this);
+        }
+
+        // Rules card on the HUD while the close-up is open (same card as the room puzzles).
+        private void ShowGuide()
+        {
+            if (_game == null) return;
+            string id = _game.Id;
+            string body = Loc.Get($"minigame.{id}.steps", "") + "\n\n<color=#E8C37A>"
+                + Loc.Get("ui.puzzle_guide.reward", "Reward") + ":</color> " + Loc.Get($"minigame.{id}.reward", "");
+            PuzzleGuide.Show(this, Loc.Get($"minigame.{id}.name", id).ToUpperInvariant(), body);
         }
 
         // ------------------------------------------------------------------ focus
@@ -102,6 +113,7 @@ namespace Elevator.MiniGames
             _open = true;
             openSound.Play();
             _game.SetOpen(true);
+            ShowGuide();
             Transform t = _game.transform;
             t.DOKill();
             t.localScale = Vector3.one * 0.15f;
@@ -115,6 +127,7 @@ namespace Elevator.MiniGames
             _open = false;
             closeSound.Play();
             _game.SetOpen(false);
+            PuzzleGuide.Hide(this);
             Transform t = _game.transform;
             t.DOKill();
             t.DOScale(0f, 0.18f).SetEase(Ease.InBack).SetLink(gameObject);

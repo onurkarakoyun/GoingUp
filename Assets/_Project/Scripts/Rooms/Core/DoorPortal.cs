@@ -64,6 +64,8 @@ namespace Elevator.Rooms
                 }
                 player.transform.position = new Vector3(to.x, to.y, player.transform.position.z);
                 Physics2D.SyncTransforms();
+                Elevator.Core.Timing.GameTime.ClearEffects();
+                Elevator.Core.Events.FeelEvents.RaiseRoomChanged();
             });
         }
 

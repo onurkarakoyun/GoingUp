@@ -207,8 +207,28 @@ namespace Elevator.Enemies
             }
             _behaviour?.Tick(Time.deltaTime);
             if (_motor.IsDashing && contactDamage != null) contactDamage.Arm(0.08f);
+            DashJuice();
             Animate();
             Juice(Time.deltaTime);
+        }
+
+        private bool _wasDashing;
+        private float _nextAfterimage;
+        private static readonly Color AfterimageTint = new Color(1f, 0.55f, 0.5f, 0.5f);
+
+        // Every rush reads the same: a stretch and a dust kick as it starts, afterimages while it lasts.
+        private void DashJuice()
+        {
+            bool dashing = _motor.IsDashing;
+            if (dashing && !_wasDashing)
+            {
+                AttackFx.Launch(this, _motor.IntendedVelocity);
+                _nextAfterimage = 0f;
+            }
+            _wasDashing = dashing;
+            if (!dashing || Time.time < _nextAfterimage) return;
+            _nextAfterimage = Time.time + 0.035f;
+            AttackFx.Afterimage(this, AfterimageTint);
         }
 
         // Walk hop + lean, idle breathing, and facing the movement direction.

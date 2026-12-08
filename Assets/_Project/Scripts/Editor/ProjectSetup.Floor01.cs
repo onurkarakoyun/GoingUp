@@ -67,12 +67,14 @@ namespace Elevator.EditorTools
             (8, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
 
             (5, 5, MapRoomKind.Hidden, MapRoomContent.None, null, 0), // secret, through the tear in the abandoned room's lower-left
+            (7, 0, MapRoomKind.Hidden, MapRoomContent.None, "fur", 0),  // behind the boss, through her fur: holds the floor-2 button
         };
 
         // Hidden room -> the neighbour it opens from (a plain doorway on this floor: OpenSecrets).
         private static readonly (Vector2Int hidden, Vector2Int from)[] Floor1Cracks =
         {
             (new Vector2Int(5, 5), new Vector2Int(5, 4)),
+            (new Vector2Int(7, 0), new Vector2Int(7, 1)),
         };
 
         // Painted rooms only open where their picture has a doorway.
@@ -83,7 +85,8 @@ namespace Elevator.EditorTools
             [new Vector2Int(5, 1)] = new[] { Side.West, Side.East, Side.South },
             [new Vector2Int(5, 3)] = new[] { Side.West, Side.North, Side.South },
             [new Vector2Int(5, 4)] = new[] { Side.North, Side.South },
-            [new Vector2Int(7, 1)] = new[] { Side.West, Side.South },
+            [new Vector2Int(7, 1)] = new[] { Side.West, Side.South, Side.North },
+            [new Vector2Int(7, 0)] = new[] { Side.South },
         };
 
         // No challenge room on this floor.
@@ -135,9 +138,9 @@ namespace Elevator.EditorTools
             Challenge = CircusChallengeWaves,
             Hazard = (cell, tier) => false,
             MiniBoss = (cell, c) => ("Enemy_MiniBoss_Circus", c + new Vector2(3f, 0f)),
-            EndBossDef = "Enemy_EndBoss_Circus",
-            EndBossLabel = "AMORPHIOSO",
-            EndBossKey = "room.endboss.circus",
+            EndBossDef = "Enemy_EndBoss_Velour",
+            EndBossLabel = "MADAM VELOUR",
+            EndBossKey = "room.endboss.velour",
             RepairItemId = "repair_button_floor2",
             OpenSecrets = true,
             AllowSide = (cell, side) => !Floor1DoorSides.TryGetValue(cell, out Side[] sides) || System.Array.IndexOf(sides, side) >= 0

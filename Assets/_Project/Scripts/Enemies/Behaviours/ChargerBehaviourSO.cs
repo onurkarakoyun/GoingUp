@@ -120,6 +120,7 @@ namespace Elevator.Enemies
                     case Phase.Telegraph:
                         _owner.Motor.Stop();
                         if (target != null) _dashDirection = ((Vector2)target.position - _owner.Motor.Position).normalized;
+                        AttackFx.Aim(_line, _dashDirection);
                         if (Time.time >= _phaseEnds) BeginDash();
                         break;
 
@@ -134,12 +135,17 @@ namespace Elevator.Enemies
                 }
             }
 
+            private Transform _line;
+
             private void BeginTelegraph(Vector2 targetPosition)
             {
                 _phase = Phase.Telegraph;
                 _phaseEnds = Time.time + _cfg.TelegraphSeconds;
                 _dashDirection = (targetPosition - _owner.Motor.Position).normalized;
                 Inflate(_cfg.TelegraphSeconds);
+                AttackFx.Glint(_owner, _cfg.TelegraphColor);
+                AttackFx.EndDangerLine(_line);
+                _line = AttackFx.DangerLine(_owner, _dashDirection, Mathf.Min(_cfg.TriggerRange + 2f, _cfg.DashSpeed * _cfg.MaxDashSeconds), 1.1f, _cfg.TelegraphColor, _cfg.TelegraphSeconds);
 
                 SpriteRenderer body = _owner.Body;
                 if (body == null) return;
@@ -154,6 +160,8 @@ namespace Elevator.Enemies
 
             private void BeginDash()
             {
+                AttackFx.EndDangerLine(_line);
+                _line = null;
                 _phase = Phase.Dash;
                 _phaseEnds = Time.time + _cfg.MaxDashSeconds;
                 _owner.Motor.BeginDash(_dashDirection * _cfg.DashSpeed);
@@ -168,6 +176,8 @@ namespace Elevator.Enemies
 
             public void OnStunned()
             {
+                AttackFx.EndDangerLine(_line);
+                _line = null;
                 _phase = Phase.Recover;
                 _phaseEnds = Time.time;
                 Deflate();
@@ -204,6 +214,7 @@ namespace Elevator.Enemies
 
                 EndDash(Phase.Recover, 0f);
                 Pop();
+                if (collision.contactCount > 0) AttackFx.Slam(_owner, collision.GetContact(0).point, _cfg.TelegraphColor, 0.9f);
                 _owner.Stun(_cfg.WallStunSeconds);
                 if (_cfg.WallImpactShake != null) _cfg.WallImpactShake.Raise(_cfg.WallImpactShakeRequest);
             }

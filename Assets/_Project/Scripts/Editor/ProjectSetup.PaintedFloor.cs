@@ -75,6 +75,26 @@ namespace Elevator.EditorTools
                 Floor = new RectInt(700, 980, 2020, 1380),
                 Doors = new Dictionary<Side, int> { [Side.North] = 1553, [Side.South] = 760 }
             },
+            // Floor 1 end boss (Madam Velour sits in the gap between the fur clumps at the top).
+            // BossRoom.PNG was painted on a taller canvas; the art was cut to the usual 2971x2703 window.
+            // The north doorway sits right under her head: the way to the secret room, shut until she
+            // falls (then her head slides up and light seeps out from under it).
+            ["boss"] = new PaintedRoomDef
+            {
+                Layers = new[] { "Boss/BossRoom_base" },
+                Canvas = new Vector2Int(2971, 2703),
+                Floor = new RectInt(440, 1030, 2050, 1320),
+                Doors = new Dictionary<Side, int> { [Side.West] = 1690, [Side.South] = 1445, [Side.North] = 1440 },
+                GlowOut = new Dictionary<Side, float> { [Side.North] = 0.6f }
+            },
+            // The secret room behind the boss: a nest of fur, entered from below.
+            ["fur"] = new PaintedRoomDef
+            {
+                Layers = new[] { "Boss/FurRoom" },
+                Canvas = new Vector2Int(2971, 2703),
+                Floor = new RectInt(660, 880, 1830, 1100),
+                Doors = new Dictionary<Side, int> { [Side.South] = 1485 }
+            },
             ["elevator"] = new PaintedRoomDef
             {
                 Layers = new[] { "Generic/Elevator" },
@@ -141,7 +161,7 @@ namespace Elevator.EditorTools
         /// Loads a puzzle-art sprite. <paramref name="canvasPivot"/>: pivot on the centre of the original
         /// canvas, so frames cut from the same canvas (pillow hops, star burst, lamp on/off) stay aligned.
         /// </summary>
-        private static Sprite PuzzleSprite(string key, bool canvasPivot = false, int canvasW = 2971, int canvasH = 2703)
+        private static Sprite PuzzleSprite(string key, bool canvasPivot = false, int canvasW = 2971, int canvasH = 2703, Vector2? customPivot = null)
         {
             string path = $"{PuzzleArt}/{key}.png";
             if (!File.Exists(path)) return null;
@@ -154,6 +174,7 @@ namespace Elevator.EditorTools
                 RectInt box = ManifestBox(key);
                 pivot = new Vector2((canvasW * 0.5f - box.xMin) / box.width, 1f - (canvasH * 0.5f - box.yMin) / box.height);
             }
+            if (customPivot.HasValue) pivot = customPivot.Value;
             if (imp.textureType != TextureImporterType.Sprite || !Mathf.Approximately(imp.spritePixelsPerUnit, ppu)
                 || imp.maxTextureSize < 2048 || (imp.spritePivot - pivot).sqrMagnitude > 0.0001f)
             {

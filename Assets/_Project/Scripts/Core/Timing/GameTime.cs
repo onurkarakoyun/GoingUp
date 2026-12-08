@@ -59,6 +59,13 @@ namespace Elevator.Core.Timing
             if (wasPaused) PausedChanged?.Invoke(false);
         }
 
+        /// <summary>Ends hit stop and slow motion now (pauses stay).</summary>
+        public static void ClearEffects()
+        {
+            _hitStopUntil = _slowUntil = 0f;
+            Apply();
+        }
+
         /// <summary>Near-freeze for a few frames on a heavy hit. Overlapping calls extend it.</summary>
         public static void HitStop(float seconds)
         {

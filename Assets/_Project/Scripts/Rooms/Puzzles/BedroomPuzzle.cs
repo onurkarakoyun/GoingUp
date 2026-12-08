@@ -16,7 +16,9 @@ namespace Elevator.Rooms
         [SerializeField] private PillowChaser[] pillows = new PillowChaser[0];
         [Tooltip("Walkable floor (world). Pillows stay inside it.")]
         [SerializeField] private Rect floor;
-        [SerializeField, Min(1f)] private float litSeconds = 7f;
+        [SerializeField, Min(1f)] private float litSeconds = 4.5f;
+        [Tooltip("Pillows get this much faster for every lamp that is burning.")]
+        [SerializeField, Min(0f)] private float ragePerLamp = 0.2f;
         [SerializeField] private float pillowSpacing = 1.4f;
 
         [Header("Audio")]
@@ -28,6 +30,17 @@ namespace Elevator.Rooms
         private bool _resetting;
 
         public float LitSeconds => litSeconds;
+
+        /// <summary>Speed multiplier for the pillows: the more lamps burn, the angrier they get.</summary>
+        public float Rage
+        {
+            get
+            {
+                int lit = 0;
+                foreach (BedroomLamp l in lamps) if (l != null && l.IsLit) lit++;
+                return 1f + ragePerLamp * lit;
+            }
+        }
         public Rect Floor => floor;
         public Transform PlayerTransform => Player;
 

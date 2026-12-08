@@ -301,6 +301,7 @@ namespace Elevator.Enemies
                 Kill();
                 _move = glove.Hand.DOMove(back, _cfg.TelegraphSeconds).SetEase(Ease.OutQuad).SetLink(glove.Hand.gameObject);
                 glove.Hand.DOShakeRotation(_cfg.TelegraphSeconds, new Vector3(0f, 0f, 18f), 20).SetLink(glove.Hand.gameObject);
+                AttackFx.Glint(_owner, _cfg.TelegraphColor, 0.9f);
                 SpriteRenderer body = _owner.Body;
                 if (body != null)
                 {
@@ -351,6 +352,7 @@ namespace Elevator.Enemies
                 _nextSqueeze = Time.time + _cfg.SqueezeInterval;
                 if (Mashable) ShowPrompt(true);
                 _active.Hand.DOPunchScale(Vector3.one * 0.25f, 0.2f, 6, 0.5f).SetLink(_active.Hand.gameObject);
+                AttackFx.Slam(_owner, _active.Hand.position, _cfg.TelegraphColor, 0.6f);
             }
 
             // Drag the held target toward the box; the glove stays clamped on it.

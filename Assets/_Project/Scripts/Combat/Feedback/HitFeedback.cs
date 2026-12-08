@@ -1,6 +1,7 @@
 using DG.Tweening;
 using Elevator.Core.Audio;
 using Elevator.Core.Events;
+using Elevator.Core.Timing;
 using UnityEngine;
 
 namespace Elevator.Combat
@@ -27,6 +28,14 @@ namespace Elevator.Combat
         [Header("Camera Shake")]
         [SerializeField] private CameraShakeChannelSO cameraShakeChannel;
         [SerializeField] private CameraShakeRequest shake = new CameraShakeRequest(0.2f, 0.25f);
+        [Tooltip("Camera punch (world units) the way the hit pushed us; 0 = a plain shake.")]
+        [SerializeField, Min(0f)] private float kick;
+
+        [Header("Hit Stop")]
+        [Tooltip("Freeze on a hit (seconds), grown up to x2 for heavy hits. 0 = none.")]
+        [SerializeField, Min(0f)] private float hitStop;
+        [Tooltip("Damage at which a hit counts as heavy: full hit stop x2 and a stronger shake.")]
+        [SerializeField, Min(1f)] private float heavyDamage = 18f;
 
         [Header("Audio")]
         [SerializeField] private SoundCue hitSound;
@@ -52,15 +61,50 @@ namespace Elevator.Combat
             _basePosition = punchTarget.localPosition;
         }
 
-        private void OnEnable() => _health.Damaged += OnDamaged;
-        private void OnDisable() => _health.Damaged -= OnDamaged;
+        private void OnEnable()
+        {
+            _health.Damaged += OnDamaged;
+            FeelEvents.RoomChanged += Settle;
+        }
+
+        private void OnDisable()
+        {
+            _health.Damaged -= OnDamaged;
+            FeelEvents.RoomChanged -= Settle;
+        }
+
+        /// <summary>Room change mid-hit: finish the flash and the jolt now, back to the resting look.</summary>
+        private void Settle()
+        {
+            if (_flashTween != null && _flashTween.IsActive())
+            {
+                _flashTween.Kill();
+                if (flashRenderer != null)
+                {
+                    Color restore = _baseColor;
+                    restore.a = flashRenderer.color.a;
+                    flashRenderer.color = restore;
+                }
+            }
+            if (punchTarget == null) return;
+            punchTarget.DOKill(complete: true);
+            punchTarget.localScale = _baseScale;
+            punchTarget.localPosition = _basePosition;
+        }
 
         private void OnDamaged(DamageInfo info, float applied)
         {
             Flash();
             Punch(info.Direction);
             hitSound.Play();
-            if (cameraShakeChannel != null) cameraShakeChannel.Raise(shake);
+            float heavy = Mathf.Clamp01(applied / heavyDamage); // 0 = a scratch, 1 = a heavy blow
+            if (hitStop > 0f) GameTime.HitStop(hitStop * (1f + heavy));
+            if (cameraShakeChannel == null) return;
+            CameraShakeRequest request = shake;
+            request.Strength *= 1f + heavy * 0.6f;
+            if (kick > 0f && info.Direction.sqrMagnitude > 0.0001f)
+                request = request.WithKick(info.Direction.normalized * kick * (0.7f + heavy * 0.6f));
+            cameraShakeChannel.Raise(request);
         }
 
         private void Flash()

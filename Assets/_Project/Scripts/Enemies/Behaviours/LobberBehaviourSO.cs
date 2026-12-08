@@ -1,6 +1,7 @@
 using DG.Tweening;
 using Elevator.Combat;
 using Elevator.Core.Events;
+using Elevator.Core.Feel;
 using UnityEngine;
 
 namespace Elevator.Enemies
@@ -80,7 +81,7 @@ namespace Elevator.Enemies
             private int _shotsLeft;
             private bool _horseNext;
             private Vector2 _landing;
-            private SpriteRenderer _horseMarker;
+            private Transform _horseMarker;
             private readonly Rigidbody2D _rb;
             private bool Phased => _cfg.StandSprite != null;
 
@@ -128,6 +129,7 @@ namespace Elevator.Enemies
                     _owner.Body.transform.DOComplete();
                     _owner.Body.transform.DOPunchScale(new Vector3(-0.08f, 0.22f, 0f), _cfg.WindUp, 3, 0.4f).SetLink(_owner.gameObject);
                 }
+                AttackFx.Glint(_owner, new Color(1f, 0.75f, 0.4f), 0.8f);
             }
 
             // ------------------------------------------------------------ marionette phases
@@ -176,7 +178,7 @@ namespace Elevator.Enemies
                         if (target != null && Time.time < _phaseEnds - 0.3f)
                         {
                             _landing = Vector2.MoveTowards(_landing, target.position, 3.5f * dt);
-                            if (_horseMarker != null) _horseMarker.transform.position = _landing;
+                            if (_horseMarker != null) _horseMarker.position = _landing;
                         }
                         if (Time.time < _phaseEnds) return;
                         BeginDrop();
@@ -260,6 +262,7 @@ namespace Elevator.Enemies
                     _owner.Body.transform.DOPunchScale(new Vector3(0.25f, -0.2f, 0f), 0.3f, 5, 0.5f).SetLink(_owner.gameObject);
                 }
                 if (_cfg.ImpactShake != null) _cfg.ImpactShake.Raise(new CameraShakeRequest(0.2f, 0.25f));
+                AttackFx.Slam(_owner, _landing, FxKit.Danger, 1.4f);
                 Transform target = _owner.Target;
                 if (target == null || Vector2.Distance(target.position, _landing) > _cfg.HorseRadius) return;
                 if (!target.TryGetComponent(out IDamageable damageable)) return;
@@ -274,19 +277,11 @@ namespace Elevator.Enemies
                 foreach (Collider2D c in _owner.GetComponentsInChildren<Collider2D>()) c.enabled = on;
             }
 
-            private SpriteRenderer MakeMarker(Vector2 at, float radius, float grow)
+            private Transform MakeMarker(Vector2 at, float radius, float seconds)
             {
                 int order = _owner.Body != null ? _owner.Body.sortingOrder : 0;
                 int layer = _owner.Body != null ? _owner.Body.sortingLayerID : 0;
-                SpriteRenderer m = Spawn("HorseMarker", _cfg.MarkerSprite != null ? _cfg.MarkerSprite : _owner.Shadow != null ? _owner.Shadow.sprite : null,
-                                         _cfg.MarkerColor, layer, order - 2);
-                if (_cfg.MarkerMaterial != null) m.sharedMaterial = _cfg.MarkerMaterial;
-                m.transform.position = at;
-                Vector3 full = new Vector3(radius * 2f, radius * 1.1f, 1f);
-                if (m.sprite != null) full = new Vector3(full.x / m.sprite.bounds.size.x, full.y / m.sprite.bounds.size.y, 1f);
-                m.transform.localScale = full * 0.2f;
-                m.transform.DOScale(full, grow).SetEase(Ease.OutQuad).SetLink(m.gameObject);
-                return m;
+                return FxKit.Marker(at, radius, seconds + 0.6f, FxKit.Danger, layer, order - 4);
             }
 
             private void Strafe(Vector2 toTarget)
@@ -308,19 +303,15 @@ namespace Elevator.Enemies
 
                 int order = _owner.Body != null ? _owner.Body.sortingOrder : 0;
                 int layer = _owner.Body != null ? _owner.Body.sortingLayerID : 0;
-                SpriteRenderer marker = Spawn("CorkMarker", _cfg.MarkerSprite != null ? _cfg.MarkerSprite : _owner.Shadow != null ? _owner.Shadow.sprite : null,
-                                              _cfg.MarkerColor, layer, order - 2);
-                if (_cfg.MarkerMaterial != null) marker.sharedMaterial = _cfg.MarkerMaterial;
-                marker.transform.position = landing;
-                Vector3 full = new Vector3(_cfg.ImpactRadius * 2f, _cfg.ImpactRadius * 1.1f, 1f);
-                if (marker.sprite != null) full = new Vector3(full.x / marker.sprite.bounds.size.x, full.y / marker.sprite.bounds.size.y, 1f);
-                marker.transform.localScale = full * 0.25f;
-                marker.transform.DOScale(full, _cfg.FlightSeconds).SetEase(Ease.InQuad).SetLink(marker.gameObject);
+                Transform marker = FxKit.Marker(landing, _cfg.ImpactRadius, _cfg.FlightSeconds + 0.3f, FxKit.Danger, layer, order - 4);
 
                 SpriteRenderer cork = Spawn("Cork", _cfg.CorkSprite, _cfg.CorkColor, layer, order + 5);
                 float size = _cfg.CorkSprite != null ? _cfg.CorkSize / Mathf.Max(0.01f, _cfg.CorkSprite.bounds.size.y) : _cfg.CorkSize;
                 cork.transform.localScale = Vector3.one * size;
                 cork.transform.position = start;
+                FxKit.Halo(cork.transform, FxKit.Alpha(FxKit.Gold, 0.5f), 2.2f, layer, order + 4, 0.2f);
+                FxKit.Flash(start, FxKit.Alpha(FxKit.Cream, 0.8f), 0.9f, 0.12f, layer, order + 6);
+                float nextTrail = 0f;
 
                 GameObject source = _owner.gameObject;
                 float t = 0f;
@@ -330,19 +321,25 @@ namespace Elevator.Enemies
                         Vector2 p = Vector2.Lerp(start, landing, v) + Vector2.up * (_cfg.ArcHeight * 4f * v * (1f - v));
                         cork.transform.position = p;
                         cork.transform.rotation = Quaternion.Euler(0f, 0f, v * 540f);
+                        if (v >= nextTrail)
+                        {
+                            nextTrail = v + 0.09f;
+                            FxKit.Twinkle(p, FxKit.Gold, 0.3f, layer, order + 3, Random.insideUnitCircle * 0.15f);
+                        }
                     }, 1f, _cfg.FlightSeconds)
                     .SetEase(Ease.Linear).SetLink(cork.gameObject)
                     .OnComplete(() =>
                     {
                         Impact(landing, target, source);
                         Object.Destroy(cork.gameObject);
-                        Object.Destroy(marker.gameObject);
+                        if (marker != null) Object.Destroy(marker.gameObject);
                     });
             }
 
             private void Impact(Vector2 point, Transform target, GameObject source)
             {
                 if (_cfg.ImpactShake != null) _cfg.ImpactShake.Raise(_cfg.ImpactShakeRequest);
+                AttackFx.Slam(_owner, point, FxKit.Danger, 0.75f);
                 if (target == null || Vector2.Distance(target.position, point) > _cfg.ImpactRadius) return;
                 if (!target.TryGetComponent(out IDamageable damageable)) return;
                 Vector2 dir = ((Vector2)target.position - point).normalized;

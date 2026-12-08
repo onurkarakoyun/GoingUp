@@ -17,7 +17,7 @@ namespace Elevator.Rooms
     /// </summary>
     public sealed class EscapeController : MonoBehaviour
     {
-        [SerializeField, Min(1f)] private float durationSeconds = 120f;
+        [SerializeField, Min(1f)] private float durationSeconds = 90f;
         [SerializeField] private VoidEventChannelSO escapeTriggered;
         [SerializeField] private GameStateChannelSO gameStateChanged;
         [SerializeField] private RoomEnteredChannelSO roomEntered;

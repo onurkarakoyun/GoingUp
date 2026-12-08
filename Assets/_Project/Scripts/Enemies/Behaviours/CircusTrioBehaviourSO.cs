@@ -200,6 +200,7 @@ namespace Elevator.Enemies
                             _owner.Body.transform.DOShakePosition(_cfg.SlideTelegraph, 0.12f, 30, 90f, false, true).SetLink(_owner.gameObject);
                         }
                         BossFx.Flash(_owner, _cfg.SlideColor, _cfg.SlideTelegraph);
+                        AttackFx.Glint(_owner, _cfg.SlideColor, 1.4f);
                         break;
 
                     case Attack.Juggle:
@@ -215,6 +216,7 @@ namespace Elevator.Enemies
                         {
                             _owner.Body.transform.DOComplete();
                             _owner.Body.transform.DOPunchScale(new Vector3(0.15f, -0.1f, 0f), _cfg.HonkTelegraph, 3, 0.5f).SetLink(_owner.gameObject);
+                            AttackFx.Glint(_owner, new Color(1f, 0.85f, 0.4f), 1.4f);
                         }
                         break;
                 }
@@ -268,6 +270,7 @@ namespace Elevator.Enemies
                 // Walls and the player both bounce him (otherwise he pins the player against a wall).
                 bool hitWall = (_owner.Motor.ObstacleMask.value & (1 << collision.gameObject.layer)) != 0;
                 if (hitWall && _cfg.CameraShake != null) _cfg.CameraShake.Raise(_cfg.BounceShake);
+                if (hitWall && collision.contactCount > 0) AttackFx.Slam(_owner, collision.GetContact(0).point, _cfg.SlideColor, 1f);
                 if (_bouncesLeft-- <= 0) { EndSlide(); return; }
                 // Bounce: reflect off the wall and keep sliding.
                 Vector2 normal = collision.contactCount > 0 ? collision.GetContact(0).normal : -_slideDir;

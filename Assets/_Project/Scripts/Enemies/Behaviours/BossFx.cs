@@ -1,5 +1,6 @@
 using DG.Tweening;
 using Elevator.Combat;
+using Elevator.Core.Feel;
 using UnityEngine;
 
 namespace Elevator.Enemies
@@ -21,6 +22,7 @@ namespace Elevator.Enemies
             }
             sr.transform.position = position;
             sr.transform.localScale = MarkerScale(sr, radius);
+            MarkerRim.Attach(sr, color);
             return sr;
         }
 
@@ -33,6 +35,10 @@ namespace Elevator.Enemies
         /// <summary>Expanding, fading ring that shows a shockwave's reach.</summary>
         public static void Shockwave(EnemyBase owner, Sprite sprite, Vector2 position, float radius, Color color, Material material = null, float seconds = 0.35f)
         {
+            int layer = owner != null && owner.Body != null ? owner.Body.sortingLayerID : 0;
+            int order = owner != null && owner.Body != null ? owner.Body.sortingOrder - 1 : 0;
+            FxKit.RingWave(position, FxKit.Alpha(FxKit.Lighten(color, 0.3f), 0.9f), radius * 0.4f, radius * 2.1f, seconds * 1.1f, layer, order, 0.6f);
+            FxKit.Sparkles(position, color, 6, radius, layer, order + 1, 0.35f);
             SpriteRenderer sr = Marker(owner, sprite, position, radius * 0.2f, color, material);
             sr.transform.DOScale(MarkerScale(sr, radius), seconds).SetEase(Ease.OutQuad).SetLink(sr.gameObject);
             Color end = new Color(color.r, color.g, color.b, 0f);
@@ -59,6 +65,44 @@ namespace Elevator.Enemies
             DOTween.To(() => body.color, c => body.color = c, color, seconds * 0.5f)
                 .SetLoops(2, LoopType.Yoyo).SetTarget(body).SetLink(owner.gameObject)
                 .OnKill(() => { if (body != null) body.color = baseColor; });
+        }
+    }
+
+    /// <summary>
+    /// Crisp ring on the edge of a floor marker (the shared FxKit look), following the marker's
+    /// size and fading with it.
+    /// </summary>
+    internal sealed class MarkerRim : MonoBehaviour
+    {
+        private SpriteRenderer _marker, _rim;
+        private float _alpha;
+
+        public static void Attach(SpriteRenderer marker, Color color)
+        {
+            var go = new GameObject("Rim");
+            go.transform.SetParent(marker.transform, false);
+            var rim = go.AddComponent<SpriteRenderer>();
+            rim.sprite = FxKit.Ring;
+            rim.color = FxKit.Alpha(FxKit.Lighten(color, 0.35f), 0.9f);
+            rim.sortingLayerID = marker.sortingLayerID;
+            rim.sortingOrder = marker.sortingOrder + 1;
+            if (marker.sharedMaterial != null) rim.sharedMaterial = marker.sharedMaterial;
+            Vector2 size = marker.sprite != null ? (Vector2)marker.sprite.bounds.size : Vector2.one;
+            go.transform.localScale = new Vector3(size.x, size.y, 1f) * 0.98f;
+            var r = go.AddComponent<MarkerRim>();
+            r._marker = marker;
+            r._rim = rim;
+            r._alpha = Mathf.Max(0.01f, marker.color.a);
+        }
+
+        private void LateUpdate()
+        {
+            if (_marker == null) { Destroy(gameObject); return; }
+            float k = Mathf.Clamp01(_marker.color.a / _alpha);
+            float pulse = 0.8f + 0.2f * Mathf.Sin(Time.time * 14f);
+            Color c = _rim.color;
+            c.a = 0.9f * k * pulse;
+            _rim.color = c;
         }
     }
 

@@ -1,6 +1,7 @@
 using DG.Tweening;
 using Elevator.Combat;
 using Elevator.Core.Audio;
+using Elevator.Core.Feel;
 using UnityEngine;
 
 namespace Elevator.Rooms
@@ -18,7 +19,7 @@ namespace Elevator.Rooms
         [SerializeField, Min(0.1f)] private float maxScale = 26f;
         [SerializeField, Min(0.05f)] private float duration = 0.7f;
         [Tooltip("Health given back when a room that locked the player in is cleared.")]
-        [SerializeField, Min(0f)] private float healOnClear = 12f;
+        [SerializeField, Min(0f)] private float healOnClear = 8f;
 
         private RoomController _room;
         private bool _locked;
@@ -54,21 +55,35 @@ namespace Elevator.Rooms
             // The last enemy drops in slow motion, then the HUD stamps the room.
             Elevator.Core.Timing.GameTime.SlowMotion(0.3f, 0.45f);
             Elevator.Core.Events.FeelEvents.RaiseRoomCleared(room.Bounds.center);
-            if (healOnClear > 0f)
-            {
-                GameObject player = GameObject.FindGameObjectWithTag("Player");
-                if (player != null && player.TryGetComponent(out Health health)) health.Heal(healOnClear);
-            }
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (healOnClear > 0f && player != null && player.TryGetComponent(out Health health)) health.Heal(healOnClear);
             if (ring == null) return;
 
-            ring.enabled = true;
-            ring.transform.localScale = Vector3.one * 0.5f;
-            ring.color = ringColor;
-            ring.transform.DOKill();
-            ring.transform.DOScale(maxScale, duration).SetEase(Ease.OutCubic).SetLink(gameObject);
-            DOTween.To(() => ring.color, c => ring.color = c, new Color(ringColor.r, ringColor.g, ringColor.b, 0f), duration)
-                .SetEase(Ease.InQuad).SetTarget(ring).SetLink(gameObject)
-                .OnComplete(() => ring.enabled = false);
+            // Shared FxKit look, no big circles: the room warms up with a soft swell of light and
+            // gold motes rise off the whole floor (staggered, like dust catching the light).
+            int layer = ring.sortingLayerID, order = ring.sortingOrder;
+            Rect b = room.Bounds;
+            Vector2 c0 = b.center;
+            SpriteRenderer warm = FxKit.Spawn("Fx_ClearWarmth", FxKit.Glow, c0, FxKit.Alpha(FxKit.Gold, 0f), layer, order + 1);
+            warm.transform.localScale = new Vector3(b.width * 1.1f, b.height * 1.1f, 1f);
+            DOTween.Sequence().SetLink(warm.gameObject)
+                .Append(FxKit.FadeTo(warm, 0.28f, 0.25f).SetEase(Ease.OutQuad))
+                .Append(FxKit.FadeTo(warm, 0f, 0.9f).SetEase(Ease.InQuad))
+                .OnComplete(() => Destroy(warm.gameObject));
+            const int motes = 26;
+            for (int i = 0; i < motes; i++)
+            {
+                Vector2 at = new Vector2(Random.Range(b.xMin + 1f, b.xMax - 1f), Random.Range(b.yMin + 1f, b.yMax - 1f));
+                float delay = Random.Range(0f, 0.6f);
+                DOVirtual.DelayedCall(delay, () => FxKit.Twinkle(at, FxKit.Gold, Random.Range(0.22f, 0.4f), layer, order + 3, Vector2.up * Random.Range(0.6f, 1.2f)))
+                    .SetLink(gameObject);
+            }
+            if (player != null)
+            {
+                SpriteRenderer body = player.GetComponentInChildren<SpriteRenderer>();
+                int pl = body != null ? body.sortingLayerID : layer, po = body != null ? body.sortingOrder + 2 : order + 3;
+                FxKit.Burst(player.transform.position, healOnClear > 0f ? FxKit.Mint : FxKit.Gold, 0.7f, pl, po, 8);
+            }
         }
     }
 }

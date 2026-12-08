@@ -4,6 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using static Elevator.EditorTools.FoundationSetup;
 
 namespace Elevator.EditorTools
 {
@@ -38,8 +39,8 @@ namespace Elevator.EditorTools
             vignette.color.Override(new Color(0.03f, 0.015f, 0.01f));
 
             var bloom = Get<Bloom>();
-            bloom.threshold.Override(0.85f);
-            bloom.intensity.Override(0.4f);
+            bloom.threshold.Override(0.8f);
+            bloom.intensity.Override(0.5f);
             bloom.scatter.Override(0.65f);
             bloom.tint.Override(new Color(1f, 0.85f, 0.65f));
 
@@ -47,6 +48,19 @@ namespace Elevator.EditorTools
             grain.type.Override(FilmGrainLookup.Medium2);
             grain.intensity.Override(0.14f);
             grain.response.Override(0.8f);
+
+            // Circus night: shadows lean violet, highlights warm (lamps, glows, skin).
+            var split = Get<SplitToning>();
+            split.shadows.Override(new Color(0.42f, 0.36f, 0.62f));
+            split.highlights.Override(new Color(0.7f, 0.58f, 0.44f));
+            split.balance.Override(-15f);
+
+            // PostFxPulse drives these on hits, slams, camera pans and low health.
+            var aberration = Get<ChromaticAberration>();
+            aberration.intensity.Override(0f);
+            var lens = Get<LensDistortion>();
+            lens.intensity.Override(0f);
+            lens.scale.Override(1f);
 
             var color = Get<ColorAdjustments>();
             color.contrast.Override(12f);
@@ -237,6 +251,11 @@ namespace Elevator.EditorTools
                 AddAmbientMotes(scene);
                 volume.isGlobal = true;
                 volume.sharedProfile = profile;
+                var pulse = volume.GetComponent<Elevator.UI.PostFxPulse>();
+                if (pulse == null) pulse = volume.gameObject.AddComponent<Elevator.UI.PostFxPulse>();
+                var juice = CreateAssets();
+                Set(pulse, "playerHealth", juice.PlayerHealthChanged);
+                Set(pulse, "cameraShake", juice.CameraShake);
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }

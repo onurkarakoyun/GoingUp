@@ -110,15 +110,7 @@ namespace Elevator.Enemies
         private IEnumerator SpawnWithTelegraph(EnemyDefinitionSO def, Vector2 point)
         {
             _pending++;
-            var marker = new GameObject("SpawnMarker");
-            marker.transform.SetParent(transform, false);
-            marker.transform.position = point;
-            var sr = marker.AddComponent<SpriteRenderer>();
-            sr.sprite = telegraphSprite;
-            sr.color = telegraphColor;
-            sr.sortingOrder = 1;
-            marker.transform.localScale = Vector3.one * 0.4f;
-            marker.transform.DOScale(1f, telegraphSeconds * 0.5f).SetLoops(2, LoopType.Yoyo).SetLink(marker);
+            GameObject marker = AttackFx.SpawnMarker(point, telegraphSeconds, transform);
 
             yield return new WaitForSeconds(telegraphSeconds);
             Destroy(marker);

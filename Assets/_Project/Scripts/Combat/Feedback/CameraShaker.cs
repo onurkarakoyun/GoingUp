@@ -47,6 +47,7 @@ namespace Elevator.Combat
         private void OnEnable()
         {
             if (channel != null) channel.Raised += Shake;
+            FeelEvents.RoomChanged += Settle;
             GameSettings.Changed += ReadSettings;
             ReadSettings();
         }
@@ -54,12 +55,19 @@ namespace Elevator.Combat
         private void OnDisable()
         {
             if (channel != null) channel.Raised -= Shake;
+            FeelEvents.RoomChanged -= Settle;
             GameSettings.Changed -= ReadSettings;
             _active.Clear();
             transform.localPosition = _restLocalPosition;
         }
 
         private void ReadSettings() => _scale = GameSettings.ScreenShake;
+
+        private void Settle()
+        {
+            _active.Clear();
+            transform.localPosition = _restLocalPosition;
+        }
 
         public void Shake(CameraShakeRequest request)
         {

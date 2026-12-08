@@ -9,6 +9,8 @@ namespace Elevator.Items
         [SerializeField, Min(1f)] private float bonusMaxHealth = 25f;
         [SerializeField] private bool healByBonus = true;
 
+        protected override Color GlowColor => Elevator.Core.Feel.FxKit.Gold;
+
         protected override void Apply(IHealable target) => target.IncreaseMaxHealth(bonusMaxHealth, healByBonus);
     }
 }

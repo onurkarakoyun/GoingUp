@@ -28,15 +28,20 @@ namespace Elevator.UI
             transform.localScale = Vector3.one * popScale * size;
             transform.rotation = Quaternion.identity;
             _text.text = value;
-            _text.color = color;
+            // Light top, full colour at the bottom: a painted, slightly raised look.
+            _text.color = Color.white;
+            _text.enableVertexGradient = true;
+            Color top = Color.Lerp(color, Color.white, 0.55f);
+            _text.colorGradient = new VertexGradient(top, top, color, color);
             _text.alpha = 1f;
 
             float drift = UnityEngine.Random.Range(0.35f, 0.7f) * (UnityEngine.Random.value < 0.5f ? -1f : 1f);
             float peak = rise * (crit ? 1.3f : 1f);
             Vector3 start = position;
             float t = 0f;
+            transform.localScale = Vector3.one * popScale * size * 1.35f;
             _sequence = DOTween.Sequence()
-                .Append(transform.DOScale(size, duration * 0.22f).SetEase(Ease.OutBack))
+                .Append(transform.DOScale(popScale * size * 0.55f, duration * 0.2f).SetEase(Ease.OutBack))
                 .Join(DOTween.To(() => t, v =>
                     {
                         t = v;

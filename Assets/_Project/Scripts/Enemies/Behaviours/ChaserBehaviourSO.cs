@@ -34,6 +34,7 @@ namespace Elevator.Enemies
             private Phase _state = Phase.Chase;
             private float _until;
             private Vector2 _dir;
+            private Transform _line;
 
             public Runtime(ChaserBehaviourSO cfg, EnemyBase owner)
             {
@@ -63,6 +64,8 @@ namespace Elevator.Enemies
                             _until = Time.time + _cfg.LungeTelegraph;
                             _owner.Motor.Stop();
                             BossFx.Flash(_owner, _cfg.TelegraphColor, _cfg.LungeTelegraph);
+                            AttackFx.Glint(_owner, _cfg.TelegraphColor, 0.8f);
+                            _line = AttackFx.DangerLine(_owner, toTarget, _cfg.LungeSpeed * _cfg.LungeSeconds + 0.6f, 0.9f, _cfg.TelegraphColor, _cfg.LungeTelegraph);
                             if (_owner.Body != null)
                                 _owner.Body.transform.DOPunchScale(new Vector3(0.18f, -0.15f, 0f), _cfg.LungeTelegraph, 2).SetLink(_owner.gameObject);
                             break;
@@ -74,7 +77,10 @@ namespace Elevator.Enemies
 
                     case Phase.Telegraph:
                         _owner.Motor.Stop();
+                        AttackFx.Aim(_line, toTarget);
                         if (Time.time < _until) break;
+                        AttackFx.EndDangerLine(_line);
+                        _line = null;
                         _dir = toTarget.sqrMagnitude > 0.001f ? toTarget.normalized : Vector2.down;
                         _owner.Motor.BeginDash(_dir * _cfg.LungeSpeed);
                         _state = Phase.Lunge;
@@ -97,6 +103,8 @@ namespace Elevator.Enemies
 
             public void OnStunned()
             {
+                AttackFx.EndDangerLine(_line);
+                _line = null;
                 if (_state == Phase.Lunge) _owner.Motor.EndDash();
                 _state = Phase.Recover;
                 _until = Time.time + _cfg.LungeRecover;
@@ -108,6 +116,7 @@ namespace Elevator.Enemies
                 Rigidbody2D rb = collision.collider.attachedRigidbody;
                 if (rb != null && rb.CompareTag("Player")) return;
                 _owner.Motor.EndDash(); // hit a wall
+                if (collision.contactCount > 0) AttackFx.Slam(_owner, collision.GetContact(0).point, _cfg.TelegraphColor, 0.6f);
                 _state = Phase.Recover;
                 _until = Time.time + _cfg.LungeRecover;
             }

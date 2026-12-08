@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EliteSettings
   m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.EliteSettingsSO
   RunState: {fileID: 11400000, guid: e7744a48047ea8747b9957e42feac362, type: 2}
-  BaseChance: 0.03
+  BaseChance: 0.06
   ChancePerFloor: 0.04
   MaxChance: 0.35
   HealthMultiplier: 1.8
