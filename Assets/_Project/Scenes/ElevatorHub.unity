@@ -3182,6 +3182,73 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 284352199}
   m_CullTransparentMesh: 1
+--- !u!1 &288002092
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 288002093}
+  - component: {fileID: 288002094}
+  m_Layer: 0
+  m_Name: Kabin_Efektleri
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &288002093
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 288002092}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1671363450}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &288002094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 288002092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ba7fe3ef034be546a1d82bb96fd667c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.Hub::Elevator.Hub.HubAmbience
+  cabin: {fileID: 1433284266}
+  glowMaterial: {fileID: 2100000, guid: 46754f14d4b9c5a4090059ea4ecba154, type: 2}
+  candles:
+  - {x: 492, y: 266}
+  - {x: 636, y: 268}
+  - {x: 1372, y: 278}
+  - {x: 1515, y: 272}
+  candleColor: {r: 1, g: 0.68, b: 0.36, a: 1}
+  candleIntensity: 1.1
+  candleRadius: 3
+  windowMin: {x: 657, y: 290}
+  windowMax: {x: 1362, y: 565}
+  shaftColor: {r: 0.03, g: 0.04, b: 0.08, a: 1}
+  landingColor: {r: 1, g: 0.74, b: 0.42, a: 1}
+  idleSpeed: 0.35
+  rideSpeed: 9
+  passengers:
+  - {fileID: 21300000, guid: a67483a5b11990b4083501a4e9cc4ebe, type: 3}
+  - {fileID: 21300000, guid: be1abcd14a4d6e647ade7a00c58f140c, type: 3}
+  - {fileID: 21300000, guid: c6a4d1de63daa5d43b553d753ba8620a, type: 3}
+  - {fileID: 21300000, guid: 3c340e63821c82c4496e7cad156d4000, type: 3}
+  passengerChance: 1
+  passengerHeight: 0.6
 --- !u!1 &293635747
 GameObject:
   m_ObjectHideFlags: 0
@@ -19682,6 +19749,7 @@ Transform:
   - {fileID: 1054438670}
   - {fileID: 451285912}
   - {fileID: 1826051840}
+  - {fileID: 288002093}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1674202497

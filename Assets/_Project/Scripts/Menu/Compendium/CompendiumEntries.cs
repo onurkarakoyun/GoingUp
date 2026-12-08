@@ -189,7 +189,7 @@ namespace Elevator.Menu.Compendium
                 Title = () => Loc.Get(k + ".name", m.Id),
                 Badge = () => Loc.Get("ui.archive.badge.console"),
                 Details = () => Head(Loc.Get("ui.archive.reward")) + "\n" + Loc.Get(k + ".reward", "-"),
-                Body = () => Head(Loc.Get("ui.archive.howto")) + "\n" + Loc.Get(k + ".steps", "")
+                Body = () => Head(Loc.Get("ui.archive.howto")) + "\n" + Elevator.Core.Interaction.PuzzleGuide.Format(Loc.Get(k + ".steps", ""), null, null)
             };
         }
 

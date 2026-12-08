@@ -60,7 +60,11 @@ namespace Elevator.UI
         private void Awake()
         {
             _group = GetComponent<CanvasGroup>();
-            if (plate != null) _plateRest = plate.anchoredPosition;
+            if (plate != null)
+            {
+                _plateRest = plate.anchoredPosition;
+                UiShapes.InnerPlate(plate, new Vector4(52f, 18f, 44f, 70f)); // calm middle, painted rim kept
+            }
             SetVisible(false, instant: true);
             if (resumeButton != null) resumeButton.onClick.AddListener(() => { clickSound.Play(); Close(); });
             if (settingsButton != null) settingsButton.onClick.AddListener(() => { clickSound.Play(); OpenSettings(); });

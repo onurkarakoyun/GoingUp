@@ -57,8 +57,8 @@ namespace Elevator.MiniGames
         {
             if (_game == null) return;
             string id = _game.Id;
-            string body = Loc.Get($"minigame.{id}.steps", "") + "\n\n<color=#E8C37A>"
-                + Loc.Get("ui.puzzle_guide.reward", "Reward") + ":</color> " + Loc.Get($"minigame.{id}.reward", "");
+            string body = PuzzleGuide.Format(Loc.Get($"minigame.{id}.steps", ""),
+                Loc.Get("ui.puzzle_guide.reward", "Reward"), Loc.Get($"minigame.{id}.reward", ""));
             PuzzleGuide.Show(this, Loc.Get($"minigame.{id}.name", id).ToUpperInvariant(), body);
         }
 

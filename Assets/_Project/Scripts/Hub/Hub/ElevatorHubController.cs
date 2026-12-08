@@ -25,6 +25,9 @@ namespace Elevator.Hub
         [SerializeField] private SoundCue dingSound;
         [SerializeField] private SoundCue rumbleSound;
 
+        /// <summary>The cabin starts moving (ride length in seconds): the window shaft rushes by.</summary>
+        public static event System.Action<float> RideStarted;
+
         private bool _busy;
         private Vector3 _cameraRest;
         private float _orthoRest;
@@ -53,6 +56,7 @@ namespace Elevator.Hub
                 {
                     // The ride: a long low rumble while the reflection climbs; ding on arrival.
                     if (shaker != null) shaker.Shake(mirror.RideDuration, 0.05f, 14);
+                    RideStarted?.Invoke(mirror.RideDuration);
                     mirror.Arrived += OnArrived;
                     try { await mirror.PlayAsync(floor, hubCamera); }
                     finally { if (mirror != null) mirror.Arrived -= OnArrived; }
@@ -62,6 +66,7 @@ namespace Elevator.Hub
                     // No mirror: the panel folds away, the cabin rumbles, then the ding.
                     panel.Close();
                     if (shaker != null) shaker.Shake(rideSeconds, 0.05f, 14);
+                    RideStarted?.Invoke(rideSeconds);
                     await Awaitable.WaitForSecondsAsync(rideSeconds);
                     if (this == null) return;
                     OnArrived();

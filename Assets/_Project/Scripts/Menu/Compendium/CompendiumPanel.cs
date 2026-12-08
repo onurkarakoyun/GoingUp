@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using DG.Tweening;
 using Elevator.Core.Audio;
 using Elevator.Core.Localization;
+using Elevator.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -71,6 +72,7 @@ namespace Elevator.Menu.Compendium
         private void Awake()
         {
             if (cardTemplate != null) cardTemplate.gameObject.SetActive(false);
+            Restyle();
             for (int i = 0; i < tabButtons.Length; i++)
             {
                 int tab = i;
@@ -79,6 +81,143 @@ namespace Elevator.Menu.Compendium
             if (backButton != null) backButton.onClick.AddListener(OnBack);
             panel.anchoredPosition = hiddenPos;
             gameObject.SetActive(false);
+        }
+
+        // ------------------------------------------------------------------ look
+
+        private static readonly Color PlateFill = new Color(0.085f, 0.062f, 0.11f, 1f);
+        private static readonly Color PlateRim = new Color(0.91f, 0.76f, 0.48f, 0.32f);
+        private RectTransform _badge;
+
+        /// <summary>
+        /// Calmer layout, done in code so every scene with the manual gets it without a rebuild:
+        /// the patterned plates become dark rounded ones with a thin gold rim, the grid is sized
+        /// to fill its plate exactly (no tiles under the edge), the cards get the clean tile look
+        /// and the inspector's texts shrink or trim instead of spilling.
+        /// </summary>
+        private void Restyle()
+        {
+            if (scroll != null)
+            {
+                Plate(scroll.transform.parent as RectTransform);
+                var srt = (RectTransform)scroll.transform;
+                srt.offsetMin = new Vector2(18f, 18f);
+                srt.offsetMax = new Vector2(-18f, -18f);
+                scroll.horizontal = false;
+                scroll.movementType = ScrollRect.MovementType.Clamped;
+                scroll.scrollSensitivity = 30f;
+            }
+            if (gridContent != null)
+            {
+                var grid = gridContent.GetComponent<GridLayoutGroup>();
+                if (grid != null && scroll != null)
+                {
+                    const int cols = 4;
+                    const float pad = 10f, gap = 12f;
+                    float width = ((RectTransform)scroll.transform.parent).rect.width - 36f;
+                    float cell = Mathf.Floor((width - pad * 2f - gap * (cols - 1)) / cols);
+                    grid.padding = new RectOffset((int)pad, (int)pad, (int)pad, (int)pad);
+                    grid.spacing = new Vector2(gap, gap);
+                    grid.cellSize = new Vector2(cell, cell + 16f);
+                    grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+                    grid.constraintCount = cols;
+                    grid.childAlignment = TextAnchor.UpperLeft;
+                }
+            }
+            if (cardTemplate != null) cardTemplate.ApplyStyle();
+
+            if (detailRoot != null)
+            {
+                Plate(detailRoot.transform.parent as RectTransform);
+                if (detailIcon != null && detailIcon.transform.parent != null)
+                {
+                    Transform frame = detailIcon.transform.parent;
+                    var fi = frame.GetComponent<Image>();
+                    if (fi != null) { fi.sprite = UiShapes.Rounded; fi.type = Image.Type.Sliced; fi.color = new Color(0.32f, 0.24f, 0.38f, 1f); }
+                    Transform back = frame.Find("Simge_Arkaplan");
+                    if (back != null)
+                    {
+                        var b = back.GetComponent<Image>();
+                        if (b != null) { b.sprite = UiShapes.Rounded; b.type = Image.Type.Sliced; b.color = new Color(0.12f, 0.085f, 0.15f, 1f); }
+                        var brt = (RectTransform)back;
+                        brt.offsetMin = new Vector2(3f, 3f); brt.offsetMax = new Vector2(-3f, -3f);
+                    }
+                    Image glow = NewImage(frame, "Simge_Işığı", UiShapes.SoftDot, new Color(0.55f, 0.4f, 0.7f, 0.3f));
+                    glow.transform.SetSiblingIndex(detailIcon.transform.GetSiblingIndex());
+                    glow.rectTransform.anchorMin = Vector2.zero; glow.rectTransform.anchorMax = Vector2.one;
+                    glow.rectTransform.offsetMin = new Vector2(14f, 14f); glow.rectTransform.offsetMax = new Vector2(-14f, -14f);
+                    var irt = detailIcon.rectTransform;
+                    irt.offsetMin = new Vector2(30f, 30f); irt.offsetMax = new Vector2(-30f, -30f);
+                }
+                if (detailTitle != null)
+                {
+                    detailTitle.enableAutoSizing = true;
+                    detailTitle.fontSizeMin = 24f; detailTitle.fontSizeMax = 40f;
+                    detailTitle.textWrappingMode = TextWrappingModes.NoWrap;
+                    detailTitle.overflowMode = TextOverflowModes.Ellipsis;
+                }
+                if (detailBadge != null && detailBadge.transform.parent != null)
+                {
+                    _badge = (RectTransform)detailBadge.transform.parent;
+                    var bi = _badge.GetComponent<Image>();
+                    if (bi != null) { bi.sprite = UiShapes.Rounded; bi.type = Image.Type.Sliced; bi.pixelsPerUnitMultiplier = 1.6f; bi.color = new Color(0.6f, 0.2f, 0.18f, 1f); }
+                    _badge.sizeDelta = new Vector2(_badge.sizeDelta.x, 32f);
+                    detailBadge.enableAutoSizing = false;
+                    detailBadge.fontSize = 17f;
+                    detailBadge.characterSpacing = 6f;
+                    detailBadge.textWrappingMode = TextWrappingModes.NoWrap;
+                    detailBadge.alignment = TextAlignmentOptions.Center;
+                }
+                if (detailStats != null)
+                {
+                    detailStats.enableAutoSizing = true;
+                    detailStats.fontSizeMin = 15f; detailStats.fontSizeMax = 22f;
+                    detailStats.overflowMode = TextOverflowModes.Ellipsis;
+                }
+                Transform rule = detailRoot.transform.Find("Gövde_Çizgi");
+                if (rule != null)
+                {
+                    var ri = rule.GetComponent<Image>();
+                    if (ri != null) ri.color = FxKitGold(0.35f);
+                }
+                if (detailScroll != null)
+                {
+                    detailScroll.horizontal = false;
+                    detailScroll.movementType = ScrollRect.MovementType.Clamped;
+                    detailScroll.scrollSensitivity = 30f;
+                }
+            }
+        }
+
+        private static Color FxKitGold(float a) => new Color(0.91f, 0.76f, 0.48f, a);
+
+        /// <summary>Dark rounded plate with a thin gold rim in place of a patterned sign.</summary>
+        private static void Plate(RectTransform rt)
+        {
+            if (rt == null) return;
+            var img = rt.GetComponent<Image>();
+            if (img == null) return;
+            img.sprite = UiShapes.Rounded;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 0.7f; // a little rounder at this size
+            img.color = PlateRim;
+            Image fill = NewImage(rt, "Plaka_Dolgu", UiShapes.Rounded, PlateFill);
+            fill.type = Image.Type.Sliced;
+            fill.pixelsPerUnitMultiplier = 0.7f;
+            fill.transform.SetAsFirstSibling();
+            fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = Vector2.one;
+            fill.rectTransform.offsetMin = new Vector2(2f, 2f); fill.rectTransform.offsetMax = new Vector2(-2f, -2f);
+        }
+
+        private static Image NewImage(Transform parent, string name, Sprite sprite, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
         }
 
         private void OnEnable() => Loc.LanguageChanged += RefreshTexts;
@@ -204,9 +343,17 @@ namespace Elevator.Menu.Compendium
             CompendiumCardView.Tilt(detailIcon.rectTransform, e.IconAngle);
             detailTitle.text = e.Title();
             detailBadge.text = e.Badge();
+            if (_badge != null)
+            {
+                // Pill fits its word.
+                detailBadge.ForceMeshUpdate();
+                _badge.sizeDelta = new Vector2(Mathf.Clamp(detailBadge.preferredWidth + 34f, 90f, 360f), _badge.sizeDelta.y);
+                _badge.gameObject.SetActive(!string.IsNullOrEmpty(detailBadge.text));
+            }
             detailStats.text = e.Details();
             detailBody.text = e.Body();
             if (detailScroll != null) detailScroll.verticalNormalizedPosition = 1f;
+            PopIcon();
 
             RectTransform rt = detailRoot != null ? (RectTransform)detailRoot.transform : null;
             if (rt != null)
@@ -218,6 +365,28 @@ namespace Elevator.Menu.Compendium
                     g.alpha = 0f;
                     DOTween.To(() => g.alpha, a => g.alpha = a, 1f, 0.18f).SetTarget(rt).SetUpdate(true).SetLink(detailRoot);
                 }
+            }
+        }
+
+        /// <summary>The picked entry's icon pops in: small and turned a little, then settles with a bounce.</summary>
+        private void PopIcon()
+        {
+            if (detailIcon == null || !_open) return;
+            Transform frame = detailIcon.transform.parent;
+            if (frame == null) return;
+            frame.DOKill();
+            frame.localScale = Vector3.one * 0.82f;
+            frame.localRotation = Quaternion.Euler(0f, 0f, -6f);
+            DOTween.Sequence()
+                .Append(frame.DOScale(1f, 0.32f).SetEase(Ease.OutBack, 2.2f))
+                .Join(frame.DOLocalRotate(Vector3.zero, 0.38f).SetEase(Ease.OutElastic, 1.1f, 0.5f))
+                .SetTarget(frame).SetUpdate(true).SetLink(frame.gameObject);
+            Transform glow = frame.Find("Simge_Işığı");
+            if (glow != null)
+            {
+                glow.DOKill();
+                glow.localScale = Vector3.one * 1.35f;
+                glow.DOScale(1f, 0.45f).SetEase(Ease.OutQuad).SetUpdate(true).SetLink(glow.gameObject);
             }
         }
 

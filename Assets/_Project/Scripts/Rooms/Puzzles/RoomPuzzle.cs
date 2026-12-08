@@ -62,8 +62,8 @@ namespace Elevator.Rooms
             var room = GetComponentInParent<RoomController>();
             Collider2D area = room != null ? room.GetComponent<Collider2D>() : null;
             string title = Loc.Get($"minigame.{GuideId}.name", GuideId);
-            string body = Loc.Get($"minigame.{GuideId}.steps", "") + "\n\n<color=#E8C37A>"
-                + Loc.Get("ui.puzzle_guide.reward", "Reward") + ":</color> " + Loc.Get($"minigame.{GuideId}.reward", "");
+            string body = PuzzleGuide.Format(Loc.Get($"minigame.{GuideId}.steps", ""),
+                Loc.Get("ui.puzzle_guide.reward", "Reward"), Loc.Get($"minigame.{GuideId}.reward", ""));
             var wait = new WaitForSeconds(0.25f);
             while (IsRunning)
             {

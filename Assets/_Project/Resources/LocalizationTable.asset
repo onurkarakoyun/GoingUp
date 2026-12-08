@@ -493,36 +493,26 @@ MonoBehaviour:
     DefaultTr: "Kablo E\u015Fle\u015Ftirme"
     DefaultEn: Wire Matching
   - Key: minigame.wire_match.steps
-    Tr: "1. Soldaki renkli bir terminale t\u0131kla; kablo imlecini takip eder.\n2.
-      Ayn\u0131 renkteki sokete t\u0131kla.\n3. D\xF6rt kabloyu da ba\u011Fla. Soketler
-      her a\xE7\u0131l\u0131\u015Fta kar\u0131\u015F\u0131r.\n\u0130pucu: \xD6nce
-      yak\u0131ndaki d\xFC\u015Fmanlar\u0131 temizle, yanl\u0131\u015F soket konsolu
-      sarsar ve zaman kaybettirir."
-    En: '1. Click a colored terminal on the left; a live wire follows the cursor.
+    Tr: "Soldaki renkli uca t\u0131kla.\nAyn\u0131 renkteki sokete t\u0131kla.\nD\xF6rt
+      kabloyu da ba\u011Fla.\nYanl\u0131\u015F soket zaman kaybettirir."
+    En: 'Click a colored end on the left.
 
-      2.
       Click the socket of the same color.
 
-      3. Connect all four wires. Sockets
-      are shuffled every activation.
+      Connect
+      all four wires.
 
-      Tip: clear nearby enemies first; a wrong
-      socket rattles the console and costs time.'
-    DefaultTr: "1. Soldaki renkli bir terminale t\u0131kla; kablo imlecini takip
-      eder.\n2. Ayn\u0131 renkteki sokete t\u0131kla.\n3. D\xF6rt kabloyu da ba\u011Fla.
-      Soketler her a\xE7\u0131l\u0131\u015Fta kar\u0131\u015F\u0131r.\n\u0130pucu:
-      \xD6nce yak\u0131ndaki d\xFC\u015Fmanlar\u0131 temizle, yanl\u0131\u015F soket
-      konsolu sarsar ve zaman kaybettirir."
-    DefaultEn: '1. Click a colored terminal on the left; a live wire follows the
-      cursor.
+      A wrong socket costs time.'
+    DefaultTr: "Soldaki renkli uca t\u0131kla.\nAyn\u0131 renkteki sokete t\u0131kla.\nD\xF6rt
+      kabloyu da ba\u011Fla.\nYanl\u0131\u015F soket zaman kaybettirir."
+    DefaultEn: 'Click a colored end on the left.
 
-      2. Click the socket of the same color.
+      Click the socket of the same
+      color.
 
-      3. Connect all
-      four wires. Sockets are shuffled every activation.
+      Connect all four wires.
 
-      Tip: clear nearby
-      enemies first; a wrong socket rattles the console and costs time.'
+      A wrong socket costs time.'
   - Key: minigame.wire_match.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.
@@ -535,36 +525,22 @@ MonoBehaviour:
     DefaultTr: "Bas\u0131n\xE7 Vanas\u0131"
     DefaultEn: Pressure Valve
   - Key: minigame.pressure_valve.steps
-    Tr: "1. \u0130bre g\xF6stergede gidip gelir.\n2. \u0130bre ye\u015Fil b\xF6lgedeyken
-      vanaya t\u0131kla.\n3. D\xF6rt temiz vuru\u015F gerekir; her vuru\u015Fta b\xF6lge
-      k\xFC\xE7\xFCl\xFCr, ibre h\u0131zlan\u0131r.\n\u0130pucu: Her \u0131ska bir
-      vuru\u015Fluk ilerlemeyi geri al\u0131r. Ka\xE7arken de\u011Fil, sakin bir
-      anda t\u0131kla."
-    En: '1. A needle sweeps the gauge.
+    Tr: "\u0130bre ye\u015Fildeyken vanaya t\u0131kla.\n4 isabet gerekir; her isabette
+      ye\u015Fil daral\u0131r.\nIska bir isabeti geri al\u0131r."
+    En: 'Click the valve while the needle is in the green.
 
-      2. Click the valve while the needle
-      is inside the green zone.
+      4 hits needed;
+      the green shrinks each time.
 
-      3. Four clean hits solve it; each hit shrinks
-      the zone and speeds up the needle.
+      A miss undoes one hit.'
+    DefaultTr: "\u0130bre ye\u015Fildeyken vanaya t\u0131kla.\n4 isabet gerekir;
+      her isabette ye\u015Fil daral\u0131r.\nIska bir isabeti geri al\u0131r."
+    DefaultEn: 'Click the valve while the needle is in the green.
 
-      Tip: every miss costs one hit of
-      progress. Click in a calm moment, not mid-dodge.'
-    DefaultTr: "1. \u0130bre g\xF6stergede gidip gelir.\n2. \u0130bre ye\u015Fil
-      b\xF6lgedeyken vanaya t\u0131kla.\n3. D\xF6rt temiz vuru\u015F gerekir; her
-      vuru\u015Fta b\xF6lge k\xFC\xE7\xFCl\xFCr, ibre h\u0131zlan\u0131r.\n\u0130pucu:
-      Her \u0131ska bir vuru\u015Fluk ilerlemeyi geri al\u0131r. Ka\xE7arken de\u011Fil,
-      sakin bir anda t\u0131kla."
-    DefaultEn: '1. A needle sweeps the gauge.
+      4 hits needed;
+      the green shrinks each time.
 
-      2. Click the valve while the
-      needle is inside the green zone.
-
-      3. Four clean hits solve it; each hit
-      shrinks the zone and speeds up the needle.
-
-      Tip: every miss costs one
-      hit of progress. Click in a calm moment, not mid-dodge.'
+      A miss undoes one hit.'
   - Key: minigame.pressure_valve.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.
@@ -577,33 +553,22 @@ MonoBehaviour:
     DefaultTr: "Haf\u0131za R\xF6lesi"
     DefaultEn: Memory Sequence
   - Key: minigame.memory_relay.steps
-    Tr: "1. Konsol 4 d\xFC\u011Fmesinde bir \u0131\u015F\u0131k dizisi yakar.\n2.
-      Dizi bitince ayn\u0131 s\u0131rayla d\xFC\u011Fmelere t\u0131kla.\n3. Hata
-      yaparsan yeni bir dizi oynat\u0131l\u0131r.\n\u0130pucu: Dizi oynarken konsol
-      kilitlidir; bu s\xFCrede ka\xE7maya ve ate\u015F etmeye devam et."
-    En: '1. The console flashes a sequence on its 4 buttons.
+    Tr: "I\u015F\u0131klar\u0131n yanma s\u0131ras\u0131n\u0131 izle.\nD\xFC\u011Fmelere
+      ayn\u0131 s\u0131rayla t\u0131kla.\nHata yaparsan yeni bir s\u0131ra gelir."
+    En: 'Watch the order the lights flash.
 
-      2. When it ends,
-      click the buttons in the same order.
+      Click the buttons in the same order.
 
-      3. A mistake replays a fresh sequence.
+      A
+      mistake starts a new sequence.'
+    DefaultTr: "I\u015F\u0131klar\u0131n yanma s\u0131ras\u0131n\u0131 izle.\nD\xFC\u011Fmelere
+      ayn\u0131 s\u0131rayla t\u0131kla.\nHata yaparsan yeni bir s\u0131ra gelir."
+    DefaultEn: 'Watch the order the lights flash.
 
-      Tip:
-      the console is locked while the sequence plays; keep moving and shooting meanwhile.'
-    DefaultTr: "1. Konsol 4 d\xFC\u011Fmesinde bir \u0131\u015F\u0131k dizisi yakar.\n2.
-      Dizi bitince ayn\u0131 s\u0131rayla d\xFC\u011Fmelere t\u0131kla.\n3. Hata
-      yaparsan yeni bir dizi oynat\u0131l\u0131r.\n\u0130pucu: Dizi oynarken konsol
-      kilitlidir; bu s\xFCrede ka\xE7maya ve ate\u015F etmeye devam et."
-    DefaultEn: '1. The console flashes a sequence on its 4 buttons.
+      Click the buttons in the
+      same order.
 
-      2. When
-      it ends, click the buttons in the same order.
-
-      3. A mistake replays a
-      fresh sequence.
-
-      Tip: the console is locked while the sequence plays;
-      keep moving and shooting meanwhile.'
+      A mistake starts a new sequence.'
   - Key: minigame.memory_relay.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.
@@ -1019,20 +984,22 @@ MonoBehaviour:
     DefaultTr: Sigorta Panosu
     DefaultEn: Fuse Panel
   - Key: minigame.fuse_panel.steps
-    Tr: "Her yuvan\u0131n \xFCst\xFCnde istedi\u011Fi amper yazar. Alttaki tepsiden
-      bir sigortaya t\u0131klay\u0131p kald\u0131r, sonra do\u011Fru yuvaya t\u0131kla.
-      Yanl\u0131\u015F yuva k\u0131v\u0131lc\u0131m \xE7\u0131kar\u0131r ve sigorta
-      tepsiye geri d\xFC\u015Fer. Yerler her seferinde kar\u0131\u015F\u0131r."
-    En: Every socket is labelled with the amperage it needs. Click a fuse in the
-      tray to lift it, then click the matching socket. A wrong socket sparks and
-      drops the fuse back. Positions are shuffled every time.
-    DefaultTr: "Her yuvan\u0131n \xFCst\xFCnde istedi\u011Fi amper yazar. Alttaki
-      tepsiden bir sigortaya t\u0131klay\u0131p kald\u0131r, sonra do\u011Fru yuvaya
-      t\u0131kla. Yanl\u0131\u015F yuva k\u0131v\u0131lc\u0131m \xE7\u0131kar\u0131r
-      ve sigorta tepsiye geri d\xFC\u015Fer. Yerler her seferinde kar\u0131\u015F\u0131r."
-    DefaultEn: Every socket is labelled with the amperage it needs. Click a fuse
-      in the tray to lift it, then click the matching socket. A wrong socket sparks
-      and drops the fuse back. Positions are shuffled every time.
+    Tr: "Tepsiden bir sigorta al.\nAyn\u0131 amper yazan yuvaya tak.\nYanl\u0131\u015F
+      yuva sigortay\u0131 geri atar."
+    En: 'Pick a fuse from the tray.
+
+      Put it in the socket with the same amperage.
+
+      A
+      wrong socket throws it back.'
+    DefaultTr: "Tepsiden bir sigorta al.\nAyn\u0131 amper yazan yuvaya tak.\nYanl\u0131\u015F
+      yuva sigortay\u0131 geri atar."
+    DefaultEn: 'Pick a fuse from the tray.
+
+      Put it in the socket with the same
+      amperage.
+
+      A wrong socket throws it back.'
   - Key: minigame.fuse_panel.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.
@@ -1045,18 +1012,23 @@ MonoBehaviour:
     DefaultTr: "Boru Hatt\u0131"
     DefaultEn: Pipe Flow
   - Key: minigame.pipe_flow.steps
-    Tr: "Su soldaki giri\u015Ften akar. Borulara t\u0131klayarak 90\xB0 \xE7evir
-      ve suyu sa\u011Fda yanan \xE7\u0131k\u0131\u015Fa ula\u015Ft\u0131r. Ba\u011Fl\u0131
-      borular maviye d\xF6ner. Her seferinde yeni bir d\xFCzen \xE7\u0131kar."
-    En: "Water enters on the left. Click pipes to turn them 90\xB0 and lead the water
-      to the lit outlet on the right. Connected pipes turn blue. A new layout every
-      time."
-    DefaultTr: "Su soldaki giri\u015Ften akar. Borulara t\u0131klayarak 90\xB0 \xE7evir
-      ve suyu sa\u011Fda yanan \xE7\u0131k\u0131\u015Fa ula\u015Ft\u0131r. Ba\u011Fl\u0131
-      borular maviye d\xF6ner. Her seferinde yeni bir d\xFCzen \xE7\u0131kar."
-    DefaultEn: "Water enters on the left. Click pipes to turn them 90\xB0 and lead
-      the water to the lit outlet on the right. Connected pipes turn blue. A new
-      layout every time."
+    Tr: "Borulara t\u0131klay\u0131p \xE7evir.\nSuyu soldan sa\u011Fdaki yanan \xE7\u0131k\u0131\u015Fa
+      ula\u015Ft\u0131r.\nBa\u011Fl\u0131 borular maviye d\xF6ner."
+    En: 'Click pipes to turn them.
+
+      Lead the water from the left to the lit
+      outlet.
+
+      Connected pipes turn blue.'
+    DefaultTr: "Borulara t\u0131klay\u0131p \xE7evir.\nSuyu soldan sa\u011Fdaki yanan
+      \xE7\u0131k\u0131\u015Fa ula\u015Ft\u0131r.\nBa\u011Fl\u0131 borular maviye
+      d\xF6ner."
+    DefaultEn: 'Click pipes to turn them.
+
+      Lead the water from the left to
+      the lit outlet.
+
+      Connected pipes turn blue.'
   - Key: minigame.pipe_flow.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.
@@ -2693,20 +2665,16 @@ MonoBehaviour:
     DefaultTr: Lamba Panosu
     DefaultEn: Lamp Board
   - Key: minigame.lamp_grid.steps
-    Tr: "Panoda 3x3 ampul var. Bir ampule t\u0131klamak onu ve yan\u0131ndaki (\xFCst,
-      alt, sa\u011F, sol) ampulleri tersine \xE7evirir. B\xFCt\xFCn ampulleri yak.
-      Her a\xE7\u0131l\u0131\u015Fta pano kar\u0131\u015F\u0131k gelir ama her zaman
-      \xE7\xF6z\xFClebilir."
-    En: The board holds 3x3 bulbs. Clicking a bulb flips it and its neighbours (up,
-      down, left, right). Light every bulb. The board starts scrambled every time
-      but can always be solved.
-    DefaultTr: "Panoda 3x3 ampul var. Bir ampule t\u0131klamak onu ve yan\u0131ndaki
-      (\xFCst, alt, sa\u011F, sol) ampulleri tersine \xE7evirir. B\xFCt\xFCn ampulleri
-      yak. Her a\xE7\u0131l\u0131\u015Fta pano kar\u0131\u015F\u0131k gelir ama her
-      zaman \xE7\xF6z\xFClebilir."
-    DefaultEn: The board holds 3x3 bulbs. Clicking a bulb flips it and its neighbours
-      (up, down, left, right). Light every bulb. The board starts scrambled every
-      time but can always be solved.
+    Tr: "Ampule t\u0131klamak onu ve kom\u015Fular\u0131n\u0131 \xE7evirir.\nB\xFCt\xFCn
+      ampulleri yak."
+    En: 'Clicking a bulb flips it and its neighbours.
+
+      Light every bulb.'
+    DefaultTr: "Ampule t\u0131klamak onu ve kom\u015Fular\u0131n\u0131 \xE7evirir.\nB\xFCt\xFCn
+      ampulleri yak."
+    DefaultEn: 'Clicking a bulb flips it and its neighbours.
+
+      Light every bulb.'
   - Key: minigame.lamp_grid.reward
     Tr: "Rastgele bir pasif e\u015Fya d\xFC\u015Fer. Oda kap\u0131lar\u0131 a\xE7\u0131l\u0131r."
     En: Drops a random passive item. Unlocks the room doors.
@@ -2824,15 +2792,24 @@ MonoBehaviour:
     DefaultTr: "Oda a\xE7\u0131l\u0131r."
     DefaultEn: The room opens.
   - Key: minigame.bedroom_lamps.steps
-    Tr: "\xDC\xE7 lambay\u0131 da ayn\u0131 anda yan\u0131k tut: her biri birka\xE7
-      saniye sonra s\xF6ner. Yast\u0131klar seni kovalar; yakalarlarsa lambalar s\xF6ner."
-    En: 'Keep all three lamps lit at the same time: each goes out after a few seconds.
-      The pillows chase you; if they catch you, every lamp goes out.'
-    DefaultTr: "\xDC\xE7 lambay\u0131 da ayn\u0131 anda yan\u0131k tut: her biri
-      birka\xE7 saniye sonra s\xF6ner. Yast\u0131klar seni kovalar; yakalarlarsa
-      lambalar s\xF6ner."
-    DefaultEn: 'Keep all three lamps lit at the same time: each goes out after a
-      few seconds. The pillows chase you; if they catch you, every lamp goes out.'
+    Tr: "Lambaya vurarak yak; birka\xE7 saniye sonra s\xF6ner.\n\xDC\xE7\xFCn\xFC
+      ayn\u0131 anda yan\u0131k tut.\nYast\u0131klardan ka\xE7: yakalarlarsa hepsi
+      s\xF6ner."
+    En: 'Hit a lamp to light it; it fades after a few seconds.
+
+      Keep all three
+      lit at once.
+
+      Dodge the pillows: a catch puts every lamp out.'
+    DefaultTr: "Lambaya vurarak yak; birka\xE7 saniye sonra s\xF6ner.\n\xDC\xE7\xFCn\xFC
+      ayn\u0131 anda yan\u0131k tut.\nYast\u0131klardan ka\xE7: yakalarlarsa hepsi
+      s\xF6ner."
+    DefaultEn: 'Hit a lamp to light it; it fades after a few seconds.
+
+      Keep
+      all three lit at once.
+
+      Dodge the pillows: a catch puts every lamp out.'
   - Key: minigame.sleeping_king.name
     Tr: Uyuyan Kral
     En: The Sleeping King
@@ -2844,31 +2821,38 @@ MonoBehaviour:
     DefaultTr: "Oda a\xE7\u0131l\u0131r."
     DefaultEn: The room opens.
   - Key: minigame.sleeping_king.steps
-    Tr: "Kral\u0131 uyand\u0131rmadan iki ta\u015F\u0131 k\u0131rm\u0131z\u0131 d\xFC\u011Fmelere
-      getir. \xC7\u0131plak kareler ses yapar: minderlerin \xFCst\xFCnden y\xFCr\xFC.
-      \xD6n\xFCndeki kare alt\u0131n \xE7er\xE7eveyle g\xF6sterilir: E ile minder
-      al ya da koy, ta\u015Fa bakarken E ile bir kare ittir; ta\u015F duvara dayanm\u0131\u015Fsa
-      E onu sana do\u011Fru geri \xE7eker. Hayaletlere dikkat. Tak\u0131l\u0131rsan
-      kap\u0131 karesinde kap\u0131ya d\xF6n\xFCp E ile tahtay\u0131 s\u0131f\u0131rla."
-    En: 'Get both pieces onto the red buttons without waking the king. Bare squares
-      are loud: walk on cushions. A gold frame marks the square in front of you:
-      E picks up or puts down a cushion, and E while facing a piece pushes it one
-      square; a piece against a wall gets pulled back toward you instead. Watch out
-      for ghosts. Stuck? Stand on a door square, face the door and press E to reset
-      the board.'
-    DefaultTr: "Kral\u0131 uyand\u0131rmadan iki ta\u015F\u0131 k\u0131rm\u0131z\u0131
-      d\xFC\u011Fmelere getir. \xC7\u0131plak kareler ses yapar: minderlerin \xFCst\xFCnden
-      y\xFCr\xFC. \xD6n\xFCndeki kare alt\u0131n \xE7er\xE7eveyle g\xF6sterilir:
-      E ile minder al ya da koy, ta\u015Fa bakarken E ile bir kare ittir; ta\u015F
-      duvara dayanm\u0131\u015Fsa E onu sana do\u011Fru geri \xE7eker. Hayaletlere
-      dikkat. Tak\u0131l\u0131rsan kap\u0131 karesinde kap\u0131ya d\xF6n\xFCp E
-      ile tahtay\u0131 s\u0131f\u0131rla."
-    DefaultEn: 'Get both pieces onto the red buttons without waking the king. Bare
-      squares are loud: walk on cushions. A gold frame marks the square in front
-      of you: E picks up or puts down a cushion, and E while facing a piece pushes
-      it one square; a piece against a wall gets pulled back toward you instead.
-      Watch out for ghosts. Stuck? Stand on a door square, face the door and press
-      E to reset the board.'
+    Tr: "\u0130ki ta\u015F\u0131 k\u0131rm\u0131z\u0131 d\xFC\u011Fmelere getir.\n\xC7\u0131plak
+      karede y\xFCr\xFCme, kral uyan\u0131r: minderlere bas.\nE: minder al/koy, ta\u015F\u0131
+      ittir (duvardaysa \xE7eker).\nHayaletlere dikkat.\nTak\u0131ld\u0131n m\u0131?
+      Kap\u0131 karesinde E ile s\u0131f\u0131rla."
+    En: 'Get both pieces onto the red buttons.
+
+      Bare squares wake the king:
+      step on cushions.
+
+      E: pick up/put down a cushion, push a piece (pulls
+      it off a wall).
+
+      Watch out for ghosts.
+
+      Stuck? Press E on a door
+      square to reset.'
+    DefaultTr: "\u0130ki ta\u015F\u0131 k\u0131rm\u0131z\u0131 d\xFC\u011Fmelere
+      getir.\n\xC7\u0131plak karede y\xFCr\xFCme, kral uyan\u0131r: minderlere bas.\nE:
+      minder al/koy, ta\u015F\u0131 ittir (duvardaysa \xE7eker).\nHayaletlere dikkat.\nTak\u0131ld\u0131n
+      m\u0131? Kap\u0131 karesinde E ile s\u0131f\u0131rla."
+    DefaultEn: 'Get both pieces onto the red buttons.
+
+      Bare squares wake the
+      king: step on cushions.
+
+      E: pick up/put down a cushion, push a piece
+      (pulls it off a wall).
+
+      Watch out for ghosts.
+
+      Stuck? Press E on
+      a door square to reset.'
   - Key: minigame.shell_game.name
     Tr: Bardak Oyunu
     En: The Shell Game
@@ -2880,24 +2864,30 @@ MonoBehaviour:
     DefaultTr: "M\xFCh\xFCrl\xFC kap\u0131 a\xE7\u0131l\u0131r."
     DefaultEn: The sealed door opens.
   - Key: minigame.shell_game.steps
-    Tr: "Yerdeki karoya bas. Eller bardaklar\u0131 kar\u0131\u015Ft\u0131r\u0131r;
-      tav\u015Fan\u0131n oldu\u011Fu barda\u011Fa yakla\u015F (alt\u0131n halka hangi
-      barda\u011F\u0131 se\xE7ece\u011Fini g\xF6sterir) ve E'ye bas ya da vur. Oynarken
-      kap\u0131lar kapan\u0131r. \xDC\xE7 tur, her tur daha h\u0131zl\u0131; yanl\u0131\u015F
-      se\xE7im can yakar ve ba\u015Ftan ba\u015Flat\u0131r."
-    En: Step on the tile. The hands shuffle the cups; walk up to the one hiding the
-      bunny (a gold ring shows which cup you'd pick) and press E or hit it. The doors
-      shut while you play. Three rounds, each one faster; a wrong pick hurts and
-      starts over.
-    DefaultTr: "Yerdeki karoya bas. Eller bardaklar\u0131 kar\u0131\u015Ft\u0131r\u0131r;
-      tav\u015Fan\u0131n oldu\u011Fu barda\u011Fa yakla\u015F (alt\u0131n halka hangi
-      barda\u011F\u0131 se\xE7ece\u011Fini g\xF6sterir) ve E'ye bas ya da vur. Oynarken
-      kap\u0131lar kapan\u0131r. \xDC\xE7 tur, her tur daha h\u0131zl\u0131; yanl\u0131\u015F
-      se\xE7im can yakar ve ba\u015Ftan ba\u015Flat\u0131r."
-    DefaultEn: Step on the tile. The hands shuffle the cups; walk up to the one hiding
-      the bunny (a gold ring shows which cup you'd pick) and press E or hit it. The
-      doors shut while you play. Three rounds, each one faster; a wrong pick hurts
-      and starts over.
+    Tr: "Ba\u015Flamak i\xE7in yerdeki karoya bas.\nTav\u015Fanl\u0131 barda\u011F\u0131
+      g\xF6z\xFCnle takip et.\nBarda\u011Fa yakla\u015F, E'ye bas ya da vur.\n3 tur,
+      her biri daha h\u0131zl\u0131; yanl\u0131\u015F se\xE7im can yakar."
+    En: 'Step on the floor tile to start.
+
+      Keep your eye on the bunny''s cup.
+
+      Walk
+      up to it and press E or hit it.
+
+      3 rounds, each faster; a wrong pick
+      hurts.'
+    DefaultTr: "Ba\u015Flamak i\xE7in yerdeki karoya bas.\nTav\u015Fanl\u0131 barda\u011F\u0131
+      g\xF6z\xFCnle takip et.\nBarda\u011Fa yakla\u015F, E'ye bas ya da vur.\n3 tur,
+      her biri daha h\u0131zl\u0131; yanl\u0131\u015F se\xE7im can yakar."
+    DefaultEn: 'Step on the floor tile to start.
+
+      Keep your eye on the bunny''s
+      cup.
+
+      Walk up to it and press E or hit it.
+
+      3 rounds, each faster;
+      a wrong pick hurts.'
   - Key: weapon.guardians_blade.name
     Tr: Guardian's Blade
     En: Guardian's Blade

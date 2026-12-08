@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using Elevator.Core.Feel;
 using Elevator.Core.Map;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,9 +9,14 @@ namespace Elevator.UI
 {
     /// <summary>
     /// Isaac-style minimap. Rooms appear once seen (visited, or linked to a visited room);
-    /// hidden rooms only after their wall breaks. Linked rooms are joined by short corridors,
-    /// the current room is lit, special rooms carry a painted icon. During the escape the
-    /// elevator room pulses.
+    /// hidden rooms only after their wall breaks. Linked rooms are joined by short corridors.
+    /// During the escape the elevator room pulses.
+    ///
+    /// Drawn as ink on the map's parchment, in the FxKit palette: rounded rooms with an ink rim
+    /// (seen = faint, walked = sepia, current = gold with a breathing glow), ink corridors, and
+    /// special rooms wear one medallion each, all the same size: a coloured disc for the room
+    /// kind with its icon stamped in cream (the icon's light parts; its dark lines let the disc
+    /// show through). Everything is made in code, so every floor picks it up without a rebuild.
     /// </summary>
     public sealed class MinimapHUD : MonoBehaviour
     {
@@ -22,7 +28,8 @@ namespace Elevator.UI
             public RectTransform Rect;
             public Image Frame;
             public Image Fill;
-            public Image Marker;
+            public Image Marker;   // medallion rim (root of the medallion)
+            public Image Disc, Icon;
             public bool HasMarker;
             public bool IconMarker;
             public Visibility Visibility;
@@ -38,11 +45,13 @@ namespace Elevator.UI
         [SerializeField] private FloorMapSO map;
         [SerializeField] private MapEventChannelSO mapEvents;
         [SerializeField] private RectTransform container;
+#pragma warning disable CS0169, CS0414 // kept so the scene builders still find them; the look is drawn in code now
         [SerializeField] private Sprite cellSprite;
         [SerializeField] private Sprite markerSprite;
         [SerializeField] private Vector2 cellSize = new Vector2(36f, 26f);
         [SerializeField] private Vector2 spacing = new Vector2(10f, 10f);
         [SerializeField, Min(1f)] private float corridorWidth = 5f;
+#pragma warning restore CS0169, CS0414
 
         [Header("Window (follows the current room; Caps Lock shows it all)")]
         [Tooltip("Panel size while following. Zero = always show the whole map.")]
@@ -60,15 +69,19 @@ namespace Elevator.UI
         [SerializeField] private Sprite challengeIcon;
         [SerializeField] private Sprite hiddenIcon;
 
-        [Header("Colors")]
-        [SerializeField] private Color seenFill = new Color(0.1f, 0.085f, 0.075f, 0.9f);
-        [SerializeField] private Color visitedFill = new Color(0.34f, 0.26f, 0.18f, 0.96f);
-        [SerializeField] private Color currentFill = new Color(0.98f, 0.82f, 0.5f, 1f);
-        [SerializeField] private Color seenFrame = new Color(0.45f, 0.37f, 0.26f, 0.75f);
-        [SerializeField] private Color visitedFrame = new Color(0.78f, 0.62f, 0.36f, 1f);
-        [SerializeField] private Color currentFrame = new Color(1f, 0.95f, 0.8f, 1f);
-        [SerializeField] private Color corridorSeen = new Color(0.4f, 0.33f, 0.24f, 0.7f);
-        [SerializeField] private Color corridorVisited = new Color(0.74f, 0.6f, 0.36f, 0.95f);
+        // Palette (ink on parchment, FxKit colours).
+        private static readonly Color SeenFill = new Color(0.45f, 0.34f, 0.22f, 0.22f);
+        private static readonly Color VisitedFill = new Color(0.4f, 0.27f, 0.17f, 0.95f);
+        private static readonly Color SeenFrame = FxKit.Alpha(FxKit.Ink, 0.45f);
+        private static readonly Color VisitedFrame = FxKit.Alpha(FxKit.Ink, 0.95f);
+        private static readonly Color CorridorSeen = FxKit.Alpha(FxKit.Ink, 0.3f);
+        private static readonly Color CorridorVisited = FxKit.Alpha(FxKit.Ink, 0.75f);
+        private const float CorridorWidth = 5f;
+
+        private static Sprite _rounded, _roundedRing;
+        private static readonly Color HereColor = new Color(0.78f, 0.46f, 0.08f);
+        private static readonly Dictionary<Sprite, Sprite> Stamps = new Dictionary<Sprite, Sprite>();
+        private Image _halo;
 
         private readonly Dictionary<Vector2Int, Cell> _cells = new Dictionary<Vector2Int, Cell>();
         private readonly List<Corridor> _corridors = new List<Corridor>();
@@ -137,12 +150,25 @@ namespace Elevator.UI
                 Vector2 a = CellCentre(link.A), b = CellCentre(link.B);
                 rt.anchoredPosition = (a + b) * 0.5f;
                 bool horizontal = link.A.y == link.B.y;
-                rt.sizeDelta = horizontal ? new Vector2(Mathf.Abs(a.x - b.x), corridorWidth) : new Vector2(corridorWidth, Mathf.Abs(a.y - b.y));
+                rt.sizeDelta = horizontal ? new Vector2(Mathf.Abs(a.x - b.x), CorridorWidth) : new Vector2(CorridorWidth, Mathf.Abs(a.y - b.y));
                 var img = go.AddComponent<Image>();
                 img.raycastTarget = false;
                 img.enabled = false;
                 _corridors.Add(new Corridor { Link = link, Image = img });
             }
+
+            // "You are here": a crisp ring that keeps easing out from the current room and fading
+            // (the effect kit's ring wave), drawn over the rooms.
+            var haloGo = new GameObject("YouAreHere", typeof(RectTransform));
+            haloGo.transform.SetParent(container, false);
+            _halo = haloGo.AddComponent<Image>();
+            _halo.sprite = RoundedRing;
+            _halo.type = Image.Type.Sliced;
+            _halo.raycastTarget = false;
+            _halo.color = FxKit.Alpha(HereColor, 0f);
+            var hrt = _halo.rectTransform;
+            hrt.anchorMin = hrt.anchorMax = new Vector2(0f, 1f);
+            hrt.sizeDelta = cellSize + Vector2.one * 6f;
 
             foreach (MapRoom r in map.Rooms)
             {
@@ -155,35 +181,38 @@ namespace Elevator.UI
                 rt.sizeDelta = cellSize;
 
                 var frame = go.AddComponent<Image>();
-                frame.sprite = cellSprite;
+                frame.sprite = Rounded;
                 frame.type = Image.Type.Sliced;
                 frame.raycastTarget = false;
 
-                Image fill = Child(rt, "Fill", cellSprite, 2.5f);
-                Image marker = Child(rt, "Marker", null, 0f);
-                var mrt = marker.rectTransform;
-                mrt.anchorMin = mrt.anchorMax = new Vector2(0.5f, 0.5f);
-                Sprite icon = IconFor(r.Kind);
-                marker.type = Image.Type.Simple;
-                if (icon != null)
+                Image fill = Child(rt, "Fill", Rounded, 2f);
+                bool special = MarkerColor(r.Kind).a > 0f;
+                Image marker = null, disc = null, icon = null;
+                if (special)
                 {
-                    marker.sprite = icon;
-                    marker.preserveAspect = true;
-                    marker.color = Color.white;
-                    mrt.sizeDelta = Vector2.one * (cellSize.y + 6f); // icons may overhang the cell a little
+                    // Medallion: ink (or gold) rim, coloured disc, cream stamp of the icon.
+                    float m = cellSize.y + 4f;
+                    marker = Child(rt, "Medallion", Circle, 0f);
+                    marker.type = Image.Type.Simple;
+                    var mrt = marker.rectTransform;
+                    mrt.anchorMin = mrt.anchorMax = new Vector2(0.5f, 0.5f);
+                    mrt.sizeDelta = Vector2.one * m;
+                    mrt.anchoredPosition = Vector2.zero;
+                    disc = Child(mrt, "Disc", Circle, 2.2f);
+                    disc.type = Image.Type.Simple;
+                    Sprite art = IconFor(r.Kind);
+                    if (art != null)
+                    {
+                        icon = Child(mrt, "Icon", Stamp(art), m * 0.17f);
+                        icon.type = Image.Type.Simple;
+                        icon.preserveAspect = true;
+                    }
                 }
-                else
-                {
-                    marker.sprite = markerSprite;
-                    marker.color = MarkerColor(r.Kind);
-                    mrt.sizeDelta = Vector2.one * Mathf.Min(cellSize.x, cellSize.y) * 0.5f;
-                }
-                mrt.anchoredPosition = Vector2.zero;
 
                 var cell = new Cell
                 {
-                    Room = r, Rect = rt, Frame = frame, Fill = fill, Marker = marker,
-                    IconMarker = icon != null, HasMarker = icon != null || MarkerColor(r.Kind).a > 0f
+                    Room = r, Rect = rt, Frame = frame, Fill = fill, Marker = marker, Disc = disc, Icon = icon,
+                    IconMarker = icon != null, HasMarker = special
                 };
                 _cells[r.Cell] = cell;
                 Apply(cell);
@@ -267,19 +296,160 @@ namespace Elevator.UI
             return img;
         }
 
+        /// <summary>Medallion colour per room kind (clear = no medallion).</summary>
         private static Color MarkerColor(MapRoomKind kind)
         {
             switch (kind)
             {
-                case MapRoomKind.Start: return new Color(0.35f, 0.9f, 0.45f);
-                case MapRoomKind.MiniBoss: return new Color(0.95f, 0.3f, 0.25f);
-                case MapRoomKind.EndBoss: return new Color(0.7f, 0.05f, 0.1f);
-                case MapRoomKind.Upgrade: return new Color(1f, 0.82f, 0.25f);
-                case MapRoomKind.Weapon: return new Color(0.4f, 0.85f, 1f);
-                case MapRoomKind.Challenge: return new Color(1f, 0.5f, 0.15f);
-                case MapRoomKind.Hidden: return new Color(0.7f, 0.45f, 1f);
+                case MapRoomKind.Start: return new Color(0.3f, 0.62f, 0.52f);      // home: teal
+                case MapRoomKind.MiniBoss: return new Color(0.86f, 0.3f, 0.2f);    // FxKit danger, deeper
+                case MapRoomKind.EndBoss: return new Color(0.5f, 0.08f, 0.16f);    // crimson, gold rim
+                case MapRoomKind.Upgrade: return new Color(0.88f, 0.62f, 0.18f);   // gold
+                case MapRoomKind.Weapon: return new Color(0.24f, 0.34f, 0.58f);    // steel
+                case MapRoomKind.Challenge: return new Color(0.9f, 0.45f, 0.14f);  // orange
+                case MapRoomKind.Hidden: return new Color(0.5f, 0.3f, 0.72f);      // violet
                 default: return new Color(0f, 0f, 0f, 0f);
             }
+        }
+
+        private static Sprite Circle => CrispCircle;
+
+        private static Sprite _circle;
+
+        /// <summary>Crisp filled circle (the medallion's rim and disc).</summary>
+        private static Sprite CrispCircle
+        {
+            get
+            {
+                if (_circle != null) return _circle;
+                const int n = 64;
+                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var px = new Color[n * n];
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f));
+                    px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(n * 0.5f - d));
+                }
+                tex.SetPixels(px);
+                tex.Apply();
+                return _circle = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+            }
+        }
+
+        /// <summary>Hollow rounded outline, nine-sliced ("you are here").</summary>
+        private static Sprite RoundedRing
+        {
+            get
+            {
+                if (_roundedRing != null) return _roundedRing;
+                const int n = 32;
+                const float r = 9f, w = 2.6f;
+                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var px = new Color[n * n];
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float cx = Mathf.Clamp(x + 0.5f, r, n - r), cy = Mathf.Clamp(y + 0.5f, r, n - r);
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(cx, cy));
+                    float a = Mathf.Clamp01(r - d + 0.5f) * Mathf.Clamp01(d - (r - w) + 0.5f);
+                    px[y * n + x] = new Color(1f, 1f, 1f, a);
+                }
+                tex.SetPixels(px);
+                tex.Apply();
+                return _roundedRing = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect,
+                    new Vector4(11f, 11f, 11f, 11f));
+            }
+        }
+
+        /// <summary>Rounded white tile, nine-sliced (rooms).</summary>
+        private static Sprite Rounded
+        {
+            get
+            {
+                if (_rounded != null) return _rounded;
+                const int n = 32;
+                const float r = 8f;
+                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var px = new Color[n * n];
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float cx = Mathf.Clamp(x + 0.5f, r, n - r), cy = Mathf.Clamp(y + 0.5f, r, n - r);
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(cx, cy));
+                    px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(r - d + 0.5f));
+                }
+                tex.SetPixels(px);
+                tex.Apply();
+                return _rounded = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect,
+                    new Vector4(10f, 10f, 10f, 10f));
+            }
+        }
+
+        /// <summary>
+        /// The sprite's pixels, read through a RenderTexture: works for packed (atlas) and
+        /// non-readable textures alike.
+        /// </summary>
+        private static Color[] ReadPixels(Sprite art, out int w, out int h)
+        {
+            Texture2D source = art.texture;
+            Rect r = art.textureRect;
+            w = Mathf.Max(1, Mathf.RoundToInt(r.width));
+            h = Mathf.Max(1, Mathf.RoundToInt(r.height));
+            if (source == null) return null;
+            if (source.isReadable) return source.GetPixels((int)r.x, (int)r.y, w, h);
+
+            RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            RenderTexture previous = RenderTexture.active;
+            try
+            {
+                var scale = new Vector2(r.width / source.width, r.height / source.height);
+                var offset = new Vector2(r.x / source.width, r.y / source.height);
+                Graphics.Blit(source, rt, scale, offset);
+                RenderTexture.active = rt;
+                var copy = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                copy.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                copy.Apply();
+                Color[] px = copy.GetPixels();
+                Object.Destroy(copy);
+                return px;
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(rt);
+            }
+        }
+
+        /// <summary>
+        /// The icon as a cream stamp: its light parts become cream, its dark ink lines turn clear so
+        /// the medallion colour shows through them (skull eyes, cracks, outlines). Needs a readable
+        /// texture; falls back to the icon as drawn.
+        /// </summary>
+        private static Sprite Stamp(Sprite art)
+        {
+            if (art == null) return null;
+            if (Stamps.TryGetValue(art, out Sprite cached)) return cached;
+            Sprite result = art;
+            Color[] src = ReadPixels(art, out int w, out int h);
+            if (src != null)
+            {
+                var dst = new Color[src.Length];
+                Color cream = FxKit.Cream;
+                for (int i = 0; i < src.Length; i++)
+                {
+                    Color c = src[i];
+                    float lum = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
+                    float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.11f, 0.2f, lum));
+                    dst[i] = new Color(cream.r, cream.g, cream.b, c.a * k);
+                }
+                var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                tex.SetPixels(dst);
+                tex.Apply();
+                result = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), art.pixelsPerUnit);
+            }
+            Stamps[art] = result;
+            return result;
         }
 
         private void OnMapEvent(MapEvent e)
@@ -328,11 +498,22 @@ namespace Elevator.UI
             RefreshCorridors();
             Frame(instant: false);
 
-            // The lit room breathes a little so it is found at a glance.
+            // The lit room glows and breathes so it is found at a glance.
             _currentPulse?.Kill();
             if (prev != null) prev.Rect.localScale = Vector3.one;
             cell.Rect.localScale = Vector3.one;
-            _currentPulse = cell.Rect.DOScale(1.1f, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(gameObject);
+            if (_halo != null)
+            {
+                RectTransform hrt = _halo.rectTransform;
+                hrt.anchoredPosition = CellCentre(cellPos);
+                hrt.SetAsLastSibling();
+                hrt.localScale = Vector3.one;
+                _currentPulse = DOTween.Sequence().SetLink(gameObject).SetLoops(-1)
+                    .Append(hrt.DOScale(1.45f, 1.1f).From(1f).SetEase(Ease.OutCubic))
+                    .Join(DOTween.To(() => _halo.color.a, a => _halo.color = FxKit.Alpha(HereColor, a), 0f, 1.1f).From(1f).SetEase(Ease.InQuad))
+                    .AppendInterval(0.25f);
+            }
+            cell.Rect.DOPunchScale(Vector3.one * 0.18f, 0.35f, 6, 0.5f).SetLink(gameObject);
         }
 
         private static bool Shown(Cell c) =>
@@ -347,7 +528,7 @@ namespace Elevator.UI
                 k.Image.enabled = show;
                 if (!show) continue;
                 bool walked = a.Visibility == Visibility.Visited && b.Visibility == Visibility.Visited;
-                k.Image.color = walked ? corridorVisited : corridorSeen;
+                k.Image.color = walked ? CorridorVisited : CorridorSeen;
             }
         }
 
@@ -356,14 +537,26 @@ namespace Elevator.UI
             bool show = Shown(cell);
             cell.Frame.enabled = show;
             cell.Fill.enabled = show;
-            cell.Marker.enabled = show && cell.HasMarker;
+            if (cell.Marker != null) cell.Marker.gameObject.SetActive(show);
             if (!show) return;
 
             bool current = cell.Room.Cell == _current;
             bool visited = cell.Visibility == Visibility.Visited;
-            cell.Fill.color = current ? currentFill : visited ? visitedFill : seenFill;
-            cell.Frame.color = current ? currentFrame : visited ? visitedFrame : seenFrame;
-            if (cell.IconMarker) cell.Marker.color = visited || current ? Color.white : new Color(0.75f, 0.7f, 0.65f, 0.85f);
+            cell.Fill.color = current ? FxKit.Gold : visited ? VisitedFill : SeenFill;
+            cell.Frame.color = current || visited ? VisitedFrame : SeenFrame;
+            if (cell.HasMarker)
+            {
+                // Rooms not walked yet show their medallion faded, as if pencilled in.
+                bool known = visited || current;
+                Color kind = MarkerColor(cell.Room.Kind);
+                Color washed = Color.Lerp(kind, new Color(0.55f, 0.48f, 0.4f), 0.55f);
+                float a = known ? 1f : 0.8f;
+                // Rim: gold where you stand (and always on the final boss), ink otherwise.
+                cell.Marker.color = FxKit.Alpha(current || cell.Room.Kind == MapRoomKind.EndBoss ? FxKit.Gold : FxKit.Ink, a);
+                cell.Marker.rectTransform.sizeDelta = Vector2.one * (cellSize.y + (current ? 8f : 4f));
+                cell.Disc.color = FxKit.Alpha(known ? kind : washed, a);
+                if (cell.Icon != null) cell.Icon.color = new Color(1f, 1f, 1f, known ? 1f : 0.75f);
+            }
             cell.Rect.SetAsLastSibling(); // shown rooms over corridors
         }
 

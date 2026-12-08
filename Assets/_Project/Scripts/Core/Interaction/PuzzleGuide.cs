@@ -26,6 +26,32 @@ namespace Elevator.Core.Interaction
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// Rules text as a bullet list: one bullet per line of <paramref name="steps"/> (old
+        /// "1." numbering is dropped), wrapped lines hang under the text, then the reward line.
+        /// </summary>
+        public static string Format(string steps, string rewardLabel, string reward)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (string raw in (steps ?? "").Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0) continue;
+                line = System.Text.RegularExpressions.Regex.Replace(line, @"^\d+\.\s*", "");
+                if (sb.Length > 0) sb.Append('\n');
+                sb.Append(Bullet(line));
+            }
+            if (!string.IsNullOrEmpty(reward))
+            {
+                if (sb.Length > 0) sb.Append("\n\n");
+                sb.Append("<color=#E8C37A>").Append(rewardLabel).Append(":</color> ").Append(reward);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>One gold bullet with a hanging indent.</summary>
+        public static string Bullet(string text) => "<color=#E8C37A>•</color><indent=0.9em>" + text + "</indent>";
+
         public static void Hide(object owner)
         {
             if (_owner == null || _owner != owner) return;
