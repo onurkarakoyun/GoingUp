@@ -93,7 +93,7 @@ namespace Elevator.Audio
 
             Voice voice = NextFreeVoice();
             voice.BaseVolume = entry.Volume;
-            voice.Source.clip = entry.Clip;
+            voice.Source.clip = entry.PickClip();
             voice.Source.pitch = Random.Range(entry.PitchMin, Mathf.Max(entry.PitchMin, entry.PitchMax));
             voice.Source.volume = entry.Volume * GameSettings.SfxVolume;
             voice.Source.Play();

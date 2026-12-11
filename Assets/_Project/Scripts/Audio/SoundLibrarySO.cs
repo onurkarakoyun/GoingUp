@@ -11,11 +11,22 @@ namespace Elevator.Audio
         public SoundId Id;
         [Tooltip("Drop any .wav/.mp3/.ogg here to replace the generated placeholder.")]
         public AudioClip Clip;
+        [Tooltip("Extra takes of the same sound. One of Clip + these is picked at random each time.")]
+        public AudioClip[] Variants = new AudioClip[0];
         [Range(0f, 1f)] public float Volume = 0.8f;
         [Range(0.5f, 2f)] public float PitchMin = 1f;
         [Range(0.5f, 2f)] public float PitchMax = 1f;
         [Tooltip("Ignore repeat requests closer than this (seconds). Stops rapid-fire stacking.")]
         [Min(0f)] public float MinInterval = 0.03f;
+        /// <summary>Clip, or one of its extra takes, picked at random.</summary>
+        public AudioClip PickClip()
+        {
+            if (Variants == null || Variants.Length == 0) return Clip;
+            if (Clip == null) return Variants[UnityEngine.Random.Range(0, Variants.Length)];
+            int i = UnityEngine.Random.Range(0, Variants.Length + 1);
+            return i == 0 ? Clip : Variants[i - 1];
+        }
+
     }
 
     /// <summary>SoundId -> clip + mix settings. Swap clips here without touching code.</summary>

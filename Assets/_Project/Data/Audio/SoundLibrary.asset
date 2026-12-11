@@ -15,198 +15,233 @@ MonoBehaviour:
   Entries:
   - Id: 10
     Clip: {fileID: 8300000, guid: 32b75edef46b2894f8c7b2dd9a273695, type: 3}
+    Variants: []
     Volume: 0.35
     PitchMin: 0.95
     PitchMax: 1.08
     MinInterval: 0.04
   - Id: 11
-    Clip: {fileID: 8300000, guid: 165692a2196cfd647becefb30850edf4, type: 3}
+    Clip: {fileID: 8300000, guid: f8653366d52136e4caef7ea550a5c697, type: 3}
+    Variants: []
     Volume: 0.8
     PitchMin: 0.96
     PitchMax: 1.03
     MinInterval: 0.05
   - Id: 12
     Clip: {fileID: 8300000, guid: 7e7cefd0693dd144ab702239a75a4a48, type: 3}
+    Variants: []
     Volume: 0.65
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 13
     Clip: {fileID: 8300000, guid: 19659f2506aaeb441be20e88be4bebaa, type: 3}
+    Variants: []
     Volume: 0.75
     PitchMin: 0.95
     PitchMax: 1.05
     MinInterval: 0.1
   - Id: 14
     Clip: {fileID: 8300000, guid: 7c61b44f35411e445b7537b343daac4e, type: 3}
+    Variants: []
     Volume: 0.8
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.3
   - Id: 15
     Clip: {fileID: 8300000, guid: 62ba783fdc3c72b47b41b82a894c30f7, type: 3}
+    Variants: []
     Volume: 0.85
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 30
     Clip: {fileID: 8300000, guid: fc459a6ec9c8da4438742b60624b8495, type: 3}
+    Variants: []
     Volume: 0.45
     PitchMin: 0.92
     PitchMax: 1.1
     MinInterval: 0.04
   - Id: 31
     Clip: {fileID: 8300000, guid: 38d5ff87680d6d944b2667bac51d1ec7, type: 3}
+    Variants: []
     Volume: 0.6
     PitchMin: 0.9
     PitchMax: 1.1
     MinInterval: 0.03
   - Id: 32
     Clip: {fileID: 8300000, guid: 2cf846261dec91145bb1311013256933, type: 3}
+    Variants: []
     Volume: 0.8
     PitchMin: 0.96
     PitchMax: 1.04
     MinInterval: 0.1
   - Id: 33
-    Clip: {fileID: 8300000, guid: 103860972ae00b4479592cbc70d48915, type: 3}
+    Clip: {fileID: 8300000, guid: 107c65dcb17835941afe5b000b265e73, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 0ce8e70d602a15d4bbe9239935766ac0, type: 3}
+    - {fileID: 8300000, guid: f559607ce351c97418924c8a7abad153, type: 3}
     Volume: 0.55
     PitchMin: 0.9
     PitchMax: 1.12
     MinInterval: 0.04
   - Id: 34
     Clip: {fileID: 8300000, guid: a71427dac600e7c4a86eaaca13e3efa5, type: 3}
+    Variants: []
     Volume: 0.6
     PitchMin: 0.94
     PitchMax: 1.08
     MinInterval: 0.05
   - Id: 50
     Clip: {fileID: 8300000, guid: 2a8572f2998c10f469d28f8e839eb318, type: 3}
+    Variants: []
     Volume: 0.6
     PitchMin: 0.95
     PitchMax: 1.1
     MinInterval: 0.03
   - Id: 51
     Clip: {fileID: 8300000, guid: f1e7342be7dd89f459b56d3db4b672a1, type: 3}
+    Variants: []
     Volume: 0.7
     PitchMin: 0.9
     PitchMax: 1.1
     MinInterval: 0.08
   - Id: 52
     Clip: {fileID: 8300000, guid: be2328abbdc452040b56fbd70eb5d7ac, type: 3}
+    Variants: []
     Volume: 0.75
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 70
     Clip: {fileID: 8300000, guid: e2d64a04701c5024f818b37c556d0b5f, type: 3}
+    Variants: []
     Volume: 0.6
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 35
     Clip: {fileID: 8300000, guid: c71083947bbe3a04485a9b1c4fce2cd3, type: 3}
+    Variants: []
     Volume: 0.6
     PitchMin: 0.9
     PitchMax: 1.12
     MinInterval: 0.05
   - Id: 71
     Clip: {fileID: 8300000, guid: 7b6a75d70483e3e4fa39310b39733485, type: 3}
+    Variants: []
     Volume: 0.65
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 72
     Clip: {fileID: 8300000, guid: d032de45604a6ac41be8541891a3b232, type: 3}
+    Variants: []
     Volume: 0.7
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 73
     Clip: {fileID: 8300000, guid: 8f94b5c2cec52d946bc390246a7d3303, type: 3}
+    Variants: []
     Volume: 0.7
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 74
     Clip: {fileID: 8300000, guid: 37af93e0b0d7cd449a146dab1beecbcf, type: 3}
+    Variants: []
     Volume: 0.75
     PitchMin: 0.9
     PitchMax: 1.1
     MinInterval: 0.06
   - Id: 16
     Clip: {fileID: 8300000, guid: 50a13e3cdaad28e4aa226bd795978c3c, type: 3}
+    Variants: []
     Volume: 0.6
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 17
     Clip: {fileID: 8300000, guid: 7e8df75acea26564f8f40de472fef2c4, type: 3}
+    Variants: []
     Volume: 0.45
     PitchMin: 0.98
     PitchMax: 1.03
     MinInterval: 0.1
   - Id: 75
     Clip: {fileID: 8300000, guid: 18133cda4ad2d9c4381c61475ebe73ad, type: 3}
+    Variants: []
     Volume: 0.7
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.3
   - Id: 76
     Clip: {fileID: 8300000, guid: c339c73de52c89e4680c3d65c8221121, type: 3}
+    Variants: []
     Volume: 0.8
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 77
     Clip: {fileID: 8300000, guid: 2488229c8140afe4cbcd33ab54b671af, type: 3}
+    Variants: []
     Volume: 0.75
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 78
     Clip: {fileID: 8300000, guid: bae266f5c47a25248a66e5f2e2a41414, type: 3}
+    Variants: []
     Volume: 0.8
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 79
     Clip: {fileID: 8300000, guid: bca1d907a248c1047ae516adb974cfd0, type: 3}
+    Variants: []
     Volume: 0.6
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.05
   - Id: 100
     Clip: {fileID: 8300000, guid: 5181cd6889f6a2045a771fc3f3eed8ae, type: 3}
+    Variants: []
     Volume: 0.55
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0
   - Id: 110
     Clip: {fileID: 8300000, guid: 3851bb1328318994b906fc929bb48a6c, type: 3}
+    Variants: []
     Volume: 0.75
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.03
   - Id: 111
     Clip: {fileID: 8300000, guid: 3851bb1328318994b906fc929bb48a6c, type: 3}
+    Variants: []
     Volume: 0.6
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.03
   - Id: 112
     Clip: {fileID: 8300000, guid: 3851bb1328318994b906fc929bb48a6c, type: 3}
+    Variants: []
     Volume: 0.6
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.03
   - Id: 113
     Clip: {fileID: 8300000, guid: 3851bb1328318994b906fc929bb48a6c, type: 3}
+    Variants: []
     Volume: 0.65
     PitchMin: 1
     PitchMax: 1
     MinInterval: 0.03
   - Id: 114
     Clip: {fileID: 8300000, guid: ef032fe681f32a345b0ba9228ad717d8, type: 3}
+    Variants: []
     Volume: 0.7
     PitchMin: 1
     PitchMax: 1

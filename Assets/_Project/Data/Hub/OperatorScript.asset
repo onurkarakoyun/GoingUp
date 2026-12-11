@@ -15,8 +15,6 @@ MonoBehaviour:
   SpeakerKey: operator.name
   FirstVisit:
   - operator.first.1
-  - operator.first.2
-  - operator.first.3
   AfterDeath:
   - operator.death.1
   - operator.death.2
@@ -29,7 +27,6 @@ MonoBehaviour:
   - operator.escape.2
   AfterReturn:
   - operator.return.1
-  - operator.return.2
   AfterTutorial:
   - operator.tutorial.1
   - operator.tutorial.2
@@ -59,7 +56,6 @@ MonoBehaviour:
   - operator.tip.8
   FloorConfirm:
   - operator.go.1
-  - operator.go.2
   NoFloor:
   - operator.nofloor.1
   Leave:

@@ -37,6 +37,7 @@ namespace Elevator.Hub
             if (body == null) body = transform;
             _puppet = GetComponentInChildren<Elevator.Core.Puppets.OperatorPuppet>();
             _tipIndex = UnityEngine.Random.Range(0, 100);
+
         }
 
         private void OnEnable()
@@ -54,7 +55,7 @@ namespace Elevator.Hub
         private async void Start()
         {
             TripOutcome outcome = RunHistory.TakeOutcome();
-            bool firstVisit = RunHistory.HubVisits <= 1 && outcome == TripOutcome.None;
+            bool firstVisit = outcome == TripOutcome.None;
             string[] lines = firstVisit ? script.FirstVisit
                 : outcome == TripOutcome.Died ? PickDeathLine()
                 : outcome == TripOutcome.Escaped ? script.AfterEscape
@@ -117,10 +118,6 @@ namespace Elevator.Hub
                 options.Add(string.Format(Loc.Get(script.OptionFloorFormat, "{0}"), FloorName(button.Floor)));
                 actions.Add(() => GoTo(button));
             }
-            options.Add(Loc.Get(script.OptionAsk, "I have a question."));
-            actions.Add(AskQuestions);
-            options.Add(Loc.Get(script.OptionTip, "Any advice?"));
-            actions.Add(() => SayAll(new[] { NextTip() }, 0, AskWhere));
             options.Add(Loc.Get(script.OptionLeave, "Nowhere for now."));
             actions.Add(() => SayAll(script.Leave, 0, null));
 

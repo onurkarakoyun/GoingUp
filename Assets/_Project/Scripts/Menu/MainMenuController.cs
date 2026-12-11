@@ -143,7 +143,7 @@ namespace Elevator.Menu
             // dives into the mirror.
             s.AppendCallback(PullLever);
             s.AppendInterval(LeverReach);
-            s.AppendCallback(dingSound.Play);
+
             s.AppendCallback(grateDoorSound.Play);
             s.AppendCallback(() => { if (gateAnim != null) gateAnim.Play("Close"); });
             s.AppendInterval(GateSeconds);
