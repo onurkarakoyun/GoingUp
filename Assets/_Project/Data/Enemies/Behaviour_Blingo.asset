@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Enemies::Elevator.Enemies.ChargerBehaviourSO
   StalkSpeedScale: 0.6
   TriggerRange: 7
-  TelegraphSeconds: 0.65
+  TelegraphSeconds: 0.55
   DashSpeed: 13
   MaxDashSeconds: 0.85
   RecoverSeconds: 0.7

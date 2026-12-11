@@ -31,7 +31,7 @@ namespace Elevator.Enemies
         [Header("Drops")]
         [Tooltip("Small heart left behind now and then (not by bosses or dummies).")]
         [SerializeField] private GameObject healDrop;
-        [SerializeField, Range(0f, 1f)] private float healDropChance = 0.12f;
+        [SerializeField, Range(0f, 1f)] private float healDropChance = 0.05f;
         [Tooltip("Burst played when a spawner brings this enemy in (smoke + confetti).")]
         [SerializeField] private GameObject spawnVfx;
 
@@ -364,7 +364,7 @@ namespace Elevator.Enemies
             if (healDrop == null || definition == null) return;
             string id = definition.Id ?? "";
             if (id.Contains("boss") || id.Contains("dummy") || id.Contains("practice")) return;
-            if (UnityEngine.Random.value > healDropChance * (IsElite ? 2f : 1f)) return;
+            if (UnityEngine.Random.value > healDropChance * (IsElite ? 2f : 1f) * Elevator.Core.RunBonuses.DropMultiplier) return;
             GameObject drop = Instantiate(healDrop, transform.position, Quaternion.identity);
             // Pops out of the body and lands.
             Vector3 to = transform.position + (Vector3)(UnityEngine.Random.insideUnitCircle * 0.5f);

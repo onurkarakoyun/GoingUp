@@ -176,7 +176,7 @@ namespace Elevator.EditorTools
 
         // =============================================================== prefab / scene decoration
 
-        /// <summary>Small heart enemies drop now and then (heals 15).</summary>
+        /// <summary>Small candy heart enemies rarely drop (heals 15).</summary>
         private static GameObject CreateHealDropPrefab()
         {
             string path = PrefabsItems + "/HealDrop.prefab";
@@ -187,7 +187,9 @@ namespace Elevator.EditorTools
                 visual.transform.SetParent(go.transform, false);
                 visual.transform.localScale = Vector3.one * 0.7f;
                 var sr = visual.AddComponent<SpriteRenderer>();
-                sr.sprite = LoadSprite("Assets/_Project/Art/Basic/heart_full.png");
+                // The painted candy-apple heart; the old flat heart only if it is missing.
+                sr.sprite = LoadArtSprite("Props/HealDrop_CandyHeart", 1f, new Vector2(0.5f, 0.5f))
+                            ?? LoadSprite("Assets/_Project/Art/Basic/heart_full.png");
                 sr.sortingOrder = 8;
                 var col = go.AddComponent<CircleCollider2D>();
                 col.isTrigger = true;

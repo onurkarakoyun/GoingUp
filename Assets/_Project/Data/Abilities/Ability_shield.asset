@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Ability_shield
   m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
   Id: ability_shield
-  ItemName: Shield
+  ItemName: Mirror Shield
   Icon: {fileID: 21300000, guid: 1f321799961471a439864088582f034e, type: 3}
-  Description: Sends incoming bullets and abilities back to the enemy.
+  Description: A shield that sends incoming bullets back at their shooters.
   Modifiers: []
   Tags: 0
   Effects: 0
+  GrantsSkill: {fileID: 11400000, guid: 757b64d01e1cc824eb70e261829dbe80, type: 2}

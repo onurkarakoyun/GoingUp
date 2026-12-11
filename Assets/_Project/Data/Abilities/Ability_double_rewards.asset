@@ -15,7 +15,8 @@ MonoBehaviour:
   Id: ability_double_rewards
   ItemName: Double Rewards
   Icon: {fileID: 21300000, guid: 11f57da8b4066f647a0bf0e977aa7c3e, type: 3}
-  Description: Doubles the rewards dropped from enemies.
+  Description: Enemies drop candy hearts twice as often.
   Modifiers: []
   Tags: 0
-  Effects: 0
+  Effects: 2
+  GrantsSkill: {fileID: 0}

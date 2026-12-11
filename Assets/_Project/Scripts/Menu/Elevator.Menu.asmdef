@@ -13,7 +13,8 @@
         "Elevator.Enemies",
         "Elevator.Input",
         "Elevator.Combat",
-        "Elevator.Player"
+        "Elevator.Player",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -10,11 +10,13 @@ namespace Elevator.Enemies
 {
     /// <summary>
     /// Madam Velour, the feathered end boss of the fur room. She never moves: she sits in the gap
-    /// between the fur clumps and fights with her arms and her goo. Her hand slams down at the far
-    /// end of the room, then drags back toward her along a marked lane: whoever it catches is pushed
-    /// ahead of it, hurt on the way and stunned against her wall (a dash breaks free). Between drags
-    /// she lobs sticky orange goo that leaves a slowing puddle. Below the enrage threshold both eyes
-    /// burn red (the left eye layer swaps), she drags twice in a row and throws goo in volleys.
+    /// between the fur clumps and fights with two floating gloves and her goo. The hands hover at
+    /// her sides. One slams down at the far end of the room, then drags back toward her along a
+    /// marked lane: whoever it catches is pushed ahead of it, hurt on the way and stunned against
+    /// her wall (a dash breaks free). Both hands flank the player and clap shut across a marked
+    /// band. Between hand attacks she lobs sticky orange goo that leaves a slowing, burning puddle. Below the
+    /// enrage threshold both eyes burn red (the left eye layer swaps), she drags and claps twice in
+    /// a row and throws goo in volleys.
     /// Her room (<see cref="VelourArena"/>) gives the floor and plays her defeat.
     /// </summary>
     [CreateAssetMenu(menuName = "Elevator/Enemies/Behaviours/Velour", fileName = "Behaviour_Velour")]
@@ -32,7 +34,29 @@ namespace Elevator.Enemies
         public Sprite EyeRightRed;
         public Color EnrageFlashColor = new Color(1f, 0.35f, 0.3f);
 
+        [Header("Floating hands")]
+        [Tooltip("her left hand (shown on screen right) and her right hand, pivot in the middle.")]
+        public Sprite LeftHandSprite;
+        public Sprite RightHandSprite;
+        [Min(0.2f)] public float HandHeight = 2.8f;
+        [Tooltip("Where each hand hovers while idle, from the boss root (her left = screen right).")]
+        public Vector2 LeftHandRest = new Vector2(4.4f, -3.9f);
+        public Vector2 RightHandRest = new Vector2(-4.4f, -3.9f);
+        [Min(0f)] public float HandBob = 0.18f;
+
+        [Header("Clap")]
+        [Tooltip("How far to each side of the player the hands wait before clapping shut.")]
+        [Min(0.5f)] public float ClapGap = 3.4f;
+        [Tooltip("Height of the band the clap hits.")]
+        [Min(0.2f)] public float ClapHeight = 1.3f;
+        [Min(0f)] public float ClapTelegraph = 0.85f;
+        [Min(0f)] public float EnragedClapTelegraph = 0.6f;
+        [Min(0f)] public float ClapDamage = 16f;
+        [Min(0f)] public float ClapKnockback = 6f;
+        [Min(1)] public int EnragedClaps = 2;
+
         [Header("Hand drag")]
+        [Tooltip("Old stretched-arm art (no longer drawn; the floating hands replace it).")]
         public Sprite LeftArmSprite;
         public Sprite RightArmSprite;
         [Tooltip("Palm to shoulder in the arm sprite (world units at scale 1); the sprite pivot is the palm.")]
@@ -90,6 +114,10 @@ namespace Elevator.Enemies
         [Min(0f)] public float PuddleSeconds = 5f;
         [Min(0.1f)] public float PuddleRadius = 1.15f;
         [Range(0.1f, 1f)] public float PuddleSlow = 0.45f;
+        [Tooltip("The goo burns: damage dealt to whoever stands in a puddle, once per tick.")]
+        [Min(0f)] public float PuddleBurnDamage = 5f;
+        [Min(0.1f)] public float PuddleBurnTick = 0.5f;
+        public Color PuddleBurnColor = new Color(1f, 0.55f, 0.12f, 1f);
         public Color GooMarkerColor = new Color(1f, 0.6f, 0.15f, 0.4f);
         [Tooltip("Where the goo leaves her, from the boss root.")]
         public Vector2 GooMouth = new Vector2(0f, -0.8f);
@@ -114,6 +142,7 @@ namespace Elevator.Enemies
         {
             public SpriteRenderer Sprite;
             public float Ends;
+            public float Seed;
         }
 
         private sealed class Runtime : IEnemyBehaviour
@@ -130,6 +159,8 @@ namespace Elevator.Enemies
             private Transform _slowTarget;
             private ISlowable _slowable;
             private readonly VelourArena _arena;
+            private float _nextBurn;
+            private bool _wasBurning;
 
             // The player the dragging hand holds (null when nobody is caught).
             private Rigidbody2D _carried;
@@ -137,6 +168,18 @@ namespace Elevator.Enemies
             private float _nextDragTick;
             private bool _brokeFree;
             private float _holdMaxY;
+
+            private sealed class Hand
+            {
+                public Transform T;
+                public SpriteRenderer Sr;
+                public Vector2 Rest;   // from the boss root
+                public float Scale, Seed;
+                public bool Busy;
+            }
+
+            // Her left hand floats on screen right, her right hand on screen left.
+            private Hand _leftHand, _rightHand;
 
             public Runtime(VelourBehaviourSO cfg, EnemyBase owner)
             {
@@ -150,6 +193,8 @@ namespace Elevator.Enemies
                     _eyeLeft = AddEye("Eye_Left", cfg.EyeLeftNormal);
                     _eyeRight = AddEye("Eye_Right", cfg.EyeRightRed);
                 }
+                _leftHand = MakeHand("Velour_Hand_Left", cfg.LeftHandSprite, cfg.LeftHandRest, 0f);
+                _rightHand = MakeHand("Velour_Hand_Right", cfg.RightHandSprite, cfg.RightHandRest, 1.7f);
                 _arena = owner.GetComponentInParent<VelourArena>();
                 if (_arena != null) _arena.BeginFight();
                 owner.Died += _ =>
@@ -175,14 +220,15 @@ namespace Elevator.Enemies
             private bool BelowThreshold => _owner.Health != null && _owner.Health.Current <= _owner.Health.Max * _cfg.EnrageHealthFraction;
             private Vector2 Root => _owner.transform.position;
             private int ArmOrder => _owner.Body != null ? _owner.Body.sortingOrder + 2 : 12;
-            // The arm is drawn behind her, so its shoulder end tucks into her fur at any reach.
-            private int ArmBehindOrder => _owner.Body != null ? _owner.Body.sortingOrder - 1 : 9;
+            // The hands pass over the room's cages and props (and the player they grab).
+            private const int HandOrder = 30;
 
             public void Tick(float dt)
             {
                 if (_dead) return;
                 _owner.Motor.Stop();
                 TickPuddles();
+                IdleHands();
                 if (!_enraged && BelowThreshold) Enrage();
 
                 switch (_phase)
@@ -202,8 +248,12 @@ namespace Elevator.Enemies
                 Transform target = _owner.Target;
                 if (target == null) { _phaseEnds = Time.time + 0.5f; return; }
                 _phase = Phase.Busy;
-                if (_attackIndex++ % 2 == 0) BeginDrag(_enraged ? _cfg.EnragedDrags : 1);
-                else BeginGoo();
+                switch (_attackIndex++ % 3)
+                {
+                    case 0: BeginDrag(_enraged ? _cfg.EnragedDrags : 1); break;
+                    case 1: BeginGoo(); break;
+                    default: BeginClap(_enraged ? _cfg.EnragedClaps : 1); break;
+                }
             }
 
             private void Recover()
@@ -255,44 +305,34 @@ namespace Elevator.Enemies
                 var wall = new Vector2(x, WallY(x, floor));
                 _holdMaxY = wall.y + _cfg.CarryOffset;
 
-                // The arm on the player's side reaches (LeftArm.PNG leaves from screen right).
-                bool rightSide = x >= Root.x;
-                Sprite sprite = rightSide ? _cfg.LeftArmSprite : _cfg.RightArmSprite;
-                Vector2 reach = rightSide ? _cfg.LeftArmReach : _cfg.RightArmReach;
-                Vector2 shoulder = Root + (rightSide ? _cfg.LeftArmShoulder : _cfg.RightArmShoulder);
-                if (sprite == null || reach.sqrMagnitude < 0.01f) { Recover(); return; }
-
-                var armGo = Track(new GameObject("Velour_Arm"));
-                var arm = armGo.AddComponent<SpriteRenderer>();
-                arm.sprite = sprite;
-                arm.sortingOrder = ArmBehindOrder;
-                arm.color = new Color(1f, 1f, 1f, 0f);
-                Transform t = armGo.transform;
+                // The hand on the player's side does it (her left hand floats on screen right).
+                Hand hand = x >= Root.x ? _leftHand : _rightHand;
+                if (hand == null || hand.Busy) hand = hand == _leftHand ? _rightHand : _leftHand;
+                if (hand == null || hand.Busy) { Recover(); return; }
+                hand.Busy = true;
 
                 GameObject lane = LaneMarker(far, wall);
                 AttackFx.Glint(_owner, _cfg.SlamEdgeColor, 2f);
                 float tele = _enraged ? _cfg.EnragedDragTelegraph : _cfg.DragTelegraph;
                 float drag = _enraged ? _cfg.EnragedDragSeconds : _cfg.DragSeconds;
-                Vector2 up = (shoulder - far).normalized;
-                Vector2 hover = far + up * 1.6f;
-                Vector2 tucked = new Vector2(x, Mathf.Min(wall.y, shoulder.y) - 0.2f);
-                Vector2 palm = tucked;
+                Vector2 hover = far + Vector2.up * 1.8f;
+                Vector2 palm = HandPalm(hand);
                 float squash = 1f;
-                void Pose() => PoseArm(t, palm, shoulder, reach, squash);
-                Pose();
+                void Pose() => PoseHand(hand, palm, squash, 0f);
                 _carried = null;
                 _brokeFree = false;
 
-                DOTween.Sequence().SetLink(armGo)
-                    // Out over the far end of the room.
-                    .Append(DOTween.To(() => palm, v => { palm = v; Pose(); }, hover, tele * 0.6f).SetEase(Ease.OutCubic))
-                    .Join(DOTween.To(() => arm.color, c => arm.color = c, Color.white, 0.2f))
-                    // Wind-up: a little higher and squashed.
-                    .Append(DOTween.To(() => palm, v => { palm = v; Pose(); }, hover + up * 0.4f, tele * 0.4f).SetEase(Ease.OutQuad))
-                    .Join(DOTween.To(() => squash, v => { squash = v; Pose(); }, 0.9f, tele * 0.4f))
+                hand.T.DOKill();
+                bool finished = false;
+                DOTween.Sequence().SetLink(hand.T.gameObject)
+                    // Glides out over the far end of the room.
+                    .Append(DOTween.To(() => palm, v => { palm = v; Pose(); }, hover, tele * 0.6f).SetEase(Ease.InOutCubic))
+                    // Wind-up: a little higher, fingers bunched.
+                    .Append(DOTween.To(() => palm, v => { palm = v; Pose(); }, hover + Vector2.up * 0.5f, tele * 0.4f).SetEase(Ease.OutQuad))
+                    .Join(DOTween.To(() => squash, v => { squash = v; Pose(); }, 0.88f, tele * 0.4f))
                     // Slam down at the far end.
                     .Append(DOTween.To(() => palm, v => { palm = v; Pose(); }, far, 0.07f).SetEase(Ease.InQuad))
-                    .Join(DOTween.To(() => squash, v => { squash = v; Pose(); }, 1.1f, 0.07f))
+                    .Join(DOTween.To(() => squash, v => { squash = v; Pose(); }, 1.15f, 0.07f))
                     .AppendCallback(() => LandImpact(far))
                     .Append(DOTween.To(() => squash, v => { squash = v; Pose(); }, 1f, 0.15f).SetEase(Ease.OutBack))
                     .AppendInterval(_cfg.DragLandHold)
@@ -300,16 +340,21 @@ namespace Elevator.Enemies
                     .Append(DOTween.To(() => palm, v => { palm = v; Pose(); DragTick(palm); }, wall, drag).SetEase(Ease.InQuad))
                     .AppendCallback(() => WallImpact(wall, lane))
                     .AppendInterval(0.3f)
-                    // Back into her fur.
-                    .Append(DOTween.To(() => palm, v => { palm = v; Pose(); }, tucked + Vector2.up * 0.6f, 0.4f).SetEase(Ease.InCubic))
-                    .Join(DOTween.To(() => arm.color, c => arm.color = c, new Color(1f, 1f, 1f, 0f), 0.25f).SetDelay(0.15f))
+                    // Back to her side.
+                    .Append(DOTween.To(() => palm, v => { palm = v; Pose(); }, Root + hand.Rest, 0.5f).SetEase(Ease.InOutCubic))
                     .OnComplete(() =>
                     {
-                        Untrack(armGo);
+                        finished = true;
+                        hand.Busy = false;
                         if (remaining > 1) BeginDrag(remaining - 1);
                         else Recover();
                     })
-                    .OnKill(Release);
+                    .OnKill(() =>
+                    {
+                        if (finished) return; // completed: the next attack may already own the hand
+                        Release();
+                        hand.Busy = false;
+                    });
             }
 
             // Where the hand stops: short of her wall, and short of her own body (her collider hangs
@@ -327,16 +372,162 @@ namespace Elevator.Enemies
                 return Mathf.Max(y, floor.yMin + _cfg.FarMargin + 1f);
             }
 
-            // Palm on the point, pointing back at the shoulder; longer reach = bigger arm (clamped,
-            // the rest hides behind her).
-            private void PoseArm(Transform arm, Vector2 palm, Vector2 shoulder, Vector2 reach, float squash)
+            // ---------------------------------------------------------------- hands
+
+            private Hand MakeHand(string name, Sprite sprite, Vector2 rest, float seed)
             {
-                Vector2 toShoulder = shoulder - palm;
-                Vector2 dir = toShoulder.sqrMagnitude > 0.01f ? toShoulder.normalized : Vector2.up;
-                float scale = Mathf.Clamp(toShoulder.magnitude / reach.magnitude, _cfg.ArmMinScale, _cfg.ArmMaxScale);
-                arm.position = palm;
-                arm.rotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(reach, dir));
-                arm.localScale = new Vector3(scale * (2f - squash), scale * squash, 1f);
+                if (sprite == null) return null;
+                var go = new GameObject(name);
+                go.transform.position = Root + rest;
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite;
+                if (_owner.Body != null) sr.sortingLayerID = _owner.Body.sortingLayerID;
+                sr.sortingOrder = HandOrder;
+                // Unlit: the hands must read against her dark fur and the dim floor.
+                if (_cfg.MarkerMaterial != null) sr.sharedMaterial = _cfg.MarkerMaterial;
+                var hand = new Hand { T = go.transform, Sr = sr, Rest = rest, Seed = seed,
+                                      Scale = _cfg.HandHeight / Mathf.Max(0.01f, sprite.bounds.size.y) };
+                go.transform.localScale = Vector3.one * hand.Scale * 0.6f;
+                sr.color = new Color(1f, 1f, 1f, 0f);
+                // Rise into place as the fight opens.
+                go.transform.DOScale(hand.Scale, 0.6f).SetEase(Ease.OutBack).SetDelay(0.3f + seed * 0.1f).SetLink(go);
+                DOTween.To(() => sr.color, c => sr.color = c, Color.white, 0.5f).SetDelay(0.3f + seed * 0.1f).SetLink(go);
+                // A faint violet glow under each hand: they float.
+                // Her claws are as dark as her fur: a bright violet-pink glow behind them keeps them readable.
+                FxKit.Halo(go.transform, FxKit.Alpha(new Color(0.95f, 0.5f, 1f), 0.75f),
+                           sprite.bounds.size.y * 1.45f, sr.sortingLayerID, sr.sortingOrder - 1, 0.1f);
+                return hand;
+            }
+
+            // Idle hands drift beside her, each on its own beat.
+            private void IdleHands()
+            {
+                float t = Time.time;
+                foreach (Hand h in new[] { _leftHand, _rightHand })
+                {
+                    if (h == null || h.Busy || h.T == null) continue;
+                    var bob = new Vector2(Mathf.Sin(t * 0.9f + h.Seed) * 0.12f, Mathf.Sin(t * 1.7f + h.Seed) * _cfg.HandBob);
+                    h.T.position = Vector2.Lerp(h.T.position, Root + h.Rest + bob, 1f - Mathf.Exp(-Time.deltaTime * 6f));
+                    h.T.rotation = Quaternion.Slerp(h.T.rotation, Quaternion.Euler(0f, 0f, Mathf.Sin(t * 1.1f + h.Seed) * 6f), Time.deltaTime * 5f);
+                }
+            }
+
+            // The fingertips sit about a third of the hand below its middle.
+            private Vector2 TipOffset => Vector2.down * (_cfg.HandHeight * 0.32f);
+
+            private Vector2 HandPalm(Hand h) => (Vector2)h.T.position + TipOffset;
+
+            // Fingertips on the point; squash flattens the hand (slams), angle turns it (claps).
+            private void PoseHand(Hand h, Vector2 tips, float squash, float angle)
+            {
+                if (h == null || h.T == null) return;
+                Quaternion rot = Quaternion.Euler(0f, 0f, angle);
+                h.T.rotation = rot;
+                h.T.position = tips - (Vector2)(rot * TipOffset);
+                h.T.localScale = new Vector3(h.Scale * (2f - squash), h.Scale * squash, 1f);
+            }
+
+            // ---------------------------------------------------------------- clap
+
+            private void BeginClap(int remaining)
+            {
+                if (_dead) return;
+                Transform target = _owner.Target;
+                if (target == null || _leftHand == null || _rightHand == null || _leftHand.Busy || _rightHand.Busy) { Recover(); return; }
+                _leftHand.Busy = _rightHand.Busy = true;
+
+                Rect floor = Floor;
+                float gap = _cfg.ClapGap;
+                var at = new Vector2(Mathf.Clamp(target.position.x, floor.xMin + 0.8f, floor.xMax - 0.8f),
+                                     Mathf.Clamp(target.position.y, floor.yMin + 0.6f, floor.yMax - 0.6f));
+                float tele = _enraged ? _cfg.EnragedClapTelegraph : _cfg.ClapTelegraph;
+                GameObject band = ClapMarker(at, gap);
+                AttackFx.Glint(_owner, _cfg.SlamEdgeColor, 2f);
+
+                // Screen-left hand turns its fingers right, the screen-right one left.
+                Hand l = _rightHand, r = _leftHand;
+                Vector2 lTips = HandPalm(l), rTips = HandPalm(r);
+                float la = l.T.eulerAngles.z, ra = r.T.eulerAngles.z;
+                if (la > 180f) la -= 360f;
+                if (ra > 180f) ra -= 360f;
+                const float inner = 0.35f;
+                l.T.DOKill(); r.T.DOKill();
+                bool finished = false;
+
+                DOTween.Sequence().SetLink(_owner.gameObject)
+                    // Flank the player.
+                    .Append(DOTween.To(() => lTips, v => { lTips = v; PoseHand(l, lTips, 1f, la); }, at + Vector2.left * gap, tele * 0.55f).SetEase(Ease.InOutCubic))
+                    .Join(DOTween.To(() => rTips, v => { rTips = v; PoseHand(r, rTips, 1f, ra); }, at + Vector2.right * gap, tele * 0.55f).SetEase(Ease.InOutCubic))
+                    .Join(DOTween.To(() => la, v => la = v, 90f, tele * 0.55f))
+                    .Join(DOTween.To(() => ra, v => ra = v, -90f, tele * 0.55f))
+                    // Wind-up: pull a little wider.
+                    .Append(DOTween.To(() => lTips, v => { lTips = v; PoseHand(l, lTips, 0.92f, la); }, at + Vector2.left * (gap + 0.5f), tele * 0.45f).SetEase(Ease.OutQuad))
+                    .Join(DOTween.To(() => rTips, v => { rTips = v; PoseHand(r, rTips, 0.92f, ra); }, at + Vector2.right * (gap + 0.5f), tele * 0.45f).SetEase(Ease.OutQuad))
+                    // Shut.
+                    .Append(DOTween.To(() => lTips, v => { lTips = v; PoseHand(l, lTips, 1.1f, la); }, at + Vector2.left * inner, 0.09f).SetEase(Ease.InQuad))
+                    .Join(DOTween.To(() => rTips, v => { rTips = v; PoseHand(r, rTips, 1.1f, ra); }, at + Vector2.right * inner, 0.09f).SetEase(Ease.InQuad))
+                    .AppendCallback(() => ClapImpact(at, gap, band))
+                    .Append(DOTween.To(() => lTips, v => { lTips = v; PoseHand(l, lTips, 1f, la); }, at + Vector2.left * (inner + 0.4f), 0.18f).SetEase(Ease.OutBack))
+                    .Join(DOTween.To(() => rTips, v => { rTips = v; PoseHand(r, rTips, 1f, ra); }, at + Vector2.right * (inner + 0.4f), 0.18f).SetEase(Ease.OutBack))
+                    .AppendInterval(0.2f)
+                    // Back to her sides, upright again.
+                    .Append(DOTween.To(() => lTips, v => { lTips = v; PoseHand(l, lTips, 1f, la); }, Root + l.Rest + TipOffset, 0.5f).SetEase(Ease.InOutCubic))
+                    .Join(DOTween.To(() => rTips, v => { rTips = v; PoseHand(r, rTips, 1f, ra); }, Root + r.Rest + TipOffset, 0.5f).SetEase(Ease.InOutCubic))
+                    .Join(DOTween.To(() => la, v => la = v, 0f, 0.5f))
+                    .Join(DOTween.To(() => ra, v => ra = v, 0f, 0.5f))
+                    .OnComplete(() =>
+                    {
+                        finished = true;
+                        l.Busy = r.Busy = false;
+                        if (remaining > 1) BeginClap(remaining - 1);
+                        else Recover();
+                    })
+                    .OnKill(() =>
+                    {
+                        if (finished) return;
+                        l.Busy = r.Busy = false;
+                        if (band != null) Untrack(band);
+                    });
+            }
+
+            // The band the clap closes over: a wide strip at the player's height, arrows pointing in.
+            private GameObject ClapMarker(Vector2 at, float gap)
+            {
+                var root = Track(new GameObject("Velour_ClapBand"));
+                root.transform.position = at;
+                var size = new Vector2(gap * 2f, _cfg.ClapHeight);
+                SpriteRenderer fill = Quad(root.transform, "Fill", Vector2.zero, size, _cfg.SlamAreaColor);
+                const float edge = 0.08f;
+                Quad(root.transform, "Edge_T", new Vector2(0f, size.y * 0.5f), new Vector2(size.x, edge), _cfg.SlamEdgeColor);
+                Quad(root.transform, "Edge_B", new Vector2(0f, -size.y * 0.5f), new Vector2(size.x, edge), _cfg.SlamEdgeColor);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float x = side * gap * 0.55f;
+                    SpriteRenderer a = Quad(root.transform, "Arrow", new Vector2(x + side * 0.2f, 0.2f), new Vector2(0.6f, 0.1f), _cfg.SlamEdgeColor);
+                    a.transform.localRotation = Quaternion.Euler(0f, 0f, side * 35f);
+                    SpriteRenderer b = Quad(root.transform, "Arrow", new Vector2(x + side * 0.2f, -0.2f), new Vector2(0.6f, 0.1f), _cfg.SlamEdgeColor);
+                    b.transform.localRotation = Quaternion.Euler(0f, 0f, -side * 35f);
+                }
+                root.transform.localScale = new Vector3(1f, 0.3f, 1f);
+                root.transform.DOScale(1f, 0.2f).SetEase(Ease.OutBack).SetLink(root);
+                Color faded = new Color(_cfg.SlamAreaColor.r, _cfg.SlamAreaColor.g, _cfg.SlamAreaColor.b, _cfg.SlamAreaColor.a * 0.45f);
+                DOTween.To(() => fill.color, c => fill.color = c, faded, 0.15f).SetLoops(-1, LoopType.Yoyo).SetLink(root);
+                return root;
+            }
+
+            private void ClapImpact(Vector2 at, float gap, GameObject band)
+            {
+                if (band != null) Untrack(band);
+                if (_dead) return;
+                GameTime.HitStop(_cfg.SlamHitStop);
+                if (_cfg.CameraShake != null) _cfg.CameraShake.Raise(_cfg.SlamShake);
+                BossFx.Shockwave(_owner, _cfg.MarkerSprite, at, 2.4f, new Color(0.85f, 0.6f, 1f, 0.75f), _cfg.MarkerMaterial, 0.3f);
+                Debris(at);
+                Transform target = _owner.Target;
+                if (target == null) return;
+                Vector2 d = (Vector2)target.position - at;
+                if (Mathf.Abs(d.x) <= gap && Mathf.Abs(d.y) <= _cfg.ClapHeight * 0.5f + 0.2f)
+                    Hurt(target, _cfg.ClapDamage, Vector2.down, _cfg.ClapKnockback, at);
             }
 
             // The lane the hand will sweep: a long rectangle from the far end up to her wall.
@@ -567,18 +758,22 @@ namespace Elevator.Enemies
                 sr.sprite = _cfg.GooSprite;
                 sr.color = new Color(1f, 0.9f, 0.8f, 0.9f);
                 sr.sortingOrder = (_owner.Body != null ? _owner.Body.sortingOrder : 10) - 9;
+                // A hot glow under the splat so it reads as burning, not just sticky.
+                FxKit.Halo(go.transform, FxKit.Alpha(_cfg.PuddleBurnColor, 0.55f), (sr.sprite != null ? sr.sprite.bounds.size.x : 1f) * 1.3f,
+                    sr.sortingLayerID, sr.sortingOrder - 1, 0.25f);
                 float w = sr.sprite != null ? _cfg.PuddleRadius * 2f / sr.sprite.bounds.size.x : 1f;
                 var full = new Vector3(w, w * 0.6f, 1f);
                 go.transform.localScale = new Vector3(w * 0.4f, w * 0.2f, 1f);
                 go.transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(-25f, 25f));
                 go.transform.DOScale(full, 0.22f).SetEase(Ease.OutBack).SetLink(go);
-                _puddles.Add(new Puddle { Sprite = sr, Ends = Time.time + _cfg.PuddleSeconds });
+                _puddles.Add(new Puddle { Sprite = sr, Ends = Time.time + _cfg.PuddleSeconds, Seed = Random.value * 10f });
             }
 
             private void TickPuddles()
             {
-                if (_puddles.Count == 0) return;
+                if (_puddles.Count == 0) { _wasBurning = false; return; }
                 Transform target = _owner.Target;
+                bool burning = false;
                 if (target != _slowTarget)
                 {
                     _slowTarget = target;
@@ -594,9 +789,45 @@ namespace Elevator.Enemies
                         FadeAndDestroy(p.Sprite, 0.4f);
                         continue;
                     }
-                    if (_slowable != null && Vector2.Distance(target.position, p.Sprite.transform.position) <= _cfg.PuddleRadius)
-                        _slowable.Slow(_cfg.PuddleSlow, 0.15f);
+                    // Flicker like embers.
+                    float flick = 0.5f + 0.5f * Mathf.PerlinNoise(p.Seed, Time.time * 4f);
+                    p.Sprite.color = Color.Lerp(new Color(1f, 0.9f, 0.8f, 0.9f), _cfg.PuddleBurnColor, flick * 0.6f);
+                    if (Random.value < Time.deltaTime * 3f)
+                        Ember((Vector2)p.Sprite.transform.position + Random.insideUnitCircle * _cfg.PuddleRadius * 0.8f, p.Sprite);
+
+                    if (target == null || Vector2.Distance(target.position, p.Sprite.transform.position) > _cfg.PuddleRadius) continue;
+                    if (_slowable != null) _slowable.Slow(_cfg.PuddleSlow, 0.15f);
+                    burning = true;
+                    // A short grace on stepping in, so grazing an edge does not bite at once.
+                    if (!_wasBurning) { _wasBurning = true; _nextBurn = Time.time + 0.25f; }
+                    if (_cfg.PuddleBurnDamage > 0f && Time.time >= _nextBurn
+                        && target.TryGetComponent(out IDamageable damageable))
+                    {
+                        _nextBurn = Time.time + _cfg.PuddleBurnTick;
+                        damageable.TakeDamage(new DamageInfo(_cfg.PuddleBurnDamage, Vector2.zero, 0f,
+                            target.position, Faction.Enemy, _owner.gameObject));
+                    }
                 }
+                _wasBurning = burning;
+            }
+
+            private void Ember(Vector2 at, SpriteRenderer puddle)
+            {
+                var go = new GameObject("Velour_Ember");
+                go.transform.position = at;
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = _cfg.MarkerSprite;
+                sr.sharedMaterial = _cfg.MarkerMaterial;
+                sr.color = _cfg.PuddleBurnColor;
+                sr.sortingLayerID = puddle.sortingLayerID;
+                sr.sortingOrder = puddle.sortingOrder + 1;
+                float size = Random.Range(0.08f, 0.16f);
+                go.transform.localScale = Vector3.one * (sr.sprite != null ? size / sr.sprite.bounds.size.x : size);
+                float life = Random.Range(0.5f, 0.9f);
+                go.transform.DOMove(at + new Vector2(Random.Range(-0.2f, 0.2f), Random.Range(0.5f, 1f)), life).SetEase(Ease.OutQuad).SetLink(go);
+                Color c0 = sr.color;
+                DOVirtual.Float(1f, 0f, life, a => { if (sr != null) sr.color = new Color(c0.r, c0.g, c0.b, a); })
+                    .SetEase(Ease.InQuad).SetLink(go).OnComplete(() => Object.Destroy(go));
             }
 
             // ---------------------------------------------------------------- bookkeeping
@@ -626,6 +857,12 @@ namespace Elevator.Enemies
             {
                 _dead = true;
                 _carried = null;
+                foreach (Hand h in new[] { _leftHand, _rightHand })
+                {
+                    if (h == null || h.T == null) continue;
+                    FadeAndDestroy(h.Sr, 0.4f);
+                    h.T.DOScale(h.Scale * 0.4f, 0.4f).SetEase(Ease.InBack).SetLink(h.T.gameObject);
+                }
                 foreach (GameObject go in _spawned) if (go != null) Object.Destroy(go);
                 _spawned.Clear();
                 foreach (Puddle p in _puddles) FadeAndDestroy(p.Sprite, 0.5f);

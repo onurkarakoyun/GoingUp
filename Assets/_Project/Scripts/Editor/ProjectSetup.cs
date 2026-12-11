@@ -1117,6 +1117,7 @@ namespace Elevator.EditorTools
                 var pickup = go.AddComponent<ItemPickup2D>();
                 Set(pickup, "iconRenderer", icon);
                 Set(pickup, "shadow", shadow);
+                Set(pickup, "infoFont", FontSetup.Body); // the name/description card under the item
                 PrefabUtility.SaveAsPrefabAsset(go, pickupPath);
             }
             finally
@@ -2171,7 +2172,9 @@ namespace Elevator.EditorTools
             }
 
             // ---------------- the elevator (painted entrance + operator + gate, all sprite sheets)
-            // Behind the menu: a few of the floor's painted rooms side by side, blurred (Art/UI/Menu_Rooms).
+            // Behind the menu: the hotel tower on its stormy night (Art/Cutscenes/Intro_1), with
+            // zoom, parallax, rain, fog and lightning (MenuStormBackdrop). The old blurred room
+            // collage (Art/UI/Menu_Rooms) stays in the scene, switched off.
             Sprite roomsBg = LoadArtSprite("UI/Menu_Rooms", cam.orthographicSize * 2.06f, new Vector2(0.5f, 0.5f));
             if (roomsBg != null)
             {
@@ -2181,9 +2184,11 @@ namespace Elevator.EditorTools
                 bdr.sprite = roomsBg;
                 bdr.sortingOrder = -500;
                 bd.AddComponent<Elevator.Core.CoverCameraView>(); // fills 21:9 / 4:3 screens too
+                bd.SetActive(false);
                 global.intensity = 1f;
                 global.color = Color.white;
             }
+            BuildMenuStorm(world, cam);
             Sprite board = LoadArtSprite("UI/Menu_Backdrop", 1f, new Vector2(0.5f, 0.5f));
             bool painted = board != null;
 
@@ -2570,6 +2575,25 @@ namespace Elevator.EditorTools
             mat.mainTexture = texture;
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        /// <summary>The stormy tower behind the main menu (see MenuStormBackdrop).</summary>
+        internal static GameObject BuildMenuStorm(Transform world, Camera cam)
+        {
+            Sprite tower = LoadArtSprite("Cutscenes/Intro_1", cam.orthographicSize * 2.06f, new Vector2(0.5f, 0.5f));
+            if (tower == null) return null;
+            var root = new GameObject("Menü_Fırtına");
+            root.transform.SetParent(world, false);
+            root.transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y, 0f);
+            var bg = new GameObject("Kule");
+            bg.transform.SetParent(root.transform, false);
+            var sr = bg.AddComponent<SpriteRenderer>();
+            sr.sprite = tower;
+            sr.sortingOrder = -500;
+            bg.AddComponent<Elevator.Core.CoverCameraView>();
+            var storm = root.AddComponent<Elevator.Menu.MenuStormBackdrop>();
+            Set(storm, "backdrop", sr);
+            return root;
         }
     }
 }

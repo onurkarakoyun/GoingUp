@@ -86,9 +86,12 @@ MonoBehaviour:
   item: {fileID: 0}
   iconRenderer: {fileID: 4923185077202283929}
   shadow: {fileID: 6485630947328169464}
-  iconWorldSize: 0.8
+  iconWorldSize: 1.35
   bobHeight: 0.12
   bobDuration: 0.9
+  infoFont: {fileID: 11400000, guid: fecaf86bd6ff8d44e812fc40a7696076, type: 2}
+  infoRadius: 3.2
+  infoWidth: 3.4
 --- !u!1 &3590888878354954929
 GameObject:
   m_ObjectHideFlags: 0

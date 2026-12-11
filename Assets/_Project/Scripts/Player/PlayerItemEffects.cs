@@ -48,9 +48,13 @@ namespace Elevator.Player
             _stats.OnStatsChanged -= OnStatsChanged;
             _health.Damaged -= OnDamaged;
             if (IsVanished) Reappear();
+            Elevator.Core.RunBonuses.DropMultiplier = 1f;
         }
 
-        private void OnStatsChanged(StatSnapshot _) { }
+        private void OnStatsChanged(StatSnapshot _)
+        {
+            Elevator.Core.RunBonuses.DropMultiplier = _stats.CountEffect(ItemEffect.DoubleDrops) > 0 ? 2f : 1f;
+        }
 
         private void OnDamaged(DamageInfo info, float amount)
         {

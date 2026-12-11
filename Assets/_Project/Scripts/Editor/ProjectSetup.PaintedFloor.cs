@@ -97,7 +97,9 @@ namespace Elevator.EditorTools
             },
             ["elevator"] = new PaintedRoomDef
             {
-                Layers = new[] { "Generic/Elevator" },
+                // Elevator_v2: the cleaned-up cabin (clean rug, game palette). The original
+                // "Generic/Elevator" is kept: put it back here to return to the old look.
+                Layers = new[] { "Generic/Elevator_v2" },
                 Canvas = new Vector2Int(2971, 2665),
                 Floor = new RectInt(628, 805, 1713, 1222),
                 Doors = new Dictionary<Side, int> { [Side.East] = 1352 } // the open lattice gate

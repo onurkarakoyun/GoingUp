@@ -15,7 +15,8 @@ MonoBehaviour:
   Id: ability_slow_time
   ItemName: Slow Time
   Icon: {fileID: 21300000, guid: 6e6ff27c760b4c8488224ea3db1c78ec, type: 3}
-  Description: Slows down time (could be for the boss level).
+  Description: The world slows to a crawl for a few seconds; you keep full speed.
   Modifiers: []
   Tags: 0
   Effects: 0
+  GrantsSkill: {fileID: 11400000, guid: 1967b3e9e65642e4bb67d29cf080d2cc, type: 2}

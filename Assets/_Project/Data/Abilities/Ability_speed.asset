@@ -22,3 +22,4 @@ MonoBehaviour:
     Value: 20
   Tags: 0
   Effects: 0
+  GrantsSkill: {fileID: 0}

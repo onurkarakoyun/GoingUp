@@ -3,7 +3,8 @@
     "rootNamespace": "Elevator.Items",
     "references": [
         "Elevator.Core",
-        "Elevator.Combat"
+        "Elevator.Combat",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

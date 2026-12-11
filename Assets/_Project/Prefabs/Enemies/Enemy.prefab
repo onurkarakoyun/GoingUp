@@ -251,7 +251,7 @@ MonoBehaviour:
   contactDamage: {fileID: 955709669559385421}
   shadow: {fileID: 61643915334296490}
   healDrop: {fileID: 2149354498817951605, guid: cd1992bd46c7813428b38436ca873b5c, type: 3}
-  healDropChance: 0.12
+  healDropChance: 0.05
   spawnVfx: {fileID: 1864795416881583782, guid: e5fcfe0eea20d7444a438b003768a483, type: 3}
   elites: {fileID: 11400000, guid: 9d2273517e442384c89cd6898094aac8, type: 2}
   enemyDiedChannel: {fileID: 11400000, guid: d20c27c7ade34634fb28ac7e60e8ab85, type: 2}

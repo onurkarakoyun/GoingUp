@@ -24,6 +24,7 @@ namespace Elevator.Skills
         private readonly SkillData[] _slots = new SkillData[SkillLoadoutStateSO.SlotCount];
         private readonly float[] _cooldownUntil = new float[SkillLoadoutStateSO.SlotCount];
         private Health _health;
+        private Elevator.Player.PlayerStatManager _stats;
 
         public event Action<SkillSlot, SkillData> SkillCast;
         /// <summary>Slot and remaining cooldown 0..1, raised every frame a cooldown runs.</summary>
@@ -58,12 +59,21 @@ namespace Elevator.Skills
             input.EnableGameplay();
             input.SkillPressed += OnSkillPressed;
             if (loadoutState != null) loadoutState.EquipRequested += Equip;
+            if (_stats == null) _stats = GetComponent<Elevator.Player.PlayerStatManager>();
+            if (_stats != null) _stats.OnItemCollected += OnItemCollected;
         }
 
         private void OnDisable()
         {
             input.SkillPressed -= OnSkillPressed;
             if (loadoutState != null) loadoutState.EquipRequested -= Equip;
+            if (_stats != null) _stats.OnItemCollected -= OnItemCollected;
+        }
+
+        // Items that hand over an active power (ice, shield, slow time, traps, bell).
+        private void OnItemCollected(Elevator.Items.ItemData item)
+        {
+            if (item != null && item.GrantsSkill is SkillData skill) Equip(skill);
         }
 
         public SkillData GetSkill(SkillSlot slot) => _slots[(int)slot];

@@ -580,7 +580,8 @@ namespace Elevator.EditorTools
         // ------------------------------------------------------------------ end boss: Madam Velour
 
         /// <summary>Velour's face on the room canvas (she sits in the gap between the fur clumps).</summary>
-        private static readonly Vector2 VelourSeatPx = new Vector2(1440f, 640f);
+        // Raised so her fur crowns the room instead of crowding its top edge (her room's camera opens up to match).
+        private static readonly Vector2 VelourSeatPx = new Vector2(1440f, 505f);
 
         /// <summary>
         /// The boss room: the cages over the west and south doorways and Velour in the fur gap. Her
@@ -588,6 +589,8 @@ namespace Elevator.EditorTools
         /// head slides up over a seam of light (<see cref="VelourArena"/>). The north door under her
         /// head starts shut and opens with the others when the room is cleared.
         /// </summary>
+        private const float VelourCameraZoom = 1.1f;
+
         private static EnemyBase BuildVelourRoom(Scene scene, PaintedRoom pr, FloorSpec spec, FloorAssets f, List<GameObject> reveal)
         {
             Transform t = pr.Room.transform;
@@ -597,6 +600,11 @@ namespace Elevator.EditorTools
                 Cage(t, "Cage_South", "Boss/Cage_Bottom", DoorPoint(pr.Floor, pr.Center, pr.Def, Side.South) + new Vector2(0f, 0.9f), 0.55f);
 
             Vector2 seat = Px(pr, VelourSeatPx.x, VelourSeatPx.y);
+            // A little wider view in her room: the fight reads as big, her crown and hands stay in frame.
+            var roomSo = new SerializedObject(pr.Room);
+            SerializedProperty camSize = roomSo.FindProperty("cameraSize");
+            camSize.floatValue *= VelourCameraZoom;
+            roomSo.ApplyModifiedPropertiesWithoutUndo();
             EnemyBase boss = SpawnBoss(scene, t, seat, spec.EndBossDef, f);
 
             var def = Load<EnemyDefinitionSO>($"{DataEnemies}/{spec.EndBossDef}.asset");

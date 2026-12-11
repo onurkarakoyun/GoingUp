@@ -1,0 +1,14 @@
+- **Açılış yavaş (ilk 5 sn kancası yok):** `c_open` (2.4 sn) + `hub_idle` + `hub_ride` aksiyon başlamadan ~8–12 sn harcıyor; `c_open`'ı 1.5 sn'ye çekip ilk 2 sn'ye kısa bir aksiyon/asansör kapı açılışı flash-cut'ı koy.
+- **Tempo dorukta tersine dönüyor:** Oda dövüşleri 1.5–1.7 sn hızında akarken final boss Madam Velour klipleri 2.0–4.2 sn (ort. 2.44 sn) ile yavaşlıyor; boss boyunca kesimler hızlanmalı (1.6 → 1.2 → 0.8 sn).
+- **Madam Velour fazla uzun (24.4 sn / ~%30):** Toplam sürenin neredeyse üçte biri tek boss'ta; `728→731`, `737.6→740.4` ve `786.8→789.2→791.4` kesintisiz gameplay gibi akıyor, ara boşluklar atılıp 14–16 sn'ye indirilmeli.
+- **Final vuruşu spoiler veriyor:** `797.6` (4.2 sn, boss cleared) klibi hem çok uzun hem gerilimi bitiriyor; yenilme anını göstermek yerine alkış/saldırı doruğunda `door slam` + siyah ekranla kes.
+- **Savaş bloğu monoton (15 oda, 24.4 sn):** `c_acts` öncesi (8 klip) ve sonrası (7 klip) sabit 1.5–1.7 sn metronomunda; `c_acts` sonrasında kesimleri 1.0–1.3 sn'ye sıkıştırıp oda/düşman çeşitliliğini hissettir.
+- **Mini boss yanlış bölümde:** `510.0` (mini boss), `c_puzzle` ("OUTWIT THE SIDESHOW") altında bulmaca beklentisini bozuyor; `c_acts` sonuna dövüş tırmanışı olarak taşı.
+- **Bulmaca klipleri okunurluk sınırında:** Satranç hayaletleri (2.0 sn) ve bardak oyunu (2.0 sn) mekaniği kavramak için dar; boss'tan kırpılan süreyle 2.3–2.5 sn'ye çıkarıp kuralın net göründüğü anı kullan.
+- **Kaçış bölümü fazla kısa (5.4 sn, 2 klip):** "GOING UP" ismine anlam katan en özgün twist aceleye gelmiş; boss'tan kazanılan ~8 sn ile 4–5 panik klibine (1.4 → 1.1 → 0.8 sn) çıkar, asansöre atlama + kapı kapanışıyla bitir.
+- **Metin yükü fazla (11 kart/overlay):** Aksiyon üstüne binen `o_dash` ve `o_hands` gözü dağıtıyor; bunları çıkarıp toplam 7–8 metinle görüntünün konuşmasına izin ver.
+- **Kart metinleri iyileştirmesi:** `c_open` ("THE CIRCUS NEVER CLOSES") ve `o_dash` ("DASH. SLASH. SURVIVE.") jenerik; `o_velour` alt başlığı 3 sn için uzun ("MADAM VELOUR / THE LAST ACT" gibi sadeleştir).
+- **Aşağı-yukarı anlatı bağı:** `o_down` ("GOING DOWN") → `c_title` ("GOING UP") fikri güçlü; bunu pekiştirmek için `c_run` ("NOW... RUN") yerine kaçış yönünü işaret eden "NOW... GET UP" / "BACK TO THE LIFT" gibi bir ifade dene.
+- **Final kartı ve CTA:** 1.2–1.6 sn ara kart süreleri yerinde; `c_title` (5.5 sn) ekranına "WISHLIST NOW" çağrısı ekleyip son anı asansör `ding` + `door slam` SFX ile mühürle.
+- **SFX/müzik vurgusu:** `hub_ride` girişinde `rumble`, oda temizlemede `stamp`, `c_her` kartında `heartbeat`, `c_run` anında `siren` ile sert müzik düşüşü (beat-drop) kur.
+- **Önerilen yeni sıralama:** 1.5 sn Hook + `c_open` → `hub_idle`/`hub_ride` (`o_down`, toplam ~5–6 sn) → Kat 1 (6 klip) → `c_acts` → Odalar + Mini Boss (6 klip, hızlanan) → `c_puzzle` (Satranç + Bardak, ~5 sn) → `c_her` → Madam Velour (6–7 sıkı klip, spoiler yok, ~15 sn) → `c_run` (4–5 hızlı kaçış klibi, ~10 sn) → `c_title` (5.5 sn).

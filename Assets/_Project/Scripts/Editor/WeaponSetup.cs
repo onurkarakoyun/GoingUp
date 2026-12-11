@@ -64,6 +64,7 @@ namespace Elevator.EditorTools
             guardian.AttackSideFacesLeft = false; // wind-up behind, the flaming cut lands on the right
             guardian.ProjectilePrefab = Shot("GuardianBeam", glow, new Color(1f, 0.82f, 0.3f), new Vector2(1.1f, 0.38f), 0.3f,
                 speed: 13f, damage: 12f, lifetime: 0.6f, knockback: 3f, pierce: true, out guardian.ProjectileData);
+            DressFlame(guardian.ProjectilePrefab, 0.6f);
             EditorUtility.SetDirty(guardian);
 
             // ---- ranged
@@ -164,6 +165,35 @@ namespace Elevator.EditorTools
         }
 
         /// <summary>A tinted projectile prefab (sprite stretched to <paramref name="size"/> world units).</summary>
+        /// <summary>
+        /// Guardian's Blade's shot: the painted fire crescent (Art/Weapons/Guardian_Flame) with
+        /// flicker, embers and afterimages instead of a stretched glow.
+        /// </summary>
+        private static void DressFlame(Projectile shot, float lifetime)
+        {
+            Sprite flame = ProjectSetup.LoadArtSprite("Weapons/Guardian_Flame", 1f, new Vector2(0.5f, 0.5f));
+            if (shot == null || flame == null) return;
+            string path = AssetDatabase.GetAssetPath(shot.gameObject);
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var sr = root.transform.Find("Visual").GetComponent<SpriteRenderer>();
+                sr.sprite = flame;
+                sr.color = Color.white;
+                Vector2 size = flame.bounds.size;
+                sr.transform.localScale = new Vector3(2.1f / size.x, 1.45f / size.y, 1f);
+                root.GetComponent<CircleCollider2D>().radius = 0.5f;
+                // Fresh component so tuning in FlameSlashFx's defaults always lands.
+                var old = root.GetComponent<FlameSlashFx>();
+                if (old != null) Object.DestroyImmediate(old, true);
+                var fx = root.AddComponent<FlameSlashFx>();
+                Set(fx, "flame", sr);
+                Set(fx, "lifetime", lifetime);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         private static Projectile Shot(string name, Sprite sprite, Color color, Vector2 size, float radius,
                                        float speed, float damage, float lifetime, float knockback, bool pierce, out ProjectileDataSO data)
         {

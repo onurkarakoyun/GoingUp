@@ -2682,85 +2682,101 @@ MonoBehaviour:
       a\xE7\u0131l\u0131r."
     DefaultEn: Drops a random passive item. Unlocks the room doors.
   - Key: item.ability_ice.name
-    Tr: Ice
+    Tr: Buz
     En: Ice
-    DefaultTr: Ice
+    DefaultTr: Buz
     DefaultEn: Ice
   - Key: item.ability_ice.desc
-    Tr: "\u0130lk vuru\u015F dondurur, ikincisi parampar\xE7a eder."
-    En: First hit freezes, the second one shatters.
-    DefaultTr: "\u0130lk vuru\u015F dondurur, ikincisi parampar\xE7a eder."
-    DefaultEn: First hit freezes, the second one shatters.
+    Tr: "Q: etraf\u0131na buz patlat\u0131r. \u0130lk vuru\u015F d\xFC\u015Fman\u0131
+      dondurur, ikinci vuru\u015F parampar\xE7a eder."
+    En: 'Q: a frost burst around you. The first hit freezes enemies, the second shatters
+      them.'
+    DefaultTr: "Q: etraf\u0131na buz patlat\u0131r. \u0130lk vuru\u015F d\xFC\u015Fman\u0131
+      dondurur, ikinci vuru\u015F parampar\xE7a eder."
+    DefaultEn: 'Q: a frost burst around you. The first hit freezes enemies, the second
+      shatters them.'
   - Key: item.ability_shield.name
-    Tr: Shield
-    En: Shield
-    DefaultTr: Shield
-    DefaultEn: Shield
+    Tr: Ayna Kalkan
+    En: Mirror Shield
+    DefaultTr: Ayna Kalkan
+    DefaultEn: Mirror Shield
   - Key: item.ability_shield.desc
-    Tr: "Gelen mermileri ve yetenekleri d\xFC\u015Fmana geri yollar."
-    En: Sends incoming bullets and abilities back to the enemy.
-    DefaultTr: "Gelen mermileri ve yetenekleri d\xFC\u015Fmana geri yollar."
-    DefaultEn: Sends incoming bullets and abilities back to the enemy.
+    Tr: "E: k\u0131sa bir s\xFCre sana gelen mermileri atan d\xFC\u015Fmana geri
+      yollar."
+    En: 'E: for a moment, bullets that reach you fly back at their shooters.'
+    DefaultTr: "E: k\u0131sa bir s\xFCre sana gelen mermileri atan d\xFC\u015Fmana
+      geri yollar."
+    DefaultEn: 'E: for a moment, bullets that reach you fly back at their shooters.'
   - Key: item.ability_multishot.name
-    Tr: Multishot
+    Tr: "\xC7oklu At\u0131\u015F"
     En: Multishot
-    DefaultTr: Multishot
+    DefaultTr: "\xC7oklu At\u0131\u015F"
     DefaultEn: Multishot
   - Key: item.ability_multishot.desc
-    Tr: "Silah\u0131n\u0131n mermilerini \xE7o\u011Falt\u0131r."
-    En: Multiplies your weapon's bullets.
-    DefaultTr: "Silah\u0131n\u0131n mermilerini \xE7o\u011Falt\u0131r."
-    DefaultEn: Multiplies your weapon's bullets.
+    Tr: Menzilli silahlar iki ek yan mermi atar.
+    En: Ranged weapons fire two extra side shots.
+    DefaultTr: Menzilli silahlar iki ek yan mermi atar.
+    DefaultEn: Ranged weapons fire two extra side shots.
   - Key: item.ability_speed.name
-    Tr: Speed
+    Tr: "H\u0131z"
     En: Speed
-    DefaultTr: Speed
+    DefaultTr: "H\u0131z"
     DefaultEn: Speed
   - Key: item.ability_speed.desc
-    Tr: "Karakterin h\u0131z\u0131n\u0131 art\u0131r\u0131r."
-    En: Increases the character's speed.
-    DefaultTr: "Karakterin h\u0131z\u0131n\u0131 art\u0131r\u0131r."
-    DefaultEn: Increases the character's speed.
+    Tr: "Daha h\u0131zl\u0131 ko\u015Fars\u0131n."
+    En: You move faster.
+    DefaultTr: "Daha h\u0131zl\u0131 ko\u015Fars\u0131n."
+    DefaultEn: You move faster.
   - Key: item.ability_slow_time.name
-    Tr: Slow Time
+    Tr: "Zaman\u0131 Yava\u015Flat"
     En: Slow Time
-    DefaultTr: Slow Time
+    DefaultTr: "Zaman\u0131 Yava\u015Flat"
     DefaultEn: Slow Time
   - Key: item.ability_slow_time.desc
-    Tr: "Zaman\u0131 yava\u015Flat\u0131r (boss kat\u0131 i\xE7in olabilir)."
-    En: Slows down time (could be for the boss level).
-    DefaultTr: "Zaman\u0131 yava\u015Flat\u0131r (boss kat\u0131 i\xE7in olabilir)."
-    DefaultEn: Slows down time (could be for the boss level).
+    Tr: "Q: d\xFCnya birka\xE7 saniye a\u011F\u0131r \xE7ekime girer, sen tam h\u0131zda
+      kal\u0131rs\u0131n. Boss'ta \xE7ok i\u015Fe yarar."
+    En: 'Q: the world slows for a few seconds while you keep full speed. Great against
+      the boss.'
+    DefaultTr: "Q: d\xFCnya birka\xE7 saniye a\u011F\u0131r \xE7ekime girer, sen
+      tam h\u0131zda kal\u0131rs\u0131n. Boss'ta \xE7ok i\u015Fe yarar."
+    DefaultEn: 'Q: the world slows for a few seconds while you keep full speed. Great
+      against the boss.'
   - Key: item.ability_traps.name
-    Tr: Traps
-    En: Traps
-    DefaultTr: Traps
-    DefaultEn: Traps
+    Tr: Kapan
+    En: Snap Traps
+    DefaultTr: Kapan
+    DefaultEn: Snap Traps
   - Key: item.ability_traps.desc
-    Tr: "Odalara tuzak kurup d\xFC\u015Fmanlar\u0131 etkisiz hale getir."
-    En: Set traps in rooms to neutralize enemies.
-    DefaultTr: "Odalara tuzak kurup d\xFC\u015Fmanlar\u0131 etkisiz hale getir."
-    DefaultEn: Set traps in rooms to neutralize enemies.
+    Tr: "E: aya\u011F\u0131n\u0131n dibine kapan kurar; basan ilk d\xFC\u015Fman
+      yakalan\u0131r, sersemler ve hasar al\u0131r."
+    En: 'E: drop a trap; the first enemy to step on it is caught, stunned and hurt.'
+    DefaultTr: "E: aya\u011F\u0131n\u0131n dibine kapan kurar; basan ilk d\xFC\u015Fman
+      yakalan\u0131r, sersemler ve hasar al\u0131r."
+    DefaultEn: 'E: drop a trap; the first enemy to step on it is caught, stunned
+      and hurt.'
   - Key: item.ability_double_rewards.name
-    Tr: Double Rewards
+    Tr: "\xC7ifte \xD6d\xFCl"
     En: Double Rewards
-    DefaultTr: Double Rewards
+    DefaultTr: "\xC7ifte \xD6d\xFCl"
     DefaultEn: Double Rewards
   - Key: item.ability_double_rewards.desc
-    Tr: "D\xFC\u015Fmanlardan d\xFC\u015Fen \xF6d\xFClleri ikiye katlar."
-    En: Doubles the rewards dropped from enemies.
-    DefaultTr: "D\xFC\u015Fmanlardan d\xFC\u015Fen \xF6d\xFClleri ikiye katlar."
-    DefaultEn: Doubles the rewards dropped from enemies.
+    Tr: "D\xFC\u015Fmanlar \u015Feker kalpleri iki kat s\u0131k d\xFC\u015F\xFCr\xFCr."
+    En: Enemies drop candy hearts twice as often.
+    DefaultTr: "D\xFC\u015Fmanlar \u015Feker kalpleri iki kat s\u0131k d\xFC\u015F\xFCr\xFCr."
+    DefaultEn: Enemies drop candy hearts twice as often.
   - Key: item.ability_bell.name
-    Tr: Whistle / Bell
-    En: Whistle / Bell
-    DefaultTr: Whistle / Bell
-    DefaultEn: Whistle / Bell
+    Tr: "Pirin\xE7 Zil"
+    En: Brass Bell
+    DefaultTr: "Pirin\xE7 Zil"
+    DefaultEn: Brass Bell
   - Key: item.ability_bell.desc
-    Tr: "D\xFC\u015Fmanlar\u0131n dikkatini da\u011F\u0131t\u0131r."
-    En: Distracts enemies.
-    DefaultTr: "D\xFC\u015Fmanlar\u0131n dikkatini da\u011F\u0131t\u0131r."
-    DefaultEn: Distracts enemies.
+    Tr: "Q: \xE7alan bir zil f\u0131rlat\u0131rs\u0131n; d\xFC\u015Fmanlar bir s\xFCre
+      seni de\u011Fil sesi kovalar."
+    En: 'Q: toss a ringing bell; enemies chase the noise instead of you for a while.'
+    DefaultTr: "Q: \xE7alan bir zil f\u0131rlat\u0131rs\u0131n; d\xFC\u015Fmanlar
+      bir s\xFCre seni de\u011Fil sesi kovalar."
+    DefaultEn: 'Q: toss a ringing bell; enemies chase the noise instead of you for
+      a while.'
   - Key: item.ability_dash.name
     Tr: Dash
     En: Dash
@@ -2772,15 +2788,19 @@ MonoBehaviour:
     DefaultTr: "H\u0131zl\u0131 bir at\u0131lma."
     DefaultEn: A quick dash.
   - Key: item.ability_vanish.name
-    Tr: Vanish
+    Tr: "G\xF6r\xFCnmezlik"
     En: Vanish
-    DefaultTr: Vanish
+    DefaultTr: "G\xF6r\xFCnmezlik"
     DefaultEn: Vanish
   - Key: item.ability_vanish.desc
-    Tr: "\u0130lk hasar\u0131 al\u0131nca bir s\xFCre g\xF6r\xFCnmez olursun."
-    En: Become invisible for a while after taking the first damage.
-    DefaultTr: "\u0130lk hasar\u0131 al\u0131nca bir s\xFCre g\xF6r\xFCnmez olursun."
-    DefaultEn: Become invisible for a while after taking the first damage.
+    Tr: "Hasar al\u0131nca birka\xE7 saniye g\xF6r\xFCnmez olursun, d\xFC\u015Fmanlar
+      izini kaybeder."
+    En: When you take damage you vanish for a few seconds and enemies lose track
+      of you.
+    DefaultTr: "Hasar al\u0131nca birka\xE7 saniye g\xF6r\xFCnmez olursun, d\xFC\u015Fmanlar
+      izini kaybeder."
+    DefaultEn: When you take damage you vanish for a few seconds and enemies lose
+      track of you.
   - Key: minigame.bedroom_lamps.name
     Tr: "Yatak Odas\u0131 Lambalar\u0131"
     En: Bedroom Lamps
@@ -2941,14 +2961,16 @@ MonoBehaviour:
     DefaultTr: REHBER
     DefaultEn: GUIDE
   - Key: tut2.start
-    Tr: "Asans\xF6r\xFCn kap\u0131lar\u0131 a\xE7\u0131k. WASD ile y\xFCr\xFC ve
-      sa\u011Fdaki kap\u0131dan \xE7\u0131k."
-    En: The elevator doors are open. Walk with WASD and leave through the door on
-      the right.
-    DefaultTr: "Asans\xF6r\xFCn kap\u0131lar\u0131 a\xE7\u0131k. WASD ile y\xFCr\xFC
-      ve sa\u011Fdaki kap\u0131dan \xE7\u0131k."
-    DefaultEn: The elevator doors are open. Walk with WASD and leave through the
-      door on the right.
+    Tr: "Asans\xF6r\xFCn kap\u0131lar\u0131 a\xE7\u0131k. WASD ile y\xFCr\xFC. SPACE
+      ya da SHIFT: at\u0131l, at\u0131l\u0131rken hasar almazs\u0131n. Sa\u011Fdaki
+      kap\u0131dan \xE7\u0131k."
+    En: 'The elevator doors are open. Walk with WASD. SPACE or SHIFT: dash, you take
+      no damage while dashing. Leave through the door on the right.'
+    DefaultTr: "Asans\xF6r\xFCn kap\u0131lar\u0131 a\xE7\u0131k. WASD ile y\xFCr\xFC.
+      SPACE ya da SHIFT: at\u0131l, at\u0131l\u0131rken hasar almazs\u0131n. Sa\u011Fdaki
+      kap\u0131dan \xE7\u0131k."
+    DefaultEn: 'The elevator doors are open. Walk with WASD. SPACE or SHIFT: dash,
+      you take no damage while dashing. Leave through the door on the right.'
   - Key: tut2.attack
     Tr: "SOL TIK: sald\u0131r. Basmaya devam et: 3 vuru\u015Fluk kombo, sonuncusu
       en sert ve seni \xF6ne atar. \xDC\xE7 mankeni y\u0131k, kap\u0131 a\xE7\u0131l\u0131r."
@@ -2981,13 +3003,14 @@ MonoBehaviour:
       fires a beam while at full health"
   - Key: tut2.blingo
     Tr: "BLINGO, oyuncak araba: titremeye ba\u015Flarsa d\xFCz bir \xE7izgide h\xFCcum
-      edecek. Kenara \xE7ekil! Duvara \xE7arparsa sersemler: o an vur."
+      edecek. SPACE ile yana at\u0131l! Duvara \xE7arparsa sersemler: o an vur."
     En: 'BLINGO, the toy car: when it shakes, it is about to charge in a straight
-      line. Step aside! If it hits a wall it is dazed: strike then.'
+      line. Dash aside with SPACE! If it hits a wall it is dazed: strike then.'
     DefaultTr: "BLINGO, oyuncak araba: titremeye ba\u015Flarsa d\xFCz bir \xE7izgide
-      h\xFCcum edecek. Kenara \xE7ekil! Duvara \xE7arparsa sersemler: o an vur."
+      h\xFCcum edecek. SPACE ile yana at\u0131l! Duvara \xE7arparsa sersemler: o
+      an vur."
     DefaultEn: 'BLINGO, the toy car: when it shakes, it is about to charge in a straight
-      line. Step aside! If it hits a wall it is dazed: strike then.'
+      line. Dash aside with SPACE! If it hits a wall it is dazed: strike then.'
   - Key: tut2.bigshot
     Tr: "BIGSHOT mantar tabancas\u0131n\u0131 havaya s\u0131kar. Yerdeki g\xF6lge
       mantar\u0131n d\xFC\u015Fece\u011Fi yer: g\xF6lgeden \xE7\u0131k, sonra yakla\u015F
@@ -3012,13 +3035,17 @@ MonoBehaviour:
       free. While a glove is out, the box takes extra damage.
   - Key: tut2.items
     Tr: "E\u015Fyalar seni b\xFCt\xFCn ko\u015Fu boyunca g\xFC\xE7lendirir; ta\u015F\u0131d\u0131klar\u0131n
-      sol \xFCstte g\xF6r\xFCn\xFCr. Birini se\xE7."
+      sol \xFCstte g\xF6r\xFCn\xFCr. Birini se\xE7. \u015Eeker kalpler can\u0131n\u0131
+      doldurur ama d\xFC\u015Fmanlar onlar\u0131 \xE7ok nadir d\xFC\u015F\xFCr\xFCr."
     En: Items make you stronger for the whole run; the ones you carry show at the
-      top left. Pick one.
+      top left. Pick one. Candy hearts heal you, but enemies drop them only rarely.
     DefaultTr: "E\u015Fyalar seni b\xFCt\xFCn ko\u015Fu boyunca g\xFC\xE7lendirir;
-      ta\u015F\u0131d\u0131klar\u0131n sol \xFCstte g\xF6r\xFCn\xFCr. Birini se\xE7."
+      ta\u015F\u0131d\u0131klar\u0131n sol \xFCstte g\xF6r\xFCn\xFCr. Birini se\xE7.
+      \u015Eeker kalpler can\u0131n\u0131 doldurur ama d\xFC\u015Fmanlar onlar\u0131
+      \xE7ok nadir d\xFC\u015F\xFCr\xFCr."
     DefaultEn: Items make you stronger for the whole run; the ones you carry show
-      at the top left. Pick one.
+      at the top left. Pick one. Candy hearts heal you, but enemies drop them only
+      rarely.
   - Key: tut2.final
     Tr: "Son s\u0131nav: hepsi bir arada. \xD6\u011Frendiklerini kullan!"
     En: 'Final test: all of them at once. Use what you learned!'

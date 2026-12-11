@@ -39,25 +39,38 @@ namespace Elevator.EditorTools
             // Weapons
             db.Weapons = new List<Elevator.Player.WeaponDataSO>(Load<Elevator.Player.WeaponDatabaseSO>(WeaponSetup.DatabasePath).Weapons);
 
-            // Items: only things that actually do something. The planned abilities that already have
-            // a working effect (speed, multishot, vanish) are in; the ones not built yet (ice, shield,
-            // slow time, traps, bell, dash) and the leftovers of removed systems (double rewards, the
-            // Golden Ticket's scrap bonus) are out of the pool and the field manual.
+            // Items: the design list, nothing else (dash is built in, so it is not an item).
+            // Passive ones change stats or carry an effect; the active ones hand over their skill
+            // (bound to its key) when picked up.
+            var none = new StatModifier[0];
             var working = new List<ItemData>
             {
+                Ability("ice", "Ice", "Frost burst around you: the first hit freezes enemies, the second shatters them.",
+                        SkillIcon("Skill_IceNova"), none, ItemEffect.None, "Skill_IceNova"),
+                Ability("shield", "Mirror Shield", "A shield that sends incoming bullets back at their shooters.",
+                        SkillIcon("Skill_ReflectShield"), none, ItemEffect.None, "Skill_ReflectShield"),
+                Ability("multishot", "Multishot", "Ranged weapons fire two extra side shots.", ItemIcon("Item_JugglersGloves"),
+                        none, ItemEffect.ExtraProjectiles),
                 Ability("speed", "Speed", "Move faster.", ItemIcon("Item_OiledBoots"),
                         new[] { new StatModifier { Stat = StatType.MoveSpeed, Type = (ModifierType)1, Value = 20f } }, ItemEffect.None),
-                Ability("multishot", "Multishot", "Ranged weapons fire two extra side shots.", ItemIcon("Item_JugglersGloves"),
-                        new StatModifier[0], ItemEffect.ExtraProjectiles),
+                Ability("slow_time", "Slow Time", "The world slows to a crawl for a few seconds; you keep full speed.",
+                        SkillIcon("Skill_SlowTime"), none, ItemEffect.None, "Skill_SlowTime"),
+                Ability("traps", "Snap Traps", "Set traps that catch and stun the first enemy to step on them.",
+                        SkillIcon("Skill_SnapTrap"), none, ItemEffect.None, "Skill_SnapTrap"),
+                Ability("double_rewards", "Double Rewards", "Enemies drop candy hearts twice as often.",
+                        ItemIcon("Item_GoldenTicket"), none, ItemEffect.DoubleDrops),
+                Ability("bell", "Brass Bell", "Toss a ringing bell: enemies chase the noise instead of you.",
+                        SkillIcon("Skill_BellLure"), none, ItemEffect.None, "Skill_BellLure"),
                 Ability("vanish", "Vanish", "Taking damage turns you invisible for a moment.", ItemIcon("Item_VanishingAct"),
-                        new StatModifier[0], ItemEffect.VanishOnHit),
+                        none, ItemEffect.VanishOnHit),
             };
             var abilityDb = GetOrCreate<ItemDatabaseSO>(DataAbilities, "AbilityDatabase");
             abilityDb.Items = new List<ItemData>(working);
             EditorUtility.SetDirty(abilityDb);
+            // The run's item pool is exactly this list: the older items are out of the game.
             var runItems = Load<ItemDatabaseSO>(DataItems + "/ItemDatabase.asset");
-            runItems.Items.RemoveAll(i => i == null || DoesNothing(i));
-            foreach (ItemData a in working) if (!runItems.Items.Contains(a)) runItems.Items.Add(a);
+            runItems.Items = new List<ItemData>(working);
+            EditorUtility.SetDirty(runItems);
             EditorUtility.SetDirty(runItems);
             db.Items = new List<ItemData>(runItems.Items);
 
@@ -112,12 +125,12 @@ namespace Elevator.EditorTools
         private static bool DoesNothing(ItemData i)
         {
             bool stats = i.Modifiers != null && i.Modifiers.Length > 0;
-            bool effect = (i.Effects & (ItemEffect.ExtraProjectiles | ItemEffect.VanishOnHit)) != 0;
-            return !stats && !effect;
+            bool effect = (i.Effects & (ItemEffect.ExtraProjectiles | ItemEffect.VanishOnHit | ItemEffect.DoubleDrops)) != 0;
+            return !stats && !effect && i.GrantsSkill == null;
         }
 
         private static ItemData Ability(string id, string name, string description, Sprite icon,
-                                        StatModifier[] modifiers, ItemEffect effects)
+                                        StatModifier[] modifiers, ItemEffect effects, string skillAsset = null)
         {
             EnsureFolder(DataAbilities);
             var a = GetOrCreate<ItemData>(DataAbilities, "Ability_" + id);
@@ -127,6 +140,7 @@ namespace Elevator.EditorTools
             a.Icon = icon;
             a.Modifiers = modifiers;
             a.Effects = effects;
+            a.GrantsSkill = skillAsset != null ? Load<SkillData>($"{DataSkills}/{skillAsset}.asset") : null;
             EditorUtility.SetDirty(a);
             return a;
         }

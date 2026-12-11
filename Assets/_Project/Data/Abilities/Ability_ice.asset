@@ -15,7 +15,9 @@ MonoBehaviour:
   Id: ability_ice
   ItemName: Ice
   Icon: {fileID: 21300000, guid: a64297ed8e7cff84eae9aa86039b7cb4, type: 3}
-  Description: First hit freezes, the second one shatters.
+  Description: 'Frost burst around you: the first hit freezes enemies, the second
+    shatters them.'
   Modifiers: []
   Tags: 0
   Effects: 0
+  GrantsSkill: {fileID: 11400000, guid: ac6db23b4e9dce541ac53b48e7d8f8e0, type: 2}

@@ -218,17 +218,28 @@ namespace Elevator.EditorTools
             var screw = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Screwball.asset");
             var bigshot = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset");
             var ghost = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_GhostSpawn.asset");
+            // Every arena has a follow-up wave: rooms last longer and the second wave hits while
+            // you are still placed for the first.
             switch (tier)
             {
                 case 1:
-                    return new List<Wave> { MakeWave(0.6f, (blingo, 2), (bigshot, 1), (ghost, 1)) };
+                    return new List<Wave>
+                    {
+                        MakeWave(0.6f, (blingo, 2), (bigshot, 1), (ghost, 1)),
+                        MakeWave(0.9f, (blingo, 1), (ghost, 2))
+                    };
                 case 2:
-                    return new List<Wave> { MakeWave(0.6f, (blingo, 2), (bigshot, 2), (screw, 1), (ghost, 2)) };
+                    return new List<Wave>
+                    {
+                        MakeWave(0.6f, (blingo, 2), (bigshot, 2), (screw, 1), (ghost, 2)),
+                        MakeWave(0.9f, (blingo, 2), (bigshot, 1), (screw, 1))
+                    };
                 default:
                     return new List<Wave>
                     {
                         MakeWave(0.6f, (screw, 2), (bigshot, 2)),
-                        MakeWave(1f, (blingo, 3), (bigshot, 1), (ghost, 3))
+                        MakeWave(1f, (blingo, 3), (bigshot, 1), (ghost, 3)),
+                        MakeWave(1f, (blingo, 2), (screw, 1), (bigshot, 2), (ghost, 1))
                     };
             }
         }
@@ -242,7 +253,8 @@ namespace Elevator.EditorTools
             {
                 MakeWave(0.8f, (blingo, 5)),
                 MakeWave(1.2f, (bigshot, 3), (screw, 2)),
-                MakeWave(1.4f, (screw, 2), (bigshot, 3), (blingo, 4))
+                MakeWave(1.4f, (screw, 2), (bigshot, 3), (blingo, 4)),
+                MakeWave(1.4f, (blingo, 4), (screw, 2), (bigshot, 2))
             };
         }
 
@@ -264,6 +276,10 @@ namespace Elevator.EditorTools
             RectInt la = ManifestBox("Boss/Arm_Left"), ra = ManifestBox("Boss/Arm_Right");
             velour.LeftArmReach = Vector2.Scale(new Vector2(0.80f, 0.94f) - leftPalm, new Vector2(la.width, la.height)) / CanvasPxPerUnit;
             velour.RightArmReach = Vector2.Scale(new Vector2(0.205f, 0.94f) - rightPalm, new Vector2(ra.width, ra.height)) / CanvasPxPerUnit;
+            // Her own claws, cut from the arm paintings (the wrist fades out), float free: no arm to stretch.
+            velour.LeftHandSprite = PuzzleSprite("Boss/Hand_Left");
+            velour.RightHandSprite = PuzzleSprite("Boss/Hand_Right");
+            velour.HandHeight = 2.8f;
             velour.ArmMinScale = 0.45f;
             velour.ArmMaxScale = 1.3f; // long enough to reach the far end of her room
             velour.FarMargin = 1.4f;  // lands clear of the cage over the south door

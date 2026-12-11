@@ -804,9 +804,11 @@ namespace Elevator.EditorTools
             var icon = new GameObject("Icon");
             icon.transform.SetParent(visual.transform, false);
             var sr = icon.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadSprite($"{Generated}/Icon_Repair_Plate.png");
+            // The floor-2 brass button from the hub's panel: it is what gets installed there.
+            Sprite button = LoadArtSprite("Hub2/Button_2", 1f, new Vector2(0.5f, 0.5f));
+            sr.sprite = button != null ? button : LoadSprite($"{Generated}/Icon_Repair_Plate.png");
             sr.sortingOrder = 8;
-            FitSprite(sr, 1f, 1f);
+            FitSprite(sr, 1.1f, 1.1f);
 
             var pickup = go.AddComponent<ProgressionPickup>();
             Set(pickup, "repairItemId", repairItemId);

@@ -599,8 +599,11 @@ namespace Elevator.EditorTools
             var visual = new GameObject("Visual");
             visual.transform.SetParent(go.transform, false);
             var sr = visual.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadSprite("Assets/_Project/Art/Basic/heart_full.png");
-            sr.color = tint;
+            // Heals use the painted candy-apple heart (untinted); max-health stays the tinted heart.
+            Sprite candy = typeof(T) == typeof(HealthPickup)
+                ? ProjectSetup.LoadArtSprite("Props/HealDrop_CandyHeart", 1f, new Vector2(0.5f, 0.5f)) : null;
+            sr.sprite = candy != null ? candy : LoadSprite("Assets/_Project/Art/Basic/heart_full.png");
+            sr.color = candy != null ? Color.white : tint;
             sr.sortingOrder = 8;
 
             var col = go.AddComponent<CircleCollider2D>();

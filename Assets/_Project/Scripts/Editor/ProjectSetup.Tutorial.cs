@@ -35,13 +35,13 @@ namespace Elevator.EditorTools
         // (cell, room kind, sign key, English fallback)
         private static readonly (int x, int y, MapRoomKind kind, string sign, string fallback)[] TutorialRooms =
         {
-            (0, 0, MapRoomKind.Start, "tut2.start", "The elevator doors are open. Walk with WASD and leave through the door on the right."),
+            (0, 0, MapRoomKind.Start, "tut2.start", "The elevator doors are open. Walk with WASD. SPACE or SHIFT: dash, you take no damage while dashing. Leave through the door on the right."),
             (1, 0, MapRoomKind.Normal, "tut2.attack", "LEFT CLICK: attack. Keep clicking for a 3-hit combo; the last hit is the strongest and lunges you forward. Break the three dummies to open the door."),
             (2, 0, MapRoomKind.Normal, "tut2.weapons", "The weapon rack: walk onto a weapon to take it, swap as often as you like. The dummies never fight back. Try them all, then go right."),
-            (3, 0, MapRoomKind.Normal, "tut2.blingo", "BLINGO, the toy car: when it shakes, it is about to charge in a straight line. Step aside! If it hits a wall it is dazed: strike then."),
+            (3, 0, MapRoomKind.Normal, "tut2.blingo", "BLINGO, the toy car: when it shakes, it is about to charge in a straight line. Dash aside with SPACE! If it hits a wall it is dazed: strike then."),
             (4, 0, MapRoomKind.Normal, "tut2.bigshot", "BIGSHOT fires corks at the sky. The shadow on the floor shows where one will land: get out of it, then close in."),
             (5, 0, MapRoomKind.Normal, "tut2.screwball", "SCREWBALL throws spring gloves. If one grabs you, mash E to break free. While a glove is out, the box takes extra damage."),
-            (6, 0, MapRoomKind.Normal, "tut2.items", "Items make you stronger for the whole run; the ones you carry show at the top left. Pick one."),
+            (6, 0, MapRoomKind.Normal, "tut2.items", "Items make you stronger for the whole run; the ones you carry show at the top left. Pick one. Candy hearts heal you, but enemies drop them only rarely."),
             (7, 0, MapRoomKind.Normal, "tut2.finalexit", "Final test: all of them at once. When it is over, the glowing door on the right takes you to the elevator.   ESC: pause and guide"),
         };
 
@@ -253,7 +253,14 @@ namespace Elevator.EditorTools
                         break;
                     }
                 }
-                if (waves != null) FitSpawnPoints(waves, pr.Floor);
+                if (waves != null)
+                {
+                    FitSpawnPoints(waves, pr.Floor);
+                    // Nothing spawns on top of the lesson text along the top wall.
+                    float below = signPos.y - 2f;
+                    foreach (Transform sp in waves.transform)
+                        if (sp.position.y > below) sp.position = new Vector2(sp.position.x, below);
+                }
 
                 var so = new SerializedObject(pr.Room);
                 SerializedProperty doorList = so.FindProperty("doors");
@@ -318,7 +325,7 @@ namespace Elevator.EditorTools
 
         /// <summary>World-space instruction plaque (localized, body font, dark backing).</summary>
         private static void AddTutorialSign(Transform parent, string key, string fallback, Vector2 position, float width)
-            => AddTutorialSign(parent, key, fallback, position, width, 3.4f, 2.2f);
+            => AddTutorialSign(parent, key, fallback, position, width, 3.9f, 2.2f);
 
         private static void AddTutorialSign(Transform parent, string key, string fallback, Vector2 position, float width, float fontSize, float height)
         {

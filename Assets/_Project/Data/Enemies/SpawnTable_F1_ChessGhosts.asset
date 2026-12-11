@@ -15,7 +15,7 @@ MonoBehaviour:
   Entries:
   - Enemy: {fileID: 11400000, guid: d84ab65b32e701d448b8ef7ee9656716, type: 2}
     Weight: 1
-  MaxAlive: 2
+  MaxAlive: 3
   InitialDelay: 4
-  IntervalRange: {x: 6, y: 9}
+  IntervalRange: {x: 5, y: 7.5}
   TelegraphSeconds: 0.9

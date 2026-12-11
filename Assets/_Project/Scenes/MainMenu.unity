@@ -428,7 +428,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4290631398
+    rgba: 4291948799
   m_fontColor: {r: 1, g: 0.94, b: 0.82, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -446,7 +446,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 17
+  m_fontSize: 20
   m_fontSizeBase: 17
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -499,6 +499,112 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 43894789}
   m_CullTransparentMesh: 1
+--- !u!1 &44669788
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 44669791}
+  - component: {fileID: 44669789}
+  - component: {fileID: 44669790}
+  m_Layer: 0
+  m_Name: Kule
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!212 &44669789
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 44669788}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -500
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: e34094264061e9949be0da9171936ad1, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 18.43916, y: 10.299999}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!114 &44669790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 44669788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a469fe8614885f418fa0104543c9eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.Core::Elevator.Core.CoverCameraView
+  targetCamera: {fileID: 0}
+  margin: 1.04
+--- !u!4 &44669791
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 44669788}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1104095116}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &56772980
 GameObject:
   m_ObjectHideFlags: 0
@@ -1005,7 +1111,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285779199
+    rgba: 4283177508
   m_fontColor: {r: 0.14, g: 0.1, b: 0.3, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1023,7 +1129,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 21.4
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -3636,7 +3742,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4290765042
+    rgba: 4291620351
   m_fontColor: {r: 1, g: 0.93, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3824,6 +3930,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8536edc2fd733e4188a817f0a80349e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.MenuWanderer
+  maxHealth: 3
+  aggroRadius: 320
+  huntChance: 0.2
+  huntSpeed: 300
+  strikeRange: 110
+  windUpSeconds: 0.45
+  lungeSeconds: 0.16
+  hitRadius: 75
+  respawnRange: {x: 2.5, y: 4.5}
   cornerZone: {x: 420, y: 280}
   startCorner: 0
   speedRange: {x: 170, y: 260}
@@ -5338,7 +5453,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4290765042
+    rgba: 4291620351
   m_fontColor: {r: 1, g: 0.93, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -5644,7 +5759,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291620351
   m_fontColor: {r: 1, g: 0.93, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -5662,7 +5777,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 26
+  m_fontSize: 15.45
   m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -6071,7 +6186,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4290765042
+    rgba: 4291620351
   m_fontColor: {r: 1, g: 0.93, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -6089,7 +6204,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25
+  m_fontSize: 17.5
   m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -6171,6 +6286,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1104095116}
   - {fileID: 1388226936}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6402,6 +6518,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8536edc2fd733e4188a817f0a80349e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.MenuWanderer
+  maxHealth: 3
+  aggroRadius: 320
+  huntChance: 0.2
+  huntSpeed: 300
+  strikeRange: 110
+  windUpSeconds: 0.45
+  lungeSeconds: 0.16
+  hitRadius: 75
+  respawnRange: {x: 2.5, y: 4.5}
   cornerZone: {x: 420, y: 280}
   startCorner: 2
   speedRange: {x: 45, y: 70}
@@ -7126,7 +7251,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285779199
+    rgba: 4283177508
   m_fontColor: {r: 0.14, g: 0.1, b: 0.3, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -7144,7 +7269,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 21.4
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -9412,6 +9537,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8536edc2fd733e4188a817f0a80349e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.MenuWanderer
+  maxHealth: 3
+  aggroRadius: 320
+  huntChance: 0.2
+  huntSpeed: 300
+  strikeRange: 110
+  windUpSeconds: 0.45
+  lungeSeconds: 0.16
+  hitRadius: 75
+  respawnRange: {x: 2.5, y: 4.5}
   cornerZone: {x: 420, y: 280}
   startCorner: 1
   speedRange: {x: 70, y: 120}
@@ -9886,6 +10020,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8536edc2fd733e4188a817f0a80349e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.MenuWanderer
+  maxHealth: 3
+  aggroRadius: 320
+  huntChance: 0.2
+  huntSpeed: 300
+  strikeRange: 110
+  windUpSeconds: 0.45
+  lungeSeconds: 0.16
+  hitRadius: 75
+  respawnRange: {x: 2.5, y: 4.5}
   cornerZone: {x: 420, y: 280}
   startCorner: 1
   speedRange: {x: 90, y: 150}
@@ -10259,6 +10402,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8536edc2fd733e4188a817f0a80349e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.MenuWanderer
+  maxHealth: 3
+  aggroRadius: 320
+  huntChance: 0.2
+  huntSpeed: 300
+  strikeRange: 110
+  windUpSeconds: 0.45
+  lungeSeconds: 0.16
+  hitRadius: 75
+  respawnRange: {x: 2.5, y: 4.5}
   cornerZone: {x: 420, y: 280}
   startCorner: 2
   speedRange: {x: 90, y: 150}
@@ -10308,6 +10460,59 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1100370237}
   m_CullTransparentMesh: 1
+--- !u!1 &1104095114
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1104095116}
+  - component: {fileID: 1104095115}
+  m_Layer: 0
+  m_Name: "Men\xFC_F\u0131rt\u0131na"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1104095115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104095114}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1d32d8c33988a24b9b7ad5bd8c4f915, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.MenuStormBackdrop
+  backdrop: {fileID: 44669789}
+  tint: {r: 0.9, g: 0.97, b: 0.93, a: 1}
+  zoomFrom: 1.04
+  zoomTo: 1.12
+  zoomCycle: 44
+  parallax: {x: 0.28, y: 0.18}
+  rainDrops: 140
+  lightningEvery: {x: 6, y: 13}
+--- !u!4 &1104095116
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104095114}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 44669791}
+  m_Father: {fileID: 632141962}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1106440691
 GameObject:
   m_ObjectHideFlags: 0
@@ -11605,6 +11810,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8536edc2fd733e4188a817f0a80349e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.MenuWanderer
+  maxHealth: 3
+  aggroRadius: 320
+  huntChance: 0.2
+  huntSpeed: 300
+  strikeRange: 110
+  windUpSeconds: 0.45
+  lungeSeconds: 0.16
+  hitRadius: 75
+  respawnRange: {x: 2.5, y: 4.5}
   cornerZone: {x: 420, y: 280}
   startCorner: 3
   speedRange: {x: 70, y: 120}
@@ -12802,7 +13016,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285779199
+    rgba: 4283177508
   m_fontColor: {r: 0.14, g: 0.1, b: 0.3, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -12820,7 +13034,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 21.4
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -12890,7 +13104,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1388226936
 Transform:
   m_ObjectHideFlags: 0
@@ -13313,7 +13527,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285779199
+    rgba: 4283177508
   m_fontColor: {r: 0.14, g: 0.1, b: 0.3, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -13331,7 +13545,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 21.4
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -15643,7 +15857,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285779199
+    rgba: 4283177508
   m_fontColor: {r: 0.14, g: 0.1, b: 0.3, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -15661,7 +15875,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 21.4
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -15780,7 +15994,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285779199
+    rgba: 4281538380
   m_fontColor: {r: 0.3, g: 0.09, b: 0.2, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -15917,7 +16131,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285779199
+    rgba: 4283177508
   m_fontColor: {r: 0.14, g: 0.1, b: 0.3, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -15935,7 +16149,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 21.4
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -16038,6 +16252,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8536edc2fd733e4188a817f0a80349e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.MenuWanderer
+  maxHealth: 3
+  aggroRadius: 320
+  huntChance: 0.2
+  huntSpeed: 300
+  strikeRange: 110
+  windUpSeconds: 0.45
+  lungeSeconds: 0.16
+  hitRadius: 75
+  respawnRange: {x: 2.5, y: 4.5}
   cornerZone: {x: 420, y: 280}
   startCorner: 3
   speedRange: {x: 170, y: 260}
@@ -21802,7 +22025,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285779199
+    rgba: 4283177508
   m_fontColor: {r: 0.14, g: 0.1, b: 0.3, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -21820,7 +22043,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 21.4
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -21955,7 +22178,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4280845295
+    rgba: 4281538380
   m_fontColor: {r: 0.3, g: 0.09, b: 0.2, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -21973,7 +22196,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 44
+  m_fontSize: 31.4
   m_fontSizeBase: 44
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -22768,7 +22991,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4290765042
+    rgba: 4291620351
   m_fontColor: {r: 1, g: 0.93, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -22921,7 +23144,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291620351
   m_fontColor: {r: 1, g: 0.93, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -23133,7 +23356,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285779199
+    rgba: 4283177508
   m_fontColor: {r: 0.14, g: 0.1, b: 0.3, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -23151,7 +23374,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 21.4
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -23579,7 +23802,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4285779199
+    rgba: 4283177508
   m_fontColor: {r: 0.14, g: 0.1, b: 0.3, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -23597,7 +23820,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
+  m_fontSize: 21.4
   m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 1

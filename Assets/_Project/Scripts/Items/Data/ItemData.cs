@@ -9,6 +9,8 @@ namespace Elevator.Items
         None = 0,
         /// <summary>Ranged weapons fire two extra side shots per stack.</summary>
         ExtraProjectiles = 1 << 0,
+        /// <summary>Enemies drop their rewards (candy hearts) twice as often.</summary>
+        DoubleDrops = 1 << 1,
         /// <summary>Taking damage turns you invisible for a moment (recharges).</summary>
         VanishOnHit = 1 << 2
     }
@@ -31,5 +33,7 @@ namespace Elevator.Items
         public ItemTag Tags;
         [Tooltip("Passive effects beyond stats.")]
         public ItemEffect Effects;
+        [Tooltip("Active power this item hands over (a SkillData): picking the item equips it on its key.")]
+        public ScriptableObject GrantsSkill;
     }
 }

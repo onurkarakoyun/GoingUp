@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ecd895026c763640b245b4d7dc15232, type: 3}
   m_Name: EnemyShotData
   m_EditorClassIdentifier: Elevator.Combat::Elevator.Combat.ProjectileDataSO
-  Speed: 5.5
-  Damage: 8
+  Speed: 6.2
+  Damage: 10
   Lifetime: 2.5
   KnockbackForce: 3
   ObstacleMask:
