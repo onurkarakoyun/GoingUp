@@ -73,11 +73,11 @@ MonoBehaviour:
     Kind: 1
     Content: 3
     Console: chess
-  - Id: Normal_5_1
+  - Id: MiniBoss_5_1
     Cell: {x: 5, y: 1}
-    Kind: 1
-    Content: 3
-    Console: bedroom
+    Kind: 3
+    Content: 0
+    Console: 
   - Id: Normal_5_3
     Cell: {x: 5, y: 3}
     Kind: 1
@@ -98,11 +98,11 @@ MonoBehaviour:
     Kind: 1
     Content: 1
     Console: 
-  - Id: MiniBoss_3_2
+  - Id: Normal_3_2
     Cell: {x: 3, y: 2}
-    Kind: 3
-    Content: 0
-    Console: 
+    Kind: 1
+    Content: 3
+    Console: bedroom
   - Id: Upgrade_4_3
     Cell: {x: 4, y: 3}
     Kind: 4

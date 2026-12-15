@@ -55,11 +55,11 @@ namespace Elevator.UI
             RefreshName();
         }
 
-        // Drops in from the top, the bar fills up like a gauge and the name types itself out.
+        // Drops in from the top edge, the bar fills up like a gauge and the name types itself out.
         private void PlayIntro(float target)
         {
             var rt = (RectTransform)transform;
-            rt.anchoredPosition = _rest + new Vector2(0f, 140f);
+            rt.anchoredPosition = _rest + new Vector2(0f, 420f);
             fill.fillAmount = chip.fillAmount = 0f;
             int chars = nameLabel != null ? nameLabel.text.Length : 0;
             if (nameLabel != null) nameLabel.maxVisibleCharacters = 0;

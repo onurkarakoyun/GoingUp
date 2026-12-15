@@ -44,13 +44,13 @@ namespace Elevator.Core.Interaction
             if (!string.IsNullOrEmpty(reward))
             {
                 if (sb.Length > 0) sb.Append("\n\n");
-                sb.Append("<color=#E8C37A>").Append(rewardLabel).Append(":</color> ").Append(reward);
+                sb.Append("<color=#8CB3FF>").Append(rewardLabel).Append(":</color> ").Append(reward);
             }
             return sb.ToString();
         }
 
         /// <summary>One gold bullet with a hanging indent.</summary>
-        public static string Bullet(string text) => "<color=#E8C37A>•</color><indent=0.9em>" + text + "</indent>";
+        public static string Bullet(string text) => "<color=#8CB3FF>•</color><indent=0.9em>" + text + "</indent>";
 
         public static void Hide(object owner)
         {

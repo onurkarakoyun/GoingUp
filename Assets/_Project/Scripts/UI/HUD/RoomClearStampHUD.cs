@@ -53,7 +53,7 @@ namespace Elevator.UI
                 go.transform.SetParent(stamp, false);
                 var img = go.AddComponent<Image>();
                 img.sprite = FxKit.Star;
-                img.color = FxKit.Lighten(FxKit.Gold, 0.25f);
+                img.color = new Color(0.55f, 0.7f, 1f); // UI accent blue
                 img.raycastTarget = false;
                 var rt = (RectTransform)go.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(i == 0 ? 0f : 1f, 0.5f);
@@ -71,8 +71,9 @@ namespace Elevator.UI
                 label.text = Loc.Get(textKey, "CLEARED");
                 label.enableVertexGradient = true;
                 label.color = Color.white;
-                Color top = FxKit.Lighten(FxKit.Gold, 0.65f);
-                label.colorGradient = new VertexGradient(top, top, FxKit.Gold, FxKit.Gold);
+                // Blue UI theme: white word fading to the accent blue.
+                Color top = new Color(0.95f, 0.96f, 1f), bottom = new Color(0.55f, 0.7f, 1f);
+                label.colorGradient = new VertexGradient(top, top, bottom, bottom);
             }
             if (subLabel != null) subLabel.text = Loc.Get(subKey, "DOORS OPEN");
 

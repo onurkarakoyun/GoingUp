@@ -84,13 +84,19 @@ namespace Elevator.Core.Interaction
         }
     }
 
+    /// <summary>A focused target that also answers the Control skill key (Q): it eats the key when it acts.</summary>
+    public interface IAltInteractable
+    {
+        bool TryAltInteract();
+    }
+
     /// <summary>Something used with the Interact key when the player stands next to it.</summary>
     public interface IInteractable
     {
         bool CanInteract { get; }
         /// <summary>Distance to the player (lower wins focus).</summary>
         float FocusDistance { get; }
-        /// <summary>Prompt card: title line (rich text).</summary>
+        /// <summary>Prompt card: title line (rich text). Empty: no card is shown.</summary>
         string PromptTitle { get; }
         /// <summary>Prompt card: description (rich text, may be empty).</summary>
         string PromptBody { get; }

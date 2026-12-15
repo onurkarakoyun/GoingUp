@@ -95,7 +95,12 @@ namespace Elevator.Core.GameFlow
 
             switch (GameFlowBoot.Consume())
             {
-                case BootEntry.Hub: OnHubRequested(); break;
+                case BootEntry.Hub:
+                    // A brand-new player's first Play starts in the tutorial, not the hub.
+                    if (config.TryGetFloorScene(config.TutorialFloor, out _) && RunHistory.TakeFirstPlay())
+                        OnEnterFloorRequested(config.TutorialFloor);
+                    else OnHubRequested();
+                    break;
                 case BootEntry.ContinueRun: OnStartRunRequested(); break;
                 default: _ = GoHomeAsync(); break;
             }

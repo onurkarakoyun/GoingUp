@@ -147,7 +147,8 @@ namespace Elevator.EditorTools
                 if (cell.x < last || cell.x == last) open.Add(Side.East); // the last east door is the exit
                 // Fights lock the doors until cleared; the rack, the items and the elevator stay open.
                 RoomType type = cell.x == 0 || cell.x == 2 ? RoomType.Hub : cell.x == 6 ? RoomType.Treasure : RoomType.Arena;
-                PaintedRoomDef def = cell.x == 0 ? PaintedRooms["elevator"] : PaintedRooms["generic_a"];
+                // The start room uses the red striped room too (playtest: the cabin art stood out).
+                PaintedRoomDef def = PaintedRooms["generic_a"];
                 Vector2 center = new Vector2(cell.x * PaintedStride.x, 0f);
                 PaintedRoom pr = CreatePaintedRoom(roomsRoot, $"Tutorial_{t.x}_{t.y}", center, type, f, def, open);
                 Set(pr.Room, "cell", cell);

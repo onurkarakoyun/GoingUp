@@ -59,8 +59,8 @@ namespace Elevator.EditorTools
             int generic = 0;
             foreach (MapRoom r in map.Rooms)
             {
-                string key = r.Kind == MapRoomKind.Start ? "elevator"
-                    : r.Console != null && PaintedRooms.ContainsKey(r.Console) ? r.Console
+                // The start room uses the red striped room too (playtest: the cabin art stood out).
+                string key = r.Console != null && PaintedRooms.ContainsKey(r.Console) ? r.Console
                     : r.Kind == MapRoomKind.EndBoss ? "boss"
                     : (generic++ % 2 == 0 ? "generic_a" : "generic_b");
                 if (!PaintedRooms.ContainsKey(key)) key = "generic_a";
@@ -628,8 +628,13 @@ namespace Elevator.EditorTools
             SpriteRenderer hoodedSr = BossLayer(hooded.transform, null, "Boss/Boss_Hooded", order);
 
             Vector2 gap = DoorPoint(pr.Floor, pr.Center, pr.Def, Side.North);
-            SpriteRenderer behind = LeakLight(t, "Leak_Behind", gap + new Vector2(0f, 0.9f), new Vector2(5.2f, 3.6f), order - 1, new Color(1f, 0.85f, 0.5f, 1f));
-            SpriteRenderer front = LeakLight(t, "Leak_Front", gap + new Vector2(0f, 0.1f), new Vector2(6.5f, 2.2f), order + 2, new Color(1f, 0.8f, 0.45f, 1f));
+            SpriteRenderer behind = LeakLight(t, "Leak_Behind", gap + new Vector2(0f, 0.9f), new Vector2(5.2f, 3.6f), order - 1, new Color(0.45f, 0.8f, 1f, 1f));
+            SpriteRenderer front = LeakLight(t, "Leak_Front", gap + new Vector2(0f, 0.1f), new Vector2(6.5f, 2.2f), order + 2, new Color(0.35f, 0.7f, 1f, 1f));
+
+            // After the fight the same glow turns violet and pulses: the north door leads to the secret room.
+            var doorGlow = pr.Room.gameObject.AddComponent<DoorGlowOnClear>();
+            Set(doorGlow, "room", pr.Room);
+            SetArray(doorGlow, "glows", new Object[] { behind, front });
 
             var arena = pr.Room.gameObject.AddComponent<VelourArena>();
             Set(arena, "floor", pr.Floor);

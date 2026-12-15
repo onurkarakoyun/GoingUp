@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using Elevator.Combat;
+using Elevator.Core.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -35,6 +36,10 @@ namespace Elevator.UI
         [SerializeField] private float dialFontSize = 14f;
         [SerializeField] private Color dialColor = new Color(1f, 0.96f, 0.9f, 0.95f);
         private readonly List<TextMeshProUGUI> _dialNumbers = new List<TextMeshProUGUI>();
+        // The first hit of the session gets a louder hit and a "mind your health" line next to the gauge.
+        private static bool _warned;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetWarned() => _warned = false;
 
         [Header("Effects")]
         [SerializeField] private RectTransform heart;
@@ -134,6 +139,11 @@ namespace Elevator.UI
                 FlashFill();
                 Shake();
                 PunchHeart(hitPunch);
+                if (!_warned && args.Current > 0f)
+                {
+                    _warned = true;
+                    FirstHitWarning();
+                }
             }
             else
             {
@@ -169,6 +179,36 @@ namespace Elevator.UI
                 .SetTarget(shakeTarget)
                 .SetLink(gameObject)
                 .OnKill(() => shakeTarget.anchoredPosition = _shakeRest);
+        }
+
+        private void FirstHitWarning()
+        {
+            Glow(new Color(1f, 0.15f, 0.1f, 1f), 1.6f);
+            PunchHeart(hitPunch * 2.2f);
+            if (label == null) return;
+            var go = new GameObject("İlkHasar_Uyarısı", typeof(RectTransform));
+            go.transform.SetParent(label.transform.parent, false);
+            var rt = (RectTransform)go.transform;
+            RectTransform src = label.rectTransform;
+            rt.anchorMin = src.anchorMin; rt.anchorMax = src.anchorMax; rt.pivot = new Vector2(0f, 0.5f);
+            rt.anchoredPosition = src.anchoredPosition;
+            rt.sizeDelta = new Vector2(420f, 60f);
+            var t = go.AddComponent<TextMeshProUGUI>();
+            t.font = label.font;
+            t.fontSize = 34f;
+            t.alignment = TextAlignmentOptions.Left;
+            t.color = new Color(1f, 0.3f, 0.25f, 1f);
+            t.outlineWidth = 0.25f;
+            t.outlineColor = new Color32(20, 0, 0, 255);
+            t.raycastTarget = false;
+            t.text = Loc.Get("ui.health_warning", "MIND YOUR HEALTH!");
+            rt.localScale = Vector3.one * 0.6f;
+            DOTween.Sequence()
+                .Append(rt.DOScale(1f, 0.35f).SetEase(Ease.OutBack, 2.5f))
+                .AppendInterval(2.4f)
+                .Append(DOTween.To(() => t.alpha, a => t.alpha = a, 0f, 0.6f))
+                .OnComplete(() => Destroy(go))
+                .SetLink(go);
         }
 
         private void PunchHeart(float strength)

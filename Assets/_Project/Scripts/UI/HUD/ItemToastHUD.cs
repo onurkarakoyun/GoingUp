@@ -80,7 +80,7 @@ namespace Elevator.UI
             {
                 if ((tags & t) != 0) names.Add(Loc.Get($"tag.{t.ToString().ToLowerInvariant()}", t.ToString()));
             }
-            return "  <size=70%><color=#B8B0A0>[" + string.Join(" / ", names) + "]</color></size>";
+            return "  <size=70%><color=#A9BBE0>[" + string.Join(" / ", names) + "]</color></size>";
         }
 
         private void OnSynergy(ItemSynergySO synergy)

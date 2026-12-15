@@ -105,6 +105,59 @@ namespace Elevator.Rooms
             if (boss != null) boss.Died -= OnBossDied;
         }
 
+        // ------------------------------------------------------------------ keep enemies in the room
+
+        private readonly List<EnemyBase> _confined = new List<EnemyBase>();
+        private Rect _floor;
+        private bool _floorKnown, _hasFloor;
+
+        // Knockback, dashes and charges could push spawned enemies through a doorway or a wall seam
+        // and out of the room (playtest). While the room fights, each one is held inside the floor.
+        private void FixedUpdate()
+        {
+            if (_state != RoomState.Active && !_escapeMode) return;
+            if (!_floorKnown) { _floorKnown = true; _hasFloor = TryGetFloorRect(out _floor); }
+            if (!_hasFloor) return;
+            GetComponentsInChildren(false, _confined);
+            foreach (EnemyBase e in _confined)
+            {
+                if (e == boss) continue; // bosses run their own entrances and moves
+                Vector2 p = e.transform.position;
+                Vector2 c = new Vector2(Mathf.Clamp(p.x, _floor.xMin, _floor.xMax), Mathf.Clamp(p.y, _floor.yMin, _floor.yMax));
+                if (c == p) continue;
+                var rb = e.GetComponent<Rigidbody2D>();
+                if (rb != null) { rb.position = c; rb.linearVelocity = Vector2.zero; }
+                else e.transform.position = c;
+            }
+        }
+
+        /// <summary>The walkable floor: inside the innermost wall on each side (walls = long, thin solid boxes).</summary>
+        private bool TryGetFloorRect(out Rect floor)
+        {
+            Rect room = Bounds;
+            float xMin = room.xMin, xMax = room.xMax, yMin = room.yMin, yMax = room.yMax;
+            int found = 0;
+            foreach (Transform child in transform)
+            {
+                if (!child.TryGetComponent(out BoxCollider2D box) || box.isTrigger || !box.enabled) continue;
+                Bounds b = box.bounds;
+                bool wide = b.size.x >= 3f && b.size.y <= 1.5f, tall = b.size.y >= 3f && b.size.x <= 1.5f;
+                if (wide)
+                {
+                    if (b.center.y > room.center.y) yMax = Mathf.Min(yMax, b.min.y); else yMin = Mathf.Max(yMin, b.max.y);
+                    found++;
+                }
+                else if (tall)
+                {
+                    if (b.center.x > room.center.x) xMax = Mathf.Min(xMax, b.min.x); else xMin = Mathf.Max(xMin, b.max.x);
+                    found++;
+                }
+            }
+            const float margin = 0.35f; // body radius, so sprites do not sink into the wall
+            floor = Rect.MinMaxRect(xMin + margin, yMin + margin, xMax - margin, yMax - margin);
+            return found >= 4 && floor.width > 1f && floor.height > 1f;
+        }
+
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (!IsPlayer(other)) return;

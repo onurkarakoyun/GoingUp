@@ -136,7 +136,7 @@ namespace Elevator.Player
             _backSr.color = barBack;
             _fillSr.color = barFill;
             _fill.localScale = new Vector3(0f, barSize.y, 1f);
-            _bar.gameObject.SetActive(true);
+            // Playtest: the bar under the player read as clutter, so it stays hidden; the cooldown still runs.
             _cooling = true;
         }
 

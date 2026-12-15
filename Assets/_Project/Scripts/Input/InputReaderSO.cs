@@ -142,7 +142,11 @@ namespace Elevator.Input
         private void OnDash(InputAction.CallbackContext _) => DashPressed?.Invoke();
 
         private void OnSkillMobility(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Mobility);
-        private void OnSkillControl(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Control);
+        private void OnSkillControl(InputAction.CallbackContext _)
+        {
+            if (InteractFocus.Current is IAltInteractable alt && alt.TryAltInteract()) return;
+            SkillPressed?.Invoke(SkillSlot.Control);
+        }
         private void OnSkillGadget(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Gadget);
         private void OnSkillTrick(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Trick);
         private void OnSkillUtility(InputAction.CallbackContext _)

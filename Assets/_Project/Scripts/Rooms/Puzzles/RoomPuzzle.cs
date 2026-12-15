@@ -68,7 +68,7 @@ namespace Elevator.Rooms
             while (IsRunning)
             {
                 bool inside = Player != null && (area == null || area.OverlapPoint(Player.position));
-                if (inside) PuzzleGuide.Show(this, title.ToUpperInvariant(), body);
+                if (inside) PuzzleGuide.Show(this, Loc.Upper(title), body);
                 else PuzzleGuide.Hide(this);
                 yield return wait;
             }

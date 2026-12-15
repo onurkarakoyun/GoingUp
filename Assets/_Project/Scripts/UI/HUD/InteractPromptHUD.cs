@@ -100,6 +100,14 @@ namespace Elevator.UI
                 OnChanged(null);
                 return;
             }
+            // Targets with no title want no card (puzzles that read on their own).
+            bool show = !string.IsNullOrEmpty(_target.PromptTitle);
+            if (card.gameObject.activeSelf != show)
+            {
+                card.gameObject.SetActive(show);
+                if (show) Fill();
+            }
+            if (!show) return;
             if (action != null)
             {
                 // Rebuilt only when the key or the action changes (no new string every frame).

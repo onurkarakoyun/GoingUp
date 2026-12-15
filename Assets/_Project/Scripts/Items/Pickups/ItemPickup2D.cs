@@ -33,6 +33,8 @@ namespace Elevator.Items
         private SpriteRenderer _card;
         private Transform _player;
         private float _open;
+        // Pick-one rooms keep every card open, so the choices can be compared before walking on one.
+        private bool _alwaysOpen;
 
         // Only the item nearest the player opens its card, so neighbours never overlap.
         private static readonly System.Collections.Generic.List<ItemPickup2D> Active = new System.Collections.Generic.List<ItemPickup2D>();
@@ -63,6 +65,8 @@ namespace Elevator.Items
 
         private void Start()
         {
+            _alwaysOpen = GetComponentInParent<ChoiceGroup>() != null;
+            if (_alwaysOpen) infoWidth = Mathf.Min(infoWidth, 2.6f);
             ApplyVisual();
             BuildInfo();
             if (iconRenderer != null)
@@ -107,7 +111,7 @@ namespace Elevator.Items
             _card.color = new Color(0.07f, 0.045f, 0.09f, 0f);
 
             _name = Label("Ad", order + 1, 2.6f, new Color(1f, 0.82f, 0.4f), FontStyles.Bold);
-            _name.text = Loc.Get($"item.{item.Id}.name", item.ItemName).ToUpperInvariant();
+            _name.text = Loc.Upper(Loc.Get($"item.{item.Id}.name", item.ItemName));
             // One line that shrinks to fit, so long names never run into the next item's.
             _name.textWrappingMode = TextWrappingModes.NoWrap;
             _name.rectTransform.sizeDelta = new Vector2(2.7f, 0.5f);
@@ -161,7 +165,8 @@ namespace Elevator.Items
                 GameObject p = GameObject.FindGameObjectWithTag("Player");
                 if (p != null) _player = p.transform;
             }
-            bool near = !_collected && _player != null && Vector2.Distance(_player.position, transform.position) <= infoRadius && IsNearest();
+            bool near = !_collected && (_alwaysOpen
+                || (_player != null && Vector2.Distance(_player.position, transform.position) <= infoRadius && IsNearest()));
             _open = Mathf.MoveTowards(_open, near ? 1f : 0f, Time.unscaledDeltaTime * 6f);
             _name.alpha = Mathf.MoveTowards(_name.alpha, _collected ? 0f : 1f, Time.unscaledDeltaTime * 6f);
             _desc.alpha = _open;

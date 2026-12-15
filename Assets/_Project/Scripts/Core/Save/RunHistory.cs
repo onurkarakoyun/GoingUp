@@ -24,6 +24,7 @@ namespace Elevator.Core.Save
         private static string VisitsKey => SaveSlots.Key("history.hubVisits");
         private static string OutcomeKey => SaveSlots.Key("history.lastOutcome");
         private static string FloorKey => SaveSlots.Key("history.lastFloor");
+        private static string FirstPlayKey => SaveSlots.Key("history.firstPlayDone");
 
         public static int Deaths => PlayerPrefs.GetInt(DeathsKey, 0);
         public static int Escapes => PlayerPrefs.GetInt(EscapesKey, 0);
@@ -34,8 +35,20 @@ namespace Elevator.Core.Save
         /// <summary>Forget deaths, escapes, hub visits and the last trip (progress reset).</summary>
         public static void ResetAll()
         {
-            foreach (string k in new[] { DeathsKey, EscapesKey, VisitsKey, OutcomeKey, FloorKey }) PlayerPrefs.DeleteKey(k);
+            foreach (string k in new[] { DeathsKey, EscapesKey, VisitsKey, OutcomeKey, FloorKey, FirstPlayKey }) PlayerPrefs.DeleteKey(k);
             PlayerPrefs.Save();
+        }
+
+        /// <summary>
+        /// True exactly once, for a player who has never reached the hub: the first Play goes to
+        /// the tutorial. Marks it used, so quitting mid-tutorial does not force it again.
+        /// </summary>
+        public static bool TakeFirstPlay()
+        {
+            if (PlayerPrefs.GetInt(FirstPlayKey, 0) == 1 || HubVisits > 0) return false;
+            PlayerPrefs.SetInt(FirstPlayKey, 1);
+            PlayerPrefs.Save();
+            return true;
         }
 
         public static void RecordDeath(int floor) => Record(TripOutcome.Died, DeathsKey, floor);

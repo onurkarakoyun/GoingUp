@@ -52,9 +52,10 @@ namespace Elevator.Rooms
 
         public bool CanInteract => _puzzle != null && _puzzle.IsRunning && !IsLit;
         public float FocusDistance => _player != null ? Vector2.Distance(_player.position, transform.position) : 99f;
-        public string PromptTitle => Loc.Get("puzzle.lamp.title", "Lamp");
-        public string PromptBody => Loc.Get("puzzle.lamp.body", "Light all three before the first one goes out.");
-        public string PromptAction => Loc.Get("puzzle.lamp.action", "Switch on");
+        // No card: the lamps' light says enough.
+        public string PromptTitle => "";
+        public string PromptBody => "";
+        public string PromptAction => "";
         public Vector3 PromptAnchor => transform.position + Vector3.up * 2.2f;
 
         public void Interact()

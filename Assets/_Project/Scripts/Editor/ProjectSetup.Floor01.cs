@@ -49,14 +49,14 @@ namespace Elevator.EditorTools
             (6, 1, MapRoomKind.Normal, MapRoomContent.Arena, null, 3),
 
             (4, 0, MapRoomKind.Normal, MapRoomContent.Puzzle, "chess", 0),
-            (5, 1, MapRoomKind.Normal, MapRoomContent.Puzzle, "bedroom", 0),
+            (3, 2, MapRoomKind.Normal, MapRoomContent.Puzzle, "bedroom", 0), // swapped with the mini-boss (playtest)
             (5, 3, MapRoomKind.Normal, MapRoomContent.Puzzle, "cup", 0),
             (5, 4, MapRoomKind.Normal, MapRoomContent.Puzzle, "abandoned", 0),
 
             (1, 1, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
             (1, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
 
-            (3, 2, MapRoomKind.MiniBoss, MapRoomContent.None, null, 0),
+            (5, 1, MapRoomKind.MiniBoss, MapRoomContent.None, null, 0),
             (4, 3, MapRoomKind.Upgrade, MapRoomContent.None, null, 0),  // item room
             (5, 0, MapRoomKind.Weapon, MapRoomContent.None, null, 0),
 
@@ -82,7 +82,7 @@ namespace Elevator.EditorTools
         {
             [new Vector2Int(0, 2)] = new[] { Side.East },
             [new Vector2Int(4, 0)] = new[] { Side.West, Side.East },
-            [new Vector2Int(5, 1)] = new[] { Side.West, Side.East, Side.South },
+            [new Vector2Int(3, 2)] = new[] { Side.West, Side.East }, // the bedroom's south doorway stays shut here
             [new Vector2Int(5, 3)] = new[] { Side.West, Side.North, Side.South },
             [new Vector2Int(5, 4)] = new[] { Side.North, Side.South },
             [new Vector2Int(7, 1)] = new[] { Side.West, Side.South, Side.North },
@@ -885,7 +885,7 @@ namespace Elevator.EditorTools
             alarm.raycastTarget = false;
 
             // Minimap panel (bottom-left, above the health bar): sized to this floor's map.
-            Vector2 mapCell = new Vector2(36f, 26f), mapGap = new Vector2(10f, 10f);
+            Vector2 mapCell = new Vector2(36f, 26f), mapGap = new Vector2(18f, 18f); // wide enough that a missing corridor reads as "no way through"
             Vector2 grid = MinimapHUD.GridSize(map, mapCell, mapGap);
             const float mapPad = 18f;
             Image panel = CreateImage(canvasGo.transform, "Minimap_Panel", uiSprite, new Color(0.035f, 0.03f, 0.03f, 0.72f), false);
@@ -932,7 +932,7 @@ namespace Elevator.EditorTools
             if (mapFrame != null) Set(minimap, "panelAspect", 670f / 395f);
             foreach (var (field, art) in new[] { ("startIcon", "Map_Start"), ("miniBossIcon", "Map_MiniBoss"), ("endBossIcon", "Map_EndBoss"),
                                                  ("upgradeIcon", "Map_Upgrade"), ("weaponIcon", "Map_Weapon"), ("challengeIcon", "Map_Challenge"),
-                                                 ("hiddenIcon", "Map_Hidden") })
+                                                 ("hiddenIcon", "Map_Hidden"), ("puzzleIcon", "Map_Puzzle") })
             {
                 Sprite icon = LoadArtSprite("UI/" + art, 1f, new Vector2(0.5f, 0.5f));
                 if (icon != null) Set(minimap, field, icon);

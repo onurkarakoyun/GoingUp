@@ -46,6 +46,10 @@ namespace Elevator.Core.Localization
             return fallback ?? key;
         }
 
+        /// <summary>Upper case by the game language's rules (Turkish ı→I, i→İ; ToUpperInvariant leaves ı alone).</summary>
+        public static string Upper(string text) => text?.ToUpper(new System.Globalization.CultureInfo(
+            Language == GameLanguage.Turkish ? "tr-TR" : "en-US"));
+
         public static bool Has(string key) => !string.IsNullOrEmpty(key) && Table != null && Table.TryGet(key, out _);
 
         private static void EnsureHooked()

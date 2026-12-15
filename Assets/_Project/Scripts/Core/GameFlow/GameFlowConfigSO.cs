@@ -39,6 +39,8 @@ namespace Elevator.Core.GameFlow
         [Header("Rules")]
         [Tooltip("Floors below this number are pre-run only (Tutorial, Practice).")]
         [SerializeField] private int firstRunFloor = 1;
+        [Tooltip("Floor a brand-new player's first Play goes to.")]
+        [SerializeField] private int tutorialFloor = -2;
         [SerializeField] private int finalFloor = 5;
         [SerializeField] private float gameOverDelaySeconds = 2.5f;
         [SerializeField] private float victoryDelaySeconds = 4f;
@@ -50,6 +52,7 @@ namespace Elevator.Core.GameFlow
         public string MainMenuScene => mainMenuScene;
         public string HubScene => hubScene;
         public int FirstRunFloor => firstRunFloor;
+        public int TutorialFloor => tutorialFloor;
         public int FinalFloor => finalFloor;
         public float GameOverDelaySeconds => gameOverDelaySeconds;
         public float VictoryDelaySeconds => victoryDelaySeconds;

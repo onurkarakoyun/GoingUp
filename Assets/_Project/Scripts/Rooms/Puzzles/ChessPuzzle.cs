@@ -18,7 +18,7 @@ namespace Elevator.Rooms
     /// Grid: column 0 = left, row 0 = top.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
-    public sealed class ChessPuzzle : RoomPuzzle, IInteractable
+    public sealed class ChessPuzzle : RoomPuzzle, IInteractable, IAltInteractable
     {
         [SerializeField] private InputReaderSO input;
 
@@ -358,55 +358,30 @@ namespace Elevator.Rooms
 
         public float FocusDistance => 0.4f;
 
-        public string PromptTitle
-        {
-            get
-            {
-                switch (Current(out _))
-                {
-                    case Act.Push:
-                    case Act.Pull: return Loc.Get("puzzle.chess.piece_title", "PIECE");
-                    case Act.Reset: return Loc.Get("puzzle.chess.reset_title", "BOARD");
-                    default: return Loc.Get("puzzle.chess.title", "Cushion");
-                }
-            }
-        }
-
-        public string PromptBody
-        {
-            get
-            {
-                switch (Current(out _))
-                {
-                    case Act.Push: return Loc.Get("puzzle.chess.push_body", "Moves one square. If it lands on a bare square the king wakes.");
-                    case Act.Pull: return Loc.Get("puzzle.chess.pull_body", "It can't go further: you step back and drag it one square toward you.");
-                    case Act.Reset: return Loc.Get("puzzle.chess.reset_body", "Pieces and cushions go back to the start.");
-                    default: return Loc.Get("puzzle.chess.body", "Bare squares wake the king. Get both pieces onto the red buttons.");
-                }
-            }
-        }
-
-        public string PromptAction
-        {
-            get
-            {
-                switch (Current(out _))
-                {
-                    case Act.Push: return Loc.Get("puzzle.chess.push", "Push");
-                    case Act.Pull: return Loc.Get("puzzle.chess.pull", "Pull back");
-                    case Act.Reset: return Loc.Get("puzzle.chess.reset", "Reset board");
-                    case Act.Place: return Loc.Get("puzzle.chess.place", "Put down");
-                    default: return Loc.Get("puzzle.chess.pick", "Pick up");
-                }
-            }
-        }
+        // No prompt card: the rules card explains E (cushions) and Q (pieces).
+        public string PromptTitle => "";
+        public string PromptBody => "";
+        public string PromptAction => "";
 
         public Vector3 PromptAnchor => Player != null ? Player.position + Vector3.up * 2f : transform.position;
+
+        /// <summary>Q: push or pull the piece ahead. Anything else leaves Q to the skill.</summary>
+        public bool TryAltInteract()
+        {
+            Act act = Current(out _);
+            if (act != Act.Push && act != Act.Pull) return false;
+            Vector2Int t = CellOf(Feet) + _facing;
+            if (act == Act.Push) DoPush(PieceIndexAt(t), t);
+            else DoPull(PieceIndexAt(t), t);
+            return true;
+        }
 
         public void Interact()
         {
             Act act = Current(out bool blocked);
             if (act == Act.None || (act == Act.Place && blocked)) return;
+            // Pieces move with Q; E pushes too while no cushion is carried (playtest: players tried E first).
+            if ((act == Act.Push || act == Act.Pull) && _held != null) return;
             Vector2Int at = CellOf(Feet);
             Vector2Int t = at + _facing;
             switch (act)

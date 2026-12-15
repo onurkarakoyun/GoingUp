@@ -2842,37 +2842,42 @@ MonoBehaviour:
     DefaultEn: The room opens.
   - Key: minigame.sleeping_king.steps
     Tr: "\u0130ki ta\u015F\u0131 k\u0131rm\u0131z\u0131 d\xFC\u011Fmelere getir.\n\xC7\u0131plak
-      karede y\xFCr\xFCme, kral uyan\u0131r: minderlere bas.\nE: minder al/koy, ta\u015F\u0131
-      ittir (duvardaysa \xE7eker).\nHayaletlere dikkat.\nTak\u0131ld\u0131n m\u0131?
-      Kap\u0131 karesinde E ile s\u0131f\u0131rla."
+      karede y\xFCr\xFCme, kral uyan\u0131r: minderlere bas.\nE: minder al/koy.\nQ
+      (veya elin bo\u015Fken E): ta\u015F\u0131 ittir, duvardaysa \xE7eker.\nHayaletlere
+      dikkat.\nTak\u0131ld\u0131n m\u0131? Kap\u0131 karesinde E ile s\u0131f\u0131rla."
     En: 'Get both pieces onto the red buttons.
 
       Bare squares wake the king:
       step on cushions.
 
-      E: pick up/put down a cushion, push a piece (pulls
-      it off a wall).
+      E: pick up/put down a cushion.
+
+      Q (or E with
+      empty hands): push a piece, pulls it off a wall.
 
       Watch out for ghosts.
 
-      Stuck? Press E on a door
-      square to reset.'
+      Stuck?
+      Press E on a door square to reset.'
     DefaultTr: "\u0130ki ta\u015F\u0131 k\u0131rm\u0131z\u0131 d\xFC\u011Fmelere
       getir.\n\xC7\u0131plak karede y\xFCr\xFCme, kral uyan\u0131r: minderlere bas.\nE:
-      minder al/koy, ta\u015F\u0131 ittir (duvardaysa \xE7eker).\nHayaletlere dikkat.\nTak\u0131ld\u0131n
-      m\u0131? Kap\u0131 karesinde E ile s\u0131f\u0131rla."
+      minder al/koy.\nQ (veya elin bo\u015Fken E): ta\u015F\u0131 ittir, duvardaysa
+      \xE7eker.\nHayaletlere dikkat.\nTak\u0131ld\u0131n m\u0131? Kap\u0131 karesinde
+      E ile s\u0131f\u0131rla."
     DefaultEn: 'Get both pieces onto the red buttons.
 
       Bare squares wake the
       king: step on cushions.
 
-      E: pick up/put down a cushion, push a piece
-      (pulls it off a wall).
+      E: pick up/put down a cushion.
 
-      Watch out for ghosts.
+      Q (or
+      E with empty hands): push a piece, pulls it off a wall.
 
-      Stuck? Press E on
-      a door square to reset.'
+      Watch out for
+      ghosts.
+
+      Stuck? Press E on a door square to reset.'
   - Key: minigame.shell_game.name
     Tr: Bardak Oyunu
     En: The Shell Game
@@ -2983,15 +2988,18 @@ MonoBehaviour:
       door.'
   - Key: tut2.weapons
     Tr: "Silah raf\u0131: bir silah\u0131n \xFCst\xFCne y\xFCr\xFC ve al, istedi\u011Fin
-      kadar de\u011Fi\u015Ftir. Mankenler kar\u015F\u0131l\u0131k vermez. Hepsini
-      dene, sonra sa\u011Fa devam et."
+      kadar de\u011Fi\u015Ftir. Mankenler de kar\u015F\u0131l\u0131k verir: efektlerine
+      dikkat et, can\u0131n\u0131 yakar. Hepsini dene, sonra sa\u011Fa devam et."
     En: 'The weapon rack: walk onto a weapon to take it, swap as often as you like.
-      The dummies never fight back. Try them all, then go right.'
+      The dummies hit back: mind their effects, they hurt you. Try them all, then
+      go right.'
     DefaultTr: "Silah raf\u0131: bir silah\u0131n \xFCst\xFCne y\xFCr\xFC ve al,
-      istedi\u011Fin kadar de\u011Fi\u015Ftir. Mankenler kar\u015F\u0131l\u0131k
-      vermez. Hepsini dene, sonra sa\u011Fa devam et."
+      istedi\u011Fin kadar de\u011Fi\u015Ftir. Mankenler de kar\u015F\u0131l\u0131k
+      verir: efektlerine dikkat et, can\u0131n\u0131 yakar. Hepsini dene, sonra sa\u011Fa
+      devam et."
     DefaultEn: 'The weapon rack: walk onto a weapon to take it, swap as often as
-      you like. The dummies never fight back. Try them all, then go right.'
+      you like. The dummies hit back: mind their effects, they hurt you. Try them
+      all, then go right.'
   - Key: tut2.weapontips
     Tr: "Tool of Justice: h\u0131zl\u0131 kombo, \xF6ne at\u0131l\u0131r  \xB7  Guardian's
       Blade: can\u0131n tamken \u0131\u015F\u0131n f\u0131rlat\u0131r"
@@ -3402,3 +3410,23 @@ MonoBehaviour:
     DefaultTr: "\xD6nceki odaya u\xE7arak d\xF6n. Sadece yak\u0131nda d\xFC\u015Fman
       yokken."
     DefaultEn: Fly back to the previous room. Only when no enemy is near.
+  - Key: ui.health_warning
+    Tr: "CANINA D\u0130KKAT ET!"
+    En: MIND YOUR HEALTH!
+    DefaultTr: "CANINA D\u0130KKAT ET!"
+    DefaultEn: MIND YOUR HEALTH!
+  - Key: tut2.key_move
+    Tr: "Y\xDCR\xDC"
+    En: MOVE
+    DefaultTr: "Y\xDCR\xDC"
+    DefaultEn: MOVE
+  - Key: tut2.key_dash
+    Tr: "ATIL: at\u0131l\u0131rken hasar almazs\u0131n"
+    En: 'DASH: no damage while dashing'
+    DefaultTr: "ATIL: at\u0131l\u0131rken hasar almazs\u0131n"
+    DefaultEn: 'DASH: no damage while dashing'
+  - Key: tut2.key_attack
+    Tr: "SALDIR: t\u0131klamaya devam et, 3 vuru\u015Fluk kombo"
+    En: 'ATTACK: keep clicking for a 3-hit combo'
+    DefaultTr: "SALDIR: t\u0131klamaya devam et, 3 vuru\u015Fluk kombo"
+    DefaultEn: 'ATTACK: keep clicking for a 3-hit combo'

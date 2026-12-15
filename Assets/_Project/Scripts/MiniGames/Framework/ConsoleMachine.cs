@@ -59,7 +59,7 @@ namespace Elevator.MiniGames
             string id = _game.Id;
             string body = PuzzleGuide.Format(Loc.Get($"minigame.{id}.steps", ""),
                 Loc.Get("ui.puzzle_guide.reward", "Reward"), Loc.Get($"minigame.{id}.reward", ""));
-            PuzzleGuide.Show(this, Loc.Get($"minigame.{id}.name", id).ToUpperInvariant(), body);
+            PuzzleGuide.Show(this, Loc.Upper(Loc.Get($"minigame.{id}.name", id)), body);
         }
 
         // ------------------------------------------------------------------ focus

@@ -21,6 +21,8 @@ namespace Elevator.Menu.Compendium
 
         [Header("Panel")]
         [SerializeField] private RectTransform panel;
+        [Tooltip("Soft light behind the book; a sibling, so it is shown only while the panel is.")]
+        [SerializeField] private GameObject backGlow;
         [SerializeField] private Vector2 shownPos = Vector2.zero;
         [SerializeField] private Vector2 hiddenPos = new Vector2(0f, -1150f);
 
@@ -226,8 +228,17 @@ namespace Elevator.Menu.Compendium
             return img;
         }
 
-        private void OnEnable() => Loc.LanguageChanged += RefreshTexts;
-        private void OnDisable() => Loc.LanguageChanged -= RefreshTexts;
+        private void OnEnable()
+        {
+            Loc.LanguageChanged += RefreshTexts;
+            if (backGlow != null) backGlow.SetActive(true);
+        }
+
+        private void OnDisable()
+        {
+            Loc.LanguageChanged -= RefreshTexts;
+            if (backGlow != null) backGlow.SetActive(false);
+        }
 
         // ------------------------------------------------------------------ open / close
 

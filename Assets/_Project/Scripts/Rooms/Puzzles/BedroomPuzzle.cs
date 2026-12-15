@@ -50,7 +50,8 @@ namespace Elevator.Rooms
             foreach (PillowChaser p in pillows) if (p != null) p.Init(this);
         }
 
-        protected override string GuideId => "bedroom_lamps";
+        // No rules card: the lamps make the goal readable on their own.
+        protected override string GuideId => null;
 
         protected override void OnBegin()
         {

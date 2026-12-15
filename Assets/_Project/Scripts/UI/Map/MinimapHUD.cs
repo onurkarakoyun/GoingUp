@@ -68,6 +68,7 @@ namespace Elevator.UI
         [SerializeField] private Sprite weaponIcon;
         [SerializeField] private Sprite challengeIcon;
         [SerializeField] private Sprite hiddenIcon;
+        [SerializeField] private Sprite puzzleIcon;
 
 
         // Palette: ink on parchment, rooms in the blue of the menu bars.
@@ -203,7 +204,7 @@ namespace Elevator.UI
 
                 Image fill = Child(rt, "Fill", cellSprite, 2f);
                 fill.type = Image.Type.Simple;
-                bool special = MarkerColor(r.Kind).a > 0f;
+                bool special = MarkerColor(r).a > 0f;
                 Image marker = null, disc = null, icon = null;
                 if (special)
                 {
@@ -218,7 +219,7 @@ namespace Elevator.UI
                     mrt.localRotation = Quaternion.Euler(0f, 0f, 45f);
                     disc = Child(mrt, "Disc", markerSprite, 2f);
                     disc.type = Image.Type.Simple;
-                    Sprite art = IconFor(r.Kind);
+                    Sprite art = IconFor(r);
                     if (art != null)
                     {
                         // Sits upright on the badge, so it is not a child of the rotated diamond.
@@ -288,9 +289,10 @@ namespace Elevator.UI
                 .SetEase(Ease.OutCubic).SetTarget(container).SetLink(gameObject);
         }
 
-        private Sprite IconFor(MapRoomKind kind)
+        private Sprite IconFor(MapRoom room)
         {
-            switch (kind)
+            if (IsPuzzle(room)) return puzzleIcon;
+            switch (room.Kind)
             {
                 case MapRoomKind.Start: return startIcon;
                 case MapRoomKind.MiniBoss: return miniBossIcon;
@@ -323,9 +325,13 @@ namespace Elevator.UI
         }
 
         /// <summary>Medallion colour per room kind (clear = no medallion).</summary>
-        private static Color MarkerColor(MapRoomKind kind)
+        // Plain rooms holding a puzzle get their own badge, so they read apart from fights.
+        private static bool IsPuzzle(MapRoom room) => room.Kind == MapRoomKind.Normal && room.Content == MapRoomContent.Puzzle;
+
+        private static Color MarkerColor(MapRoom room)
         {
-            switch (kind)
+            if (IsPuzzle(room)) return new Color(0.36f, 0.66f, 0.26f); // green
+            switch (room.Kind)
             {
                 case MapRoomKind.Start: return new Color(0.3f, 0.62f, 0.52f);      // home: teal
                 case MapRoomKind.MiniBoss: return new Color(0.86f, 0.3f, 0.2f);    // FxKit danger, deeper
@@ -525,7 +531,7 @@ namespace Elevator.UI
             {
                 // Rooms not walked yet show their medallion faded, as if pencilled in.
                 bool known = visited || current;
-                Color kind = MarkerColor(cell.Room.Kind);
+                Color kind = MarkerColor(cell.Room);
                 Color washed = Color.Lerp(kind, new Color(0.55f, 0.48f, 0.4f), 0.55f);
                 float a = known ? 1f : 0.8f;
                 // Rim: gold where you stand (and always on the final boss), ink otherwise.

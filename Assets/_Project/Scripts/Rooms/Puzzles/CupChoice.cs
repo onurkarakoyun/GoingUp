@@ -31,9 +31,10 @@ namespace Elevator.Rooms
 
         public bool CanInteract => _puzzle != null && _puzzle.Choosing;
         public float FocusDistance => _player != null ? Vector2.Distance(_player.position, transform.position) : 99f;
-        public string PromptTitle => Loc.Get("puzzle.cup.title", "Cup");
-        public string PromptBody => Loc.Get("puzzle.cup.body", "Which one hides the bunny? E or a hit lifts the glowing cup.");
-        public string PromptAction => Loc.Get("puzzle.cup.action", "Lift");
+        // No card over the cups: the glowing ring shows which one E lifts.
+        public string PromptTitle => "";
+        public string PromptBody => "";
+        public string PromptAction => "";
         public Vector3 PromptAnchor => transform.position + Vector3.up * 1.6f;
 
         public void Interact()

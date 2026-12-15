@@ -132,7 +132,7 @@ namespace Elevator.Rooms
             _pickRing.enabled = _pickGlow.enabled = true;
             _pickRing.transform.position = Vector3.Lerp(_pickRing.transform.position, at, 1f - Mathf.Exp(-Time.deltaTime * 20f));
             _pickGlow.transform.position = _pickRing.transform.position;
-            float s = 2.6f * (1f + 0.05f * bob);
+            float s = 3.1f * (1f + 0.08f * bob);
             _pickRing.transform.localScale = new Vector3(s, s * 0.45f, 1f);
         }
 
@@ -143,15 +143,18 @@ namespace Elevator.Rooms
             sr.color = Color.Lerp(sr.color, c, 1f - Mathf.Exp(-Time.deltaTime * 14f));
         }
 
+        // Brighter, more saturated than FxKit.Gold so the pick reads at a glance.
+        private static Color PickColor(float a) => new Color(1f, 0.88f, 0.15f, a);
+
         private void EnsurePickFx()
         {
             if (_pickRing != null) return;
             SpriteRenderer any = cups[0].GetComponent<SpriteRenderer>();
             int layer = any != null ? any.sortingLayerID : 0, order = bunny != null ? bunny.sortingOrder - 1 : 5;
-            _pickGlow = FxKit.Spawn("CupPick_Glow", FxKit.Glow, slots[0], FxKit.Alpha(FxKit.Gold, 0.45f), layer, order);
+            _pickGlow = FxKit.Spawn("CupPick_Glow", FxKit.Glow, slots[0], PickColor(0.8f), layer, order);
             _pickGlow.transform.SetParent(transform, true);
-            _pickGlow.transform.localScale = new Vector3(3.6f, 1.8f, 1f);
-            _pickRing = FxKit.Spawn("CupPick_Ring", FxKit.Ring, slots[0], FxKit.Alpha(FxKit.Gold, 0.95f), layer, order + 1);
+            _pickGlow.transform.localScale = new Vector3(4.4f, 2.2f, 1f);
+            _pickRing = FxKit.Spawn("CupPick_Ring", FxKit.Ring, slots[0], PickColor(1f), layer, order + 1);
             _pickRing.transform.SetParent(transform, true);
         }
 
