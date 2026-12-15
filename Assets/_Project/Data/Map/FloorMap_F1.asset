@@ -103,10 +103,10 @@ MonoBehaviour:
     Kind: 1
     Content: 3
     Console: bedroom
-  - Id: Upgrade_4_3
+  - Id: Normal_4_3
     Cell: {x: 4, y: 3}
-    Kind: 4
-    Content: 0
+    Kind: 1
+    Content: 1
     Console: 
   - Id: Weapon_5_0
     Cell: {x: 5, y: 0}

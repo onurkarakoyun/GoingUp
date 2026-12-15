@@ -129,10 +129,17 @@ namespace Elevator.Player
             }
             if (body != null && healTint > 0f)
             {
-                Color baseColor = new Color(1f, 1f, 1f, body.color.a); // the art's own colour, not whatever tint is showing
-                body.color = Color.Lerp(baseColor, mint, healTint);
-                DOTween.To(() => body.color, c => body.color = c, baseColor, 0.2f).SetLink(gameObject);
+                // Tint the RGB only: the hurt blink and the vanish fade own the alpha, and a captured
+                // mid-blink alpha used to stick (the player stayed see-through into the next room).
+                Color tint = Color.Lerp(Color.white, mint, healTint);
+                SetRgb(tint);
+                DOVirtual.Float(0f, 1f, 0.2f, t => SetRgb(Color.Lerp(tint, Color.white, t))).SetLink(gameObject);
             }
+        }
+
+        private void SetRgb(Color rgb)
+        {
+            if (body != null) body.color = new Color(rgb.r, rgb.g, rgb.b, body.color.a);
         }
 
         private void SpawnPlus(float height)

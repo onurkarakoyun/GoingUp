@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using Elevator.Core.Events;
+using Elevator.Core.Localization;
 using Elevator.Items;
 using Elevator.Skills;
 using TMPro;
@@ -30,10 +31,22 @@ namespace Elevator.UI
         [SerializeField] private Vector2 outlineDistance = new Vector2(2f, -2f);
         [SerializeField] private float iconPadding = 8f;
 
+        [Header("Hover Tooltip")]
+        [SerializeField] private TMP_FontAsset titleFont;
+        [SerializeField] private TMP_FontAsset bodyFont;
+        [SerializeField] private float tooltipWidth = 380f;
+
         private readonly List<GameObject> _cells = new List<GameObject>();
         private readonly List<GameObject> _skillCells = new List<GameObject>();
         private GameObject _weaponCell;
         private string _weaponId;
+
+        // What each cell shows on hover: localization key prefix plus fallbacks.
+        private readonly Dictionary<GameObject, (string key, string name, string desc)> _info =
+            new Dictionary<GameObject, (string, string, string)>();
+        private RectTransform _tip;
+        private TMP_Text _tipTitle, _tipBody;
+        private GameObject _hovered;
 
         private void OnEnable()
         {
@@ -73,6 +86,7 @@ namespace Elevator.UI
             }
             while (_cells.Count > order.Count)
             {
+                _info.Remove(_cells[_cells.Count - 1]);
                 Destroy(_cells[_cells.Count - 1]);
                 _cells.RemoveAt(_cells.Count - 1);
             }
@@ -81,6 +95,7 @@ namespace Elevator.UI
                 if (i >= _cells.Count) _cells.Add(CreateCell(container));
                 int c = counts[order[i].Id];
                 Apply(_cells[i], $"ItemCell_{order[i].Id}", order[i].Icon, c > 1 ? "x" + c : "");
+                _info[_cells[i]] = ($"item.{order[i].Id}", order[i].ItemName, order[i].Description);
             }
         }
 
@@ -90,6 +105,7 @@ namespace Elevator.UI
             _weaponId = info.Id;
             if (_weaponCell == null) _weaponCell = CreateCell(weaponContainer);
             Apply(_weaponCell, $"Weapon_{info.Id}", info.Icon, "");
+            _info[_weaponCell] = ($"weapon.{info.Id}", info.FallbackName, "");
         }
 
         private void OnSkillSlot(int _)
@@ -103,9 +119,127 @@ namespace Elevator.UI
                 if (shown >= _skillCells.Count) _skillCells.Add(CreateCell(skillContainer));
                 _skillCells[shown].SetActive(true);
                 Apply(_skillCells[shown], $"Skill_{skill.name}", skill.Icon, "");
+                _info[_skillCells[shown]] = ($"skill.{skill.name}", skill.SkillName, skill.Description);
                 shown++;
             }
             for (int i = shown; i < _skillCells.Count; i++) _skillCells[i].SetActive(false);
+        }
+
+        // ------------------------------------------------------------------ hover tooltip
+
+        private void Update()
+        {
+            Vector2 screen = default;
+            GameObject hit = Visible() ? CellUnderMouse(out screen) : null;
+            if (hit == null)
+            {
+                if (_tip != null) _tip.gameObject.SetActive(false);
+                _hovered = null;
+                return;
+            }
+            if (_tip == null) BuildTip();
+            if (hit != _hovered)
+            {
+                _hovered = hit;
+                var (key, name, desc) = _info[hit];
+                _tipTitle.text = Loc.Upper(Loc.Get(key + ".name", name));
+                string body = Loc.Get(key + ".desc", desc);
+                _tipBody.text = body;
+                _tipBody.gameObject.SetActive(!string.IsNullOrEmpty(body));
+                _tip.gameObject.SetActive(true);
+                _tip.SetAsLastSibling();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(_tip);
+            }
+            PlaceTip(screen);
+        }
+
+        // Tab held: the overlay groups fade this panel in.
+        private bool Visible()
+        {
+            CanvasGroup g = GetComponentInParent<CanvasGroup>();
+            return g == null || g.alpha > 0.6f;
+        }
+
+        private GameObject CellUnderMouse(out Vector2 screen)
+        {
+            screen = default;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse == null) return null;
+            screen = mouse.position.ReadValue();
+            Camera cam = UiCamera();
+            foreach (KeyValuePair<GameObject, (string, string, string)> kv in _info)
+            {
+                if (kv.Key == null || !kv.Key.activeInHierarchy) continue;
+                if (RectTransformUtility.RectangleContainsScreenPoint((RectTransform)kv.Key.transform, screen, cam)) return kv.Key;
+            }
+            return null;
+        }
+
+        private Camera UiCamera()
+        {
+            Canvas c = GetComponentInParent<Canvas>();
+            c = c != null ? c.rootCanvas : null;
+            return c == null || c.renderMode == RenderMode.ScreenSpaceOverlay ? null : c.worldCamera;
+        }
+
+        private void PlaceTip(Vector2 screen)
+        {
+            var canvasRt = (RectTransform)_tip.parent;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRt, screen, UiCamera(), out Vector2 local);
+            Rect r = canvasRt.rect;
+            Vector2 size = _tip.rect.size;
+            // Right of and below the cursor; flipped when it would leave the screen.
+            float x = local.x + 24f, y = local.y - 24f;
+            if (x + size.x > r.xMax - 12f) x = local.x - 24f - size.x;
+            if (y - size.y < r.yMin + 12f) y = local.y + 24f + size.y;
+            _tip.anchoredPosition = new Vector2(x, y);
+        }
+
+        private void BuildTip()
+        {
+            Canvas root = GetComponentInParent<Canvas>().rootCanvas;
+            var go = new GameObject("Eşya_İpucu", typeof(RectTransform));
+            _tip = (RectTransform)go.transform;
+            _tip.SetParent(root.transform, false);
+            _tip.anchorMin = _tip.anchorMax = new Vector2(0.5f, 0.5f);
+            _tip.pivot = new Vector2(0f, 1f);
+            // Same card as the puzzle guide: navy plate with a thin blue rim.
+            var bg = go.AddComponent<Image>();
+            bg.color = new Color(0.035f, 0.05f, 0.19f, 0.95f);
+            bg.raycastTarget = false;
+            var rim = go.AddComponent<Outline>();
+            rim.effectColor = new Color(0.55f, 0.7f, 1f, 0.85f);
+            rim.effectDistance = new Vector2(2f, -2f);
+            var layout = go.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 14, 16);
+            layout.spacing = 6f;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            var fit = go.AddComponent<ContentSizeFitter>();
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            _tip.sizeDelta = new Vector2(tooltipWidth, 0f);
+            _tipTitle = TipText("Başlık", titleFont, 26f, new Color(0.55f, 0.7f, 1f));
+            _tipBody = TipText("Gövde", bodyFont, 21f, new Color(0.84f, 0.89f, 0.96f));
+            go.SetActive(false);
+        }
+
+        private TMP_Text TipText(string name, TMP_FontAsset font, float size, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(_tip, false);
+            var t = go.AddComponent<TextMeshProUGUI>();
+            if (font != null) t.font = font;
+            t.fontSize = size;
+            t.color = color;
+            t.enableWordWrapping = true;
+            t.raycastTarget = false;
+            return t;
+        }
+
+        private void OnDestroy()
+        {
+            if (_tip != null) Destroy(_tip.gameObject);
         }
 
         private GameObject CreateCell(RectTransform parent)

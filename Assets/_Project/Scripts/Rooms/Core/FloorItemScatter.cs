@@ -71,10 +71,10 @@ namespace Elevator.Rooms
             && room.Type != RoomType.Hub
             && room.Type != RoomType.EndBoss
             && room.Type != RoomType.Treasure
-            // A room that already offers something (weapon pedestal, upgrade plinths) gets no item on top.
-            // The spawner is checked too: its pickups may not exist yet when this Start runs.
-            && room.GetComponentInChildren<Elevator.Core.Interaction.IChoiceOption>(true) == null
-            && room.GetComponentInChildren<Elevator.Items.ItemChoiceSpawner>(true) == null;
+            // A room that already offers something (weapon pedestal) gets no item on top.
+            // Item-offer spawners don't count: Awake switched them all off, so their rooms
+            // (the mini-boss) drop a floor item instead of standing empty.
+            && room.GetComponentInChildren<Elevator.Core.Interaction.IChoiceOption>(true) == null;
 
         private void Drop(RoomController room)
         {

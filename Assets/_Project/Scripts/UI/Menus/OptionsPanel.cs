@@ -60,6 +60,8 @@ namespace Elevator.UI
         private CanvasGroup _group;
         private GameObject _page;
         private bool _open;
+        private readonly System.Collections.Generic.Dictionary<RectTransform, Vector2> _pageRest =
+            new System.Collections.Generic.Dictionary<RectTransform, Vector2>();
 
         /// <summary>The whole panel closed (owner re-enables its own buttons).</summary>
         public event Action Closed;
@@ -176,6 +178,7 @@ namespace Elevator.UI
         {
             if (!_open) return;
             _open = false;
+            _page = null; // the next Open animates the list in again
             ClosedFrame = Time.frameCount;
             _group.interactable = _group.blocksRaycasts = false;
             _group.DOKill();
@@ -199,14 +202,50 @@ namespace Elevator.UI
 
         private void ShowPage(GameObject page, string key, string fallback)
         {
+            bool swap = _page != page;
             foreach (GameObject p in new[] { listPage, settingsPage, controlsPage, languagesPage, creditsPage })
                 if (p != null) p.SetActive(p == page);
             _page = page;
+            if (swap) AnimatePage(page);
             if (header != null) header.text = Loc.Get(key, fallback);
             if (backButton != null) backButton.gameObject.SetActive(page != listPage);
             if (page == settingsPage) SyncSliders();
             if (page == languagesPage) SyncLanguage();
             if (page == controlsPage) foreach (RebindRow r in rebindRows) if (r != null) r.Refresh();
+        }
+
+        // A new page rises into place and its rows follow one after another, like cards dealt
+        // on the phone plate (unscaled: the pause menu opens this too).
+        private void AnimatePage(GameObject page)
+        {
+            if (page == null) return;
+            var group = page.GetComponent<CanvasGroup>();
+            if (group == null) group = page.AddComponent<CanvasGroup>();
+            var rt = (RectTransform)page.transform;
+            if (!_pageRest.ContainsKey(rt)) _pageRest[rt] = rt.anchoredPosition;
+            Vector2 rest = _pageRest[rt];
+
+            DOTween.Kill(group);
+            DOTween.Kill(rt);
+            group.alpha = 0f;
+            rt.anchoredPosition = rest + new Vector2(0f, -28f);
+            DOTween.To(() => group.alpha, a => group.alpha = a, 1f, 0.18f).SetTarget(group).SetUpdate(true).SetLink(gameObject);
+            DOTween.To(() => rt.anchoredPosition, v => rt.anchoredPosition = v, rest, 0.26f).SetEase(Ease.OutCubic)
+                .SetTarget(rt).SetUpdate(true).SetLink(gameObject);
+
+            int i = 0;
+            foreach (Transform row in page.transform)
+            {
+                if (!row.gameObject.activeSelf || row.GetComponent<Selectable>() == null) continue;
+                row.DOKill(complete: true);
+                row.localScale = new Vector3(0.92f, 0.92f, 1f);
+                row.DOScale(1f, 0.22f).SetEase(Ease.OutBack).SetDelay(0.03f * i++).SetUpdate(true).SetLink(row.gameObject);
+            }
+            if (header != null)
+            {
+                header.transform.DOKill(complete: true);
+                header.transform.DOPunchScale(Vector3.one * 0.08f, 0.25f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
+            }
         }
 
         private void SyncSliders()

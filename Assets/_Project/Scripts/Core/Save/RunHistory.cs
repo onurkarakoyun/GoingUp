@@ -25,6 +25,7 @@ namespace Elevator.Core.Save
         private static string OutcomeKey => SaveSlots.Key("history.lastOutcome");
         private static string FloorKey => SaveSlots.Key("history.lastFloor");
         private static string FirstPlayKey => SaveSlots.Key("history.firstPlayDone");
+        private static string RepairKey => SaveSlots.Key("history.repairItems");
 
         public static int Deaths => PlayerPrefs.GetInt(DeathsKey, 0);
         public static int Escapes => PlayerPrefs.GetInt(EscapesKey, 0);
@@ -35,7 +36,7 @@ namespace Elevator.Core.Save
         /// <summary>Forget deaths, escapes, hub visits and the last trip (progress reset).</summary>
         public static void ResetAll()
         {
-            foreach (string k in new[] { DeathsKey, EscapesKey, VisitsKey, OutcomeKey, FloorKey, FirstPlayKey }) PlayerPrefs.DeleteKey(k);
+            foreach (string k in new[] { DeathsKey, EscapesKey, VisitsKey, OutcomeKey, FloorKey, FirstPlayKey, RepairKey }) PlayerPrefs.DeleteKey(k);
             PlayerPrefs.Save();
         }
 
@@ -49,6 +50,21 @@ namespace Elevator.Core.Save
             PlayerPrefs.SetInt(FirstPlayKey, 1);
             PlayerPrefs.Save();
             return true;
+        }
+
+        /// <summary>
+        /// Floor buttons (repair items) brought home once stay installed in the elevator for good,
+        /// even after the run that found them ends.
+        /// </summary>
+        public static bool HasRepairItem(string id) =>
+            !string.IsNullOrEmpty(id) && System.Array.IndexOf(PlayerPrefs.GetString(RepairKey, "").Split(','), id) >= 0;
+
+        public static void RecordRepairItem(string id)
+        {
+            if (string.IsNullOrEmpty(id) || HasRepairItem(id)) return;
+            string list = PlayerPrefs.GetString(RepairKey, "");
+            PlayerPrefs.SetString(RepairKey, list.Length == 0 ? id : list + "," + id);
+            PlayerPrefs.Save();
         }
 
         public static void RecordDeath(int floor) => Record(TripOutcome.Died, DeathsKey, floor);

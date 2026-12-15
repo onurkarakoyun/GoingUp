@@ -156,6 +156,8 @@ namespace Elevator.Core.GameFlow
             }
             bool firstFloor = runState.HasActiveRun && CurrentFloorNumber == 1;
             if (runState.HasActiveRun) RunHistory.RecordEscape(CurrentFloorNumber);
+            // Buttons carried out stay in the elevator panel after this run is over.
+            if (runState.HasActiveRun) foreach (string id in runState.Data.RepairItemIds) RunHistory.RecordRepairItem(id);
             else RunHistory.RecordTutorial(); // pre-run floors (tutorial) end at an elevator too
             _ = LeaveFloorAsync(firstFloor);
         }

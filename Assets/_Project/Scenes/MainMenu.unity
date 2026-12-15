@@ -1596,9 +1596,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -1972,6 +1972,7 @@ GameObject:
   - component: {fileID: 148124499}
   - component: {fileID: 148124498}
   - component: {fileID: 148124497}
+  - component: {fileID: 148124500}
   m_Layer: 0
   m_Name: Sekme_3
   m_TagString: Untagged
@@ -2021,9 +2022,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -2081,6 +2082,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 148124495}
   m_CullTransparentMesh: 1
+--- !u!114 &148124500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 148124495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73d1441e5f23d1f4693db650e14809db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.UI::Elevator.UI.TextButtonJuice
+  label: {fileID: 531953083}
+  idle: {r: 0.95, g: 0.96, b: 1, a: 1}
+  hot: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &153588746
 GameObject:
   m_ObjectHideFlags: 0
@@ -2781,14 +2797,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.45, g: 0.6, b: 1, a: 0.28}
+  m_Color: {r: 0.45, g: 0.6, b: 1, a: 0.16}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2685109006289814994, guid: 209a1118d9f0bea4aa87f7db7c5716e2, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 96603189b1e7fbf4c80f8ae6bc236735, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3125,12 +3141,14 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 707143096}
   - {fileID: 443392315}
   - {fileID: 1651083647}
   - {fileID: 1993325023}
   - {fileID: 1169090305}
   - {fileID: 145097061}
   - {fileID: 112740136}
+  - {fileID: 448543907}
   m_Father: {fileID: 1612626831}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -3249,9 +3267,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -3474,6 +3492,7 @@ GameObject:
   - component: {fileID: 345617966}
   - component: {fileID: 345617965}
   - component: {fileID: 345617964}
+  - component: {fileID: 345617967}
   m_Layer: 0
   m_Name: Geri_Buton
   m_TagString: Untagged
@@ -3523,9 +3542,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -3583,6 +3602,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 345617962}
   m_CullTransparentMesh: 1
+--- !u!114 &345617967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345617962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73d1441e5f23d1f4693db650e14809db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.UI::Elevator.UI.TextButtonJuice
+  label: {fileID: 2071349659}
+  idle: {r: 0.95, g: 0.96, b: 1, a: 1}
+  hot: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &350261943
 GameObject:
   m_ObjectHideFlags: 0
@@ -4435,9 +4469,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -4610,17 +4644,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 448543906}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1230447464}
-  m_Father: {fileID: 1612626831}
+  m_Father: {fileID: 292023009}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -549, y: 427.5}
+  m_AnchoredPosition: {x: 0, y: 302}
   m_SizeDelta: {x: 434.9512, y: 82.0363}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &448543908
@@ -6074,6 +6108,7 @@ GameObject:
   - component: {fileID: 549778819}
   - component: {fileID: 549778818}
   - component: {fileID: 549778817}
+  - component: {fileID: 549778820}
   m_Layer: 0
   m_Name: "S\u0131f\u0131rla"
   m_TagString: Untagged
@@ -6123,9 +6158,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -6183,6 +6218,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 549778815}
   m_CullTransparentMesh: 1
+--- !u!114 &549778820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 549778815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73d1441e5f23d1f4693db650e14809db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.UI::Elevator.UI.TextButtonJuice
+  label: {fileID: 545125489}
+  idle: {r: 0.95, g: 0.96, b: 1, a: 1}
+  hot: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &583867922
 GameObject:
   m_ObjectHideFlags: 0
@@ -6539,14 +6589,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.45, g: 0.6, b: 1, a: 0.28}
+  m_Color: {r: 0.45, g: 0.6, b: 1, a: 0.16}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2685109006289814994, guid: 209a1118d9f0bea4aa87f7db7c5716e2, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 96603189b1e7fbf4c80f8ae6bc236735, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7097,9 +7147,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -7493,6 +7543,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 707133235}
   m_CullTransparentMesh: 1
+--- !u!1 &707143095
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 707143096}
+  - component: {fileID: 707143098}
+  - component: {fileID: 707143097}
+  m_Layer: 0
+  m_Name: "Men\xFC_\xC7er\xE7eve"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &707143096
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 707143095}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 292023009}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -1, y: 55.5}
+  m_SizeDelta: {x: 476, y: 642}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &707143097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 707143095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 2ac64a6f67848b24aacf3bd1a7c4e3d4, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &707143098
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 707143095}
+  m_CullTransparentMesh: 1
 --- !u!1 &709532091
 GameObject:
   m_ObjectHideFlags: 0
@@ -7825,6 +7950,7 @@ GameObject:
   - component: {fileID: 779053820}
   - component: {fileID: 779053819}
   - component: {fileID: 779053818}
+  - component: {fileID: 779053821}
   m_Layer: 0
   m_Name: "T\xFCrk\xE7e"
   m_TagString: Untagged
@@ -7874,9 +8000,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -7934,6 +8060,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 779053816}
   m_CullTransparentMesh: 1
+--- !u!114 &779053821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 779053816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73d1441e5f23d1f4693db650e14809db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.UI::Elevator.UI.TextButtonJuice
+  label: {fileID: 1096297508}
+  idle: {r: 0.95, g: 0.96, b: 1, a: 1}
+  hot: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &779260666
 GameObject:
   m_ObjectHideFlags: 0
@@ -8070,9 +8211,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -8974,9 +9115,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -9352,6 +9493,7 @@ GameObject:
   - component: {fileID: 951948469}
   - component: {fileID: 951948468}
   - component: {fileID: 951948467}
+  - component: {fileID: 951948470}
   m_Layer: 0
   m_Name: Sekme_4
   m_TagString: Untagged
@@ -9401,9 +9543,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -9461,6 +9603,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 951948465}
   m_CullTransparentMesh: 1
+--- !u!114 &951948470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 951948465}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73d1441e5f23d1f4693db650e14809db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.UI::Elevator.UI.TextButtonJuice
+  label: {fileID: 602395153}
+  idle: {r: 0.95, g: 0.96, b: 1, a: 1}
+  hot: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &953186636
 GameObject:
   m_ObjectHideFlags: 0
@@ -10083,9 +10240,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -10852,6 +11009,7 @@ GameObject:
   - component: {fileID: 1106440695}
   - component: {fileID: 1106440694}
   - component: {fileID: 1106440693}
+  - component: {fileID: 1106440696}
   m_Layer: 0
   m_Name: Sekme_2
   m_TagString: Untagged
@@ -10901,9 +11059,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -10961,6 +11119,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1106440691}
   m_CullTransparentMesh: 1
+--- !u!114 &1106440696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1106440691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73d1441e5f23d1f4693db650e14809db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.UI::Elevator.UI.TextButtonJuice
+  label: {fileID: 356444156}
+  idle: {r: 0.95, g: 0.96, b: 1, a: 1}
+  hot: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1114224041
 GameObject:
   m_ObjectHideFlags: 0
@@ -11245,9 +11418,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -12308,9 +12481,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -12455,6 +12628,7 @@ GameObject:
   - component: {fileID: 1217934426}
   - component: {fileID: 1217934425}
   - component: {fileID: 1217934424}
+  - component: {fileID: 1217934427}
   m_Layer: 0
   m_Name: "\u0130ngilizce"
   m_TagString: Untagged
@@ -12504,9 +12678,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -12564,6 +12738,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1217934422}
   m_CullTransparentMesh: 1
+--- !u!114 &1217934427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1217934422}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73d1441e5f23d1f4693db650e14809db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.UI::Elevator.UI.TextButtonJuice
+  label: {fileID: 1041708600}
+  idle: {r: 0.95, g: 0.96, b: 1, a: 1}
+  hot: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1230447463
 GameObject:
   m_ObjectHideFlags: 0
@@ -13219,6 +13408,7 @@ GameObject:
   - component: {fileID: 1345642370}
   - component: {fileID: 1345642369}
   - component: {fileID: 1345642368}
+  - component: {fileID: 1345642371}
   m_Layer: 0
   m_Name: Sekme_1
   m_TagString: Untagged
@@ -13268,9 +13458,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -13328,6 +13518,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1345642366}
   m_CullTransparentMesh: 1
+--- !u!114 &1345642371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1345642366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73d1441e5f23d1f4693db650e14809db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.UI::Elevator.UI.TextButtonJuice
+  label: {fileID: 2043925827}
+  idle: {r: 0.95, g: 0.96, b: 1, a: 1}
+  hot: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1346566518
 GameObject:
   m_ObjectHideFlags: 0
@@ -13781,9 +13986,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -14205,9 +14410,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -14868,7 +15073,6 @@ RectTransform:
   m_Children:
   - {fileID: 993560628}
   - {fileID: 292023009}
-  - {fileID: 448543907}
   - {fileID: 1169189940}
   m_Father: {fileID: 186774251}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -15428,6 +15632,7 @@ GameObject:
   - component: {fileID: 1694296450}
   - component: {fileID: 1694296449}
   - component: {fileID: 1694296448}
+  - component: {fileID: 1694296451}
   m_Layer: 0
   m_Name: Sekme_0
   m_TagString: Untagged
@@ -15477,9 +15682,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -15537,6 +15742,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1694296446}
   m_CullTransparentMesh: 1
+--- !u!114 &1694296451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1694296446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73d1441e5f23d1f4693db650e14809db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Elevator.UI::Elevator.UI.TextButtonJuice
+  label: {fileID: 844622769}
+  idle: {r: 0.95, g: 0.96, b: 1, a: 1}
+  hot: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1701075986
 GameObject:
   m_ObjectHideFlags: 0
@@ -16153,9 +16373,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -17453,9 +17673,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -23058,9 +23278,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
@@ -24273,9 +24493,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.075, g: 0.106, b: 0.62, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
+    m_PressedColor: {r: 0.05, g: 0.08, b: 0.4, a: 1}
+    m_SelectedColor: {r: 0.3, g: 0.4, b: 1, a: 1}
     m_DisabledColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08

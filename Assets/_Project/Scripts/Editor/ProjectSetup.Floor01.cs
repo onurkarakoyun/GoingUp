@@ -57,7 +57,7 @@ namespace Elevator.EditorTools
             (1, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
 
             (5, 1, MapRoomKind.MiniBoss, MapRoomContent.None, null, 0),
-            (4, 3, MapRoomKind.Upgrade, MapRoomContent.None, null, 0),  // item room
+            (4, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),  // was the item room: FloorItemScatter switched its offer off, so it stood empty
             (5, 0, MapRoomKind.Weapon, MapRoomContent.None, null, 0),
 
             // Boss block on the right: the boss room and the three rooms under it.
@@ -753,7 +753,7 @@ namespace Elevator.EditorTools
                 SetArray(spawner, "points", new[] { plinth.transform });
                 return;
             }
-            CreatePickup<MaxHealthPickup>(room, "Secret_MaxHealth", c + new Vector2(0f, 0.8f), new Color(1f, 0.85f, 0.4f));
+            // No max-health heart here: playtest asked for it gone, the two candy hearts stay.
             CreatePickup<HealthPickup>(room, "Secret_Heal_A", c + new Vector2(-2f, -0.8f), Color.white);
             CreatePickup<HealthPickup>(room, "Secret_Heal_B", c + new Vector2(2f, -0.8f), Color.white);
         }

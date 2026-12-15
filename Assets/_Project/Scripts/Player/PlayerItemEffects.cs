@@ -51,7 +51,12 @@ namespace Elevator.Player
             Elevator.Core.RunBonuses.RoomTrail.Add(transform.position);
         }
 
-        private void OnRoomChanged() => Elevator.Core.RunBonuses.RoomTrail.Add(transform.position);
+        private void OnRoomChanged()
+        {
+            Elevator.Core.RunBonuses.RoomTrail.Add(transform.position);
+            // Playtest: the player once walked into the next room still see-through.
+            if (!IsVanished && _iFrames != null) _iFrames.RestoreAlpha();
+        }
 
         private void OnDisable()
         {
