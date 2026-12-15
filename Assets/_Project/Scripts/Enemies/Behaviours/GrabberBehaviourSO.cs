@@ -123,6 +123,7 @@ namespace Elevator.Enemies
 
             private void Unsubscribe()
             {
+                Elevator.Core.Interaction.InteractFocus.Release(this);
                 if (!_subscribed) return;
                 _subscribed = false;
                 _cfg.Input.InteractPressed -= OnMash;
@@ -346,6 +347,7 @@ namespace Elevator.Enemies
                 _held = target;
                 _heldBody = target.GetComponent<Rigidbody2D>();
                 _phase = Phase.Hold;
+                if (Mashable) Elevator.Core.Interaction.InteractFocus.Hold(this); // E tugs, never casts
                 _phaseEnds = Time.time + _cfg.HoldSeconds;
                 if (Mashable) stunnable.Stun(0.3f); // stun at once: the attack press that triggered nothing else
                 _tugs = 0f;
@@ -384,6 +386,7 @@ namespace Elevator.Enemies
                 _heldStun = null;
                 _heldBody = null;
                 _phase = Phase.Retract;
+                Elevator.Core.Interaction.InteractFocus.Release(this);
                 if (_active == null) { _phase = Phase.Cooldown; _phaseEnds = Time.time + _cfg.CooldownSeconds; return; }
                 Kill();
                 _move = _active.Hand.DOMove(Self + _active.Rest, _cfg.RetractSeconds).SetEase(Ease.InOutQuad)

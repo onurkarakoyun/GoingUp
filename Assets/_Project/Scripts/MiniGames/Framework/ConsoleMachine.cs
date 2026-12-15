@@ -74,7 +74,11 @@ namespace Elevator.MiniGames
             if (IsPlayer(other)) InteractFocus.Exit(this);
         }
 
-        private void OnDisable() => InteractFocus.Exit(this);
+        private void OnDisable()
+        {
+            InteractFocus.Exit(this);
+            InteractFocus.Release(this);
+        }
 
         private bool IsPlayer(Collider2D other)
         {
@@ -111,6 +115,7 @@ namespace Elevator.MiniGames
         {
             if (_open || !CanInteract) return;
             _open = true;
+            InteractFocus.Hold(this); // E belongs to the console while it is open
             openSound.Play();
             _game.SetOpen(true);
             ShowGuide();
@@ -125,6 +130,7 @@ namespace Elevator.MiniGames
         {
             if (!_open) return;
             _open = false;
+            InteractFocus.Release(this);
             closeSound.Play();
             _game.SetOpen(false);
             PuzzleGuide.Hide(this);

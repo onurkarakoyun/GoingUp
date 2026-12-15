@@ -7,16 +7,28 @@ using UnityEngine.UI;
 
 namespace Elevator.UI
 {
-    /// <summary>Bottom bar with the Space / Q / E slots. Reads the shared loadout state each frame.</summary>
+    /// <summary>Row of active item slots (R / Q / E / X / C); only filled slots show. Reads the shared loadout state each frame.</summary>
     public sealed class SkillBarHUD : MonoBehaviour
     {
         [SerializeField] private SkillLoadoutStateSO loadout;
-        [Tooltip("Index 0 = Space (Mobility), 1 = Q (Control), 2 = E (Utility).")]
+        [Tooltip("Index = SkillSlot: 0 R, 1 Q, 2 E, 3 X, 4 C.")]
         [SerializeField] private SkillSlotView[] slots = new SkillSlotView[SkillLoadoutStateSO.SlotCount];
         [SerializeField] private Color emptyIconColor = new Color(1f, 1f, 1f, 0.12f);
         [SerializeField] private Color readyFrameColor = new Color(1f, 0.82f, 0.45f);
         [SerializeField] private Color coolingFrameColor = new Color(0.35f, 0.32f, 0.3f);
         [SerializeField] private SoundCue readySound;
+        [Tooltip("Always-on dash slot next to the item keys.")]
+        [SerializeField] private SkillSlotView dashSlot;
+        [SerializeField] private Sprite dashIcon;
+
+        [Tooltip("Icon tint while the skill cannot be used right now (e.g. Rewinderfly near enemies).")]
+        [SerializeField] private Color unusableIconColor = new Color(0.35f, 0.35f, 0.4f, 0.55f);
+
+        private Elevator.Player.PlayerDash _dash;
+        private GameObject _player;
+        private float _nextUsableCheck;
+        private bool _dashWasCooling;
+        private int _dashShownSeconds = int.MinValue;
 
         private readonly bool[] _wasCooling = new bool[SkillLoadoutStateSO.SlotCount];
         private readonly float[] _flashUntil = new float[SkillLoadoutStateSO.SlotCount];
@@ -33,6 +45,52 @@ namespace Elevator.UI
         private void RefreshAll()
         {
             for (int i = 0; i < slots.Length; i++) RefreshSlot(i);
+            if (dashSlot != null)
+            {
+                dashSlot.KeyLabel.text = Elevator.Core.Interaction.KeyHints.Get("Dash", "SPACE");
+                dashSlot.Icon.sprite = dashIcon;
+                dashSlot.Icon.enabled = dashIcon != null;
+                dashSlot.CooldownFill.fillAmount = 0f;
+                if (dashSlot.SecondsLabel != null) dashSlot.SecondsLabel.text = string.Empty;
+            }
+        }
+
+        // Dims slots whose skill would fail if cast now. Checked a few times a second (physics query).
+        private void UpdateUsable()
+        {
+            if (Time.unscaledTime < _nextUsableCheck) return;
+            _nextUsableCheck = Time.unscaledTime + 0.2f;
+            if (_player == null) _player = GameObject.FindWithTag("Player");
+            for (int i = 0; i < slots.Length; i++)
+            {
+                SkillSlotView view = slots[i];
+                SkillData skill = loadout.GetSkill(i);
+                if (view == null || skill == null) continue;
+                view.Icon.color = skill.CanUse(_player) ? Color.white : unusableIconColor;
+            }
+        }
+
+        private void UpdateDash()
+        {
+            if (dashSlot == null) return;
+            if (_dash == null) _dash = FindFirstObjectByType<Elevator.Player.PlayerDash>();
+            if (_dash == null) return;
+            float fill = 1f - _dash.Readiness;
+            bool cooling = fill > 0.001f;
+            dashSlot.CooldownFill.fillAmount = cooling ? fill : 0f;
+            if (dashSlot.SecondsLabel != null)
+            {
+                // Dash recharges in about a second: one decimal reads better than a whole number.
+                int tenths = cooling ? Mathf.CeilToInt(_dash.Remaining * 10f) : -1;
+                if (tenths != _dashShownSeconds)
+                {
+                    _dashShownSeconds = tenths;
+                    dashSlot.SecondsLabel.text = tenths > 0 ? (tenths / 10f).ToString("0.0") : string.Empty;
+                }
+            }
+            if (dashSlot.Frame != null) dashSlot.Frame.color = cooling ? coolingFrameColor : readyFrameColor;
+            if (_dashWasCooling && !cooling) Punch(dashSlot.transform, 0.18f);
+            _dashWasCooling = cooling;
         }
 
         private void OnDisable()
@@ -48,6 +106,8 @@ namespace Elevator.UI
             SkillSlotView view = slots[i];
             if (view == null) return;
             SkillData skill = loadout.GetSkill(i);
+            // Empty slots hide (a used-up single-use item disappears with its slot).
+            view.gameObject.SetActive(skill != null);
 
             view.KeyLabel.text = SkillData.KeyLabel((SkillSlot)i);
             view.Icon.sprite = skill != null ? skill.Icon : null;
@@ -71,7 +131,9 @@ namespace Elevator.UI
 
         private void Update()
         {
+            UpdateDash();
             if (loadout == null) return;
+            UpdateUsable();
             if (_shownSeconds.Length != slots.Length)
             {
                 _shownSeconds = new int[slots.Length];
@@ -98,7 +160,7 @@ namespace Elevator.UI
                 bool flashing = _flashUntil[i] > Time.unscaledTime;
                 if (view.Frame != null && !flashing) view.Frame.color = cooling || loadout.GetSkill(i) == null ? coolingFrameColor : readyFrameColor;
 
-                if (_wasCooling[i] && !cooling) Ready(i, view); // ready again
+                if (_wasCooling[i] && !cooling && loadout.GetSkill(i) != null) Ready(i, view); // ready again
                 _wasCooling[i] = cooling;
             }
         }

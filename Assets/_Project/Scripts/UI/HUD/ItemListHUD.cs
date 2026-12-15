@@ -112,14 +112,21 @@ namespace Elevator.UI
         {
             var cell = new GameObject("Cell", typeof(RectTransform));
             cell.transform.SetParent(parent, false);
-            var frame = cell.AddComponent<Image>();
+            // Sharp rim in the outline colour, the frame texture inset inside it.
+            var rim = cell.AddComponent<Image>();
+            rim.color = outlineColor;
+            rim.raycastTarget = false;
+            var backGo = new GameObject("Back", typeof(RectTransform));
+            backGo.transform.SetParent(cell.transform, false);
+            var backRt = (RectTransform)backGo.transform;
+            backRt.anchorMin = Vector2.zero;
+            backRt.anchorMax = Vector2.one;
+            backRt.offsetMin = Vector2.one * 3f;
+            backRt.offsetMax = -Vector2.one * 3f;
+            var frame = backGo.AddComponent<Image>();
             frame.sprite = frameSprite;
-            frame.type = Image.Type.Sliced;
             frame.color = frameColor;
             frame.raycastTarget = false;
-            var frameOutline = cell.AddComponent<Outline>();
-            frameOutline.effectColor = new Color(outlineColor.r, outlineColor.g, outlineColor.b, 0.55f);
-            frameOutline.effectDistance = new Vector2(1.5f, -1.5f);
 
             var iconGo = new GameObject("Icon", typeof(RectTransform));
             iconGo.transform.SetParent(cell.transform, false);
@@ -131,8 +138,8 @@ namespace Elevator.UI
             var icon = iconGo.AddComponent<Image>();
             icon.preserveAspect = true;
             icon.raycastTarget = false;
-            var outline = iconGo.AddComponent<Outline>();
-            outline.effectColor = outlineColor;
+            var outline = iconGo.AddComponent<Shadow>();
+            outline.effectColor = new Color(0.02f, 0.03f, 0.12f, 0.9f); // dark drop so icons read on the blue
             outline.effectDistance = outlineDistance;
 
             var countGo = new GameObject("Count", typeof(RectTransform));
@@ -154,10 +161,10 @@ namespace Elevator.UI
         private static void Apply(GameObject cell, string name, Sprite sprite, string count)
         {
             cell.name = name;
-            Image icon = cell.transform.GetChild(0).GetComponent<Image>();
+            Image icon = cell.transform.Find("Icon").GetComponent<Image>();
             icon.sprite = sprite;
             icon.enabled = sprite != null;
-            cell.transform.GetChild(1).GetComponent<TMP_Text>().text = count;
+            cell.transform.Find("Count").GetComponent<TMP_Text>().text = count;
         }
     }
 }

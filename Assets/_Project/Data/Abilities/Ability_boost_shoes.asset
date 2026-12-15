@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca61db486aa86374e9e9ebf909a1e570, type: 3}
+  m_Name: Ability_boost_shoes
+  m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
+  Id: ability_boost_shoes
+  ItemName: Boost Shoes
+  Icon: {fileID: 21300000, guid: 3891b37dc5f96ba4fbc7d18f8b4f7ac2, type: 3}
+  Description: Faster feet and a dash that recharges twice as fast. Zip around at
+    super sonic speed.
+  Modifiers:
+  - Stat: 0
+    Type: 1
+    Value: 15
+  Tags: 0
+  Effects: 16
+  GrantsSkill: {fileID: 0}

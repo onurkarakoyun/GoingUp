@@ -7,8 +7,8 @@ namespace Elevator.Items
 {
     /// <summary>
     /// Places random passive items on its points when the room starts (upgrade room: 3 points
-    /// with a ChoiceGroup = pick 1 of 3; hidden room: 1 point = free item). Prefers items the
-    /// player does not own yet and never repeats an item within one spawner.
+    /// with a ChoiceGroup = pick 1 of 3; hidden room: 1 point = free item). Only items the
+    /// player does not own yet, never the same item twice within one spawner.
     /// </summary>
     public sealed class ItemChoiceSpawner : MonoBehaviour
     {
@@ -19,6 +19,9 @@ namespace Elevator.Items
         [SerializeField] private bool spawnOnStart = true;
 
         private bool _spawned;
+        // Items already put out on this floor: two rooms never offer the same item.
+        private static readonly HashSet<string> OfferedThisFloor = new HashSet<string>();
+        private static int _floorSceneHandle;
 
         private void Start()
         {
@@ -43,20 +46,24 @@ namespace Elevator.Items
 
         private List<ItemData> Pick(int count)
         {
-            var owned = new HashSet<string>();
+            int handle = gameObject.scene.handle;
+            if (handle != _floorSceneHandle)
+            {
+                _floorSceneHandle = handle;
+                OfferedThisFloor.Clear();
+            }
+            var owned = new HashSet<string>(OfferedThisFloor);
             if (runState != null && runState.HasActiveRun) owned.UnionWith(runState.Data.PassiveItemIds);
 
+            // Never offer what the player already has: fewer plinths fill once the pool runs dry.
             var fresh = new List<ItemData>();
-            var rest = new List<ItemData>();
             foreach (ItemData item in pool.Items)
             {
-                if (item == null) continue;
-                (owned.Contains(item.Id) ? rest : fresh).Add(item);
+                if (item != null && !owned.Contains(item.Id)) fresh.Add(item);
             }
             Shuffle(fresh);
-            Shuffle(rest);
-            fresh.AddRange(rest);
             if (fresh.Count > count) fresh.RemoveRange(count, fresh.Count - count);
+            foreach (ItemData item in fresh) OfferedThisFloor.Add(item.Id);
             return fresh;
         }
 

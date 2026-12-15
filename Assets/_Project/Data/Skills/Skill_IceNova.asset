@@ -19,6 +19,7 @@ MonoBehaviour:
   Slot: 1
   Cooldown: 7
   MinFloor: 2
+  SingleUse: 0
   Radius: 3
   FreezeSeconds: 3
   ShatterGrace: 1.5

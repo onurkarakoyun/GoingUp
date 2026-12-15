@@ -95,6 +95,7 @@ namespace Elevator.Enemies
             targets = targetRegistry;
             Apply(newDefinition);
             _spawnedAt = Time.time;
+            if (Elevator.Core.RunBonuses.SpawnSleepSeconds > 0f) Stun(Elevator.Core.RunBonuses.SpawnSleepSeconds); // Drowsy Cap
             if (spawnVfx != null) Destroy(Instantiate(spawnVfx, transform.position, Quaternion.identity), 2f);
             if (elites != null && newDefinition.CanBeElite && UnityEngine.Random.value < elites.CurrentChance)
             {

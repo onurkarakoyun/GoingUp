@@ -35,10 +35,10 @@ namespace Elevator.Menu.Compendium
     /// <summary>Turns data assets into archive entries (localized, rich-text formatted).</summary>
     public static class CompendiumEntries
     {
-        private const string Header = "#D97724";
+        private const string Header = "#8FB4FF"; // light blue: the manual matches the blue menu bars
         private const string Good = "#7CD67C";
         private const string Bad = "#E63946";
-        private const string Muted = "#8C7F70";
+        private const string Muted = "#7F8FA8";
 
         public static List<CompendiumEntry> Build(CompendiumDatabaseSO db, CompendiumTab tab)
         {

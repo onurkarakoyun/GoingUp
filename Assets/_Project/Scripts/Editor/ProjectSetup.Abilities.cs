@@ -74,8 +74,68 @@ namespace Elevator.EditorTools
             bell.RingSprite = ring;
             EditorUtility.SetDirty(bell);
 
+            // Hand-drawn items (design sheet): their actives reuse the skills above with new tuning.
+            var banana = GetOrCreate<SnapTrapSkill>(DataSkills, "Skill_BananaPeel");
+            banana.SkillName = "Banana Peel";
+            banana.Icon = DrawnIcon("Item_BananaPeel");
+            banana.Description = "Drop a banana peel (up to 3). The first enemy to step on it slips and is stunned for 2.5s.";
+            banana.Slot = SkillSlot.Utility; // E
+            banana.Cooldown = 6f;
+            banana.MaxTraps = 3;
+            banana.Damage = 0f;
+            banana.StunSeconds = 2.5f;
+            banana.TargetMask = enemies;
+            banana.TrapSprite = banana.Icon;
+            EditorUtility.SetDirty(banana);
+
+            var gauntlet = GetOrCreate<SlowTimeSkill>(DataSkills, "Skill_WorldGauntlet");
+            gauntlet.SkillName = "World Gauntlet";
+            gauntlet.Icon = DrawnIcon("Item_WorldGauntlet");
+            gauntlet.Description = "Time all but stops for 5s. You keep moving.";
+            gauntlet.Slot = SkillSlot.Control; // Q
+            gauntlet.Cooldown = 30f;
+            gauntlet.TimeScale = 0.3f;
+            gauntlet.Seconds = 5f;
+            EditorUtility.SetDirty(gauntlet);
+
+            var dummy = GetOrCreate<BellLureSkill>(DataSkills, "Skill_TrainingDummy");
+            dummy.SkillName = "Training Dummy";
+            dummy.Icon = DrawnIcon("Item_TrainingDummy");
+            dummy.Description = "Set up a training dummy. Enemies attack it instead of you for 6s.";
+            dummy.Slot = SkillSlot.Trick; // C
+            dummy.Cooldown = 14f;
+            dummy.LureSeconds = 6f;
+            dummy.ThrowDistance = 2f;
+            dummy.BellSize = 1f;
+            dummy.TargetRegistry = bell.TargetRegistry;
+            dummy.ObstacleMask = obstacles;
+            dummy.BellSprite = dummy.Icon;
+            dummy.RingSprite = ring;
+            EditorUtility.SetDirty(dummy);
+
+            var bomb = GetOrCreate<NoiseBombSkill>(DataSkills, "Skill_NoiseBomb");
+            bomb.SkillName = "Noisebomb";
+            bomb.Icon = DrawnIcon("Item_Noisebomb");
+            bomb.Description = "Single use: a blast that hurts every enemy in the room.";
+            bomb.Slot = SkillSlot.Gadget; // X
+            bomb.Cooldown = 1f;
+            bomb.SingleUse = true;
+            bomb.TargetMask = enemies;
+            bomb.RingSprite = ring;
+            bomb.CameraShake = shake;
+            EditorUtility.SetDirty(bomb);
+
+            var rewind = GetOrCreate<RewindSkill>(DataSkills, "Skill_Rewind");
+            rewind.SkillName = "Rewinderfly";
+            rewind.Icon = DrawnIcon("Item_Rewinderfly");
+            rewind.Description = "Fly back to the previous room. Only when no enemy is near.";
+            rewind.Slot = SkillSlot.Mobility; // R
+            rewind.Cooldown = 4f;
+            rewind.EnemyMask = enemies;
+            EditorUtility.SetDirty(rewind);
+
             var pool = Load<SkillPoolSO>(DataSkills + "/SkillPool.asset");
-            foreach (SkillData s in new SkillData[] { ice, shield, slow, trap, bell })
+            foreach (SkillData s in new SkillData[] { ice, shield, slow, trap, bell, banana, gauntlet, dummy, bomb, rewind })
             {
                 if (!pool.Skills.Contains(s)) pool.Skills.Add(s);
             }
@@ -94,6 +154,18 @@ namespace Elevator.EditorTools
             db.Items.RemoveAll(i => i == null || i.Id == "golden_ticket"); // it only doubled scrap, which is gone
             EditorUtility.SetDirty(db);
         }
+
+        /// <summary>Batch entry: rebuilds skills, items and texts for the hand-drawn item sheet.</summary>
+        public static void BuildDrawnItems()
+        {
+            CreateAbilityAssets();
+            CreateCompendiumAssets();
+            LocalizationSetup.Ensure();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[DrawnItems] done");
+        }
+
+        internal static Sprite DrawnIcon(string name) => LoadArtSprite(name, 1f, new Vector2(0.5f, 0.5f));
 
         private static ItemData DefineEffectItem(string asset, string id, string name, System.Action<IconCanvas> paint,
                                                  string description, ItemEffect effect)

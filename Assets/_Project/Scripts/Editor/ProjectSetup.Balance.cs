@@ -15,24 +15,24 @@ namespace Elevator.EditorTools
     {
         private static void ApplyBalance()
         {
-            // Tuned for a harder run of about 15-20 minutes: less health and shorter mercy frames,
-            // tougher enemies, a second wave in every arena (see CircusArenaWaves) and a meaner boss.
+            // Tuned for a run of about 15-20 minutes, then eased ~15% (Dec 2026 playtest: too hard):
+            // more health and mercy frames, softer enemies, fewer at once, fewer elites.
             // ---------------------------------------------------------- player
             var player = Load<PlayerStatsSO>(DataPlayer + "/PlayerStats.asset");
-            player.MaxHealth = 100f;               // was 120
-            player.InvulnerabilitySeconds = 0.85f; // was 1.0
+            player.MaxHealth = 115f;               // was 100
+            player.InvulnerabilitySeconds = 0.95f; // was 0.85
             player.MoveSpeed = 6.3f;
             player.AttackRate = 3.3f;
-            player.DamageMultiplier = 1.1f;        // was 1.2
+            player.DamageMultiplier = 1.15f;       // was 1.1
             EditorUtility.SetDirty(player);
 
             // ---------------------------------------------------------- enemies
-            Enemy("Enemy_Blingo", hp: 58f, speed: 2.8f, contact: 16f);          // was 46 / 2.6 / 14
-            Enemy("Enemy_Screwball", hp: 88f, speed: 0f, contact: 12f);         // was 70 / 10
-            Enemy("Enemy_GhostSpawn", hp: 28f, speed: 3.1f, contact: 10f);      // was 22 / 2.9 / 8
-            Enemy("Enemy_Bigshot", hp: 54f, speed: 2.1f, contact: 10f);         // was 42 / 2 / 8
-            Enemy("Enemy_MiniBoss_Circus", hp: 720f, speed: 2.6f, contact: 18f); // was 560 / 2.4 / 16
-            Enemy("Enemy_EndBoss_Velour", hp: 1850f, speed: 0f, contact: 0f);   // was 1400
+            Enemy("Enemy_Blingo", hp: 50f, speed: 2.7f, contact: 14f);          // was 58 / 2.8 / 16
+            Enemy("Enemy_Screwball", hp: 76f, speed: 0f, contact: 10f);         // was 88 / 12
+            Enemy("Enemy_GhostSpawn", hp: 24f, speed: 3f, contact: 8f);         // was 28 / 3.1 / 10
+            Enemy("Enemy_Bigshot", hp: 47f, speed: 2.1f, contact: 8f);          // was 54 / 10
+            Enemy("Enemy_MiniBoss_Circus", hp: 1200f, speed: 2.6f, contact: 18f); // was 630 / 2.5 / 16: died too fast
+            Enemy("Enemy_EndBoss_Velour", hp: 2800f, speed: 0f, contact: 0f);   // was 1650: died too fast
 
             var blingo = Load<ChargerBehaviourSO>(DataEnemies + "/Behaviour_Blingo.asset");
             if (blingo != null)
@@ -74,22 +74,22 @@ namespace Elevator.EditorTools
             }
 
             var shot = Load<ProjectileDataSO>(DataCombat + "/EnemyShotData.asset");
-            shot.Damage = 10f;  // was 8
-            shot.Speed = 6.2f;  // was 5.5
+            shot.Damage = 8f;   // was 10
+            shot.Speed = 5.8f;  // was 6.2
             EditorUtility.SetDirty(shot);
 
 
             // ---------------------------------------------------------- spawning
-            Table("SpawnTable_F1_Room1", 5, new Vector2(1.7f, 2.6f));
-            Table("SpawnTable_F1_Room2", 5, new Vector2(1.8f, 2.7f));
-            Table("SpawnTable_F1_Room3", 5, new Vector2(1.8f, 2.6f));
+            Table("SpawnTable_F1_Room1", 4, new Vector2(1.9f, 2.8f)); // was 5, 1.7-2.6
+            Table("SpawnTable_F1_Room2", 4, new Vector2(2f, 2.9f));   // was 5, 1.8-2.7
+            Table("SpawnTable_F1_Room3", 4, new Vector2(2f, 2.8f));   // was 5, 1.8-2.6
             // The way back after the boss: more, faster, and ghosts join in (see Circus).
-            Table("SpawnTable_F1_Escape", 7, new Vector2(0.7f, 1.1f));
+            Table("SpawnTable_F1_Escape", 6, new Vector2(0.8f, 1.3f)); // was 7, 0.7-1.1
             Table("SpawnTable_F1_ChessGhosts", 3, new Vector2(5f, 7.5f));
 
             EliteSettingsSO elites = Elites;
-            elites.BaseChance = 0.1f;      // was 0.06
-            elites.ChancePerFloor = 0.05f; // was 0.04
+            elites.BaseChance = 0.07f;     // was 0.1
+            elites.ChancePerFloor = 0.04f; // was 0.05
             elites.HealthMultiplier = 1.8f;
             EditorUtility.SetDirty(elites);
         }

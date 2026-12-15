@@ -20,3 +20,4 @@ MonoBehaviour:
   Modifiers: []
   Tags: 0
   Effects: 4
+  GrantsSkill: {fileID: 0}

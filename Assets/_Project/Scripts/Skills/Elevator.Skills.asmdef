@@ -6,7 +6,8 @@
         "Elevator.Combat",
         "Elevator.Input",
         "Elevator.Player",
-        "Elevator.Items"
+        "Elevator.Items",
+        "Elevator.Rooms"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

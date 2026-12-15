@@ -144,10 +144,9 @@ namespace Elevator.Menu
             s.AppendCallback(PullLever);
             s.AppendInterval(LeverReach);
 
-            s.AppendCallback(grateDoorSound.Play);
+            // Silent on Play: no gate clang, no rumble (removed by request).
             s.AppendCallback(() => { if (gateAnim != null) gateAnim.Play("Close"); });
             s.AppendInterval(GateSeconds);
-            s.AppendCallback(rumbleSound.Play);
             s.Append(elevatorCabinRoot != null
                 ? elevatorCabinRoot.DOShakePosition(0.6f, new Vector3(0.07f, 0.05f, 0f) * GameSettings.ScreenShake, 30, 90f, false, true)
                 : ShakeAnchor(controlPanel, 0.6f, 12f));
@@ -199,6 +198,16 @@ namespace Elevator.Menu
             s.Append(ShakeAnchor(controlPanel, 0.2f, 8f));
             s.Append(TweenAnchor(controlPanel, _panelRest + new Vector2(panelHiddenOffsetX, 0f), 0.35f, Ease.InBack));
             s.AppendCallback(() => compendium.Open());
+        }
+
+        private void Update()
+        {
+            // The manual has no Esc of its own here (in the floors the pause menu forwards it).
+            if (compendium == null || !compendium.IsOpen) return;
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            var pad = UnityEngine.InputSystem.Gamepad.current;
+            if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame))
+                compendium.PressBack();
         }
 
         private void OnArchiveBack()

@@ -26,6 +26,7 @@ namespace Elevator.Input
         private InputAction _skillMobility;
         private InputAction _skillControl;
         private InputAction _skillUtility;
+        private InputAction _skillGadget, _skillTrick;
         private InputAction _pause;
         private InputAction _map;
         private InputAction _mapZoom;
@@ -83,6 +84,8 @@ namespace Elevator.Input
             _skillMobility.performed -= OnSkillMobility;
             _skillControl.performed -= OnSkillControl;
             _skillUtility.performed -= OnSkillUtility;
+            if (_skillGadget != null) _skillGadget.performed -= OnSkillGadget;
+            if (_skillTrick != null) _skillTrick.performed -= OnSkillTrick;
             _pause.performed -= OnPause;
             _fire.started -= OnFireStarted;
             if (_interact != null) _interact.performed -= OnInteract;
@@ -103,6 +106,9 @@ namespace Elevator.Input
 
         private void EnsureInitialized()
         {
+            // The actions asset was reimported (edited bindings): the cached map is orphaned and
+            // never sees input again, so clicks stop working. Drop it and bind the new one.
+            if (_gameplay != null && _gameplay.asset != actions) OnDisable();
             if (_gameplay != null || actions == null) return;
 
             _gameplay = actions.FindActionMap(GameplayMap, throwIfNotFound: true);
@@ -113,6 +119,8 @@ namespace Elevator.Input
             _skillMobility = _gameplay.FindAction("SkillMobility", true);
             _skillControl = _gameplay.FindAction("SkillControl", true);
             _skillUtility = _gameplay.FindAction("SkillUtility", true);
+            _skillGadget = _gameplay.FindAction("SkillGadget", false);
+            _skillTrick = _gameplay.FindAction("SkillTrick", false);
             _pause = _gameplay.FindAction("Pause", true);
             _map = _gameplay.FindAction("Map", false);
             _mapZoom = _gameplay.FindAction("MapZoom", false);
@@ -123,6 +131,8 @@ namespace Elevator.Input
             _skillMobility.performed += OnSkillMobility;
             _skillControl.performed += OnSkillControl;
             _skillUtility.performed += OnSkillUtility;
+            if (_skillGadget != null) _skillGadget.performed += OnSkillGadget;
+            if (_skillTrick != null) _skillTrick.performed += OnSkillTrick;
             _pause.performed += OnPause;
             _fire.started += OnFireStarted;
             if (_interact != null) _interact.performed += OnInteract;
@@ -133,10 +143,12 @@ namespace Elevator.Input
 
         private void OnSkillMobility(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Mobility);
         private void OnSkillControl(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Control);
+        private void OnSkillGadget(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Gadget);
+        private void OnSkillTrick(InputAction.CallbackContext _) => SkillPressed?.Invoke(SkillSlot.Trick);
         private void OnSkillUtility(InputAction.CallbackContext _)
         {
             // Same key as Interact by default: standing at a shop, E buys instead of casting.
-            if (InteractFocus.HasFocus && SharesKeyWithInteract(_skillUtility)) return;
+            if (InteractFocus.KeyBusy && SharesKeyWithInteract(_skillUtility)) return;
             SkillPressed?.Invoke(SkillSlot.Utility);
         }
 

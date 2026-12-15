@@ -15,9 +15,9 @@ namespace Elevator.Hub
     public sealed class DialogueChoiceRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
         ISelectHandler, IDeselectHandler, IPointerDownHandler
     {
-        private static readonly Color TextIdle = new Color(0.93f, 0.86f, 0.72f);
-        private static readonly Color TextHot = new Color(1f, 0.95f, 0.8f);
-        private static readonly Color BandHot = new Color(0.36f, 0.16f, 0.34f, 0.95f);
+        private static readonly Color TextIdle = new Color(0.84f, 0.89f, 0.96f);
+        private static readonly Color TextHot = new Color(1f, 1f, 1f);
+        private static readonly Color BandHot = new Color(0.12f, 0.18f, 0.75f, 0.9f); // menu bar blue
 
         private Image _band;
         private RectTransform _badge;
@@ -48,7 +48,7 @@ namespace Elevator.Hub
             _badge.anchoredPosition = new Vector2(24f, 0f);
             var disc = go.AddComponent<Image>();
             disc.sprite = Circle;
-            disc.color = FxKit.Gold;
+            disc.color = new Color(0.12f, 0.18f, 0.75f, 1f);
             disc.raycastTarget = false;
             var numGo = new GameObject("Yazı", typeof(RectTransform));
             numGo.transform.SetParent(_badge, false);
@@ -60,7 +60,7 @@ namespace Elevator.Hub
             num.text = (index + 1).ToString();
             num.fontSize = 20f;
             num.fontStyle = FontStyles.Bold;
-            num.color = FxKit.Ink;
+            num.color = new Color(0.95f, 0.96f, 1f, 1f);
             num.alignment = TextAlignmentOptions.Center;
             num.raycastTarget = false;
 

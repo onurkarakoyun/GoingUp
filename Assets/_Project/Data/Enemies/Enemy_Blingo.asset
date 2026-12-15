@@ -22,11 +22,11 @@ MonoBehaviour:
   Tint: {r: 1, g: 1, b: 1, a: 1}
   Scale: 1.5
   ColliderRadius: 0.42
-  MaxHealth: 58
-  MoveSpeed: 2.8
+  MaxHealth: 50
+  MoveSpeed: 2.7
   Acceleration: 20
   KnockbackResistance: 0.5
-  ContactDamage: 16
+  ContactDamage: 14
   ContactKnockback: 12
   ProjectilePrefab: {fileID: 0}
   ProjectileData: {fileID: 0}

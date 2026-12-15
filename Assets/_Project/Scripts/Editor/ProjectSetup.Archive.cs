@@ -39,30 +39,35 @@ namespace Elevator.EditorTools
             // Weapons
             db.Weapons = new List<Elevator.Player.WeaponDataSO>(Load<Elevator.Player.WeaponDatabaseSO>(WeaponSetup.DatabasePath).Weapons);
 
-            // Items: the design list, nothing else (dash is built in, so it is not an item).
+            // Items: only the hand-drawn design sheet (the older abilities are out of the game).
             // Passive ones change stats or carry an effect; the active ones hand over their skill
             // (bound to its key) when picked up.
             var none = new StatModifier[0];
             var working = new List<ItemData>
             {
-                Ability("ice", "Ice", "Frost burst around you: the first hit freezes enemies, the second shatters them.",
-                        SkillIcon("Skill_IceNova"), none, ItemEffect.None, "Skill_IceNova"),
-                Ability("shield", "Mirror Shield", "A shield that sends incoming bullets back at their shooters.",
-                        SkillIcon("Skill_ReflectShield"), none, ItemEffect.None, "Skill_ReflectShield"),
-                Ability("multishot", "Multishot", "Ranged weapons fire two extra side shots.", ItemIcon("Item_JugglersGloves"),
-                        none, ItemEffect.ExtraProjectiles),
-                Ability("speed", "Speed", "Move faster.", ItemIcon("Item_OiledBoots"),
-                        new[] { new StatModifier { Stat = StatType.MoveSpeed, Type = (ModifierType)1, Value = 20f } }, ItemEffect.None),
-                Ability("slow_time", "Slow Time", "The world slows to a crawl for a few seconds; you keep full speed.",
-                        SkillIcon("Skill_SlowTime"), none, ItemEffect.None, "Skill_SlowTime"),
-                Ability("traps", "Snap Traps", "Set traps that catch and stun the first enemy to step on them.",
-                        SkillIcon("Skill_SnapTrap"), none, ItemEffect.None, "Skill_SnapTrap"),
-                Ability("double_rewards", "Double Rewards", "Enemies drop candy hearts twice as often.",
-                        ItemIcon("Item_GoldenTicket"), none, ItemEffect.DoubleDrops),
-                Ability("bell", "Brass Bell", "Toss a ringing bell: enemies chase the noise instead of you.",
-                        SkillIcon("Skill_BellLure"), none, ItemEffect.None, "Skill_BellLure"),
-                Ability("vanish", "Vanish", "Taking damage turns you invisible for a moment.", ItemIcon("Item_VanishingAct"),
-                        none, ItemEffect.VanishOnHit),
+                // Hand-drawn design sheet.
+                Ability("floor_search", "Floor Search", "Reveals the floor map. No need to be shy, take it!",
+                        DrawnIcon("Item_FloorSearch"), none, ItemEffect.RevealMap),
+                Ability("delicate_flower", "Delicate Flower", "Blocks one hit, then wilts. Take good care of this parting gift from a grieving soul.",
+                        DrawnIcon("Item_DelicateFlower"), none, ItemEffect.BlockOnce),
+                Ability("banana_peel", "Banana Peel", "Stuns anyone that steps on it. You're someone as well, aren't you?",
+                        DrawnIcon("Item_BananaPeel"), none, ItemEffect.None, "Skill_BananaPeel"),
+                Ability("drowsy_cap", "Drowsy Cap", "Enemies stay asleep for a moment when they appear. Ideal for a 360 no scope.",
+                        DrawnIcon("Item_DrowsyCap"), none, ItemEffect.DrowsyEnemies),
+                Ability("world_gauntlet", "World Gauntlet", "Stops time for 5 seconds. Useless to resist.",
+                        DrawnIcon("Item_WorldGauntlet"), none, ItemEffect.None, "Skill_WorldGauntlet"),
+                Ability("rewinderfly", "Rewinderfly", "Fly back to previous rooms. The world hasn't ended yet.",
+                        DrawnIcon("Item_Rewinderfly"), none, ItemEffect.None, "Skill_Rewind"),
+                Ability("noisebomb", "Noisebomb", "Deals damage to the entire room, single use. Kinda sticky for some reason...",
+                        DrawnIcon("Item_Noisebomb"), none, ItemEffect.None, "Skill_NoiseBomb"),
+                Ability("training_dummy", "Training Dummy", "Enemies will focus on it instead of you. That's the way it is.",
+                        DrawnIcon("Item_TrainingDummy"), none, ItemEffect.None, "Skill_TrainingDummy"),
+                Ability("boost_shoes", "Boost Shoes", "Faster feet and a dash that recharges twice as fast. Zip around at super sonic speed.",
+                        DrawnIcon("Item_BoostShoes"),
+                        new[] { new StatModifier { Stat = StatType.MoveSpeed, Type = (ModifierType)1, Value = 15f } }, ItemEffect.DashBoost),
+                Ability("specters_treasure", "Specter's Treasure", "You stay untouchable longer after taking damage. Once belonged to an apparition.",
+                        DrawnIcon("Item_SpectersTreasure"),
+                        new[] { new StatModifier { Stat = StatType.DefenseInvulnerability, Type = (ModifierType)0, Value = 1f } }, ItemEffect.None),
             };
             var abilityDb = GetOrCreate<ItemDatabaseSO>(DataAbilities, "AbilityDatabase");
             abilityDb.Items = new List<ItemData>(working);
@@ -74,19 +79,8 @@ namespace Elevator.EditorTools
             EditorUtility.SetDirty(runItems);
             db.Items = new List<ItemData>(runItems.Items);
 
-            // Repair parts: one per floor button that needs one.
+            // Repair parts are not shown in the manual.
             db.RepairParts = new List<RepairPartInfoSO>();
-            foreach (var f in FloorTable)
-            {
-                if (string.IsNullOrEmpty(f.repair)) continue;
-                var part = GetOrCreate<RepairPartInfoSO>(DataCompendium, "Repair_" + f.repair);
-                part.Id = f.repair;
-                part.FloorNumber = f.floor;
-                part.Icon = PaintIcon(f.floor == 5 ? "Icon_Repair_Red" : "Icon_Repair_Plate", c => PaintRepairPlate(c, f.floor == 5));
-                EditorUtility.SetDirty(part);
-                db.RepairParts.Add(part);
-            }
-            db.RepairParts.Sort((x, y) => x.FloorNumber.CompareTo(y.FloorNumber));
 
             // Mini-games: the floor's puzzle rooms (the consoles are gone).
             foreach (string old in new[] { "wire_match", "pressure_valve", "memory_relay", "fuse_panel", "pipe_flow", "lamp_grid" })
@@ -106,8 +100,7 @@ namespace Elevator.EditorTools
                 Threat("bigshot", ThreatTier.Enemy, "Enemy_Bigshot"),
                 Threat("ghostspawn", ThreatTier.Enemy, "Enemy_GhostSpawn"),
                 Threat("miniboss_circus", ThreatTier.MiniBoss, "Enemy_MiniBoss_Circus"),
-                Threat("endboss_velour", ThreatTier.FloorBoss, "Enemy_EndBoss_Velour"),
-                Threat("final_operator", ThreatTier.FinalBoss, null, PaintIcon("Icon_Threat_Operator", PaintOperatorSilhouette))
+                Threat("endboss_velour", ThreatTier.FloorBoss, "Enemy_EndBoss_Velour")
             };
 
             EditorUtility.SetDirty(db);
@@ -125,7 +118,7 @@ namespace Elevator.EditorTools
         private static bool DoesNothing(ItemData i)
         {
             bool stats = i.Modifiers != null && i.Modifiers.Length > 0;
-            bool effect = (i.Effects & (ItemEffect.ExtraProjectiles | ItemEffect.VanishOnHit | ItemEffect.DoubleDrops)) != 0;
+            bool effect = i.Effects != ItemEffect.None;
             return !stats && !effect && i.GrantsSkill == null;
         }
 

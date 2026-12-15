@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca61db486aa86374e9e9ebf909a1e570, type: 3}
+  m_Name: Ability_rewinderfly
+  m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
+  Id: ability_rewinderfly
+  ItemName: Rewinderfly
+  Icon: {fileID: 21300000, guid: 1ac725bbb457f964c9b6a97861aad76b, type: 3}
+  Description: Fly back to previous rooms. The world hasn't ended yet.
+  Modifiers: []
+  Tags: 0
+  Effects: 0
+  GrantsSkill: {fileID: 11400000, guid: fbfbd01ea55fb764588c1f8d9d094159, type: 2}

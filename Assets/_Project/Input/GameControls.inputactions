@@ -70,6 +70,24 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "SkillGadget",
+                    "type": "Button",
+                    "id": "6d22e3e0-bc8e-46c5-a6bf-4974d7c2dd78",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "SkillTrick",
+                    "type": "Button",
+                    "id": "9ca84ecd-ac1e-4924-a1a4-3a213aa4cd12",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Pause",
                     "type": "Button",
                     "id": "dd7fb356-4038-464d-97de-8093104ead55",
@@ -432,6 +450,39 @@
                     "processors": "",
                     "groups": "",
                     "action": "Dash",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7fb6e402-ae9f-4431-a130-23c700da5655",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SkillMobility",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c289e675-9d03-4092-8bbd-5b04702ba232",
+                    "path": "<Keyboard>/x",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SkillGadget",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2fd09dfe-909a-46c6-b568-e5b877cdd391",
+                    "path": "<Keyboard>/c",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SkillTrick",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

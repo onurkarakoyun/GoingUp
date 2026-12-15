@@ -18,5 +18,6 @@ MonoBehaviour:
   Slot: 1
   Cooldown: 14
   MinFloor: 0
+  SingleUse: 0
   TimeScale: 0.4
   Seconds: 3

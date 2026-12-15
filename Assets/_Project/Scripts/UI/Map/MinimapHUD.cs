@@ -69,17 +69,18 @@ namespace Elevator.UI
         [SerializeField] private Sprite challengeIcon;
         [SerializeField] private Sprite hiddenIcon;
 
-        // Palette (ink on parchment, FxKit colours).
-        private static readonly Color SeenFill = new Color(0.45f, 0.34f, 0.22f, 0.22f);
-        private static readonly Color VisitedFill = new Color(0.4f, 0.27f, 0.17f, 0.95f);
+
+        // Palette: ink on parchment, rooms in the blue of the menu bars.
+        private static readonly Color SeenFill = new Color(0.12f, 0.18f, 0.62f, 0.22f); // menu-bar blue, faint
+        private static readonly Color VisitedFill = new Color(0.1f, 0.15f, 0.55f, 0.92f);
         private static readonly Color SeenFrame = FxKit.Alpha(FxKit.Ink, 0.45f);
         private static readonly Color VisitedFrame = FxKit.Alpha(FxKit.Ink, 0.95f);
         private static readonly Color CorridorSeen = FxKit.Alpha(FxKit.Ink, 0.3f);
         private static readonly Color CorridorVisited = FxKit.Alpha(FxKit.Ink, 0.75f);
         private const float CorridorWidth = 5f;
 
-        private static Sprite _rounded, _roundedRing;
-        private static readonly Color HereColor = new Color(0.78f, 0.46f, 0.08f);
+        private static Sprite _roundedRing;
+        private static readonly Color HereColor = new Color(0.3f, 0.6f, 1f);
         private static readonly Dictionary<Sprite, Sprite> Stamps = new Dictionary<Sprite, Sprite>();
         private Image _halo;
 
@@ -115,6 +116,22 @@ namespace Elevator.UI
         private void OnEnable()
         {
             if (mapEvents != null) mapEvents.Raised += OnMapEvent;
+        }
+
+        private bool _mapRevealed;
+
+        // Floor Search: every room (not the secret ones) shows up as seen.
+        private void Update()
+        {
+            if (_mapRevealed || !Elevator.Core.RunBonuses.RevealMap || _cells.Count == 0) return;
+            _mapRevealed = true;
+            foreach (Cell c in _cells.Values)
+            {
+                if (c.Room.Kind == MapRoomKind.Hidden || c.Visibility != Visibility.Unknown) continue;
+                c.Visibility = Visibility.Seen;
+                Apply(c);
+            }
+            RefreshCorridors();
         }
 
         private void OnDisable()
@@ -180,32 +197,38 @@ namespace Elevator.UI
                 rt.anchoredPosition = CellCentre(r.Cell);
                 rt.sizeDelta = cellSize;
 
+                // Square rooms: solid ink rim, grunge-textured fill (the menu bar texture).
                 var frame = go.AddComponent<Image>();
-                frame.sprite = Rounded;
-                frame.type = Image.Type.Sliced;
                 frame.raycastTarget = false;
 
-                Image fill = Child(rt, "Fill", Rounded, 2f);
+                Image fill = Child(rt, "Fill", cellSprite, 2f);
+                fill.type = Image.Type.Simple;
                 bool special = MarkerColor(r.Kind).a > 0f;
                 Image marker = null, disc = null, icon = null;
                 if (special)
                 {
-                    // Medallion: ink (or gold) rim, coloured disc, cream stamp of the icon.
-                    float m = cellSize.y + 4f;
-                    marker = Child(rt, "Medallion", Circle, 0f);
+                    // Diamond badge like the skill slots: rim, coloured face, cream stamp of the icon.
+                    float m = MarkerSide(false);
+                    marker = Child(rt, "Medallion", null, 0f);
                     marker.type = Image.Type.Simple;
                     var mrt = marker.rectTransform;
                     mrt.anchorMin = mrt.anchorMax = new Vector2(0.5f, 0.5f);
                     mrt.sizeDelta = Vector2.one * m;
                     mrt.anchoredPosition = Vector2.zero;
-                    disc = Child(mrt, "Disc", Circle, 2.2f);
+                    mrt.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                    disc = Child(mrt, "Disc", markerSprite, 2f);
                     disc.type = Image.Type.Simple;
                     Sprite art = IconFor(r.Kind);
                     if (art != null)
                     {
-                        icon = Child(mrt, "Icon", Stamp(art), m * 0.17f);
+                        // Sits upright on the badge, so it is not a child of the rotated diamond.
+                        icon = Child(mrt, "Icon", Stamp(art), 0f);
                         icon.type = Image.Type.Simple;
                         icon.preserveAspect = true;
+                        var irt = icon.rectTransform;
+                        irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f);
+                        irt.sizeDelta = Vector2.one * m * 0.95f;
+                        irt.localRotation = Quaternion.Euler(0f, 0f, -45f);
                     }
                 }
 
@@ -280,6 +303,9 @@ namespace Elevator.UI
             }
         }
 
+        // Diamond side, so its diagonal stays about the room's height.
+        private float MarkerSide(bool current) => (cellSize.y + (current ? 8f : 4f)) * 0.72f;
+
         private static Image Child(RectTransform parent, string name, Sprite sprite, float inset)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -312,39 +338,14 @@ namespace Elevator.UI
             }
         }
 
-        private static Sprite Circle => CrispCircle;
-
-        private static Sprite _circle;
-
-        /// <summary>Crisp filled circle (the medallion's rim and disc).</summary>
-        private static Sprite CrispCircle
-        {
-            get
-            {
-                if (_circle != null) return _circle;
-                const int n = 64;
-                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-                var px = new Color[n * n];
-                for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f));
-                    px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(n * 0.5f - d));
-                }
-                tex.SetPixels(px);
-                tex.Apply();
-                return _circle = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
-            }
-        }
-
-        /// <summary>Hollow rounded outline, nine-sliced ("you are here").</summary>
+        /// <summary>Hollow square outline with barely-softened corners, nine-sliced ("you are here").</summary>
         private static Sprite RoundedRing
         {
             get
             {
                 if (_roundedRing != null) return _roundedRing;
                 const int n = 32;
-                const float r = 9f, w = 2.6f;
+                const float r = 3f, w = 2.6f;
                 var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
                 var px = new Color[n * n];
                 for (int y = 0; y < n; y++)
@@ -359,30 +360,6 @@ namespace Elevator.UI
                 tex.Apply();
                 return _roundedRing = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect,
                     new Vector4(11f, 11f, 11f, 11f));
-            }
-        }
-
-        /// <summary>Rounded white tile, nine-sliced (rooms).</summary>
-        private static Sprite Rounded
-        {
-            get
-            {
-                if (_rounded != null) return _rounded;
-                const int n = 32;
-                const float r = 8f;
-                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-                var px = new Color[n * n];
-                for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float cx = Mathf.Clamp(x + 0.5f, r, n - r), cy = Mathf.Clamp(y + 0.5f, r, n - r);
-                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(cx, cy));
-                    px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(r - d + 0.5f));
-                }
-                tex.SetPixels(px);
-                tex.Apply();
-                return _rounded = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect,
-                    new Vector4(10f, 10f, 10f, 10f));
             }
         }
 
@@ -542,7 +519,7 @@ namespace Elevator.UI
 
             bool current = cell.Room.Cell == _current;
             bool visited = cell.Visibility == Visibility.Visited;
-            cell.Fill.color = current ? FxKit.Gold : visited ? VisitedFill : SeenFill;
+            cell.Fill.color = current ? HereColor : visited ? VisitedFill : SeenFill;
             cell.Frame.color = current || visited ? VisitedFrame : SeenFrame;
             if (cell.HasMarker)
             {
@@ -552,8 +529,8 @@ namespace Elevator.UI
                 Color washed = Color.Lerp(kind, new Color(0.55f, 0.48f, 0.4f), 0.55f);
                 float a = known ? 1f : 0.8f;
                 // Rim: gold where you stand (and always on the final boss), ink otherwise.
-                cell.Marker.color = FxKit.Alpha(current || cell.Room.Kind == MapRoomKind.EndBoss ? FxKit.Gold : FxKit.Ink, a);
-                cell.Marker.rectTransform.sizeDelta = Vector2.one * (cellSize.y + (current ? 8f : 4f));
+                cell.Marker.color = FxKit.Alpha(current || cell.Room.Kind == MapRoomKind.EndBoss ? new Color(0.95f, 0.96f, 1f) : FxKit.Ink, a);
+                cell.Marker.rectTransform.sizeDelta = Vector2.one * MarkerSide(current);
                 cell.Disc.color = FxKit.Alpha(known ? kind : washed, a);
                 if (cell.Icon != null) cell.Icon.color = new Color(1f, 1f, 1f, known ? 1f : 0.75f);
             }

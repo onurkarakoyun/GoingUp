@@ -401,6 +401,13 @@ namespace Elevator.EditorTools
             Set(statManager, "itemCollectedChannel", a.ItemCollected);
             Set(statManager, "statsChangedChannel", a.StatsChanged);
 
+            // Q / E powers handed over by ability items (Space is the dash).
+            var skills = player.AddComponent<PlayerSkillController>();
+            Set(skills, "input", a.InputReader);
+            Set(skills, "loadoutState", a.SkillLoadout);
+            Set(skills, "runState", a.RunState);
+            Set(skills, "pool", AssetDatabase.LoadAssetAtPath<SkillPoolSO>(DataSkills + "/SkillPool.asset"));
+
             var motor = player.AddComponent<PlayerMotor2D>();
             Set(motor, "input", a.InputReader);
             Set(motor, "stats", a.PlayerStats);
@@ -637,6 +644,9 @@ namespace Elevator.EditorTools
 
             // ---------------- Bottom-left: health bar (Hades-style) ----------------
             BuildHealthBar(canvasGo.transform, a, amber);
+
+            // ---------------- Bottom-right: active item keys ----------------
+            BuildSkillBar(canvasGo.transform, a);
 
             // ---------------- Top-left: the run's items ----------------
             var barGo = new GameObject("ItemBar", typeof(RectTransform));
@@ -983,6 +993,67 @@ namespace Elevator.EditorTools
             bg.color = color;
             bg.raycastTarget = false;
             return rt;
+        }
+
+        /// <summary>Adds (or rebuilds) the skill bar in the floor scenes' HUD without rebuilding the scenes.</summary>
+        public static void AddSkillBarToFloors()
+        {
+            string back = SceneManager.GetActiveScene().path;
+            var a = new Assets { SkillLoadout = AssetDatabase.LoadAssetAtPath<SkillLoadoutStateSO>(DataSkills + "/SkillLoadoutState.asset") };
+            foreach (string path in new[] { "Assets/_Project/Scenes/Floor_01.unity", "Assets/_Project/Scenes/Floor_M2_Tutorial.unity" })
+            {
+                Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                foreach (GameObject root in scene.GetRootGameObjects())
+                {
+                    foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (t == null) continue; // the old bar destroyed below
+                        if (t.name != "HUD_Canvas" && t.name != "HUD_Tuval") continue; // the Hierarchy is renamed to Turkish
+                        foreach (SkillBarHUD old in t.GetComponentsInChildren<SkillBarHUD>(true)) Object.DestroyImmediate(old.gameObject);
+                        BuildSkillBar(t, a);
+                    }
+                }
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+            if (!string.IsNullOrEmpty(back)) EditorSceneManager.OpenScene(back);
+        }
+
+        /// <summary>Bottom-right row of the active items' keys (R Q E X C) with cooldowns; empty slots hide.</summary>
+        internal static SkillBarHUD BuildSkillBar(Transform canvas, Assets a)
+        {
+            Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            Sprite knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            var amber = new Color(1f, 0.8f, 0.45f);
+            var skillBar = new GameObject("SkillBar", typeof(RectTransform));
+            skillBar.transform.SetParent(canvas, false);
+            var rt = (RectTransform)skillBar.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
+            rt.anchoredPosition = new Vector2(-28f, 24f);
+            rt.sizeDelta = new Vector2((SkillLoadoutStateSO.SlotCount + 1) * 124f, 146f);
+            var row = skillBar.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 4f;
+            row.childAlignment = TextAnchor.LowerRight;
+            row.childControlWidth = row.childControlHeight = false;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+
+            // Key order on screen: Q E R X C.
+            SkillSlot[] order = { SkillSlot.Control, SkillSlot.Utility, SkillSlot.Mobility, SkillSlot.Gadget, SkillSlot.Trick };
+            // Dash first (always shown, no icon yet), then the item keys.
+            SkillSlotView dash = CreateSkillSlot(skillBar.transform, 99, uiSprite, knob, amber);
+            dash.name = "Slot_Dash";
+            var views = new SkillSlotView[SkillLoadoutStateSO.SlotCount];
+            foreach (SkillSlot s in order) views[(int)s] = CreateSkillSlot(skillBar.transform, (int)s, uiSprite, knob, amber);
+            var hud = skillBar.AddComponent<SkillBarHUD>();
+            Set(hud, "loadout", a.SkillLoadout);
+            Set(hud, "dashSlot", dash);
+            AudioSetup.SetCue(hud, "readySound", SoundId.SkillReady);
+            var so = new SerializedObject(hud);
+            SerializedProperty slots = so.FindProperty("slots");
+            slots.arraySize = views.Length;
+            for (int i = 0; i < views.Length; i++) slots.GetArrayElementAtIndex(i).objectReferenceValue = views[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return hud;
         }
 
         private static SkillSlotView CreateSkillSlot(Transform parent, int index, Sprite frameSprite, Sprite round, Color amber)

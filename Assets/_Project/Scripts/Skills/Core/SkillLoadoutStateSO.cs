@@ -10,7 +10,7 @@ namespace Elevator.Skills
     [CreateAssetMenu(menuName = "Elevator/Skills/Skill Loadout State", fileName = "SkillLoadoutState")]
     public sealed class SkillLoadoutStateSO : ScriptableObject
     {
-        public const int SlotCount = 3;
+        public const int SlotCount = 5;
 
         [NonSerialized] private readonly SkillData[] _skills = new SkillData[SlotCount];
         [NonSerialized] private readonly float[] _remaining = new float[SlotCount];

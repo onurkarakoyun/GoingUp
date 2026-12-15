@@ -24,6 +24,17 @@ namespace Elevator.UI
         [SerializeField] private Image chip;
         [SerializeField] private TMP_Text label;
         [SerializeField] private RectTransform shakeTarget;
+        [Tooltip("Gauge needle, turned by health: Z angle at 0 HP and at full HP.")]
+        [SerializeField] private RectTransform needle;
+        [SerializeField] private float needleEmptyAngle = 0f;
+        [SerializeField] private float needleFullAngle = -270f;
+        [Tooltip("Direction the needle tip points at Z = 0, in degrees (0 = right, counter-clockwise).")]
+        [SerializeField] private float needleZeroDirection = 224f;
+        [Tooltip("Speedometer numbers on the dial, every 'tickEvery' HP, this far from the needle hub.")]
+        [SerializeField] private float dialRadius = 44f;
+        [SerializeField] private float dialFontSize = 14f;
+        [SerializeField] private Color dialColor = new Color(1f, 0.96f, 0.9f, 0.95f);
+        private readonly List<TextMeshProUGUI> _dialNumbers = new List<TextMeshProUGUI>();
 
         [Header("Effects")]
         [SerializeField] private RectTransform heart;
@@ -60,6 +71,7 @@ namespace Elevator.UI
         private Sequence _gleamLoop;
         private Vector2 _shakeRest;
         private float _lastMax = -1f;
+        private float _needleAngle;
         private bool _low;
 
         private Color BaseColor => _low ? lowColor : healthyColor;
@@ -93,8 +105,16 @@ namespace Elevator.UI
                 DOTween.To(() => fill.fillAmount, v => fill.fillAmount = v, target, 0.3f).SetEase(Ease.OutQuad).SetTarget(fill).SetLink(gameObject);
             else fill.fillAmount = target;
             if (fillShine != null) fillShine.fillAmount = target;
+            if (needle != null)
+            {
+                // Tween the angle as a plain float: euler tweens take the short way round the 270° sweep.
+                DOTween.Kill(needle);
+                DOTween.To(() => _needleAngle, a => { _needleAngle = a; needle.localRotation = Quaternion.Euler(0f, 0f, a); },
+                        Mathf.Lerp(needleEmptyAngle, needleFullAngle, target), 0.35f)
+                    .SetEase(Ease.OutBack).SetTarget(needle).SetLink(gameObject);
+            }
             if (label != null) label.text = $"{Mathf.CeilToInt(args.Current)} / {Mathf.CeilToInt(args.Max)}";
-            if (!Mathf.Approximately(args.Max, _lastMax)) BuildTicks(args.Max);
+            if (!Mathf.Approximately(args.Max, _lastMax)) { BuildDial(args.Max); BuildTicks(args.Max); }
 
             bool low = target <= lowThreshold && target > 0f;
             if (low != _low)
@@ -230,6 +250,45 @@ namespace Elevator.UI
                     .SetEase(Ease.InOutSine))
                 .AppendCallback(() => gleam.anchoredPosition = new Vector2(-half, 0f))
                 .SetLoops(-1).SetLink(gameObject);
+        }
+
+        /// <summary>
+        /// Car-speedometer numbers round the dial (0, 20, 40 ...) placed where the needle points at
+        /// that HP, ending on the max HP itself, which takes the last step's place.
+        /// </summary>
+        private void BuildDial(float max)
+        {
+            if (needle == null || label == null || max <= 0f) return;
+            var values = new List<float>();
+            for (float v = 0f; v <= max + 0.01f; v += tickEvery) values.Add(v);
+            values[values.Count - 1] = max; // a separate max label would sit on top of the last step
+            int count = values.Count;
+            while (_dialNumbers.Count < count)
+            {
+                var go = new GameObject("Kadran_Sayısı", typeof(RectTransform));
+                go.transform.SetParent(needle.parent, false);
+                go.transform.SetSiblingIndex(needle.GetSiblingIndex()); // under the needle
+                var t = go.AddComponent<TextMeshProUGUI>();
+                t.font = label.font;
+                t.fontSize = dialFontSize;
+                t.color = dialColor;
+                t.alignment = TextAlignmentOptions.Center;
+                t.textWrappingMode = TextWrappingModes.NoWrap;
+                t.raycastTarget = false;
+                t.rectTransform.sizeDelta = new Vector2(40f, 20f);
+                _dialNumbers.Add(t);
+            }
+            for (int i = 0; i < _dialNumbers.Count; i++)
+            {
+                TextMeshProUGUI t = _dialNumbers[i];
+                t.gameObject.SetActive(i < count);
+                if (i >= count) continue;
+                float value = values[i];
+                float deg = needleZeroDirection + Mathf.Lerp(needleEmptyAngle, needleFullAngle, value / max);
+                Vector3 dir = new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad), 0f);
+                t.text = Mathf.RoundToInt(value).ToString();
+                t.rectTransform.localPosition = needle.localPosition + dir * dialRadius;
+            }
         }
 
         private void BuildTicks(float max)

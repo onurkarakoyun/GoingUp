@@ -85,8 +85,8 @@ namespace Elevator.Menu.Compendium
 
         // ------------------------------------------------------------------ look
 
-        private static readonly Color PlateFill = new Color(0.085f, 0.062f, 0.11f, 1f);
-        private static readonly Color PlateRim = new Color(0.91f, 0.76f, 0.48f, 0.32f);
+        private static readonly Color PlateFill = new Color(0.03f, 0.05f, 0.07f, 0.4f); // see-through so the manual book pages show
+        private static readonly Color PlateRim = new Color(0.91f, 0.76f, 0.48f, 0.03f); // linear blending: even a faint gold rim tints the whole plate
         private RectTransform _badge;
 
         /// <summary>
@@ -99,7 +99,8 @@ namespace Elevator.Menu.Compendium
         {
             if (scroll != null)
             {
-                Plate(scroll.transform.parent as RectTransform);
+                // Icons sit straight on the book's left page.
+                if (scroll.transform.parent.TryGetComponent(out Image listPlate)) listPlate.enabled = false;
                 var srt = (RectTransform)scroll.transform;
                 srt.offsetMin = new Vector2(18f, 18f);
                 srt.offsetMax = new Vector2(-18f, -18f);
@@ -112,13 +113,13 @@ namespace Elevator.Menu.Compendium
                 var grid = gridContent.GetComponent<GridLayoutGroup>();
                 if (grid != null && scroll != null)
                 {
-                    const int cols = 4;
-                    const float pad = 10f, gap = 12f;
+                    const int cols = 3;
+                    const float pad = 10f, gap = 20f;
                     float width = ((RectTransform)scroll.transform.parent).rect.width - 36f;
                     float cell = Mathf.Floor((width - pad * 2f - gap * (cols - 1)) / cols);
                     grid.padding = new RectOffset((int)pad, (int)pad, (int)pad, (int)pad);
                     grid.spacing = new Vector2(gap, gap);
-                    grid.cellSize = new Vector2(cell, cell + 16f);
+                    grid.cellSize = new Vector2(cell, cell);
                     grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
                     grid.constraintCount = cols;
                     grid.childAlignment = TextAnchor.UpperLeft;
@@ -128,29 +129,29 @@ namespace Elevator.Menu.Compendium
 
             if (detailRoot != null)
             {
-                Plate(detailRoot.transform.parent as RectTransform);
+                // The inspector sits straight on the book page: no plate, no icon box, only a soft glow.
+                if (detailRoot.transform.parent.TryGetComponent(out Image detailPlate)) detailPlate.enabled = false;
                 if (detailIcon != null && detailIcon.transform.parent != null)
                 {
                     Transform frame = detailIcon.transform.parent;
                     var fi = frame.GetComponent<Image>();
-                    if (fi != null) { fi.sprite = UiShapes.Rounded; fi.type = Image.Type.Sliced; fi.color = new Color(0.32f, 0.24f, 0.38f, 1f); }
+                    if (fi != null) fi.enabled = false;
                     Transform back = frame.Find("Simge_Arkaplan");
                     if (back != null)
                     {
                         var b = back.GetComponent<Image>();
-                        if (b != null) { b.sprite = UiShapes.Rounded; b.type = Image.Type.Sliced; b.color = new Color(0.12f, 0.085f, 0.15f, 1f); }
-                        var brt = (RectTransform)back;
-                        brt.offsetMin = new Vector2(3f, 3f); brt.offsetMax = new Vector2(-3f, -3f);
+                        if (b != null) b.enabled = false;
                     }
-                    Image glow = NewImage(frame, "Simge_Işığı", UiShapes.SoftDot, new Color(0.55f, 0.4f, 0.7f, 0.3f));
+                    Image glow = NewImage(frame, "Simge_Işığı", UiShapes.SoftDot, new Color(0.45f, 0.6f, 1f, 0.3f));
                     glow.transform.SetSiblingIndex(detailIcon.transform.GetSiblingIndex());
                     glow.rectTransform.anchorMin = Vector2.zero; glow.rectTransform.anchorMax = Vector2.one;
-                    glow.rectTransform.offsetMin = new Vector2(14f, 14f); glow.rectTransform.offsetMax = new Vector2(-14f, -14f);
+                    glow.rectTransform.offsetMin = new Vector2(-10f, -10f); glow.rectTransform.offsetMax = new Vector2(10f, 10f);
                     var irt = detailIcon.rectTransform;
                     irt.offsetMin = new Vector2(30f, 30f); irt.offsetMax = new Vector2(-30f, -30f);
                 }
                 if (detailTitle != null)
                 {
+                    detailTitle.color = TextLight;
                     detailTitle.enableAutoSizing = true;
                     detailTitle.fontSizeMin = 24f; detailTitle.fontSizeMax = 40f;
                     detailTitle.textWrappingMode = TextWrappingModes.NoWrap;
@@ -160,16 +161,18 @@ namespace Elevator.Menu.Compendium
                 {
                     _badge = (RectTransform)detailBadge.transform.parent;
                     var bi = _badge.GetComponent<Image>();
-                    if (bi != null) { bi.sprite = UiShapes.Rounded; bi.type = Image.Type.Sliced; bi.pixelsPerUnitMultiplier = 1.6f; bi.color = new Color(0.6f, 0.2f, 0.18f, 1f); }
+                    if (bi != null) { bi.sprite = UiShapes.Rounded; bi.type = Image.Type.Sliced; bi.pixelsPerUnitMultiplier = 1.6f; bi.color = new Color(0.12f, 0.18f, 0.75f, 1f); }
                     _badge.sizeDelta = new Vector2(_badge.sizeDelta.x, 32f);
                     detailBadge.enableAutoSizing = false;
                     detailBadge.fontSize = 17f;
+                    detailBadge.color = TextLight;
                     detailBadge.characterSpacing = 6f;
                     detailBadge.textWrappingMode = TextWrappingModes.NoWrap;
                     detailBadge.alignment = TextAlignmentOptions.Center;
                 }
                 if (detailStats != null)
                 {
+                    detailStats.color = TextBody;
                     detailStats.enableAutoSizing = true;
                     detailStats.fontSizeMin = 15f; detailStats.fontSizeMax = 22f;
                     detailStats.overflowMode = TextOverflowModes.Ellipsis;
@@ -178,7 +181,8 @@ namespace Elevator.Menu.Compendium
                 if (rule != null)
                 {
                     var ri = rule.GetComponent<Image>();
-                    if (ri != null) ri.color = FxKitGold(0.35f);
+                    if (ri != null) ri.color = new Color(0.55f, 0.7f, 1f, 0.35f);
+                if (detailBody != null) detailBody.color = TextBody;
                 }
                 if (detailScroll != null)
                 {
@@ -189,7 +193,9 @@ namespace Elevator.Menu.Compendium
             }
         }
 
-        private static Color FxKitGold(float a) => new Color(0.91f, 0.76f, 0.48f, a);
+        // Text colours of the blue menu bars, so the manual reads like the rest of the UI.
+        private static readonly Color TextLight = new Color(0.95f, 0.96f, 1f, 1f);
+        private static readonly Color TextBody = new Color(0.84f, 0.89f, 0.96f, 1f);
 
         /// <summary>Dark rounded plate with a thin gold rim in place of a patterned sign.</summary>
         private static void Plate(RectTransform rt)
@@ -234,7 +240,7 @@ namespace Elevator.Menu.Compendium
             panel.DOKill();
             panel.anchoredPosition = hiddenPos;
             panel.localScale = Vector3.one * 0.92f;
-            openSound.Play();
+            // No sound on opening the manual (removed by request).
             return DOTween.Sequence()
                 .Append(DOTween.To(() => panel.anchoredPosition, v => panel.anchoredPosition = v, shownPos, 0.55f).SetEase(Ease.OutBack))
                 .Join(DOTween.To(() => panel.localScale, v => panel.localScale = v, Vector3.one, 0.55f).SetEase(Ease.OutBack))
@@ -256,6 +262,12 @@ namespace Elevator.Menu.Compendium
                     gameObject.SetActive(false);
                 })
                 .SetTarget(panel).SetUpdate(true).SetLink(gameObject);
+        }
+
+        /// <summary>Esc / gamepad back: same as the BACK button, ignored while the panel animates.</summary>
+        public void PressBack()
+        {
+            if (backButton == null || backButton.interactable) OnBack();
         }
 
         private void OnBack()
@@ -321,7 +333,7 @@ namespace Elevator.Menu.Compendium
             {
                 if (_cards[i].gameObject.activeSelf) _cards[i].SetSelected(i == index);
             }
-            if (playSound) cardSound.Play();
+            // No card sound of its own: the card is a button and every button plays the shared click.
             RefreshDetail();
         }
 

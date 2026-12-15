@@ -218,21 +218,22 @@ namespace Elevator.EditorTools
             var screw = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Screwball.asset");
             var bigshot = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_Bigshot.asset");
             var ghost = Load<EnemyDefinitionSO>(DataEnemies + "/Enemy_GhostSpawn.asset");
-            // Every arena has a follow-up wave: rooms last longer and the second wave hits while
-            // you are still placed for the first.
+            // Paced for about 45-60 s a room: three waves everywhere, each tier a bit heavier.
             switch (tier)
             {
                 case 1:
                     return new List<Wave>
                     {
                         MakeWave(0.6f, (blingo, 2), (bigshot, 1), (ghost, 1)),
-                        MakeWave(0.9f, (blingo, 1), (ghost, 2))
+                        MakeWave(0.9f, (blingo, 2), (ghost, 2)),
+                        MakeWave(1f, (bigshot, 2), (screw, 1), (blingo, 1))
                     };
                 case 2:
                     return new List<Wave>
                     {
                         MakeWave(0.6f, (blingo, 2), (bigshot, 2), (screw, 1), (ghost, 2)),
-                        MakeWave(0.9f, (blingo, 2), (bigshot, 1), (screw, 1))
+                        MakeWave(0.9f, (blingo, 2), (bigshot, 1), (screw, 1)),
+                        MakeWave(1f, (blingo, 2), (ghost, 3), (bigshot, 1))
                     };
                 default:
                     return new List<Wave>

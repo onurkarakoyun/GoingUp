@@ -19,6 +19,7 @@ MonoBehaviour:
   Slot: 2
   Cooldown: 5
   MinFloor: 0
+  SingleUse: 0
   MaxTraps: 2
   ArmSeconds: 0.4
   TriggerRadius: 0.6

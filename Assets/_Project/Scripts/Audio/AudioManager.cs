@@ -80,6 +80,27 @@ namespace Elevator.Audio
             return new Voice { Source = source };
         }
 
+        // ------------------------------------------------------------- UI buttons
+
+        // Every UI button clicks with the same sound. Buttons made at runtime (rebind rows,
+        // reward cards) are picked up by the periodic scan. A button that already plays the
+        // click itself is not doubled: the library's MinInterval drops the second play.
+        private readonly HashSet<int> _wiredButtons = new HashSet<int>();
+        private float _nextButtonScan;
+
+        private void Update()
+        {
+            if (Time.unscaledTime < _nextButtonScan) return;
+            _nextButtonScan = Time.unscaledTime + 0.5f;
+            foreach (UnityEngine.UI.Button b in FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!_wiredButtons.Add(b.GetInstanceID())) continue;
+                b.onClick.AddListener(PlayButtonClick);
+            }
+        }
+
+        private void PlayButtonClick() => PlaySfx(SoundId.UiClick);
+
         // ------------------------------------------------------------------ SFX
 
         public void PlaySfx(SoundId id)

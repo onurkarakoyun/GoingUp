@@ -15,6 +15,20 @@ namespace Elevator.Core.Interaction
         public static IInteractable Current { get; private set; }
         public static bool HasFocus => Current != null;
 
+        // Things that own the Interact key for a while (an open console, a grab to tear free).
+        private static readonly HashSet<object> Holds = new HashSet<object>();
+        private static float _lastUse = -10f;
+
+        /// <summary>
+        /// The Interact key is spoken for: a skill on the same key must not fire. True near a
+        /// target, while something holds the key, and briefly after an interaction (the press
+        /// that closed or solved a console).
+        /// </summary>
+        public static bool KeyBusy => HasFocus || Holds.Count > 0 || Time.unscaledTime - _lastUse < 0.3f;
+
+        public static void Hold(object owner) { if (owner != null) Holds.Add(owner); }
+        public static void Release(object owner) { if (owner != null && Holds.Remove(owner)) _lastUse = Time.unscaledTime; }
+
         /// <summary>Focus changed (prompt UI listens).</summary>
         public static event Action<IInteractable> Changed;
 
@@ -22,6 +36,8 @@ namespace Elevator.Core.Interaction
         private static void ResetStatics()
         {
             InRange.Clear();
+            Holds.Clear();
+            _lastUse = -10f;
             Current = null;
             Changed = null;
         }
@@ -61,6 +77,7 @@ namespace Elevator.Core.Interaction
         {
             Refresh();
             if (Current == null) return false;
+            _lastUse = Time.unscaledTime;
             Current.Interact();
             Refresh();
             return true;

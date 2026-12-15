@@ -14,15 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Elevator.Menu::Elevator.Menu.Compendium.CompendiumDatabaseSO
   Skills: []
   Items:
-  - {fileID: 11400000, guid: 52f2ceebdf75e2d42b486aafcefe1264, type: 2}
-  - {fileID: 11400000, guid: cb123114ba260d643affc71d1d2fd762, type: 2}
-  - {fileID: 11400000, guid: cc2fe127e13d42d4a89312ac3f3225ec, type: 2}
-  - {fileID: 11400000, guid: ff9f9f3e0d8b3614884b41ef02e045b7, type: 2}
-  - {fileID: 11400000, guid: 072faece3f0ebb547b689d8ff23348a1, type: 2}
-  - {fileID: 11400000, guid: 23dabac4eb27833428401a4092a1f566, type: 2}
-  - {fileID: 11400000, guid: 0618d17eea49c204aa287bb3fd7372ee, type: 2}
-  - {fileID: 11400000, guid: c217a9119e69a78448782f1e162166cc, type: 2}
-  - {fileID: 11400000, guid: 66d1b786ccf46f34c9b52da2643f1143, type: 2}
+  - {fileID: 11400000, guid: 7b95532f50597544d89dc017978305c0, type: 2}
+  - {fileID: 11400000, guid: fa981ac2a59d6da4389aaaf36b38f1d6, type: 2}
+  - {fileID: 11400000, guid: 6c07322d061d4094891524d6b59d76a8, type: 2}
+  - {fileID: 11400000, guid: aae2a4920481dd54e8aad5ac676970e9, type: 2}
+  - {fileID: 11400000, guid: 6f082e6d9d58e4a4cb012f5e6aa2556b, type: 2}
+  - {fileID: 11400000, guid: 30ab87848c492634fab6901d557b3dbc, type: 2}
+  - {fileID: 11400000, guid: 227184d9c11d03e4f996cf0ad3cbb1e4, type: 2}
+  - {fileID: 11400000, guid: 69ecda7add2b4f54c92751da1c3faf19, type: 2}
+  - {fileID: 11400000, guid: 0df90019c708394419b641c38eb41b26, type: 2}
+  - {fileID: 11400000, guid: 8b5f3d102b445f24fbd57f158a2dc6af, type: 2}
   Weapons:
   - {fileID: 11400000, guid: 1721fda1d3014f142a7ad753055734db, type: 2}
   - {fileID: 11400000, guid: 4f42315b9f77e7b4ba6b605c43b5fa64, type: 2}
@@ -30,11 +31,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 999c26c5eba98494598d52c034a9e42a, type: 2}
   - {fileID: 11400000, guid: 6e82a9a67766ae84aac425cc5f0fd6ab, type: 2}
   - {fileID: 11400000, guid: 3519d665be6a55f428f62e453c0702fe, type: 2}
-  RepairParts:
-  - {fileID: 11400000, guid: 19bbb55e2826f6c4f820f907cea95058, type: 2}
-  - {fileID: 11400000, guid: 69b7aecf98498eb429727a66cb523dbe, type: 2}
-  - {fileID: 11400000, guid: 00ff5a90e8c2e0e468dedc9bd9ff9205, type: 2}
-  - {fileID: 11400000, guid: 23cb4e6ff744eef47a64230a9fdd59df, type: 2}
+  RepairParts: []
   MiniGames:
   - {fileID: 11400000, guid: 6389dd9dc324ffe4597a3d694ea82d70, type: 2}
   - {fileID: 11400000, guid: 9a2f78f28efa03c4aab057c0bd8b749b, type: 2}
@@ -46,4 +43,3 @@ MonoBehaviour:
   - {fileID: 11400000, guid: afbd105b0ed35d847bc6b19695f62d09, type: 2}
   - {fileID: 11400000, guid: ac76619507255a048b932ed78bd6c3fe, type: 2}
   - {fileID: 11400000, guid: 2ee6f0453554ffd418732f63eb529962, type: 2}
-  - {fileID: 11400000, guid: 59a174e78e10da84fa0640db03f28a77, type: 2}

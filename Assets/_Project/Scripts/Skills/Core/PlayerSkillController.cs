@@ -122,6 +122,24 @@ namespace Elevator.Skills
             _cooldownUntil[i] = Time.time + skill.Cooldown;
             SkillCast?.Invoke(slot, skill);
             if (loadoutState != null) loadoutState.NotifyCast(i);
+            if (skill.SingleUse) Unequip(i);
+        }
+
+        private void Unequip(int i)
+        {
+            SkillData skill = _slots[i];
+            _slots[i] = null;
+            _cooldownUntil[i] = 0f;
+            if (loadoutState != null) loadoutState.SetSkill(i, null);
+            if (skill != null && runState != null && runState.HasActiveRun) runState.Data.SkillIds.Remove(skill.name);
+            // The item that handed the power over is used up too.
+            if (skill != null && _stats != null)
+            {
+                foreach (Elevator.Items.ItemData item in _stats.Items)
+                {
+                    if (item != null && item.GrantsSkill == skill) { _stats.RemoveItem(item); break; }
+                }
+            }
         }
     }
 }

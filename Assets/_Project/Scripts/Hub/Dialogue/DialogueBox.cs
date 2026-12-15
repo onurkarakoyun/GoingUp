@@ -67,9 +67,9 @@ namespace Elevator.Hub
         private RectTransform _portraitFrame;
 
         /// <summary>
-        /// Dresses the box up in code (the hub scene is hand-made and not rebuilt): a plum portrait
-        /// niche with a soft violet light behind the speaker, a gold rule under the name, and the
-        /// answers in their own darker column with a gold divider, as numbered rows.
+        /// Dresses the box up in code (the hub scene is hand-made and not rebuilt), in the blue of
+        /// the menu bars: a soft blue light behind the speaker, a blue rule under the name, and the
+        /// answers in their own darker column with a blue divider, as numbered rows.
         /// </summary>
         private void Restyle()
         {
@@ -80,31 +80,27 @@ namespace Elevator.Hub
                 if (_portraitFrame != null)
                 {
                     var frameImg = _portraitFrame.GetComponent<Image>();
-                    if (frameImg != null) frameImg.color = new Color(0.17f, 0.1f, 0.17f, 1f);
-                    // Violet light rising behind the speaker.
-                    Image glow = NewImage(mask, "Portre_Işığı", FxKit.Glow, FxKit.Alpha(FxKit.Violet, 0.45f));
+                    if (frameImg != null) frameImg.color = Color.white; // the painted frame sprite shows as drawn
+                    // Blue light rising behind the speaker.
+                    Image glow = NewImage(mask, "Portre_Işığı", FxKit.Glow, FxKit.Alpha(Blue, 0.4f));
                     glow.transform.SetAsFirstSibling();
                     RectTransform grt = glow.rectTransform;
                     grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0f);
                     grt.sizeDelta = new Vector2(360f, 360f);
                     grt.anchoredPosition = new Vector2(0f, 60f);
-                    // Ink rim.
-                    var outline = _portraitFrame.gameObject.GetComponent<Outline>();
-                    if (outline == null) outline = _portraitFrame.gameObject.AddComponent<Outline>();
-                    outline.effectColor = FxKit.Alpha(FxKit.Gold, 0.45f);
-                    outline.effectDistance = new Vector2(2f, -2f);
                 }
             }
 
             if (speakerLabel != null)
             {
-                Image rule = NewImage(speakerLabel.transform.parent, "İsim_Çizgisi", null, FxKit.Alpha(FxKit.Gold, 0.55f));
+                Image rule = NewImage(speakerLabel.transform.parent, "İsim_Çizgisi", null, FxKit.Alpha(Blue, 0.55f));
                 RectTransform srt = speakerLabel.rectTransform, rrt = rule.rectTransform;
                 rrt.anchorMin = rrt.anchorMax = srt.anchorMin;
                 rrt.pivot = new Vector2(0f, 0.5f);
                 rrt.sizeDelta = new Vector2(240f, 2f);
                 rrt.anchoredPosition = new Vector2(srt.anchoredPosition.x - srt.sizeDelta.x * srt.pivot.x, srt.anchoredPosition.y - srt.sizeDelta.y * srt.pivot.y - 4f);
                 speakerLabel.characterSpacing = 4f;
+                speakerLabel.color = new Color(0.95f, 0.96f, 1f, 1f);
             }
 
             if (choicesRoot != null)
@@ -117,7 +113,7 @@ namespace Elevator.Hub
                 crt.pivot = choicesRoot.pivot;
                 crt.anchoredPosition = choicesRoot.anchoredPosition + new Vector2(10f, 0f);
                 crt.sizeDelta = choicesRoot.sizeDelta + new Vector2(30f, 10f);
-                Image divider = NewImage(column.transform, "Ayraç", FxKit.Glow, FxKit.Alpha(FxKit.Gold, 0.6f));
+                Image divider = NewImage(column.transform, "Ayraç", FxKit.Glow, FxKit.Alpha(Blue, 0.6f));
                 RectTransform drt = divider.rectTransform;
                 drt.anchorMin = new Vector2(0f, 0.1f); drt.anchorMax = new Vector2(0f, 0.9f);
                 drt.sizeDelta = new Vector2(3f, 0f);
@@ -140,6 +136,7 @@ namespace Elevator.Hub
         }
 
         private Image _column;
+        private static readonly Color Blue = new Color(0.55f, 0.7f, 1f, 1f);
 
         private static Image NewImage(Transform parent, string name, Sprite sprite, Color color)
         {

@@ -34,6 +34,7 @@ namespace Elevator.Player
         private PlayerWeapon _weapon;
         private InvulnerabilityWindow _iFrames;
         private Health _health;
+        private PlayerStatManager _stats;
         private float _readyAt;
         private Transform _bar, _fill;
         private SpriteRenderer _backSr, _fillSr;
@@ -41,7 +42,13 @@ namespace Elevator.Player
         private static Sprite _white;
 
         /// <summary>0..1, 1 when the dash is ready again (for a HUD pip).</summary>
-        public float Readiness => cooldown <= 0f ? 1f : Mathf.Clamp01(1f - (_readyAt - Time.time) / (cooldown + duration));
+        public float Readiness => Cooldown <= 0f ? 1f : Mathf.Clamp01(1f - (_readyAt - Time.time) / (Cooldown + duration));
+
+        /// <summary>Seconds until the dash is ready again (0 when ready).</summary>
+        public float Remaining => Mathf.Max(0f, _readyAt - Time.time);
+
+        // Boost Shoes halve the recharge.
+        private float Cooldown => _stats != null && _stats.CountEffect(Elevator.Items.ItemEffect.DashBoost) > 0 ? cooldown * 0.5f : cooldown;
 
         private void Awake()
         {
@@ -49,6 +56,7 @@ namespace Elevator.Player
             _weapon = GetComponent<PlayerWeapon>();
             _iFrames = GetComponent<InvulnerabilityWindow>();
             _health = GetComponent<Health>();
+            _stats = GetComponent<PlayerStatManager>();
             BuildBar();
         }
 
@@ -95,7 +103,7 @@ namespace Elevator.Player
             float left = _readyAt - Time.time;
             if (left > 0f)
             {
-                float k = 1f - left / Mathf.Max(0.01f, cooldown + duration);
+                float k = 1f - left / Mathf.Max(0.01f, Cooldown + duration);
                 _fill.localScale = new Vector3(barSize.x * Mathf.Clamp01(k), barSize.y, 1f);
                 return;
             }
@@ -167,9 +175,9 @@ namespace Elevator.Player
 
             _motor.Dash(dir * speed, duration);
             if (_iFrames != null) _iFrames.Grant(duration + invulnerableExtra);
-            _readyAt = Time.time + duration + cooldown;
+            _readyAt = Time.time + duration + Cooldown;
             dashSound.Play();
-            if (cooldown > 0f) ShowBar();
+            if (Cooldown > 0f) ShowBar();
         }
     }
 }

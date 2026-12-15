@@ -1,10 +1,12 @@
 namespace Elevator.Input
 {
-    /// <summary>The three active skill slots.</summary>
+    /// <summary>The active item slots, one key each (no two items share a key).</summary>
     public enum SkillSlot
     {
-        Mobility = 0, // Space
+        Mobility = 0, // R
         Control = 1,  // Q
-        Utility = 2   // E
+        Utility = 2,  // E
+        Gadget = 3,   // X
+        Trick = 4     // C
     }
 }

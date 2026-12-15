@@ -12,7 +12,15 @@ namespace Elevator.Items
         /// <summary>Enemies drop their rewards (candy hearts) twice as often.</summary>
         DoubleDrops = 1 << 1,
         /// <summary>Taking damage turns you invisible for a moment (recharges).</summary>
-        VanishOnHit = 1 << 2
+        VanishOnHit = 1 << 2,
+        /// <summary>Delicate Flower: blocks one hit, then the item is used up.</summary>
+        BlockOnce = 1 << 3,
+        /// <summary>Boost Shoes: the dash recharges twice as fast.</summary>
+        DashBoost = 1 << 4,
+        /// <summary>Floor Search: the whole floor map is shown (secret rooms stay secret).</summary>
+        RevealMap = 1 << 5,
+        /// <summary>Drowsy Cap: spawned enemies stay asleep (stunned) for a moment.</summary>
+        DrowsyEnemies = 1 << 6
     }
 
     /// <summary>
@@ -35,5 +43,9 @@ namespace Elevator.Items
         public ItemEffect Effects;
         [Tooltip("Active power this item hands over (a SkillData): picking the item equips it on its key.")]
         public ScriptableObject GrantsSkill;
+
+        /// <summary>An owned item was used up (single-use items); the HUD drops its icon.</summary>
+        public static event System.Action<ItemData> Removed;
+        public static void RaiseRemoved(ItemData item) => Removed?.Invoke(item);
     }
 }

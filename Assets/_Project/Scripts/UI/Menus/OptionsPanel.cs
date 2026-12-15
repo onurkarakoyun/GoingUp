@@ -79,7 +79,6 @@ namespace Elevator.UI
             // Credits tab removed: the button and its page stay in the scenes but are never shown.
             if (creditsButton != null) creditsButton.gameObject.SetActive(false);
             if (creditsPage != null) creditsPage.SetActive(false);
-            Restyle();
             Bind(closeButton, Close);
             Bind(backButton, Back);
             Bind(resetBindingsButton, () =>
@@ -197,29 +196,6 @@ namespace Elevator.UI
         }
 
         private void Back() => ShowPage(listPage, "ui.options.title", "OPTIONS");
-
-        /// <summary>
-        /// The list is one shorter without credits: space what is left evenly under the title,
-        /// and lay a calm plate over the patterned middle so the buttons read cleanly.
-        /// </summary>
-        private void Restyle()
-        {
-            Button[] list = { settingsButton, controlsButton, languagesButton };
-            for (int i = 0; i < list.Length; i++)
-            {
-                if (list[i] == null) continue;
-                var rt = (RectTransform)list[i].transform;
-                rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, -230f - 105f * i);
-            }
-            if (plate == null) return;
-            UiShapes.InnerPlate(plate, new Vector4(56f, 36f, 62f, 70f));
-            // Slider tracks were dark-on-pattern; on the dark plate they need to show.
-            foreach (Slider slider in plate.GetComponentsInChildren<Slider>(true))
-            {
-                Transform track = slider.transform.Find("Background");
-                if (track != null && track.TryGetComponent(out Image img)) img.color = new Color(0.3f, 0.22f, 0.36f, 1f);
-            }
-        }
 
         private void ShowPage(GameObject page, string key, string fallback)
         {

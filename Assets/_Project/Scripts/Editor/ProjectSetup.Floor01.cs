@@ -238,6 +238,13 @@ namespace Elevator.EditorTools
             Transform roomsRoot = new GameObject("--- Rooms").transform;
             Transform actors = new GameObject("--- Actors").transform;
             Transform cameras = new GameObject("--- Cameras").transform;
+
+            // Every item drops once, from a random room left of the boss side.
+            var scatter = new GameObject("ItemScatter").AddComponent<FloorItemScatter>();
+            scatter.transform.SetParent(systems, false);
+            Set(scatter, "pool", f.A.ItemDatabase);
+            Set(scatter, "pickupPrefab", f.PickupPrefab);
+            Set(scatter, "runState", f.A.RunState);
             Transform ui = new GameObject("--- UI").transform;
             AddGlobalLight(systems);
             AudioSetup.AddFloorMusic(systems);
@@ -541,6 +548,14 @@ namespace Elevator.EditorTools
             SerializedProperty arr = so.FindProperty("spawnPoints");
             arr.arraySize = points.Count;
             for (int i = 0; i < points.Count; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = points[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            WriteWaves(spawner, waveList);
+            return spawner;
+        }
+
+        private static void WriteWaves(WaveSpawner spawner, List<Wave> waveList)
+        {
+            var so = new SerializedObject(spawner);
             SerializedProperty waves = so.FindProperty("waves");
             waves.arraySize = waveList.Count;
             for (int w = 0; w < waveList.Count; w++)
@@ -557,7 +572,26 @@ namespace Elevator.EditorTools
                 }
             }
             so.ApplyModifiedPropertiesWithoutUndo();
-            return spawner;
+        }
+
+        /// <summary>Rewrites Floor 1's arena waves from CircusArenaWaves without rebuilding the scene.</summary>
+        public static void RetuneFloor1Waves()
+        {
+            Scene scene = EditorSceneManager.OpenScene(Root + "/Scenes/Floor_01.unity", OpenSceneMode.Single);
+            int n = 0;
+            foreach (RoomController room in Object.FindObjectsByType<RoomController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                WaveSpawner spawner = room.GetComponentInChildren<WaveSpawner>(true);
+                if (spawner == null) continue;
+                int tier = 0;
+                foreach (var r in Floor1Rooms) if (r.x == room.Cell.x && r.y == room.Cell.y) tier = r.tier;
+                if (tier <= 0) continue; // challenge / boss rooms keep their own waves
+                WriteWaves(spawner, CircusArenaWaves(tier));
+                n++;
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[Setup] Floor 1 arena waves retuned in {n} rooms.");
         }
 
         private static EnemyBase SpawnBoss(Scene scene, Transform room, Vector2 position, string definition, FloorAssets f)
@@ -701,7 +735,7 @@ namespace Elevator.EditorTools
                 pedestals[i] = pedestal;
             }
             Set(pedestals[0], "weapon", guardianBlade);
-            Set(pedestals[0], "reusable", true); // swap back and forth with what you carry
+            // Taken once, like an item: the pedestal empties when you pick the weapon up.
         }
 
         private static void BuildHiddenReward(Transform room, Vector2 c, bool itemRoom, FloorAssets f)

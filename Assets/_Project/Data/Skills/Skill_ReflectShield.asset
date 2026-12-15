@@ -19,6 +19,7 @@ MonoBehaviour:
   Slot: 2
   Cooldown: 8
   MinFloor: 0
+  SingleUse: 0
   Duration: 2.5
   Radius: 1.1
   RingSprite: {fileID: 21300000, guid: 07d8e4e89d491f046b8c7c4514c7db8c, type: 3}

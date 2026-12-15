@@ -18,12 +18,13 @@ namespace Elevator.UI
         [SerializeField] private RunStateSO runState;
         [SerializeField] private ItemDatabaseSO database;
         [SerializeField] private RectTransform row;
-        [SerializeField] private Sprite slotFrame;
+        [SerializeField] private Sprite slotTexture; // grunge bar texture, same as the skill diamonds
         [SerializeField, Min(16f)] private float slotSize = 64f;
         [SerializeField, Min(0f)] private float gap = 8f;
         [SerializeField, Min(1)] private int perRow = 4;
 
-        private static readonly Color SlotColor = new Color(0.08f, 0.04f, 0.07f, 0.65f);
+        private static readonly Color SlotColor = new Color(0.07f, 0.1f, 0.42f, 0.97f); // menu-bar blue
+        private static readonly Color RimColor = new Color(0.55f, 0.7f, 1f, 1f);
 
         private readonly List<(ItemData item, RectTransform slot, TMP_Text count, int n)> _slots = new List<(ItemData, RectTransform, TMP_Text, int)>();
 
@@ -40,11 +41,33 @@ namespace Elevator.UI
         private void OnEnable()
         {
             if (itemCollected != null) itemCollected.Raised += OnCollected;
+            ItemData.Removed += OnRemoved;
         }
 
         private void OnDisable()
         {
             if (itemCollected != null) itemCollected.Raised -= OnCollected;
+            ItemData.Removed -= OnRemoved;
+        }
+
+        // A used-up item leaves the bar; the rest close the gap.
+        private void OnRemoved(ItemData item)
+        {
+            int i = _slots.FindIndex(s => s.item == item);
+            if (i < 0) return;
+            var s = _slots[i];
+            if (s.n > 1)
+            {
+                s.n--;
+                _slots[i] = s;
+                s.count.text = s.n + "x";
+                s.count.gameObject.SetActive(s.n > 1);
+                return;
+            }
+            Destroy(s.slot.gameObject);
+            _slots.RemoveAt(i);
+            for (int k = 0; k < _slots.Count; k++)
+                _slots[k].slot.anchoredPosition = new Vector2((k % perRow) * (slotSize + gap), -(k / perRow) * (slotSize + gap));
         }
 
         private void OnCollected(ItemData item)
@@ -74,9 +97,19 @@ namespace Elevator.UI
             rt.sizeDelta = new Vector2(slotSize, slotSize);
             rt.anchoredPosition = new Vector2((index % perRow) * (slotSize + gap), -(index / perRow) * (slotSize + gap));
 
-            var back = go.AddComponent<Image>();
+            // Sharp ice-blue rim with the grunge texture inside, like the skill diamonds.
+            var rim = go.AddComponent<Image>();
+            rim.color = RimColor;
+            rim.raycastTarget = false;
+            var backGo = new GameObject("Back", typeof(RectTransform));
+            backGo.transform.SetParent(rt, false);
+            var back = backGo.AddComponent<Image>();
+            back.sprite = slotTexture;
             back.color = SlotColor;
             back.raycastTarget = false;
+            var brt = back.rectTransform;
+            brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one;
+            brt.offsetMin = Vector2.one * 3f; brt.offsetMax = -Vector2.one * 3f;
 
             var iconGo = new GameObject("Icon", typeof(RectTransform));
             iconGo.transform.SetParent(rt, false);
@@ -84,23 +117,12 @@ namespace Elevator.UI
             icon.sprite = item.Icon;
             icon.preserveAspect = true;
             icon.raycastTarget = false;
+            var shadow = iconGo.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0.02f, 0.03f, 0.12f, 0.9f);
+            shadow.effectDistance = new Vector2(2f, -2f);
             var irt = icon.rectTransform;
             irt.anchorMin = Vector2.zero; irt.anchorMax = Vector2.one;
-            irt.offsetMin = Vector2.one * slotSize * 0.14f; irt.offsetMax = -Vector2.one * slotSize * 0.14f;
-
-            if (slotFrame != null)
-            {
-                var frameGo = new GameObject("Frame", typeof(RectTransform));
-                frameGo.transform.SetParent(rt, false);
-                var frame = frameGo.AddComponent<Image>();
-                frame.sprite = slotFrame;
-                frame.type = Image.Type.Sliced;
-                frame.pixelsPerUnitMultiplier = 5f;
-                frame.raycastTarget = false;
-                var frt = frame.rectTransform;
-                frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one;
-                frt.offsetMin = -Vector2.one * 4f; frt.offsetMax = Vector2.one * 4f;
-            }
+            irt.offsetMin = Vector2.one * slotSize * 0.1f; irt.offsetMax = -Vector2.one * slotSize * 0.1f;
 
             var countGo = new GameObject("Count", typeof(RectTransform));
             countGo.transform.SetParent(rt, false);
@@ -110,7 +132,7 @@ namespace Elevator.UI
             count.alignment = TextAlignmentOptions.Center;
             count.color = new Color(1f, 0.95f, 0.8f);
             count.outlineWidth = 0.35f;
-            count.outlineColor = new Color32(30, 8, 12, 255);
+            count.outlineColor = new Color32(8, 10, 40, 255);
             count.raycastTarget = false;
             var crt = count.rectTransform;
             crt.anchorMin = Vector2.zero; crt.anchorMax = Vector2.one;
@@ -127,11 +149,11 @@ namespace Elevator.UI
             slot.DOKill(true);
             slot.localScale = Vector3.one * 0.2f;
             slot.DOScale(1f, 0.35f).SetEase(Ease.OutBack, 2.2f).SetUpdate(true).SetLink(slot.gameObject);
-            var back = slot.GetComponent<Image>();
-            if (back == null) return;
-            DOTween.Kill(back);
-            back.color = new Color(1f, 0.85f, 0.45f, 0.95f);
-            DOTween.To(() => back.color, c => back.color = c, SlotColor, 0.45f).SetTarget(back).SetUpdate(true).SetLink(slot.gameObject);
+            var rim = slot.GetComponent<Image>();
+            if (rim == null) return;
+            DOTween.Kill(rim);
+            rim.color = Color.white;
+            DOTween.To(() => rim.color, c => rim.color = c, RimColor, 0.45f).SetTarget(rim).SetUpdate(true).SetLink(slot.gameObject);
         }
     }
 }

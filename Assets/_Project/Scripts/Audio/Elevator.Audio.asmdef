@@ -2,7 +2,8 @@
     "name": "Elevator.Audio",
     "rootNamespace": "Elevator.Audio",
     "references": [
-        "Elevator.Core"
+        "Elevator.Core",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

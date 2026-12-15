@@ -19,6 +19,7 @@ MonoBehaviour:
   Slot: 1
   Cooldown: 9
   MinFloor: 0
+  SingleUse: 0
   TargetRegistry: {fileID: 11400000, guid: 557559c867e12cd4ba31d2f66bad27d6, type: 2}
   ThrowDistance: 3.5
   LureSeconds: 3.5

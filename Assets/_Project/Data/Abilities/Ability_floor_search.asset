@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca61db486aa86374e9e9ebf909a1e570, type: 3}
+  m_Name: Ability_floor_search
+  m_EditorClassIdentifier: Elevator.Items::Elevator.Items.ItemData
+  Id: ability_floor_search
+  ItemName: Floor Search
+  Icon: {fileID: 21300000, guid: da85cdbb15af99d4d8e47df0b9456182, type: 3}
+  Description: Reveals the floor map. No need to be shy, take it!
+  Modifiers: []
+  Tags: 0
+  Effects: 32
+  GrantsSkill: {fileID: 0}

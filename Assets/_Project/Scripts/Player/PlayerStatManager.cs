@@ -56,6 +56,23 @@ namespace Elevator.Player
             return n;
         }
 
+        /// <summary>Uses up one item carrying <paramref name="effect"/> (single-use items). False if none.</summary>
+        public bool Consume(ItemEffect effect)
+        {
+            int i = _items.FindIndex(it => it != null && (it.Effects & effect) != 0);
+            return i >= 0 && RemoveItem(_items[i]);
+        }
+
+        /// <summary>Takes one owned copy of <paramref name="item"/> away (used up). False if not owned.</summary>
+        public bool RemoveItem(ItemData item)
+        {
+            if (item == null || !_items.Remove(item)) return false;
+            if (runState != null && runState.HasActiveRun) runState.Data.PassiveItemIds.Remove(item.Id);
+            Recalculate(broadcast: true);
+            ItemData.RaiseRemoved(item);
+            return true;
+        }
+
         private void Awake()
         {
             _iFrames = GetComponent<InvulnerabilityWindow>();

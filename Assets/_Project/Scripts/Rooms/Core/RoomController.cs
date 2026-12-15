@@ -250,6 +250,8 @@ namespace Elevator.Rooms
             foreach (GameObject go in revealOnClear) if (go != null) go.SetActive(true);
             if (clearedRewardChannel != null) clearedRewardChannel.Raise();
             if (mapChannel != null) mapChannel.Raise(new MapEvent(cell, MapEventType.Cleared));
+            // Each fight won makes the next enemies hit harder (see EnemyDamageScale).
+            if (type != RoomType.Hub && type != RoomType.Treasure && type != RoomType.Choice) Elevator.Core.RunBonuses.RoomsCleared++;
             Cleared?.Invoke(this);
         }
 

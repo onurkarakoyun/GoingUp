@@ -1201,10 +1201,10 @@ MonoBehaviour:
     DefaultTr: "\u015Eof\xF6r"
     DefaultEn: The Operator
   - Key: operator.first.1
-    Tr: 
+    Tr: "Ho\u015F geldiniz efendim."
     En: Welcome sir.
-    DefaultTr: "Ho\u015F geldin, yolcu. Ben bu asans\xF6r\xFCn \u015Fof\xF6r\xFCy\xFCm."
-    DefaultEn: Welcome, passenger. I run this elevator.
+    DefaultTr: "Ho\u015F geldiniz efendim."
+    DefaultEn: Welcome sir.
   - Key: operator.first.2
     Tr: "Yukar\u0131daki katlar seni bekliyor, her biri bir \xF6ncekinden ac\u0131mas\u0131z.
       Ba\u015Ftan s\xF6yleyeyim: kolay olmayacak."
@@ -1268,10 +1268,10 @@ MonoBehaviour:
       Bir kat daha a\xE7\u0131ld\u0131."
     DefaultEn: The part you brought wakes another button. One more floor is open.
   - Key: operator.return.1
-    Tr: 
+    Tr: "Getirdin mi? Harika. Sana ne kadar te\u015Fekk\xFCr etsem az."
     En: You have it? Marvelous. I can't thank you enough.
-    DefaultTr: "Erken d\xF6nd\xFCn. Bir \u015Fey mi unuttun?"
-    DefaultEn: Back early. Forget something?
+    DefaultTr: "Getirdin mi? Harika. Sana ne kadar te\u015Fekk\xFCr etsem az."
+    DefaultEn: You have it? Marvelous. I can't thank you enough.
   - Key: operator.return.2
     Tr: "Merak etme, kimseye s\xF6ylemem. Haz\u0131r oldu\u011Funda s\xF6yle."
     En: Don't worry, I won't tell anyone. Say when you're ready.
@@ -1387,10 +1387,10 @@ MonoBehaviour:
       harcama."
     DefaultEn: The last hit of a combo hits hardest. Don't waste it.
   - Key: operator.go.1
-    Tr: 
+    Tr: Haydi gidelim o zaman.
     En: Off we go then.
-    DefaultTr: "{0}. S\u0131k\u0131 tutun."
-    DefaultEn: '{0}. Hold on tight.'
+    DefaultTr: Haydi gidelim o zaman.
+    DefaultEn: Off we go then.
   - Key: operator.go.2
     Tr: "{0}. Kap\u0131lar kapan\u0131yor."
     En: '{0}. Doors closing.'
@@ -3216,3 +3216,189 @@ MonoBehaviour:
     En: DOORS OPEN
     DefaultTr: "KAPILAR A\xC7ILDI"
     DefaultEn: DOORS OPEN
+  - Key: item.ability_floor_search.name
+    Tr: "Kat Aray\u0131c\u0131"
+    En: Floor Search
+    DefaultTr: "Kat Aray\u0131c\u0131"
+    DefaultEn: Floor Search
+  - Key: item.ability_floor_search.desc
+    Tr: "Kat\u0131n haritas\u0131n\u0131 a\xE7ar. Utanma, al i\u015Fte!"
+    En: Reveals the floor map. No need to be shy, take it!
+    DefaultTr: "Kat\u0131n haritas\u0131n\u0131 a\xE7ar. Utanma, al i\u015Fte!"
+    DefaultEn: Reveals the floor map. No need to be shy, take it!
+  - Key: item.ability_delicate_flower.name
+    Tr: "Narin \xC7i\xE7ek"
+    En: Delicate Flower
+    DefaultTr: "Narin \xC7i\xE7ek"
+    DefaultEn: Delicate Flower
+  - Key: item.ability_delicate_flower.desc
+    Tr: Bir darbeyi engeller, sonra solar. Yas tutan bir ruhun bu veda hediyesine
+      iyi bak.
+    En: Blocks one hit, then wilts. Take good care of this parting gift from a grieving
+      soul.
+    DefaultTr: Bir darbeyi engeller, sonra solar. Yas tutan bir ruhun bu veda hediyesine
+      iyi bak.
+    DefaultEn: Blocks one hit, then wilts. Take good care of this parting gift from
+      a grieving soul.
+  - Key: item.ability_banana_peel.name
+    Tr: "Muz Kabu\u011Fu"
+    En: Banana Peel
+    DefaultTr: "Muz Kabu\u011Fu"
+    DefaultEn: Banana Peel
+  - Key: item.ability_banana_peel.desc
+    Tr: "E: muz kabu\u011Fu b\u0131rak. \xDCst\xFCne basan kay\u0131p sersemler.
+      Sen de birisin, de\u011Fil mi?"
+    En: 'E: drop a banana peel. Whoever steps on it slips and is stunned. You''re
+      someone as well, aren''t you?'
+    DefaultTr: "E: muz kabu\u011Fu b\u0131rak. \xDCst\xFCne basan kay\u0131p sersemler.
+      Sen de birisin, de\u011Fil mi?"
+    DefaultEn: 'E: drop a banana peel. Whoever steps on it slips and is stunned.
+      You''re someone as well, aren''t you?'
+  - Key: item.ability_drowsy_cap.name
+    Tr: Uykucu Bere
+    En: Drowsy Cap
+    DefaultTr: Uykucu Bere
+    DefaultEn: Drowsy Cap
+  - Key: item.ability_drowsy_cap.desc
+    Tr: "D\xFC\u015Fmanlar ortaya \xE7\u0131k\u0131nca bir s\xFCre uyur. 360 no scope
+      i\xE7in birebir."
+    En: Enemies stay asleep for a moment when they appear. Ideal for a 360 no scope.
+    DefaultTr: "D\xFC\u015Fmanlar ortaya \xE7\u0131k\u0131nca bir s\xFCre uyur. 360
+      no scope i\xE7in birebir."
+    DefaultEn: Enemies stay asleep for a moment when they appear. Ideal for a 360
+      no scope.
+  - Key: item.ability_world_gauntlet.name
+    Tr: "D\xFCnya Eldiveni"
+    En: World Gauntlet
+    DefaultTr: "D\xFCnya Eldiveni"
+    DefaultEn: World Gauntlet
+  - Key: item.ability_world_gauntlet.desc
+    Tr: "Q: zaman\u0131 5 saniye durdurur. Direnmek bo\u015Funa."
+    En: 'Q: stops time for 5 seconds. Useless to resist.'
+    DefaultTr: "Q: zaman\u0131 5 saniye durdurur. Direnmek bo\u015Funa."
+    DefaultEn: 'Q: stops time for 5 seconds. Useless to resist.'
+  - Key: item.ability_rewinderfly.name
+    Tr: Geri Kelebek
+    En: Rewinderfly
+    DefaultTr: Geri Kelebek
+    DefaultEn: Rewinderfly
+  - Key: item.ability_rewinderfly.desc
+    Tr: "R: \xF6nceki odaya u\xE7arak d\xF6n (yak\u0131nda d\xFC\u015Fman yokken).
+      D\xFCnya daha bitmedi."
+    En: 'R: fly back to the previous room (when no enemy is near). The world hasn''t
+      ended yet.'
+    DefaultTr: "R: \xF6nceki odaya u\xE7arak d\xF6n (yak\u0131nda d\xFC\u015Fman
+      yokken). D\xFCnya daha bitmedi."
+    DefaultEn: 'R: fly back to the previous room (when no enemy is near). The world
+      hasn''t ended yet.'
+  - Key: item.ability_noisebomb.name
+    Tr: "G\xFCr\xFClt\xFC Bombas\u0131"
+    En: Noisebomb
+    DefaultTr: "G\xFCr\xFClt\xFC Bombas\u0131"
+    DefaultEn: Noisebomb
+  - Key: item.ability_noisebomb.desc
+    Tr: "X: odadaki b\xFCt\xFCn d\xFC\u015Fmanlara hasar verir, tek kullan\u0131ml\u0131k.
+      Nedense biraz yap\u0131\u015Fkan..."
+    En: 'X: damages every enemy in the room, single use. Kinda sticky for some reason...'
+    DefaultTr: "X: odadaki b\xFCt\xFCn d\xFC\u015Fmanlara hasar verir, tek kullan\u0131ml\u0131k.
+      Nedense biraz yap\u0131\u015Fkan..."
+    DefaultEn: 'X: damages every enemy in the room, single use. Kinda sticky for
+      some reason...'
+  - Key: item.ability_training_dummy.name
+    Tr: Antrenman Mankeni
+    En: Training Dummy
+    DefaultTr: Antrenman Mankeni
+    DefaultEn: Training Dummy
+  - Key: item.ability_training_dummy.desc
+    Tr: "C: manken kur. D\xFC\u015Fmanlar sana de\u011Fil ona sald\u0131r\u0131r.
+      Durum bu."
+    En: 'C: set up a dummy. Enemies focus on it instead of you. That''s the way it
+      is.'
+    DefaultTr: "C: manken kur. D\xFC\u015Fmanlar sana de\u011Fil ona sald\u0131r\u0131r.
+      Durum bu."
+    DefaultEn: 'C: set up a dummy. Enemies focus on it instead of you. That''s the
+      way it is.'
+  - Key: item.ability_boost_shoes.name
+    Tr: "Roket Ayakkab\u0131"
+    En: Boost Shoes
+    DefaultTr: "Roket Ayakkab\u0131"
+    DefaultEn: Boost Shoes
+  - Key: item.ability_boost_shoes.desc
+    Tr: "Daha h\u0131zl\u0131 ko\u015Fars\u0131n, dash iki kat h\u0131zl\u0131 dolar.
+      S\xFCpersonik h\u0131zda ko\u015Ftur."
+    En: You run faster and the dash recharges twice as fast. Zip around at super
+      sonic speed.
+    DefaultTr: "Daha h\u0131zl\u0131 ko\u015Fars\u0131n, dash iki kat h\u0131zl\u0131
+      dolar. S\xFCpersonik h\u0131zda ko\u015Ftur."
+    DefaultEn: You run faster and the dash recharges twice as fast. Zip around at
+      super sonic speed.
+  - Key: item.ability_specters_treasure.name
+    Tr: Hayaletin Hazinesi
+    En: Specter's Treasure
+    DefaultTr: Hayaletin Hazinesi
+    DefaultEn: Specter's Treasure
+  - Key: item.ability_specters_treasure.desc
+    Tr: "Hasar ald\u0131ktan sonra daha uzun s\xFCre dokunulmaz kal\u0131rs\u0131n.
+      Bir zamanlar bir hayalete aitti."
+    En: You stay untouchable longer after taking damage. Once belonged to an apparition.
+    DefaultTr: "Hasar ald\u0131ktan sonra daha uzun s\xFCre dokunulmaz kal\u0131rs\u0131n.
+      Bir zamanlar bir hayalete aitti."
+    DefaultEn: You stay untouchable longer after taking damage. Once belonged to
+      an apparition.
+  - Key: skill.Skill_BananaPeel.name
+    Tr: "Muz Kabu\u011Fu"
+    En: Banana Peel
+    DefaultTr: "Muz Kabu\u011Fu"
+    DefaultEn: Banana Peel
+  - Key: skill.Skill_BananaPeel.desc
+    Tr: "Muz kabu\u011Fu b\u0131rak (en fazla 3). \xDCst\xFCne basan ilk d\xFC\u015Fman
+      kayar ve 2,5 sn sersemler."
+    En: Drop a banana peel (up to 3). The first enemy to step on it slips and is
+      stunned for 2.5s.
+    DefaultTr: "Muz kabu\u011Fu b\u0131rak (en fazla 3). \xDCst\xFCne basan ilk d\xFC\u015Fman
+      kayar ve 2,5 sn sersemler."
+    DefaultEn: Drop a banana peel (up to 3). The first enemy to step on it slips
+      and is stunned for 2.5s.
+  - Key: skill.Skill_WorldGauntlet.name
+    Tr: "D\xFCnya Eldiveni"
+    En: World Gauntlet
+    DefaultTr: "D\xFCnya Eldiveni"
+    DefaultEn: World Gauntlet
+  - Key: skill.Skill_WorldGauntlet.desc
+    Tr: Zaman 5 sn neredeyse durur. Sen hareket etmeye devam edersin.
+    En: Time all but stops for 5s. You keep moving.
+    DefaultTr: Zaman 5 sn neredeyse durur. Sen hareket etmeye devam edersin.
+    DefaultEn: Time all but stops for 5s. You keep moving.
+  - Key: skill.Skill_TrainingDummy.name
+    Tr: Antrenman Mankeni
+    En: Training Dummy
+    DefaultTr: Antrenman Mankeni
+    DefaultEn: Training Dummy
+  - Key: skill.Skill_TrainingDummy.desc
+    Tr: "Manken kur. D\xFC\u015Fmanlar 6 sn boyunca sana de\u011Fil ona sald\u0131r\u0131r."
+    En: Set up a training dummy. Enemies attack it instead of you for 6s.
+    DefaultTr: "Manken kur. D\xFC\u015Fmanlar 6 sn boyunca sana de\u011Fil ona sald\u0131r\u0131r."
+    DefaultEn: Set up a training dummy. Enemies attack it instead of you for 6s.
+  - Key: skill.Skill_NoiseBomb.name
+    Tr: "G\xFCr\xFClt\xFC Bombas\u0131"
+    En: Noisebomb
+    DefaultTr: "G\xFCr\xFClt\xFC Bombas\u0131"
+    DefaultEn: Noisebomb
+  - Key: skill.Skill_NoiseBomb.desc
+    Tr: "Tek kullan\u0131ml\u0131k: odadaki b\xFCt\xFCn d\xFC\u015Fmanlara hasar
+      veren patlama."
+    En: 'Single use: a blast that hurts every enemy in the room.'
+    DefaultTr: "Tek kullan\u0131ml\u0131k: odadaki b\xFCt\xFCn d\xFC\u015Fmanlara
+      hasar veren patlama."
+    DefaultEn: 'Single use: a blast that hurts every enemy in the room.'
+  - Key: skill.Skill_Rewind.name
+    Tr: Geri Kelebek
+    En: Rewinderfly
+    DefaultTr: Geri Kelebek
+    DefaultEn: Rewinderfly
+  - Key: skill.Skill_Rewind.desc
+    Tr: "\xD6nceki odaya u\xE7arak d\xF6n. Sadece yak\u0131nda d\xFC\u015Fman yokken."
+    En: Fly back to the previous room. Only when no enemy is near.
+    DefaultTr: "\xD6nceki odaya u\xE7arak d\xF6n. Sadece yak\u0131nda d\xFC\u015Fman
+      yokken."
+    DefaultEn: Fly back to the previous room. Only when no enemy is near.

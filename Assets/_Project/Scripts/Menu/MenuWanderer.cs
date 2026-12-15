@@ -44,6 +44,8 @@ namespace Elevator.Menu
 
         [Tooltip("Size of each corner zone in canvas units.")]
         [SerializeField] private Vector2 cornerZone = new Vector2(420f, 280f);
+        [Tooltip("Area the toy never walks into (the menu buttons).")]
+        [SerializeField] private RectTransform keepOut;
         [SerializeField, Range(0, 3)] private int startCorner;
         [SerializeField] private Vector2 speedRange = new Vector2(80f, 160f);
         [SerializeField] private Vector2 pauseRange = new Vector2(0.4f, 2.2f);
@@ -112,7 +114,7 @@ namespace Elevator.Menu
             float xMax = (corner & 1) == 0 ? -half.x + cornerZone.x : half.x - margin.x;
             float yMin = (corner & 2) == 0 ? -half.y + margin.y : half.y - cornerZone.y;
             float yMax = (corner & 2) == 0 ? -half.y + cornerZone.y : half.y - margin.y;
-            return new Vector2(Random.Range(xMin, xMax), Random.Range(yMin, yMax));
+            return Clamp(new Vector2(Random.Range(xMin, xMax), Random.Range(yMin, yMax)));
         }
 
         private void Pick(bool mayRoam)
@@ -146,7 +148,9 @@ namespace Elevator.Menu
             bool walking = Time.unscaledTime >= _waitUntil && to.magnitude > 2f;
             if (walking)
             {
-                _pos = Vector2.MoveTowards(_pos, _target, _speed * dt);
+                Vector2 before = _pos;
+                _pos = Clamp(Vector2.MoveTowards(_pos, _target, _speed * dt));
+                if ((_pos - before).sqrMagnitude < 0.01f) _target = _pos; // blocked by the buttons: pick another spot
                 Vector2 dir = to.normalized;
                 bool vertical = Mathf.Abs(dir.y) > Mathf.Abs(dir.x) * 1.2f;
                 if (vertical && dir.y > 0f && up != null) Show(up, false);
@@ -166,10 +170,26 @@ namespace Elevator.Menu
 
         // ---------------------------------------------------------------- fight
 
+        private Elevator.Menu.Compendium.CompendiumPanel _compendium;
+        private OptionsPanel _options;
+        private bool _panelsFound;
+
+        // An open panel (manual, settings) is in front: the toys leave the cursor alone.
+        private bool PanelOpen()
+        {
+            if (!_panelsFound)
+            {
+                _panelsFound = true;
+                _compendium = FindFirstObjectByType<Elevator.Menu.Compendium.CompendiumPanel>(FindObjectsInactive.Include);
+                _options = FindFirstObjectByType<OptionsPanel>(FindObjectsInactive.Include);
+            }
+            return (_compendium != null && _compendium.IsOpen) || (_options != null && _options.IsOpen);
+        }
+
         private bool CursorLocal(out Vector2 local)
         {
             local = default;
-            if (!GameCursor.Available) return false;
+            if (!GameCursor.Available || PanelOpen()) return false;
             Camera cam = _canvas != null && _canvas.renderMode != RenderMode.ScreenSpaceOverlay ? _canvas.worldCamera : null;
             // Off the game view (pointer in another window) counts as no cursor: don't chase it off screen.
             return RectTransformUtility.ScreenPointToLocalPointInRectangle(_area, GameCursor.ScreenPosition, cam, out local)
@@ -178,8 +198,32 @@ namespace Elevator.Menu
 
         private Vector2 Clamp(Vector2 p)
         {
-            Vector2 half = _area.rect.size * 0.5f - new Vector2(_rt.rect.width, _rt.rect.height) * 0.5f;
-            return new Vector2(Mathf.Clamp(p.x, -half.x, half.x), Mathf.Clamp(p.y, -half.y, half.y));
+            Vector2 size = new Vector2(_rt.rect.width, _rt.rect.height);
+            Vector2 half = _area.rect.size * 0.5f - size * 0.5f;
+            p = new Vector2(Mathf.Clamp(p.x, -half.x, half.x), Mathf.Clamp(p.y, -half.y, half.y));
+            if (keepOut == null) return p;
+            // Push out of the button block through its nearest side.
+            Rect r = KeepOutRect(size * 0.5f);
+            if (!r.Contains(p)) return p;
+            // Nearest side that still leaves the toy on screen.
+            Vector2 best = p; float bestDist = float.MaxValue;
+            Vector2[] sides = { new Vector2(r.xMin, p.y), new Vector2(r.xMax, p.y), new Vector2(p.x, r.yMin), new Vector2(p.x, r.yMax) };
+            foreach (Vector2 c in sides)
+            {
+                if (Mathf.Abs(c.x) > half.x || Mathf.Abs(c.y) > half.y) continue;
+                float dist = (c - p).sqrMagnitude;
+                if (dist < bestDist) { bestDist = dist; best = c; }
+            }
+            return best;
+        }
+
+        private readonly Vector3[] _corners = new Vector3[4];
+
+        private Rect KeepOutRect(Vector2 pad)
+        {
+            keepOut.GetWorldCorners(_corners);
+            Vector2 a = _area.InverseTransformPoint(_corners[0]), b = _area.InverseTransformPoint(_corners[2]);
+            return Rect.MinMaxRect(a.x - pad.x, a.y - pad.y, b.x + pad.x, b.y + pad.y);
         }
 
         private void SetMode(Mode mode, float seconds)
