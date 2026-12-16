@@ -112,3 +112,14 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Non-game material (trailer, itch page, design docs, reference shots): kept locally, not in the repo
+/Trailer/
+/ItchPage/
+/UI_Paket/
+/UI_Paket.zip
+/LevelDesign_Dossier/
+/BossUI/
+/ItemUI/
+/ArtIncoming/
+/*.png
