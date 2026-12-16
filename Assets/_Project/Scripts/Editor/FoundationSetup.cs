@@ -518,9 +518,6 @@ namespace Elevator.EditorTools
             Set(stats, "escapeTimeLeft", a.EscapeTimeLeft);
             Set(stats, "damageNumbers", a.DamageNumbers);
 
-            var cheats = player.AddComponent<DebugCheats>();
-            Set(cheats, "weapon", sword);
-
             ProjectSetup.DecoratePlayer(player, sword, sr, a);
             return player;
         }

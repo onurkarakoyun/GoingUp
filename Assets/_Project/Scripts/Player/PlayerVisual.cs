@@ -106,7 +106,7 @@ namespace Elevator.Player
         // Plays the current attack clip once over the strike's length; false when none is playing.
         private bool PlayAttack()
         {
-            if (_atk == null) return false;
+            if (_atk == null || _atk.Length == 0) return false;
             float t = (Time.time - _atkStart) / _atkLength;
             if (t >= 1f) { _atk = null; return false; }
             body.sprite = _atk[Mathf.Clamp((int)(t * _atk.Length), 0, _atk.Length - 1)];

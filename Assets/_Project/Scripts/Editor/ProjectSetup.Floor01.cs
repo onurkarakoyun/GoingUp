@@ -57,7 +57,7 @@ namespace Elevator.EditorTools
             (1, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 1),
 
             (5, 1, MapRoomKind.MiniBoss, MapRoomContent.None, null, 0),
-            (4, 3, MapRoomKind.Normal, MapRoomContent.Arena, null, 2),  // was the item room: FloorItemScatter switched its offer off, so it stood empty
+            (4, 3, MapRoomKind.Upgrade, MapRoomContent.None, null, 0),  // item room: 1-of-3, no enemies (level design: reward room)
             (5, 0, MapRoomKind.Weapon, MapRoomContent.None, null, 0),
 
             // Boss block on the right: the boss room and the three rooms under it.

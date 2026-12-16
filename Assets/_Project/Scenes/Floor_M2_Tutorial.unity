@@ -27180,7 +27180,6 @@ GameObject:
   - component: {fileID: 992686688}
   - component: {fileID: 992686687}
   - component: {fileID: 992686686}
-  - component: {fileID: 992686685}
   - component: {fileID: 992686684}
   - component: {fileID: 992686683}
   - component: {fileID: 992686682}
@@ -27291,20 +27290,6 @@ SortingGroup:
   m_SortingOrder: 10
   m_SortAtRoot: 0
   m_Sort3DAs2D: 0
---- !u!114 &992686685
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 992686679}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 400c50da15c76a642ada5b0eb7ef3792, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Elevator.Player::Elevator.Player.DebugCheats
-  weapon: {fileID: 992686691}
-  damageScale: 5
 --- !u!114 &992686686
 MonoBehaviour:
   m_ObjectHideFlags: 0

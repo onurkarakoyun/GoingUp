@@ -10,7 +10,8 @@ namespace Elevator.Rooms
     /// room the player clears drops the next one in its middle (one item per room, each item once),
     /// until the items run out. Only rooms up to <see cref="maxColumn"/> on
     /// the map grid take part (the boss side stays empty), never the start, boss or secret rooms.
-    /// Replaces the floor's 1-of-3 item offers, so those spawners are switched off.
+    /// Replaces the floor's other item offers (mini-boss reward), so those spawners are switched off;
+    /// the item room (<see cref="RoomType.Choice"/>) keeps its 1-of-3 offer.
     /// </summary>
     public sealed class FloorItemScatter : MonoBehaviour
     {
@@ -28,6 +29,9 @@ namespace Elevator.Rooms
             // Every item drops exactly once from the rooms; the old item offers would hand out extras.
             foreach (ItemChoiceSpawner s in FindObjectsByType<ItemChoiceSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
+                // The item room is the level's reward room: its 1-of-3 offer stays.
+                RoomController owner = s.GetComponentInParent<RoomController>(true);
+                if (owner != null && owner.Type == RoomType.Choice) continue;
                 s.enabled = false;
                 // A pick-1-of-3 room loses its "choose one" heading too (a mini-boss sign stays).
                 if (s.GetComponent<Elevator.Core.Interaction.ChoiceGroup>() == null || s.transform.parent == null) continue;
@@ -71,6 +75,7 @@ namespace Elevator.Rooms
             && room.Type != RoomType.Hub
             && room.Type != RoomType.EndBoss
             && room.Type != RoomType.Treasure
+            && room.Type != RoomType.Choice
             // A room that already offers something (weapon pedestal) gets no item on top.
             // Item-offer spawners don't count: Awake switched them all off, so their rooms
             // (the mini-boss) drop a floor item instead of standing empty.

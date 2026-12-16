@@ -10,7 +10,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(ROOT, "..", ".."))
 MUSIC = os.path.join(PROJ, "Assets", "_Project", "Audio", "Music", "Music_Main.ogg")
-VIDEO = r"C:\Users\User\Videos\2026-12-09 02-26-30.mp4"
+VIDEO = sys.argv[2] if len(sys.argv) > 2 else r"C:\Users\User\Videos\2026-12-09 02-26-30.mp4"
 
 
 def music():
@@ -86,7 +86,7 @@ def video(fps=10, w=192, h=108):
 if __name__ == "__main__":
     which = sys.argv[1]
     data = music() if which == "music" else video()
-    with open(os.path.join(ROOT, f"analysis_{which}.json"), "w") as f:
+    with open(os.path.join(ROOT, f"analysis_{which}{sys.argv[3] if len(sys.argv) > 3 else ''}.json"), "w") as f:
         json.dump(data, f)
     if which == "music":
         print("bpm", data["bpm"], "beats", len(data["beats"]), "first", data["beats"][:8])

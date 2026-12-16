@@ -73,6 +73,7 @@ def main():
     title("ov_velour", "MADAM VELOUR", px=400, sub="THE LAST ACT", y=1650)
     title("ov_run", "RUN FOR THE LIFT", px=340, fill=CREAM, stroke=(190, 20, 30))
     soon("ov_soon")
+    title("ov_end", "GOING UP", px=520, sub="COMING SOON", y=H / 2 - 120)
 
 
 if __name__ == "__main__":
