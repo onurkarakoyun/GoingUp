@@ -6,11 +6,10 @@ using UnityEngine;
 namespace Elevator.Rooms
 {
     /// <summary>
-    /// Floor item drops: every item in the pool the player does not own yet is shuffled, and each
-    /// room the player clears drops the next one in its middle (one item per room, each item once),
-    /// until the items run out. Only rooms up to <see cref="maxColumn"/> on
-    /// the map grid take part (the boss side stays empty), never the start, boss or secret rooms.
-    /// Replaces the floor's other item offers (mini-boss reward), so those spawners are switched off;
+    /// Floor item drops, as in the level design beat chart: early, regular and puzzle rooms drop
+    /// no items (only the enemies' 5% health drops). Each challenge room in <see cref="dropRooms"/>
+    /// drops one random item the player does not own yet, and the mini-boss drops its fixed reward.
+    /// Replaces the floor's other item offers (old mini-boss offer), so those spawners are switched off;
     /// the item room (<see cref="RoomType.Choice"/>) keeps its 1-of-3 offer.
     /// </summary>
     public sealed class FloorItemScatter : MonoBehaviour
@@ -18,8 +17,11 @@ namespace Elevator.Rooms
         [SerializeField] private ItemDatabaseSO pool;
         [SerializeField] private ItemPickup2D pickupPrefab;
         [SerializeField] private RunStateSO runState;
-        [Tooltip("Rightmost map column (Cell.x) whose rooms can hold an item.")]
-        [SerializeField] private int maxColumn = 6;
+        [Tooltip("Challenge rooms: each drops one random item when cleared.")]
+        [SerializeField] private RoomController[] dropRooms = new RoomController[0];
+        [Tooltip("Mini-boss room and the item it always drops (Delicate Flower).")]
+        [SerializeField] private RoomController miniBossRoom;
+        [SerializeField] private ItemData miniBossItem;
 
         private readonly Queue<ItemData> _items = new Queue<ItemData>();
         private readonly List<RoomController> _rooms = new List<RoomController>();
@@ -48,20 +50,13 @@ namespace Elevator.Rooms
             if (runState != null && runState.HasActiveRun) owned.UnionWith(runState.Data.PassiveItemIds);
             var items = new List<ItemData>();
             foreach (ItemData item in pool.Items)
-                if (item != null && !owned.Contains(item.Id)) items.Add(item);
+                if (item != null && item != miniBossItem && !owned.Contains(item.Id)) items.Add(item);
 
             Shuffle(items);
             foreach (ItemData item in items) _items.Enqueue(item);
 
-            // Every eligible room still to be cleared drops the next item, so clearing rooms always pays.
-            foreach (RoomController room in FindObjectsByType<RoomController>(FindObjectsSortMode.None))
-            {
-                if (!Eligible(room) || room.State == RoomState.Cleared) continue;
-                _rooms.Add(room);
-                room.Cleared += Drop;
-            }
-            if (_rooms.Count < _items.Count)
-                Debug.LogWarning($"[FloorItemScatter] {_items.Count} items but only {_rooms.Count} rooms: {_items.Count - _rooms.Count} will not drop.");
+            foreach (RoomController room in dropRooms) Listen(room);
+            if (miniBossItem != null && !owned.Contains(miniBossItem.Id)) Listen(miniBossRoom);
         }
 
         private void OnDestroy()
@@ -70,22 +65,18 @@ namespace Elevator.Rooms
                 if (room != null) room.Cleared -= Drop;
         }
 
-        private bool Eligible(RoomController room) =>
-            room.Cell.x <= maxColumn
-            && room.Type != RoomType.Hub
-            && room.Type != RoomType.EndBoss
-            && room.Type != RoomType.Treasure
-            && room.Type != RoomType.Choice
-            // A room that already offers something (weapon pedestal) gets no item on top.
-            // Item-offer spawners don't count: Awake switched them all off, so their rooms
-            // (the mini-boss) drop a floor item instead of standing empty.
-            && room.GetComponentInChildren<Elevator.Core.Interaction.IChoiceOption>(true) == null;
+        private void Listen(RoomController room)
+        {
+            if (room == null || room.State == RoomState.Cleared || _rooms.Contains(room)) return;
+            _rooms.Add(room);
+            room.Cleared += Drop;
+        }
 
         private void Drop(RoomController room)
         {
             room.Cleared -= Drop;
-            if (_items.Count == 0) return;
-            ItemData item = _items.Dequeue();
+            ItemData item = room == miniBossRoom ? miniBossItem : _items.Count > 0 ? _items.Dequeue() : null;
+            if (item == null) return;
             ItemPickup2D pickup = Instantiate(pickupPrefab, room.Bounds.center, Quaternion.identity, room.transform);
             pickup.SetItem(item);
         }

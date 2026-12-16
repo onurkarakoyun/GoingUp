@@ -36498,7 +36498,12 @@ MonoBehaviour:
   pool: {fileID: 11400000, guid: 723f70b5fccb0dd4d99febeb8de9b133, type: 2}
   pickupPrefab: {fileID: 5899687601700479931, guid: 63115981a98d47b47a9756ca0c697e4c, type: 3}
   runState: {fileID: 11400000, guid: e7744a48047ea8747b9957e42feac362, type: 2}
-  maxColumn: 6
+  dropRooms:
+  - {fileID: 1989741738}
+  - {fileID: 1709486292}
+  - {fileID: 120664102}
+  miniBossRoom: {fileID: 1650644465}
+  miniBossItem: {fileID: 11400000, guid: fa981ac2a59d6da4389aaaf36b38f1d6, type: 2}
 --- !u!1 &570134386
 GameObject:
   m_ObjectHideFlags: 0
